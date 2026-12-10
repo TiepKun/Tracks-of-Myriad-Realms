@@ -30,3 +30,5 @@
 .dc-hud-region { top: 14px; left: 14px; font-weight: 600; color: #c8e68a; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
 .dc-hud-seeds { top: 14px; right: 14px; }
 .dc-hud-hint { bottom: 64px; left: 50%; transform: translateX(-50%); background: #223427f2; border-color: #c8e68a; font-size: 17px; max-width: calc(100vw - 32px); }
+.dc-battle { z-index: 10; background: #101a13e6; }
+.dc-battle .dc-preview b { font-size: 20px; }

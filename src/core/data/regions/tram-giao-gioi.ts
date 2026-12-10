@@ -10,7 +10,7 @@ export const TRAM_GIAO_GIOI: RegionDef = {
   size: { w: 30, d: 30 },
   spawns: {
     'bat-dau': { x: 15, z: 24, facing: 0 },
-    'tu-loi-re': { x: 15, z: 5, facing: 0 },
+    'tu-loi-re': { x: 15, z: 8, facing: 0 },
   },
   colliders: [
     { kind: 'box', x: 6, z: 0.5, w: 12, d: 1 }, // tường bắc, trái cổng
