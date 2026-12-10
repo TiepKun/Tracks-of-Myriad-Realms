@@ -1,6 +1,7 @@
 import { Color, Scene } from 'three';
 import './ui/ui.css';
 import './ui/battle.css';
+import './ui/party.css';
 import { loadGame } from './core/save/load';
 import { SeededRng } from './core/rng';
 import { planBoot } from './game/boot';
@@ -11,6 +12,7 @@ import { LocalStorageSaveStore } from './platform/LocalStorageSaveStore';
 import { Hud } from './ui/Hud';
 import { BattleScreen } from './ui/BattleScreen';
 import { TamingScreen } from './ui/TamingScreen';
+import { PartyScreen } from './ui/PartyScreen';
 import { installProbe } from './game/probe';
 import { planRecovery } from './game/recovery';
 import { defaultSpawn } from './game/spawns';
@@ -126,6 +128,7 @@ function recoverScreen(): void {
 }
 
 function attach(s: Session): void {
+let partyScreen: PartyScreen | null = null;
   session = s;
   s.subscribe((n) => {
     if (n.type === 'save-failed') banner.show(n.reason);
@@ -157,7 +160,8 @@ function attach(s: Session): void {
     }
     battleScreen?.update(n.state, n.events);
     tamingScreen?.update(n.state, n.events);
-    if (battleScreen || tamingScreen) {
+    partyScreen?.update(n.state, n.events);
+    if (battleScreen || tamingScreen || partyScreen) {
       uiBlocking = true; // region-entered (thua về Trạm) vừa mở khóa: màn trận vẫn đang chờ người chơi
       hud.setHint(null);
     }
@@ -184,6 +188,8 @@ function showHeroSelect(s: Session): void {
 }
 
 function startNew(): void {
+      } else if (e.kind === 'pet-upgraded' && e.lines) {
+        showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
   loadError?.dispose();
   loadError = null;
   const s = createSession({ store, rng: newRng(), now: nowIso });
@@ -266,7 +272,7 @@ installProbe(window, window.location.search, {
   hero: () => pos,
   nearest: () => nearest?.id ?? null,
   uiBlocking: () => uiBlocking,
-  screen: () => (battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
+  screen: () => (partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,
     textures: renderer.gl.info.memory.textures,
@@ -275,14 +281,51 @@ installProbe(window, window.location.search, {
 });
 
 if (import.meta.env.DEV) {
+    onArrange: () => openParty('doi'),
+    overlayOpen: () => partyScreen !== null,
   (window as unknown as { __dcvg: unknown }).__dcvg = {
     renderer,
     cache,
     loadRegion,
     get session() {
+/** Mở menu Đội ('doi') hoặc bàn chăm pet ('cham'). Khi mở từ màn thuần hóa, đóng xong vẫn ở màn đó. */
+function openParty(mode: 'doi' | 'cham'): void {
+  if (!session || partyScreen || battleScreen || !session.getState().persistent.hero) return;
+  uiBlocking = true;
+  hud.setHint(null);
+  const screen = new PartyScreen(session.getState(), {
+    mode,
+    dispatch: dispatchCmd,
+    onClose: () => {
+      partyScreen = null;
+      uiBlocking = battleScreen !== null || tamingScreen !== null;
+    },
+  });
+  partyScreen = screen;
+  uiRoot.append(screen.el);
+}
+
+// Phím P mở/đóng menu Đội, R gọi/thu pet đi theo (chỉ ngoài menu, không khi đang trận/thuần hóa).
+window.addEventListener('keydown', (e) => {
+  if (e.repeat || !session) return;
+  if (e.code === 'KeyP') {
+    if (partyScreen) partyScreen.close();
+    else if (!uiBlocking && !busy) openParty('doi');
+  } else if (e.code === 'KeyR' && !uiBlocking && !busy) {
+    busy = true;
+    void dispatchCmd({ kind: 'ToggleFollower' }).finally(() => {
+      busy = false;
+    });
+  }
+});
+
       return session;
     },
     fader,
+  if (nearest.kind === 'care-bench') {
+    openParty('cham');
+    return;
+  }
     rig,
     getPos: () => pos,
     setPos: (x: number, z: number) => {

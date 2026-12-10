@@ -8,6 +8,10 @@ export interface TamingScreenDeps {
   dispatch: (cmd: GameCommand) => Promise<DispatchOutcome>;
   /** Đóng màn: đã Tiếp tục sau khi thuần hóa, hoặc đã Rời cuộc gặp. */
   onDone: () => void;
+  /** Mở menu Đội để xếp pet mới vào đội (khi đội đầy). */
+  onArrange?: () => void;
+  /** Có lớp UI khác (menu Đội) đang mở trên màn này: bỏ qua phím. */
+  overlayOpen?: () => boolean;
 }
 
 /** Màn thuần hóa (T-042). Dựng từ `tamingView`; không biết đáp án đúng. */
@@ -15,7 +19,7 @@ export class TamingScreen {
   readonly el = h('div', 'dc-screen dc-taming');
   private state: GameState;
   private lastActionId: string | undefined;
-  private success: { speciesName: string; feedback: string; successText: string; joinedParty: boolean } | null = null;
+  private success: { speciesName: string; feedback: string; successText: string; joinedParty: boolean; uid: string } | null = null;
   private locked = false;
   private message = '';
   /** Đang hỏi xác nhận rời cuộc gặp (T-056): Esc hoặc nút Rời chỉ mở hỏi, không rời ngay. */
@@ -38,7 +42,7 @@ export class TamingScreen {
       } else if (e.kind === 'pet-tamed') {
         this.success = {
           speciesName: SPECIES[e.speciesId]?.name ?? e.speciesId,
-          feedback: e.feedback, successText: e.successText, joinedParty: e.joinedParty,
+          feedback: e.feedback, successText: e.successText, joinedParty: e.joinedParty, uid: e.uid,
         };
       } else if (e.kind === 'taming-left') {
         this.finish();
@@ -75,9 +79,12 @@ export class TamingScreen {
   }
 
   private handleKey(e: KeyboardEvent): void {
-    if (this.finished || e.repeat) return;
+    if (this.finished || e.repeat || this.deps.overlayOpen?.()) return;
     if (this.success) {
       if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Escape') {
+        // Enter khi đang focus nút khác "Tiếp tục" thì để nút đó tự xử lý.
+        const a = document.activeElement;
+        if (e.code !== 'Escape' && a instanceof HTMLButtonElement && !a.classList.contains('dct-next')) return;
         e.preventDefault();
         this.finish();
       }
@@ -119,11 +126,18 @@ export class TamingScreen {
       panel.append(h('h1', '', `${s.speciesName} tin bạn`), h('p', 'dct-feedback is-good', s.feedback), h('p', 'dct-success', s.successText));
       if (!s.joinedParty) panel.append(h('p', 'dc-sub', 'Đội đã đầy, pet mới nằm trong sổ chờ xếp đội.'));
       const actions = h('div', 'dc-actions');
-      const next = button('Tiếp tục (Enter)', 'dc-btn primary', () => this.finish());
+      const p = this.state.persistent;
+      const following = p.followerUid === s.uid && p.followerVisible;
+      const follow = button(following ? 'Đang đi theo' : 'Cho đi theo', 'dc-btn dct-follow', () => this.send({ kind: 'SetFollower', uid: s.uid }));
+      follow.disabled = this.locked || following;
+      actions.append(follow);
+      if (!s.joinedParty) actions.append(button('Xếp đội', 'dc-btn dct-arrange', () => this.deps.onArrange?.()));
+      const next = button('Tiếp tục (Enter)', 'dc-btn primary dct-next', () => this.finish());
       actions.append(next);
+      if (this.message) panel.append(h('p', 'dc-msg', this.message));
       panel.append(actions);
       this.el.replaceChildren(panel);
-      queueMicrotask(() => next.focus());
+      if (!this.locked) queueMicrotask(() => next.focus());
       return;
     }
     const view = tamingView(this.state, undefined, this.lastActionId);

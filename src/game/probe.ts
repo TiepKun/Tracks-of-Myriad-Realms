@@ -6,7 +6,7 @@ export interface ProbeSnapshot {
   hero: { x: number; z: number };
   nearest: string | null;
   uiBlocking: boolean;
-  screen: 'kham-pha' | 'tran' | 'thuan-hoa';
+  screen: 'kham-pha' | 'tran' | 'thuan-hoa' | 'doi';
   rendererInfo: { geometries: number; textures: number; programs: number };
 }
 

@@ -1,5 +1,5 @@
 /* Màn trận (T-041) và thuần hóa (T-042). Khối tạm: màu và bố cục gom ở biến để đổi sau khi chọn phương án T-045. */
-.dc-battle, .dc-taming {
+.dc-battle, .dc-taming, .dc-party {
   --dcb-bg: #1f1714f2; --dcb-panel: #2b201a; --dcb-card: #3a2a22; --dcb-line: #7a5a3c;
   --dcb-text: #fff3d6; --dcb-sub: #d8c39a; --dcb-accent: #ffd54a; --dcb-hp: #8fd14f; --dcb-hp-low: #ff6f7d;
   --dcb-danger: #ff6f7d; --dcb-danger-bg: #5a2630; --dcb-active: #ffd54a; --dcb-good: #b9e27a;

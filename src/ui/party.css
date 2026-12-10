@@ -1,0 +1,38 @@
+/* Menu Đội và bàn chăm pet (T-060). Khối tạm; biến màu lấy từ battle.css (.dc-party nằm trong danh sách biến). */
+.dc-party { align-items: stretch; overflow: hidden; }
+.dcp-panel { width: min(1100px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; font-size: 16px; }
+.dcp-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.dcp-head h1 { margin: 0; font-size: 28px; color: var(--dcb-accent); }
+.dcp-inv { margin-right: auto; font-size: 16px; color: var(--dcb-sub); }
+.dcp-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dcp-slot { display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--dcb-text); background: var(--dcb-card); border: 2px solid var(--dcb-line); border-radius: 12px; padding: 8px 14px; cursor: pointer; min-width: 0; }
+.dcp-slot.is-empty { opacity: .6; cursor: default; border-style: dashed; }
+.dcp-slot.is-selected, .dcp-row.is-selected { border-color: var(--dcb-active); box-shadow: 0 0 0 2px var(--dcb-active) inset; }
+.dcp-slot-label { font-size: 14px; color: var(--dcb-sub); }
+.dcp-slot-name { font-size: 18px; overflow-wrap: anywhere; }
+.dcp-slot-hp { font-size: 15px; color: var(--dcb-good); }
+.dcp-body { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; }
+.dcp-list, .dcp-detail { background: var(--dcb-panel); border: 1px solid var(--dcb-line); border-radius: 12px; padding: 12px 16px; overflow-y: auto; min-height: 0; }
+.dcp-list h2 { margin: 8px 0 6px; font-size: 15px; color: var(--dcb-sub); text-transform: uppercase; letter-spacing: .06em; }
+.dcp-list h2:first-child { margin-top: 0; }
+.dcp-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; margin-bottom: 6px; text-align: left; font: inherit; color: var(--dcb-text); background: var(--dcb-card); border: 2px solid var(--dcb-line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+.dcp-row-name { font-size: 18px; }
+.dcp-row-sub { flex-basis: 100%; font-size: 15px; color: var(--dcb-sub); }
+.dcp-tag { font-size: 14px; font-weight: 700; color: #2b1d0e; background: var(--dcb-accent); border-radius: 6px; padding: 0 8px; }
+.dcp-detail h2 { margin: 0 0 6px; font-size: 24px; color: var(--dcb-accent); }
+.dcp-detail h3 { margin: 12px 0 6px; font-size: 15px; color: var(--dcb-sub); text-transform: uppercase; letter-spacing: .06em; }
+.dcp-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; font-size: 16px; }
+.dcp-facts li { overflow-wrap: anywhere; }
+.dcp-btnrow { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.dcp-act { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; max-width: 100%; }
+.dcp-why { font-size: 14px; color: var(--dcb-danger); overflow-wrap: anywhere; }
+.dcp-note { margin: 12px 0 0; font-size: 15px; color: var(--dcb-sub); }
+.dcp-cost, .dcp-preview { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere; }
+.dcp-preview { color: var(--dcb-good); }
+.dcp-care .dcp-act { margin-bottom: 8px; }
+.dcp-foot { display: flex; align-items: center; gap: 16px; }
+.dcp-msg { flex: 1; margin: 0; min-height: 20px; font-size: 15px; color: var(--dcb-accent); overflow-wrap: anywhere; }
+.dc-party .dc-btn { background: #4a3426; border-color: var(--dcb-line); color: var(--dcb-text); padding: 8px 16px; }
+.dc-party .dc-btn:hover:not(:disabled) { background: #5e432f; }
+.dc-party .dc-btn.primary { background: var(--dcb-accent); border-color: #fff3d6; color: #2b1d0e; }
+.dc-party button:focus-visible { outline: 3px solid var(--dcb-accent); outline-offset: 2px; }

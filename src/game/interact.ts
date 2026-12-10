@@ -64,6 +64,8 @@ function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[],
       return 'E · Tiếp cận';
     case 'npc':
       return 'E · Nói chuyện';
+    case 'care-bench':
+      return 'E · Bàn chăm pet';
     case 'field-obstacle': {
       const a = fieldAction(i, ctx);
       if (a) return a.kind === 'use' ? `E · ${a.verb}` : `E · Gọi ${a.name}`;
