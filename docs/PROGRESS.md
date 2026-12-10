@@ -26,7 +26,7 @@
 | M0 duyệt | Reviewer: chưa đạt → đã vá | ARCHITECTURE (T-028), hook (T-026), ranh giới core/rng/CI (T-027) | `npm run check`: 5 file, 56 test qua; build qua |
 | M0 playtest | Đạt | `vite preview` bản production, Playwright | Cảnh khung hiện đúng góc 3/4; console chỉ có 404 favicon |
 | T-011 | Xong | src/core/world, data/regions (Trạm 30×30, Lối Rễ 40×60) | validateRegions rỗng; liên thông đường đi chưa kiểm bằng thuật toán |
-| Sự cố | Đã xử lý một phần | Nhật ký public từng chứa email người dùng (commit 34ca756) | Đã gỡ khỏi bản mới, hook che email; lịch sử git còn, chờ người dùng quyết viết lại |
+| Sự cố | Đã xử lý 2026-12-11 | Nhật ký public từng chứa email người dùng | Người dùng chọn viết lại lịch sử: git-filter-repo trên main và nhánh PR #3, force-with-lease; kiểm lại 0 lần xuất hiện trên GitHub. Hook che email/đường dẫn (T-025, T-026) |
 | T-021 | Xong 2026-12-11 | Playwright e2e trên bản production: playwright.config.ts, tests/e2e/ (hero-select, route, save-errors, focus, perf), script `e2e`, `e2e:perf` | `npm run e2e`: 8/8 qua (a: 4 tổ hợp; b: tuyến Trạm→Lối Rễ→2 dấu→trận tạm→tải lại→về Trạm; c: lỗi ghi + Thử lại; d: bản lưu hỏng + .bak; e: blur). Không tìm thấy lỗi game. `npm run check` qua, 236 test |
 | M1 | Chờ bắt đầu | - | Chưa chạy trên repo game |
 

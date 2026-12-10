@@ -50,7 +50,7 @@ Mỗi việc ≤ nửa ngày. Hợp đồng ở docs/ARCHITECTURE.md. Thứ tự
 - [x] T-019 · @dev · tier:dev · M1 · Điểm gặp Nấm Ô: E mở màn trận tạm (chưa có luật) và nút Rời về chỗ cũ · nghiệm thu: e2e vào và ra trận, không mất trạng thái · xong: 2026-12-11 · npm run check qua; e2e vào/ra trận tạm · kiểm: đạt (T-021 e2e production)
 - [x] T-020 · @dev · (gộp vào T-029) · tier:dev · M1 · Màn chọn Nhà Chinh Phục: thân hình nam/nữ + nghề Dò dấu/Chăm thú (khối tạm), ghi `hero: {body, calling}` qua lệnh ChooseHero · nghiệm thu: chọn đủ 4 tổ hợp đều vào được Trạm; tải lại không hỏi lại · xong: 2026-12-11 · npm run check qua; e2e chọn hero/tải lại/lỗi ghi · src/main.ts, src/game/{boot,spawns}.ts, src/ui/*, tests/game/boot.test.ts · kiểm: đạt (T-021 e2e production)
 - [x] T-021 · @tester · tier:tester · M1 · Playtest e2e cả tuyến M1 + đo nhanh FPS bản production (ghi cấu hình máy) · nghiệm thu: báo cáo trong PROGRESS với bước tái hiện cho mỗi lỗi · xong: 2026-12-11 · `npm run e2e`: 8/8 qua (a×4, b, c, d, e); `npm run e2e:perf` + `DCVG_GPU=1`: số đo ở PROGRESS "Đo hiệu năng M1"; npm run check qua, 236 test · playwright.config.ts, tests/e2e/
-- [ ] T-022 · @reviewer · tier:reviewer · M1 · Duyệt M1 trước khi đóng mốc (ranh giới core, save, dispose) · nghiệm thu: không còn lỗi mức chặn
+- [~] T-022 · @reviewer · tier:reviewer · M1 · Duyệt M1 trước khi đóng mốc (ranh giới core, save, dispose) · nghiệm thu: không còn lỗi mức chặn
 
 ## Đã xong
 
