@@ -1,0 +1,26 @@
+.dc-screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #243a2a 0%, #101a13 100%); color: #eef3e4; padding: 24px; box-sizing: border-box; overflow: auto; }
+.dc-panel { width: min(720px, 100%); background: #1b2a1fee; border: 1px solid #5d7a52; border-radius: 12px; padding: 28px 32px; box-sizing: border-box; }
+.dc-panel h1 { margin: 0 0 4px; font-size: 28px; color: #c8e68a; }
+.dc-panel h2 { margin: 18px 0 8px; font-size: 16px; color: #9fc27a; text-transform: uppercase; letter-spacing: .06em; }
+.dc-sub { margin: 0; color: #b6c4a8; font-size: 15px; }
+.dc-row { display: flex; gap: 12px; }
+.dc-card { flex: 1; text-align: left; background: #14201a; color: inherit; border: 2px solid #3b5133; border-radius: 10px; padding: 12px 14px; cursor: pointer; font: inherit; }
+.dc-card:hover { border-color: #7fa468; }
+.dc-card[aria-pressed="true"] { border-color: #c8e68a; background: #223427; }
+.dc-card b { display: block; font-size: 17px; margin-bottom: 4px; }
+.dc-card span { font-size: 14px; color: #b6c4a8; }
+.dc-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: -2px; }
+.dc-preview { margin-top: 18px; padding: 12px 14px; border-radius: 8px; background: #0f1812; border-left: 6px solid var(--c, #8fd14f); font-size: 15px; }
+.dc-btn { font: inherit; font-size: 16px; padding: 10px 22px; border-radius: 8px; border: 1px solid #7fa468; background: #2f4a2a; color: #eef3e4; cursor: pointer; }
+.dc-btn:hover:not(:disabled) { background: #3b5e34; }
+.dc-btn:disabled { opacity: .5; cursor: default; }
+.dc-btn.primary { background: #6aa23a; border-color: #c8e68a; color: #0d1a0a; font-weight: 600; }
+.dc-btn.danger { background: #5a2a24; border-color: #c97a6e; }
+.dc-actions { margin-top: 22px; display: flex; gap: 12px; align-items: center; }
+.dc-msg { color: #f0b9a8; font-size: 14px; min-height: 18px; }
+.dc-banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: min(760px, calc(100% - 24px)); display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  background: #5a2a24f2; color: #fbe9e3; border: 1px solid #e0907f; border-radius: 10px; padding: 10px 16px; font-size: 15px; z-index: 20; }
+.dc-banner .dc-btn { padding: 6px 14px; font-size: 14px; }
+.dc-toast { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: #223427f2; border: 1px solid #7fa468; color: #eef3e4; padding: 8px 16px; border-radius: 8px; font-size: 14px; z-index: 20; }
+.dc-banner[hidden] { display: none; }

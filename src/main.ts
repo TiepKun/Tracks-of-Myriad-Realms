@@ -1,4 +1,17 @@
 import { Color, Scene } from 'three';
+import './ui/ui.css';
+import { loadGame } from './core/save/load';
+import { SeededRng } from './core/rng';
+import { planBoot } from './game/boot';
+import { createSession } from './game/session';
+import type { Session } from './game/session';
+import { defaultSpawn } from './game/spawns';
+import { LocalStorageSaveStore } from './platform/LocalStorageSaveStore';
+import { HeroSelect } from './ui/HeroSelect';
+import { LoadErrorScreen } from './ui/LoadErrorScreen';
+import { SaveErrorBanner } from './ui/SaveErrorBanner';
+import { showToast } from './ui/Toast';
+import type { HeroBody, HeroCalling } from './core/state/types';
 import { REGIONS } from './core/data/regions';
 import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
@@ -27,7 +40,7 @@ const hero = new HeroView(cache);
 scene.add(hero.group);
 
 let current: RegionScene | null = null;
-// TODO T-018/T-017: vị trí và vùng hiện tại sẽ do session giữ; hiện là biến cục bộ.
+// Vị trí từng khung chỉ ở render, không đi qua session và không lưu (ARCHITECTURE mục 7).
 let pos: Vec2 = { x: 0, z: 0 };
 const chest = { x: 0, y: 0, z: 0 };
 
@@ -46,10 +59,8 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   hero.setPosition(pos.x, pos.z);
   rig.snapTo(pos.x, pos.z);
 }
-loadRegion('tram-giao-gioi');
-
 renderer.onTick((dt) => {
-  if (!current) return;
+  if (!current || uiBlocking) return;
   const dir = inputToDir(input.read());
   pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS);
   hero.setPosition(pos.x, pos.z);
@@ -59,10 +70,94 @@ renderer.onTick((dt) => {
   fader.update(rig.camera, current.group, chest, dt);
 });
 
-// Phím tạm 1/2 đổi vùng. TODO T-016: thay bằng cổng.
+const uiRoot = document.getElementById('ui') as HTMLElement;
+let uiBlocking = true; // đang ở màn UI: chặn WASD
+let session: Session | null = null;
+let heroSelect: HeroSelect | null = null;
+let loadError: LoadErrorScreen | null = null;
+const banner = new SaveErrorBanner({
+  onRetry: () => void session?.retrySave(),
+  onDiscard: () => session?.discardPending(),
+});
+uiRoot.append(banner.el);
+const store = new LocalStorageSaveStore();
+const newRng = (): SeededRng => new SeededRng(Date.now() >>> 0); // main được dùng đồng hồ
+const nowIso = (): string => new Date().toISOString();
+
+function closeHeroSelect(): void {
+  heroSelect?.dispose();
+  heroSelect = null;
+}
+
+function attach(s: Session): void {
+  session = s;
+  s.subscribe((n) => {
+    if (n.type === 'save-failed') banner.show(n.reason);
+    else if (n.type === 'applied' || n.type === 'pending-cleared') {
+      banner.hide();
+      if (n.type === 'pending-cleared') heroSelect?.setBusy(false);
+    }
+    if (n.type !== 'applied') return;
+    for (const e of n.events) {
+      if (e.kind === 'region-entered') {
+        loadRegion(e.regionId, e.spawnId);
+        uiBlocking = false;
+      } else if (e.kind === 'hero-chosen') {
+        closeHeroSelect();
+        void s.dispatch({ kind: 'EnterRegion', regionId: 'tram-giao-gioi', spawnId: 'bat-dau' });
+      }
+    }
+  });
+}
+
+function showHeroSelect(s: Session): void {
+  uiBlocking = true;
+  const hs = new HeroSelect({
+    onStart: (body: HeroBody, calling: HeroCalling) => {
+      hs.setBusy(true);
+      hs.setMessage('');
+      void s.dispatch({ kind: 'ChooseHero', body, calling }).then((o) => {
+        if (o.status === 'rejected') {
+          hs.setMessage(o.reason);
+          hs.setBusy(false);
+        }
+      });
+    },
+  });
+  heroSelect = hs;
+  uiRoot.append(hs.el);
+}
+
+function startNew(): void {
+  loadError?.dispose();
+  loadError = null;
+  const s = createSession({ store, rng: newRng(), now: nowIso });
+  attach(s);
+  showHeroSelect(s);
+}
+
+const plan = planBoot(loadGame(store));
+if (plan.screen === 'load-error') {
+  loadError = new LoadErrorScreen({ reason: plan.reason, canStartNew: plan.canStartNew, onStartNew: startNew });
+  uiRoot.append(loadError.el);
+} else if (plan.screen === 'hero-select') {
+  const s = createSession({ store, rng: newRng(), now: nowIso, ...(plan.initial ? { initial: plan.initial } : {}) });
+  attach(s);
+  showHeroSelect(s);
+  if (plan.toast) showToast(uiRoot, plan.toast);
+} else {
+  const s = createSession({ store, rng: newRng(), now: nowIso, initial: plan.state });
+  attach(s);
+  loadRegion(plan.regionId, plan.spawnId);
+  uiBlocking = false;
+  if (plan.toast) showToast(uiRoot, plan.toast);
+}
+
+// Phím tạm 1/2 đổi vùng qua session. TODO T-016: thay bằng cổng.
 window.addEventListener('keydown', (e) => {
-  if (e.key === '1') loadRegion('tram-giao-gioi');
-  else if (e.key === '2') loadRegion('loi-re', Object.keys(REGIONS['loi-re']?.spawns ?? {})[0]);
+  if (uiBlocking || !session) return;
+  if (e.key === '1') void session.dispatch({ kind: 'EnterRegion', regionId: 'tram-giao-gioi', spawnId: defaultSpawn('tram-giao-gioi') });
+  else if (e.key === '2') void session.dispatch({ kind: 'EnterRegion', regionId: 'loi-re', spawnId: defaultSpawn('loi-re') });
 });
 
 if (import.meta.env.DEV) {
@@ -70,6 +165,9 @@ if (import.meta.env.DEV) {
     renderer,
     cache,
     loadRegion,
+    get session() {
+      return session;
+    },
     fader,
     rig,
     getPos: () => pos,
