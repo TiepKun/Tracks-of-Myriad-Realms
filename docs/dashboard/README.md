@@ -8,6 +8,12 @@ Thư mục này là nguồn dữ liệu cho bảng điều hành trong dự án 
 | `codex.tsv` | `scripts/codex/run.sh`, tự động | Mỗi lần gọi Codex: giờ, việc, tầng, model, đề bài, mã thoát, token vào / vào từ cache / ra (từ `turn.completed` của `codex exec --json`; sự kiện đầy đủ ở `.codex-tasks/`). |
 | `prices.json` | Người, khi giá đổi | Giá USD/1 triệu token để dashboard ước tính chi phí theo giá API. Tầng Codex để `null` đến khi điền giá; khi đó chỉ đếm token. |
 
+| `questions/<khóa>.json` | `scripts/approvals/ask.sh` | Câu hỏi PM cần người dùng chọn. Dashboard hiện các phương án, thêm "Phương án khác" và nút Gửi. |
+
+**Trả lời:** nút Gửi lưu câu trả lời vào dữ liệu của trang dashboard rồi gọi lượt cập nhật của dự án; lượt đó ghi `approvals/<khóa>.json` lên nhánh `claude/approvals`. PM ở máy đọc bằng `scripts/approvals/wait.sh <khóa>`. Khóa của đề xuất hình ảnh là tên thư mục trong `docs/art/proposals/`.
+
+**Mức dùng:** `.claude/statusline.py` (thanh trạng thái Claude Code) lưu mức dùng 5 giờ / tuần; hook ghi dòng `{"ev":"limits"}` khi đổi; `.claude/hooks/usage_guard.py` dừng ở 95% để hỏi người dùng.
+
 Dashboard còn đọc: `docs/TODO.md` (việc theo model), `docs/art/proposals/*/proposal.json` (ảnh chờ duyệt), `docs/art/CHOSEN.md`, `docs/art/PET-GUIDE.md`.
 
 ## Đẩy lên
