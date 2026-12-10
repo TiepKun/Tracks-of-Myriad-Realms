@@ -3,4 +3,6 @@ dist/
 .DS_Store
 .claude/settings.local.json
 .codex-tasks/
-dist-dashboard/
+dashboard/node_modules/
+dashboard/dist/
+dashboard/src/data.json

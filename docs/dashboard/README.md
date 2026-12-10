@@ -18,11 +18,15 @@ scripts/dashboard/publish.sh --dry-run  # xem trước
 
 PM chạy lệnh này cuối mỗi đợt và ngay sau khi artist trình đề xuất mới. Script không commit code hay file khác đang sửa dở.
 
-## Xem thử ở máy
+## Trang dashboard
+
+Trang dựng bằng [Astryx](https://github.com/meta/astryx) + React + Recharts trong thư mục `dashboard/`, ra một file HTML tự chứa. `scripts/dashboard/build.mjs` gom dữ liệu repo vào `dashboard/src/data.json` (không commit). Khi chưa có nhật ký thật, biểu đồ dùng số liệu mẫu và trang ghi rõ điều đó.
 
 ```bash
-node scripts/dashboard/build.mjs /tmp/dashboard.html && open /tmp/dashboard.html
+cd dashboard && npm ci && npm run build && open dist/index.html
 ```
+
+Theme `dashboard/src/theme.ts`: sáng, tươi, ấm; màu họ model đã kiểm khả năng phân biệt cho người mù màu. Đội ở máy không cần dựng trang; lượt cập nhật hằng giờ trong Claude app làm việc này.
 
 ## Lưu ý
 
