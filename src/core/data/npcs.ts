@@ -36,3 +36,33 @@ export const NPCS: Record<string, NpcDef> = {
 
 /** Cờ cổng Lối Rễ đòi (cũng là cờ của lần giao Bọ Đèn). */
 export const FLAG_NHAN_BO_DEN = 'nhan-bo-den';
+
+// --- D03 (T-057): về trạm sau khi thuần hóa Nấm Ô, rồi mượn đội săn ---
+/** Nấm Ô ở điểm gặp này thì Diệp mới đón về trạm. */
+export const D03_ENCOUNTER_ID = 'gap-nam-o';
+export const D03_PET_UID = `pet:${D03_ENCOUNTER_ID}`;
+export const FLAG_D03 = 'd03-ve-tram';
+export const FLAG_MUON_DOI = 'muon-doi-san';
+/** Đặt khi nâng cấp pet thành công lần đầu (để phát lời thoại sau nâng cấp một lần). */
+export const FLAG_NANG_CAP_DAU = 'da-nang-cap-dau';
+export const D03_REWARD_ID = 'd03-khau-phan';
+/** Tối đa hai Bọ Đèn mượn thêm trước khi vào rừng xa. */
+export const EXTRA_LOANS: readonly NpcLoanDef[] = [
+  { uid: 'loan:bo-den-1', speciesId: 'bo-den', flag: FLAG_MUON_DOI },
+  { uid: 'loan:bo-den-2', speciesId: 'bo-den', flag: FLAG_MUON_DOI },
+];
+
+export const D03_LINES: string[] = [
+  'Cháu về rồi. Nấm Ô theo cháu ra khỏi rừng mưa mà vẫn lành lặn, tốt lắm.',
+  'Trả Bọ Đèn cho ta nhé. Ta hồi sức cho cả đội, và đây là khẩu phần đầu tiên của cháu.',
+  'Cho Nấm Ô ăn trước, rồi dùng Hạt Mưa nâng nó lên. Xong thì quay lại gặp ta.',
+];
+export const AFTER_UPGRADE_LINES: string[] = [
+  'Giờ nó giữ tán vững hơn rồi. Thử cho nó đi cạnh cháu tới luồng mưa. Ta để một vé trên Đài Dò Vết.',
+];
+export const LEND_LINES: string[] = [
+  'Rừng xa không chỉ có mưa đâu. Ta cho cháu mượn thêm Bọ Đèn, cho đủ ba ô trong đội.',
+  'Xếp đội cho khéo rồi hãy đi.',
+];
+export const LEND_FULL_LINES: string[] = ['Đội của cháu đã đầy. Để trống một ô rồi quay lại, ta sẽ cho mượn Bọ Đèn.'];
+export const REPEAT_D03_LINES: string[] = ['Nấm Ô đang khỏe. Cháu cứ cho nó đi theo và lên đường.'];

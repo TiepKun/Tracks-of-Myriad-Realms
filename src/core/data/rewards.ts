@@ -9,6 +9,8 @@ export interface RewardDef {
 export const REWARDS: Record<RewardId, RewardDef> = {
   'rain-trail-01': { itemId: 'hat-mua', amount: 1 },
   'rain-trail-02': { itemId: 'hat-mua', amount: 1 },
+  // D03: Diệp cấp Khẩu phần đầu tiên khi về trạm (T-057).
+  'd03-khau-phan': { itemId: 'khau-phan', amount: 1 },
 };
 
 // clueId -> rewardId. Hiện trùng tên; tách bảng để sau này một dấu có thể trỏ phần thưởng khác.

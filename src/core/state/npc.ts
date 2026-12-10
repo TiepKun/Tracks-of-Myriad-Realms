@@ -1,10 +1,16 @@
-import { NPCS } from '../data/npcs';
+import type { GameData } from '../data/game-data';
+import {
+  D03_ENCOUNTER_ID, D03_LINES, D03_PET_UID, D03_REWARD_ID, EXTRA_LOANS, FLAG_D03, FLAG_MUON_DOI,
+  LEND_FULL_LINES, LEND_LINES, NPCS, REPEAT_D03_LINES,
+} from '../data/npcs';
+import { REWARDS } from '../data/rewards';
 import type { NpcLoanDef } from '../data/npcs';
 import { REGIONS } from '../data/regions';
 import { SPECIES } from '../data/species';
 import { getOwn } from '../util/record';
-import { busyReason } from './encounter';
-import type { CommandResult, GameState, PersistentState, PetInstance, TalkToNpcCommand } from './types';
+import { healAll } from './care';
+import { busyReason, tamedFlag } from './encounter';
+import type { CommandResult, GameEvent, GameState, PersistentState, PetInstance, TalkToNpcCommand } from './types';
 
 const fail = (reason: string): CommandResult => ({ ok: false, reason });
 
@@ -25,7 +31,7 @@ export function withLoan(p: PersistentState, loan: NpcLoanDef): PersistentState 
   return { ...p, flags, pets: [...p.pets, pet], party };
 }
 
-export function talkToNpc(state: GameState, cmd: TalkToNpcCommand): CommandResult {
+export function talkToNpc(state: GameState, cmd: TalkToNpcCommand, data: GameData): CommandResult {
   const p = state.persistent;
   if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
   const busy = busyReason(state);
@@ -35,6 +41,10 @@ export function talkToNpc(state: GameState, cmd: TalkToNpcCommand): CommandResul
   const here = region?.interactables.some((i) => i.id === cmd.npcId && i.kind === 'npc');
   if (!npc || !here || npc.regionId !== p.regionId) return fail('Không có ai như vậy ở đây.');
   const loan = npc.loan;
+  if (npc.id === 'diep' && loan && p.flags.includes(loan.flag)) {
+    const next = diepAfterFirstLoan(state, npc.id, data);
+    if (next) return next;
+  }
   if (!loan || p.flags.includes(loan.flag)) {
     return {
       ok: true, persist: false, state,
@@ -46,5 +56,68 @@ export function talkToNpc(state: GameState, cmd: TalkToNpcCommand): CommandResul
     persist: true,
     state: { ...state, persistent: withLoan(p, loan) },
     events: [{ kind: 'npc-talked', npcId: npc.id, lines: npc.firstLines, loanUid: loan.uid }],
+  };
+}
+
+const talked = (npcId: string, lines: string[], extra: Partial<Extract<GameEvent, { kind: 'npc-talked' }>> = {}): GameEvent =>
+  ({ kind: 'npc-talked', npcId, lines, ...extra });
+
+/**
+ * Các bước của Diệp sau lần giao Bọ Đèn đầu (T-057). Trả null nếu chưa tới bước nào (dùng lời thoại lặp thường).
+ * 1) D03: đã thuần hóa Nấm Ô, chưa có cờ d03-ve-tram: trả pet mượn, hồi đội, cấp Khẩu phần một lần.
+ * 2) Mượn đội săn: đã D03 và Nấm Ô Lv. 2 (điều kiện PM chốt: nâng cấp xong mới đi rừng xa): mượn tối đa hai Bọ Đèn vào ô trống.
+ */
+function diepAfterFirstLoan(state: GameState, npcId: string, data: GameData): CommandResult | null {
+  const p = state.persistent;
+  if (!p.flags.includes(FLAG_D03)) {
+    if (!p.flags.includes(tamedFlag(D03_ENCOUNTER_ID))) return null;
+    return homecoming(state, npcId, data);
+  }
+  const nam = p.pets.find((x) => x.uid === D03_PET_UID && !x.isLoan);
+  if (!nam || nam.level < 2) return null;
+  if (p.flags.includes(FLAG_MUON_DOI)) {
+    return { ok: true, persist: false, state, events: [talked(npcId, REPEAT_D03_LINES)] };
+  }
+  const empty = p.party.filter((u) => u === null).length;
+  const n = Math.min(EXTRA_LOANS.length, empty);
+  if (n === 0) return { ok: true, persist: false, state, events: [talked(npcId, LEND_FULL_LINES)] };
+  let q = p;
+  const loanUids: string[] = [];
+  for (const def of EXTRA_LOANS.slice(0, n)) {
+    q = withLoan(q, def);
+    loanUids.push(def.uid);
+  }
+  return {
+    ok: true, persist: true,
+    state: { ...state, persistent: q },
+    events: [talked(npcId, LEND_LINES, { loanUids })],
+  };
+}
+
+function homecoming(state: GameState, npcId: string, data: GameData): CommandResult {
+  const p = state.persistent;
+  const returnedUids = p.pets.filter((x) => x.isLoan).map((x) => x.uid);
+  const pets = p.pets.filter((x) => !x.isLoan);
+  const party = p.party.map((u) => (u !== null && returnedUids.includes(u) ? null : u)) as PersistentState['party'];
+  if (party.every((u) => u === null) && pets.some((x) => x.uid === D03_PET_UID)) party[0] = D03_PET_UID;
+  const reward = getOwn(REWARDS, D03_REWARD_ID);
+  const claim = reward !== undefined && !p.claimedRewardIds.includes(D03_REWARD_ID);
+  const healed = healAll({ ...p, pets, party }, data);
+  const events: GameEvent[] = [
+    talked(npcId, D03_LINES, returnedUids.length > 0 ? { returnedUids } : {}),
+    { kind: 'party-healed' },
+  ];
+  if (claim) events.push({ kind: 'reward-claimed', rewardId: D03_REWARD_ID, itemId: reward.itemId, amount: reward.amount });
+  return {
+    ok: true, persist: true, events,
+    state: {
+      ...state,
+      persistent: {
+        ...healed,
+        flags: [...p.flags, FLAG_D03],
+        inventory: claim ? { ...p.inventory, [reward.itemId]: (p.inventory[reward.itemId] ?? 0) + reward.amount } : p.inventory,
+        claimedRewardIds: claim ? [...p.claimedRewardIds, D03_REWARD_ID] : p.claimedRewardIds,
+      },
+    },
   };
 }

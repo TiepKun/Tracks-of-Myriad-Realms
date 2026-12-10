@@ -3,6 +3,7 @@ import { CLUE_REWARDS, REWARDS } from '../data/rewards';
 import { REGIONS } from '../data/regions';
 import { GAME_DATA } from '../data/game-data';
 import { busyReason, chooseTamingAction, leaveTaming, startEncounter, submitRound } from './encounter';
+import { feedPet, healParty, setFollower, setParty, toggleFollower, upgradePet } from './care';
 import { talkToNpc } from './npc';
 import { START_REGION_ID, START_SPAWN_ID } from './initial';
 import { getOwn } from '../util/record';
@@ -156,7 +157,7 @@ export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandCon
     case 'UseGate':
       return useGate(state, cmd);
     case 'TalkToNpc':
-      return talkToNpc(state, cmd);
+      return talkToNpc(state, cmd, data);
     case 'StartEncounter':
       return startEncounter(state, cmd, data);
     case 'SubmitRound':
@@ -165,5 +166,17 @@ export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandCon
       return chooseTamingAction(state, cmd, data);
     case 'LeaveTaming':
       return leaveTaming(state);
+    case 'FeedPet':
+      return feedPet(state, cmd);
+    case 'UpgradePet':
+      return upgradePet(state, cmd, data);
+    case 'HealParty':
+      return healParty(state, cmd, data);
+    case 'SetParty':
+      return setParty(state, cmd);
+    case 'SetFollower':
+      return setFollower(state, cmd);
+    case 'ToggleFollower':
+      return toggleFollower(state);
   }
 }

@@ -108,6 +108,34 @@ export interface LeaveTamingCommand {
   kind: 'LeaveTaming';
 }
 
+export interface FeedPetCommand {
+  kind: 'FeedPet';
+  uid: PetUid;
+}
+
+export interface UpgradePetCommand {
+  kind: 'UpgradePet';
+  uid: PetUid;
+}
+
+export interface HealPartyCommand {
+  kind: 'HealParty';
+}
+
+export interface SetPartyCommand {
+  kind: 'SetParty';
+  slots: [PetUid | null, PetUid | null, PetUid | null];
+}
+
+export interface SetFollowerCommand {
+  kind: 'SetFollower';
+  uid: PetUid | null;
+}
+
+export interface ToggleFollowerCommand {
+  kind: 'ToggleFollower';
+}
+
 export type GameCommand =
   | ChooseHeroCommand
   | EnterRegionCommand
@@ -117,7 +145,13 @@ export type GameCommand =
   | StartEncounterCommand
   | SubmitRoundCommand
   | ChooseTamingActionCommand
-  | LeaveTamingCommand;
+  | LeaveTamingCommand
+  | FeedPetCommand
+  | UpgradePetCommand
+  | HealPartyCommand
+  | SetPartyCommand
+  | SetFollowerCommand
+  | ToggleFollowerCommand;
 
 export interface RewardGrant {
   rewardId: RewardId;
@@ -131,13 +165,22 @@ export type GameEvent =
   | { kind: 'clue-inspected'; clueId: string; rewards: RewardGrant[] }
   | { kind: 'reward-claimed'; rewardId: RewardId; itemId: ItemId; amount: number }
   /** `lines` là lời thoại (dữ liệu src/core/data/npcs.ts); `loanUid` có khi lần này giao pet mượn. */
-  | { kind: 'npc-talked'; npcId: string; lines: string[]; loanUid?: PetUid }
+  | {
+      kind: 'npc-talked'; npcId: string; lines: string[]; loanUid?: PetUid;
+      /** Pet mượn giao thêm (D03 lần mượn đội) và pet mượn đã trả (D03 về trạm). */
+      loanUids?: PetUid[]; returnedUids?: PetUid[];
+    }
   | { kind: 'encounter-started'; encounterId: EncounterId; intent: BattleIntent }
   /** Sự kiện của một vòng đã giải quyết, theo thứ tự xảy ra (để UI chạy hoạt ảnh và nhật ký). */
   | { kind: 'round-resolved'; round: number; events: BattleEvent[] }
   | { kind: 'battle-ended'; encounterId: EncounterId; result: 'thang' | 'thua' }
   | { kind: 'taming-pending'; encounterId: EncounterId; speciesId: SpeciesId }
   | { kind: 'party-healed' }
+  | { kind: 'pet-fed'; uid: PetUid; bond: number }
+  /** `lines` có (lời Diệp) chỉ ở lần nâng cấp thành công đầu tiên. */
+  | { kind: 'pet-upgraded'; uid: PetUid; level: number; hp: number; maxHp: number; cost: number; lines?: string[] }
+  | { kind: 'party-set'; slots: [PetUid | null, PetUid | null, PetUid | null] }
+  | { kind: 'follower-set'; uid: PetUid | null; visible: boolean }
   | { kind: 'taming-feedback'; actionId: string; feedback: string; wrongTries: number }
   | {
       kind: 'pet-tamed'; uid: PetUid; speciesId: SpeciesId; encounterId: EncounterId; actionId: string;
