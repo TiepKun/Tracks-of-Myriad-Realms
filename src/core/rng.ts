@@ -6,6 +6,11 @@ export interface Rng {
   int(n: number): number;
 }
 
+function intFrom(rng: Rng, n: number): number {
+  if (!Number.isInteger(n) || n <= 0) throw new Error(`int(n) cần n nguyên dương, nhận ${n}`);
+  return Math.floor(rng.next() * n);
+}
+
 /** mulberry32: nhỏ, nhanh, đủ cho game. */
 export class SeededRng implements Rng {
   private state: number;
@@ -20,7 +25,7 @@ export class SeededRng implements Rng {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   int(n: number): number {
-    return Math.floor(this.next() * n);
+    return intFrom(this, n);
   }
 }
 
@@ -29,6 +34,9 @@ export class FixedRng implements Rng {
   private i = 0;
   constructor(private readonly values: readonly number[]) {
     if (values.length === 0) throw new Error('FixedRng cần ít nhất một giá trị');
+    for (const v of values) {
+      if (!(v >= 0 && v < 1)) throw new Error(`FixedRng: giá trị ${v} ngoài [0, 1)`);
+    }
   }
   next(): number {
     const v = this.values[this.i % this.values.length] as number;
@@ -36,6 +44,6 @@ export class FixedRng implements Rng {
     return v;
   }
   int(n: number): number {
-    return Math.floor(this.next() * n);
+    return intFrom(this, n);
   }
 }
