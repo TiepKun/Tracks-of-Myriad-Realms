@@ -4,6 +4,11 @@
 Claude Code gọi script này qua hook (xem .claude/settings.json). Script đọc JSON
 từ stdin và không bao giờ chặn công cụ: lỗi gì cũng thoát 0.
 Repo là public: lệnh được che các chuỗi giống khóa/token trước khi ghi.
+
+Token: khi Stop (phiên chính) và SubagentStop (subagent), script đọc phần mới của
+transcript, cộng message.usage theo model (bỏ dòng lặp cùng message.id) và ghi
+một dòng {"ev": "usage", ...} cho mỗi model. Vị trí đã đọc lưu ở
+.claude/usage-state.json (không commit) để không đếm hai lần.
 """
 import json, os, re, sys, datetime
 
@@ -55,6 +60,82 @@ def clean(text, limit=MAX_CMD):
     return text[:limit] + ("…" if len(text) > limit else "")
 
 
+STATE_FILE = os.path.join(".claude", "usage-state.json")
+
+
+def find_agent_transcript(data):
+    """Transcript của subagent: lấy từ hook nếu có, không thì đoán theo thư mục phiên."""
+    p = data.get("agent_transcript_path")
+    if p and os.path.isfile(p):
+        return p
+    main_t, aid = data.get("transcript_path") or "", data.get("agent_id") or ""
+    if main_t and aid:
+        base = os.path.splitext(main_t)[0]
+        for cand in (os.path.join(base, "subagents", "agent-%s.jsonl" % aid),
+                     os.path.join(os.path.dirname(main_t), "agent-%s.jsonl" % aid)):
+            if os.path.isfile(cand):
+                return cand
+    return ""
+
+
+def read_usage(path, root, skip_sidechain):
+    """Cộng usage ở phần transcript chưa đọc. Trả về {model: {...}}."""
+    state_path = os.path.join(root, STATE_FILE)
+    try:
+        state = json.load(open(state_path, encoding="utf-8"))
+    except Exception:
+        state = {}
+    st = state.get(path) or {}
+    offset, seen = int(st.get("offset", 0)), list(st.get("ids", []))
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return {}
+    if size < offset:  # transcript bị viết lại: đọc lại từ đầu
+        offset, seen = 0, []
+    totals = {}
+    with open(path, "rb") as f:
+        f.seek(offset)
+        chunk = f.read()
+    end = chunk.rfind(b"\n") + 1  # chỉ xử lý dòng đã ghi xong
+    seen_set = set(seen)
+    for raw in chunk[:end].splitlines():
+        try:
+            d = json.loads(raw)
+        except Exception:
+            continue
+        if d.get("type") != "assistant" or (skip_sidechain and d.get("isSidechain")):
+            continue
+        m = d.get("message") or {}
+        u = m.get("usage") or {}
+        mid = m.get("id") or d.get("requestId") or d.get("uuid")
+        if not u or not mid or mid in seen_set:
+            continue
+        seen_set.add(mid)
+        seen.append(mid)
+        model = str(m.get("model") or "?")
+        if model.startswith("<"):  # tin nhắn tổng hợp, không tốn token
+            continue
+        t = totals.setdefault(model, {"in": 0, "out": 0, "cw": 0, "cr": 0, "n": 0})
+        t["in"] += int(u.get("input_tokens") or 0)
+        t["out"] += int(u.get("output_tokens") or 0)
+        t["cw"] += int(u.get("cache_creation_input_tokens") or 0)
+        t["cr"] += int(u.get("cache_read_input_tokens") or 0)
+        t["n"] += 1
+    state[path] = {"offset": offset + end, "ids": seen[-50:]}
+    if len(state) > 400:  # giữ file trạng thái nhỏ
+        state = dict(list(state.items())[-200:])
+    try:
+        os.makedirs(os.path.dirname(state_path), exist_ok=True)
+        tmp = state_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+        os.replace(tmp, state_path)
+    except Exception:
+        pass
+    return totals
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -102,11 +183,30 @@ def main():
         return
 
     root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
+    lines = [] if event == "Stop" else [rec]
+    if event in ("Stop", "SubagentStop"):
+        try:
+            if event == "Stop":
+                tpath, who = data.get("transcript_path") or "", "pm"
+            else:
+                tpath, who = find_agent_transcript(data), agent
+            if tpath:
+                for model, t in read_usage(tpath, root, event == "Stop").items():
+                    if t["in"] + t["out"] + t["cw"] + t["cr"] == 0:
+                        continue
+                    u = {"t": rec["t"], "ev": "usage", "agent": who, "session": rec["session"], "model": clean(model, 60)}
+                    u.update(t)
+                    lines.append(u)
+        except Exception:
+            pass
+    if not lines:
+        return
     month = datetime.date.today().strftime("%Y-%m")
     out_dir = os.path.join(root, "docs", "dashboard", "activity")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, month + ".jsonl"), "a", encoding="utf-8") as f:
-        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        for line in lines:
+            f.write(json.dumps(line, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

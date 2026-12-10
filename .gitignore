@@ -9,3 +9,4 @@ dashboard/src/data.json
 .playwright-mcp/
 test-results/
 playwright-report/
+.claude/usage-state.json

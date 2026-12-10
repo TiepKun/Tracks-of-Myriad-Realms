@@ -38,13 +38,39 @@ for img in "$@"; do img_args+=(-i "$img"); done
 
 mkdir -p "$root/.codex-tasks"
 start="$(date +%Y-%m-%dT%H:%M:%S)"
+stamp="$(date +%Y%m%d-%H%M%S)"
+events="$root/.codex-tasks/$task_id-$stamp.jsonl"
+last_msg="$root/.codex-tasks/$task_id-$stamp.last.md"
 set +e
-codex exec -C "$root" -m "$model" -s "$sandbox" ${img_args[@]+"${img_args[@]}"} "$(cat "$task_file")" < /dev/null
+# --json: sự kiện JSONL (có số token ở turn.completed) lưu vào .codex-tasks/; in câu trả lời cuối ra màn hình.
+codex exec --json -o "$last_msg" -C "$root" -m "$model" -s "$sandbox" ${img_args[@]+"${img_args[@]}"} "$(cat "$task_file")" < /dev/null > "$events"
 code=$?
 set -e
+[ -f "$last_msg" ] && cat "$last_msg"
+# Cộng usage của mọi turn.completed: vào, vào từ cache, ra.
+read -r tok_in tok_cache tok_out <<<"$(python3 - "$events" <<'PY' 2>/dev/null || echo "0 0 0"
+import json, sys
+i = c = o = 0
+for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
+    try:
+        e = json.loads(line)
+    except Exception:
+        continue
+    if e.get("type") == "turn.completed":
+        u = e.get("usage") or {}
+        i += int(u.get("input_tokens") or 0)
+        c += int(u.get("cached_input_tokens") or 0)
+        o += int(u.get("output_tokens") or 0)
+print(i, c, o)
+PY
+)"
+echo "Token Codex: vào $tok_in (cache $tok_cache), ra $tok_out" >&2
 printf '%s\t%s\t%s\t%s\t%s\texit=%s\n' "$start" "$task_id" "$tier" "$model" "$task_file" "$code" >> "$root/.codex-tasks/log.tsv"
 # Bản sao cho dashboard (được commit): docs/dashboard/codex.tsv
 mkdir -p "$root/docs/dashboard"
-[ -f "$root/docs/dashboard/codex.tsv" ] || printf 'bat_dau\tket_thuc\tviec\ttang\tmodel\tde_bai\tma_thoat\n' > "$root/docs/dashboard/codex.tsv"
-printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$start" "$(date +%Y-%m-%dT%H:%M:%S)" "$task_id" "$tier" "$model" "$task_file" "$code" >> "$root/docs/dashboard/codex.tsv"
+tsv="$root/docs/dashboard/codex.tsv"
+[ -f "$tsv" ] || printf 'bat_dau\tket_thuc\tviec\ttang\tmodel\tde_bai\tma_thoat\ttok_vao\ttok_cache\ttok_ra\n' > "$tsv"
+# File cũ có 7 cột: thêm tên 3 cột token vào dòng đầu (dòng cũ để trống token).
+head -n1 "$tsv" | grep -q tok_vao || { { printf 'bat_dau\tket_thuc\tviec\ttang\tmodel\tde_bai\tma_thoat\ttok_vao\ttok_cache\ttok_ra\n'; tail -n +2 "$tsv"; } > "$tsv.tmp" && mv "$tsv.tmp" "$tsv"; }
+printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$start" "$(date +%Y-%m-%dT%H:%M:%S)" "$task_id" "$tier" "$model" "$task_file" "$code" "$tok_in" "$tok_cache" "$tok_out" >> "$tsv"
 exit "$code"

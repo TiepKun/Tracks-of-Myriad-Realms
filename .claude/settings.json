@@ -22,6 +22,9 @@
     ],
     "SubagentStop": [
       { "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/log_activity.py\"", "timeout": 10 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/log_activity.py\"", "timeout": 10 }] }
     ]
   }
 }
