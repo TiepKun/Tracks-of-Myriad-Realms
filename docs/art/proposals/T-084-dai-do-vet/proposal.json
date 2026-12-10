@@ -1,0 +1,15 @@
+{
+  "id": "T-084",
+  "title": "Màn Đài Dò Vết và Bản đồ M",
+  "stage": "M4",
+  "kind": "hud",
+  "tier": "codex:sol61",
+  "summary": "Ba phương án cho màn Đài Dò Vết (Cú La Bàn, tỷ lệ 70/30, Vé Dò Vết, nút Dò vết, lịch sử) kèm bản đồ M vẽ tay (dấu mờ khoanh nét đứt quanh Bãi Đá Chỉ Phương, ghim dấu rõ). Mỗi phương án 2 ảnh: màn đài và bản đồ.",
+  "options": [
+    { "key": "A", "name": "Bàn đá cổ có đĩa xoay", "images": ["a-dai.svg", "a-ban-do.svg"], "pros": "Đĩa xoay phát sáng là điểm nhấn mạnh, hợp hoạt cảnh quay dấu. Bản đồ giấy da cuộn rõ nhất.", "cons": "Thẻ Dấu rõ đè lên mép bàn. Tỷ lệ 70/30 thể hiện qua cung màu, cần chú thích thêm khi dựng." },
+    { "key": "B", "name": "Sổ tay mở hai trang", "images": ["b-dai.svg", "b-ban-do.svg"], "pros": "Bố cục sạch, dễ đọc nhất, hợp khung Sổ của game. Dựng HTML/CSS rẻ nhất.", "cons": "Ít cảm giác thiết bị dò vết. Cú có tai cú khác silhouette A đã chọn. Nhãn Lối Rễ bị lá che." },
+    { "key": "C", "name": "Bảng gỗ treo", "images": ["c-dai.svg", "c-ban-do.svg"], "pros": "Hai tấm bảng treo tách hai kết quả rõ ràng. Bản đồ có cờ vải màu sinh động.", "cons": "Cú tím lệch bảng màu Cú đã chọn. Vài nhãn nhỏ dưới 14 px. Mũi tên mưa bị nhãn che." }
+  ],
+  "recommended": "A",
+  "round": 1
+}

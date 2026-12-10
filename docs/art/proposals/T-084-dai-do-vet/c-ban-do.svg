@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#B77B4F"/><stop offset="1" stop-color="#885432"/></linearGradient>
+ <linearGradient id="cloth" x2=".8" y2="1"><stop stop-color="#FFF6DA"/><stop offset="1" stop-color="#EED5A4"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#FFE88B" stop-opacity=".85"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient>
+ <pattern id="weave" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 3H12M3 0V12" stroke="#9C754D" stroke-width=".6" opacity=".12"/></pattern>
+</defs>
+<g font-family="Be Vietnam Pro, Noto Sans, Arial, sans-serif" fill="#422E29" stroke-linecap="round" stroke-linejoin="round">
+<rect width="1280" height="720" fill="#FFF3D6"/>
+<title>Bản đồ · Rừng Mưa Ngược — C · Gỗ và vải</title><desc>Bản đồ nguyên bản trên vải ấm và gỗ nhạt, đường thêu đỏ cam nối năm địa danh. Dấu mờ khoanh Bãi Đá, dấu rõ ghim Đài Quan Sát.</desc>
+<rect x="24" y="22" width="1232" height="676" rx="26" fill="url(#wood)" stroke="#67442E" stroke-width="4"/>
+<g stroke="#E8B77C" stroke-width="2" fill="none" opacity=".5"><path d="M40 151H1238M40 304H1238M40 469H1238M40 628H1238"/><path d="M65 132q113-28 206 0m775 530q83-19 165 1"/></g>
+<path d="M52 119 331 110 614 122 955 111 1226 124 1216 652 946 661 624 650 340 664 58 649Z" fill="url(#cloth)" stroke="#AB8050" stroke-width="3"/>
+<path d="M52 119 331 110 614 122 955 111 1226 124 1216 652 946 661 624 650 340 664 58 649Z" fill="url(#weave)"/>
+<path d="M71 135 332 126 614 138 955 127 1207 140 1199 634 945 644 624 633 340 647 76 633Z" fill="none" stroke="#9B754B" stroke-width="2" stroke-dasharray="6 7"/>
+<rect x="58" y="43" width="1164" height="61" rx="17" fill="#422E29"/>
+<text x="82" y="83" font-size="30" fill="#FFF3D6" font-weight="800">Bản đồ · Rừng Mưa Ngược</text>
+<text x="1197" y="81" font-size="17" fill="#FFF3D6" text-anchor="end">M · Đóng bản đồ</text>
+<circle cx="43" cy="43" r="6" fill="#FFD681" stroke="#61422D" stroke-width="2"/><path d="M41 41l4 4" stroke="#61422D" stroke-width="1.5"/><circle cx="1236" cy="43" r="6" fill="#FFD681" stroke="#61422D" stroke-width="2"/><path d="M1234 41l4 4" stroke="#61422D" stroke-width="1.5"/><circle cx="43" cy="676" r="6" fill="#FFD681" stroke="#61422D" stroke-width="2"/><path d="M41 674l4 4" stroke="#61422D" stroke-width="1.5"/><circle cx="1236" cy="676" r="6" fill="#FFD681" stroke="#61422D" stroke-width="2"/><path d="M1234 674l4 4" stroke="#61422D" stroke-width="1.5"/>
+<!-- Những mảng mực lá, rễ cây và giọt mưa bay ngược. -->
+<g fill="#B9D17D" opacity=".45"><path d="M86 224q90-104 216-19t204 11l-31 86q-159-41-252 15T86 224Z"/><path d="M475 418q137-87 260 10t196 75l-62 75q-129-25-209-19t-185-34Z"/><path d="M978 229q102-77 200 1l-12 145q-104 10-168-40Z"/></g>
+<g fill="none" stroke="#A78657" stroke-width="4"><path d="M102 566q75-50 109-102t75-75M155 527l-52-17m86-20-6-61m40 5 59 4M295 282q22 46 74 64t89 67m-91-66-18-50m55 70 49-15"/></g>
+<g fill="#DCE0D6" stroke="#788579" stroke-width="1.5"><path d="M498 239q-16 23 0 24t0-24M548 205q-15 24 0 25t0-25M594 260q-14 22 0 23t0-23M636 213q-14 22 0 23t0-23M578 328q-14 22 0 23t0-23"/></g>
+<g fill="none" stroke="#7A8579" stroke-width="2"><path d="M498 229v-17m-5 5 5-5 5 5M548 195v-17m-5 5 5-5 5 5M594 250v-17m-5 5 5-5 5 5M636 203v-17m-5 5 5-5 5 5"/></g>
+<!-- Route brodée : double fil et points espacés. -->
+<path d="M177 407C251 421 274 323 373 337S477 467 559 441 643 374 740 381 851 342 890 290 993 246 1084 270" fill="none" stroke="#9E4C32" stroke-width="10" opacity=".25"/>
+<path d="M177 403C251 417 274 319 373 333S477 463 559 437 643 370 740 377 851 338 890 286 993 242 1084 266" fill="none" stroke="#C65B3C" stroke-width="5" stroke-dasharray="10 9"/>
+<!-- Trạm giao giới, arche de racines, pierre et arche d'observation. -->
+<path d="M140 397v-57h72v57m-83-57 47-35 48 35m-63 56v-33h26v33" fill="#D5A15F" stroke="#67442E" stroke-width="4"/>
+<path d="M337 324q-6-72 36-87 43 20 39 87l-19-3q-3-47-21-52-17 16-16 55Z" fill="#B88A56" stroke="#67442E" stroke-width="3"/>
+<path d="m704 373 15-61 54-8 26 64Z" fill="#C3B9A3" stroke="#6F6350" stroke-width="3"/>
+<path d="m727 343 15-17m-2 27 15-17m-1 27 15-17" stroke="#765639" stroke-width="4"/>
+<path d="M1051 264v-69q32-37 64 0v69h-16v-60q-16-18-32 0v60Z" fill="#D7B77F" stroke="#725339" stroke-width="4"/>
+<!-- Fanions en tissu : supports cousus. -->
+<g stroke="#67442E" stroke-width="3"><path d="M192 376v-78m196 20v-77m386 116v-78m334-30v-79"/><path d="m193 299 37 7-11 13-26-3" fill="#F1B65A"/><path d="m389 242 37 7-11 13-26-3" fill="#ADD06B"/><path d="m775 280 37 7-11 13-26-3" fill="#BA9BDD"/><path d="m1109 171 37 7-11 13-26-3" fill="#F08069"/></g>
+<g fill="#FFF8DF" stroke="#67442E" stroke-width="3"><circle cx="177" cy="403" r="9"/><circle cx="559" cy="437" r="9"/><circle cx="751" cy="377" r="9"/><circle cx="1084" cy="266" r="9"/></g>
+<!-- Position joueur. -->
+<circle cx="373" cy="333" r="19" fill="#FFF8DF" stroke="#64803A" stroke-width="3"/>
+<path d="m373 320 10 25-10-5-10 5Z" fill="#64803A"/>
+<rect x="295" y="361" width="156" height="35" rx="12" fill="#422E29"/>
+<text x="373" y="385" font-size="17" fill="#D5E7A1" font-weight="700" text-anchor="middle">Bạn ở đây</text>
+<text x="177" y="440" font-size="20" fill="#422E29" font-weight="700" text-anchor="middle">Trạm Giao Giới</text>
+<text x="373" y="426" font-size="20" fill="#422E29" font-weight="700" text-anchor="middle">Lối Rễ</text>
+<text x="555" y="480" font-size="20" fill="#422E29" font-weight="700" text-anchor="middle">Đường Mưa Ngược</text>
+<text x="773" y="422" font-size="20" fill="#422E29" font-weight="700" text-anchor="middle">Bãi Đá Chỉ Phương</text>
+<text x="1080" y="307" font-size="20" fill="#422E29" font-weight="700" text-anchor="middle">Đài Quan Sát</text>
+
+<!-- Zone d'indice flou, distincte de la route brodée. -->
+<path d="M655 305Q667 255 751 260T877 309Q911 373 861 431T702 447Q640 419 655 305Z" fill="#FFCE74" fill-opacity=".13" stroke="#A45136" stroke-width="3" stroke-dasharray="12 8"/>
+<path d="M766 258v-42" stroke="#A45136" stroke-width="2"/>
+<rect x="637" y="145" width="316" height="68" rx="14" fill="#422E29"/>
+<text x="657" y="173" font-size="17" fill="#FFD981" font-weight="700">Dấu mờ · xem hai manh mối</text>
+<text x="657" y="198" font-size="16" fill="#FFF3D6" >(0/2) · Vùng cần khám phá</text>
+
+<!-- Ghim rõ ngay tại Đài, có nhãn ở một góc. -->
+<path d="M1084 251q-29-31-29-49a29 29 0 0 1 58 0q0 18-29 49Z" fill="#E77862" stroke="#673F32" stroke-width="3"/>
+<circle cx="1084" cy="202" r="9" fill="#FFF4D7"/>
+<path d="M1115 329v-67l-20-21" fill="none" stroke="#A45136" stroke-width="2"/>
+<rect x="974" y="331" width="218" height="44" rx="13" fill="#422E29"/>
+<text x="1083" y="359" font-size="17" fill="#FFF3D6" text-anchor="middle">Dấu rõ · ghim thẳng</text>
+
+<!-- Cartouche de légende et action de suivi. -->
+<rect x="102" y="526" width="1076" height="96" rx="17" fill="#422E29"/>
+<text x="123" y="552" font-size="16" fill="#FFD981" font-weight="700">Chú giải</text>
+
+<circle cx="135" cy="583" r="8" fill="#BCD87E"/>
+<text x="153" y="590" font-size="16" fill="#FFF3D6" >Vị trí của bạn</text>
+
+<ellipse cx="331" cy="583" rx="20" ry="12" fill="none" stroke="#FFBE81" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="361" y="590" font-size="16" fill="#FFF3D6" >Vùng dấu mờ</text>
+
+<path d="M552 594q-16-18-16-27a16 16 0 0 1 32 0q0 9-16 27Z" fill="#F08069"/>
+<text x="578" y="590" font-size="16" fill="#FFF3D6" >Ghim dấu rõ</text>
+
+<path d="M730 583h46" stroke="#F49C77" stroke-width="4" stroke-dasharray="7 6"/>
+<text x="788" y="590" font-size="16" fill="#FFF3D6" >Lối đi</text>
+
+<rect x="945" y="548" width="208" height="54" rx="15" fill="#FFD54A"/>
+<text x="1049" y="583" font-size="23" fill="#422E29" font-weight="800" text-anchor="middle">Theo dõi</text>
+</g></svg>

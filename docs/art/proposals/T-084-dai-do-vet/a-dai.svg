@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<title>Đài Dò Vết — Bàn đá cổ và đĩa xoay</title>
+<desc>Cú La Bàn bên bàn đá có hai cung kết quả 70 và 30 phần trăm. Vé sinh dấu vết để người chơi tự khám phá.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#FFF9EA"/><stop offset="1" stop-color="#F4C48E"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#FFF4AE"/><stop offset=".65" stop-color="#FFD54A" stop-opacity=".45"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#B89174"/><stop offset="1" stop-color="#735443"/></linearGradient>
+</defs>
+<g font-family="Be Vietnam Pro, Noto Sans, Arial, sans-serif" fill="#3A2A3F">
+<path fill="url(#bg)" d="M0 0H1280V720H0Z"/>
+<!-- Trạm gỗ đá dưới nắng; nét vẽ tay có nhịp bất đối xứng. -->
+<path d="M80 0H126L115 500H62ZM1170 0H1220L1240 510H1185Z" fill="#946647"/>
+<path d="M0 104Q610 45 1280 105V133Q620 87 0 141Z" fill="#B08055"/>
+<path d="m135 0 340 0 275 484-155 40Z" fill="#FFF9DA" opacity=".46"/>
+<path d="M0 493Q330 464 620 490T1280 475V720H0Z" fill="#D8AD85"/>
+<g fill="none" stroke="#AB7D5D" stroke-width="2" opacity=".4"><path d="m0 555 1280-17M0 609l1280-12M176 490l-37 230M1110 490l70 230"/></g>
+<rect x="28" y="22" width="1224" height="76" rx="23" fill="#3A2A3F"/>
+<text x="54" y="56" fill="#FFD54A" font-size="14" font-weight="700" letter-spacing="2">DẤU CHÂN VẠN GIỚI</text>
+<text x="54" y="85" fill="#FFF9EA" font-size="27" font-weight="700">Đài Dò Vết</text>
+<rect x="860" y="41" width="214" height="38" rx="12" fill="#594150"/><text x="967" y="66" text-anchor="middle" fill="#FFF3D6" font-size="17">M · Mở bản đồ</text>
+<rect x="1090" y="41" width="140" height="38" rx="12" fill="#594150"/><text x="1160" y="66" text-anchor="middle" fill="#FFF3D6" font-size="17">Esc · Đóng</text>
+<!-- Cú: thân tròn, chóp tai và mỏ V sắc, kim la bàn ở ngực. -->
+<ellipse cx="270" cy="469" rx="161" ry="26" fill="#77513F" opacity=".2"/>
+<path d="M150 269Q123 209 156 172Q188 140 239 159Q296 136 337 174Q365 208 348 263L397 375L343 362Q340 419 308 445L312 462H279L265 443H232L215 462H184L191 438Q155 413 153 365L109 382Z" fill="#8A5A3C" stroke="#4C3540" stroke-width="5" stroke-linejoin="round"/>
+<path d="M165 267Q143 208 190 190Q222 177 248 203Q278 174 315 195Q356 220 330 273L309 304H192Z" fill="#FFF3D6"/>
+<path d="m181 232 39-13m57 0 39 13" stroke="#4C3540" stroke-width="8" stroke-linecap="round"/>
+<ellipse cx="211" cy="245" rx="12" ry="17" fill="#3A2A3F"/><ellipse cx="286" cy="245" rx="12" ry="17" fill="#3A2A3F"/>
+<circle cx="215" cy="239" r="4" fill="#FFF9EA"/><circle cx="290" cy="239" r="4" fill="#FFF9EA"/>
+<path d="m229 265 20 27 20-27-20 10Z" fill="#FFD54A" stroke="#6D4830" stroke-width="3"/>
+<ellipse cx="251" cy="358" rx="69" ry="67" fill="#DAB48B"/>
+<circle cx="251" cy="351" r="65" fill="url(#glow)"/>
+<circle cx="251" cy="351" r="38" fill="#594150" stroke="#FFD54A" stroke-width="4"/>
+<path d="m268 318-10 40-23 26 10-40Z" fill="#FFD54A"/><path d="m251 333-6 11-10 40 23-26Z" fill="#FFF6C3"/>
+<path d="m174 316 16 31m133-31-17 32" stroke="#684635" stroke-width="5" stroke-linecap="round"/>
+<rect x="136" y="480" width="235" height="48" rx="17" fill="#3A2A3F"/><text x="253" y="511" text-anchor="middle" fill="#FFF3D6" font-size="24" font-weight="700">Cú La Bàn</text>
+<text x="253" y="553" text-anchor="middle" font-size="16">“Lắng nghe những dấu chân xa…”</text>
+<!-- Bàn đá và vòng xoay: cung lớn 252°, cung nhỏ 108°. -->
+<path d="m620 367 50 155q143 43 283-3l57-152Z" fill="url(#stone)" stroke="#725443" stroke-width="4"/>
+<path d="m708 434 15 72m162-73-12 77" stroke="#CFAD86" stroke-width="5"/>
+<ellipse cx="810" cy="344" rx="226" ry="155" fill="#A17B5D" stroke="#70503E" stroke-width="5"/>
+<ellipse cx="810" cy="328" rx="226" ry="145" fill="#E8C99A" stroke="#70503E" stroke-width="5"/>
+<circle cx="810" cy="317" r="157" fill="url(#glow)"/>
+<circle cx="810" cy="317" r="132" fill="#594150" stroke="#FFF0B1" stroke-width="3"/>
+<path d="M810 205A112 112 0 1 1 703.5 282.4" fill="none" stroke="#FFD54A" stroke-width="29"/>
+<path d="M703.5 282.4A112 112 0 0 1 810 205" fill="none" stroke="#FF8C7C" stroke-width="29"/>
+<g stroke="#E2C49A" stroke-width="3"><path d="M810 173v16m0 256v16M666 317h16m256 0h16M708 215l12 12m180 180 12 12M708 419l12-12m180-180 12-12"/></g>
+<path d="m810 247 17 53 53 17-53 17-17 53-17-53-53-17 53-17Z" fill="#FFD54A" stroke="#FFF3D6" stroke-width="2"/>
+<circle cx="810" cy="317" r="17" fill="#FFF3D6"/>
+<text x="812" y="406" fill="#FFF3D6" text-anchor="middle" font-size="14" letter-spacing="2">ĐĨA DÒ VẾT</text>
+<!-- Hai thẻ gắn trực tiếp với hai khe trên đĩa. -->
+<path d="m713 246-80-61h-98M924 334h49" fill="none" stroke="#7B513B" stroke-width="3"/>
+<rect x="439" y="123" width="332" height="91" rx="18" fill="#3A2A3F" stroke="#FF8C7C" stroke-width="3"/>
+<text x="459" y="155" fill="#FFAF9B" font-size="23" font-weight="700">Dấu rõ · 30%</text><text x="459" y="186" fill="#FFF3D6" font-size="17">Ghim thẳng điểm gặp</text>
+<rect x="970" y="278" width="282" height="110" rx="18" fill="#3A2A3F" stroke="#FFD54A" stroke-width="3"/>
+<text x="988" y="311" fill="#FFD54A" font-size="23" font-weight="700">Dấu mờ · 70%</text>
+<text x="988" y="341" fill="#FFF3D6" font-size="17">Khoanh vùng,</text><text x="988" y="366" fill="#FFF3D6" font-size="17">xem hai manh mối</text>
+<rect x="456" y="477" width="297" height="79" rx="19" fill="#3A2A3F"/>
+<text x="604" y="502" text-anchor="middle" fill="#FFF3D6" font-size="16">Vé Dò Vết × 1</text>
+<rect x="466" y="511" width="277" height="38" rx="12" fill="#FFD54A"/><text x="604" y="538" text-anchor="middle" font-size="23" font-weight="700">Dò vết ×1</text>
+<text x="784" y="493" font-size="14" font-weight="700">Trạng thái 2</text><rect x="778" y="503" width="178" height="45" rx="14" fill="#3A2A3F"/><text x="867" y="532" text-anchor="middle" fill="#FFF3D6" font-size="18">Xem dấu vết</text>
+<text x="981" y="493" font-size="14" font-weight="700">Trạng thái 3</text><rect x="975" y="503" width="277" height="45" rx="14" fill="#3A2A3F" stroke="#8FD14F" stroke-width="2"/><text x="1113" y="532" text-anchor="middle" fill="#B9EB87" font-size="18">✓ Dấu đã hoàn thành</text>
+<rect x="28" y="575" width="1224" height="75" rx="18" fill="#3A2A3F"/>
+<text x="50" y="604" fill="#FFD54A" font-size="18" font-weight="700">Lịch sử</text><text x="50" y="632" fill="#FFF3D6" font-size="18">Dấu mờ · Bãi Đá Chỉ Phương · Đã hoàn thành</text><text x="1226" y="620" text-anchor="end" fill="#B9EB87" font-size="16">✓ Đã khám phá</text>
+<rect x="28" y="661" width="1224" height="40" rx="13" fill="#FFF3D6"/>
+<text x="640" y="687" text-anchor="middle" font-size="18" font-weight="600">Vé chỉ sinh dấu vết. Bạn vẫn phải tự tìm, đánh thắng và thuần hóa.</text>
+</g></svg>

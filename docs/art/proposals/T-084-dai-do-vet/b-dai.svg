@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs><linearGradient id="paper" x2="0.9" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#f3dfb5"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffe579"/><stop offset="1" stop-color="#ffe579" stop-opacity="0"/></radialGradient><pattern id="lines" width="36" height="30" patternUnits="userSpaceOnUse"><path d="M0 29H36" stroke="#aa8052" stroke-opacity=".12"/></pattern></defs>
+<title>Đài Dò Vết — B · Sổ tay mở hai trang</title><desc>Cú La Bàn và vé ở trang trái; hai kết quả dán băng keo cùng lịch sử ghi tay ở trang phải.</desc><g font-family="Be Vietnam Pro, Noto Sans, Arial, sans-serif"><rect x="0" y="0" width="1280" height="720" rx="0" fill="#ead2ac" />
+<path d="M0 50Q230 0 370 130M1100 720Q1170 560 1280 600" fill="none" stroke="#d3b489" stroke-width="40" opacity=".3"/><rect x="38" y="82" width="1204" height="560" rx="24" fill="#805a40" />
+<path d="M52 94Q335 57 638 97Q937 56 1228 94L1222 620Q932 590 640 631Q339 590 58 620Z" fill="url(#paper)" stroke="#9d7752" stroke-width="2"/><path d="M640 100V617" stroke="#b88d5c" stroke-width="3"/><path d="M628 104Q612 350 628 611M650 104Q666 350 650 611" fill="none" stroke="#c8a578" stroke-opacity=".4" stroke-width="6"/><rect x="77" y="115" width="520" height="472" rx="0" fill="url(#lines)" />
+<rect x="681" y="115" width="506" height="472" rx="0" fill="url(#lines)" />
+<rect x="42" y="18" width="1196" height="58" rx="18" fill="#49332d" />
+<text x="68" y="57" font-size="30" fill="#fff5dc" font-weight="800">Đài Dò Vết</text>
+<text x="330" y="54" font-size="14" fill="#f4d5a0" letter-spacing="2">SỔ TAY NHÀ CHINH PHỤC</text>
+<rect x="917" y="29" width="175" height="38" rx="12" fill="#51392e" />
+<text x="1004.5" y="53.6" font-size="16" fill="#fff5dc" text-anchor="middle" font-weight="700">M · Mở bản đồ</text>
+<rect x="1104" y="29" width="120" height="38" rx="12" fill="#51392e" />
+<text x="1164.0" y="53.6" font-size="16" fill="#fff5dc" text-anchor="middle" font-weight="700">Esc · Đóng</text>
+<text x="92" y="145" font-size="14" fill="#51392e" letter-spacing="2">01 / NGƯỜI DẪN ĐƯỜNG</text>
+<ellipse cx="335" cy="451" rx="139" ry="18" fill="#b18a58" opacity=".22"/><path d="M222 268Q201 216 224 181L286 210Q337 186 386 210L439 181Q463 229 444 268Q469 310 455 374L487 389L434 407Q414 453 338 452Q260 453 239 407L184 390L218 367Q200 313 222 268Z" fill="#a47a65" stroke="#51392e" stroke-width="4" stroke-linejoin="round"/><path d="M235 276Q231 224 285 239L335 268L384 239Q437 224 437 276Q429 318 389 327L335 309L284 327Q242 318 235 276Z" fill="#fff2d5"/><path d="M257 278L287 289L310 267M361 267L384 289L414 278" fill="none" stroke="#51392e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M319 296L335 317L351 296" fill="#ffb75c" stroke="#75452f" stroke-width="3" stroke-linejoin="round"/><path d="M248 341Q269 391 300 404M422 341Q403 391 375 404" fill="none" stroke="#7e594b" stroke-width="9" stroke-linecap="round"/><ellipse cx="335" cy="369" rx="64" ry="63" fill="url(#glow)"/><circle cx="335" cy="369" r="34" fill="#594133" stroke="#ffdb63" stroke-width="4"/><path d="M349 342L340 375L321 395L330 362Z" fill="#ffe36d"/><circle cx="335" cy="369" r="5" fill="#fff9df"/><path d="M286 450L278 462H307M369 450L378 462H349" fill="none" stroke="#75452f" stroke-width="5" stroke-linecap="round"/><rect x="241" y="476" width="189" height="44" rx="12" fill="#51392e" />
+<text x="335.5" y="506.05" font-size="23" fill="#fff5dc" text-anchor="middle" font-weight="700">Cú La Bàn</text>
+<path d="M102 533H563V574H102Q114 553 102 533Z" fill="#ffe18a" stroke="#9c6d40" stroke-width="2"/><path d="M159 539V569" stroke="#9c6d40" stroke-dasharray="4 4"/><text x="124" y="562" font-size="24" fill="#51392e" >✦</text>
+<text x="184" y="560" font-size="23" fill="#51392e" font-weight="700">Vé Dò Vết × 1</text>
+<text x="693" y="145" font-size="14" fill="#51392e" letter-spacing="1.4">02 / DẤU VẾT CÓ THỂ TÌM THẤY</text>
+<rect x="696" y="169" width="478" height="99" rx="4" fill="#96744e" opacity=".16"/>
+<path d="M690 167L1171 164L1177 260L694 264Z" fill="#fce4bf" stroke="#ba9766"/><path d="M865 158L995 156L991 177L862 180Z" fill="#d4b7db" opacity=".8"/><text x="714" y="213" font-size="34" fill="#856044" font-weight="700">?</text>
+<text x="755" y="207" font-size="25" fill="#51392e" font-weight="800">Dấu mờ · 70%</text>
+<text x="755" y="239" font-size="18" fill="#51392e" >Khoanh vùng, xem hai manh mối</text>
+<rect x="696" y="284" width="478" height="99" rx="4" fill="#96744e" opacity=".16"/>
+<path d="M690 282L1171 279L1177 375L694 379Z" fill="#e6edc6" stroke="#ba9766"/><path d="M865 273L995 271L991 292L862 295Z" fill="#d4b7db" opacity=".8"/><text x="714" y="328" font-size="34" fill="#856044" font-weight="700">!</text>
+<text x="755" y="322" font-size="25" fill="#51392e" font-weight="800">Dấu rõ · 30%</text>
+<text x="755" y="354" font-size="18" fill="#51392e" >Ghim thẳng điểm gặp</text>
+<rect x="695" y="398" width="478" height="49" rx="12" fill="#ffd45b" />
+<text x="934.0" y="431.25" font-size="25" fill="#49332d" text-anchor="middle" font-weight="700">Dò vết ×1</text>
+<text x="699" y="470" font-size="14" fill="#51392e" >Trạng thái 2</text>
+<text x="930" y="470" font-size="14" fill="#51392e" >Trạng thái 3</text>
+<rect x="695" y="481" width="213" height="38" rx="12" fill="#51392e" />
+<text x="801.5" y="505.95" font-size="17" fill="#fff5dc" text-anchor="middle" font-weight="700">Xem dấu vết</text>
+<rect x="925" y="481" width="248" height="38" rx="12" fill="#465439" />
+<text x="1049.0" y="505.95" font-size="17" fill="#fff5dc" text-anchor="middle" font-weight="700">Dấu đã hoàn thành</text>
+<text x="698" y="549" font-size="20" fill="#51392e" font-style="italic" font-weight="700">Lịch sử</text>
+<text x="698" y="574" font-size="17" fill="#51392e" font-style="italic">Dấu mờ · Bãi Đá Chỉ Phương</text>
+<text x="698" y="600" font-size="16" fill="#416133" font-style="italic">✓ Đã hoàn thành</text>
+<rect x="42" y="651" width="1196" height="49" rx="15" fill="#49332d" />
+<text x="640" y="682" font-size="20" fill="#fff5dc" text-anchor="middle">Vé chỉ sinh dấu vết. Bạn vẫn phải tự tìm, đánh thắng và thuần hóa.</text>
+</g></svg>

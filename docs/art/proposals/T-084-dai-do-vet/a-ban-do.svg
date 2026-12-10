@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<title>Bản đồ · Rừng Mưa Ngược — giấy da cuộn</title>
+<desc>Bản đồ nguyên bản bằng mực nâu: năm địa điểm nối theo đường quanh co. Người chơi ở Lối Rễ, dấu mờ quanh Bãi Đá Chỉ Phương và ví dụ dấu rõ ở Đài Quan Sát.</desc>
+<defs><linearGradient id="paper" x2="0.8" y2="1"><stop stop-color="#FFF9EA"/><stop offset=".65" stop-color="#F9E6BB"/><stop offset="1" stop-color="#EAC990"/></linearGradient><linearGradient id="roll" x2="1" y2="0"><stop stop-color="#BB8656"/><stop offset=".5" stop-color="#FFF0CA"/><stop offset="1" stop-color="#C79963"/></linearGradient>
+<pattern id="grain" width="65" height="47" patternUnits="userSpaceOnUse"><path d="m8 13 16-1m22 25 8 1M30 42l7-1" stroke="#AC7C50" stroke-opacity=".12" stroke-width="1"/></pattern></defs>
+<g font-family="Be Vietnam Pro, Noto Sans, Arial, sans-serif" fill="#563B30" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#76513D" d="M0 0H1280V720H0Z"/>
+<path d="M53 39Q601 24 1223 43L1213 676Q670 689 54 672Z" fill="url(#paper)" stroke="#432D27" stroke-width="4"/>
+<path d="M53 39Q601 24 1223 43L1213 676Q670 689 54 672Z" fill="url(#grain)"/>
+<path d="M33 34q24-17 49 1l-5 641q-23 23-47 0Z" fill="url(#roll)" stroke="#68462F" stroke-width="3"/>
+<path d="M1202 35q24-17 46 1l3 639q-25 24-48 0Z" fill="url(#roll)" stroke="#68462F" stroke-width="3"/>
+<rect x="98" y="59" width="1083" height="73" rx="20" fill="#3A2A3F"/>
+<text x="122" y="88" fill="#FFD54A" font-size="14" letter-spacing="2" font-weight="700">DẤU CHÂN VẠN GIỚI</text>
+<text x="122" y="117" fill="#FFF3D6" font-size="28" font-weight="700">Bản đồ · Rừng Mưa Ngược</text>
+<rect x="996" y="77" width="164" height="38" rx="12" fill="#594150"/><text x="1078" y="102" fill="#FFF3D6" text-anchor="middle" font-size="17">M / Esc · Đóng</text>
+<!-- Đường viền mực tự do và những mảng rừng non. -->
+<g fill="#B9CF81" opacity=".45"><path d="M127 206q45-76 119-22t62 80q-97 31-181-5Z"/><path d="M341 444q-29-54 29-75t91 32l-11 115-86 12Z"/><path d="M600 175q47-38 96 6t-17 73l-67-12Z"/><path d="M1036 454q64-35 102 5l6 88-104 8Z"/></g>
+<g fill="none" stroke="#8C9C60" stroke-width="3"><path d="m132 248 18-43 19 43m-19-44v65m63-59 19-42 20 42m-20-42v67m397-16 17-39 18 39m-18-39v55m438 285 18-45 19 45m-19-45v63"/></g>
+<path d="M158 467Q209 420 258 435T398 423Q484 417 506 338T624 303Q702 316 729 378T861 396Q964 403 987 297T1099 244" fill="none" stroke="#D9AD74" stroke-width="20"/>
+<path d="M158 467Q209 420 258 435T398 423Q484 417 506 338T624 303Q702 316 729 378T861 396Q964 403 987 297T1099 244" fill="none" stroke="#78523B" stroke-width="4" stroke-dasharray="3 11"/>
+<!-- Trạm Giao Giới: mái gỗ, bậc đá. -->
+<g stroke="#674633" stroke-width="4"><path d="M140 425v-53h76v53" fill="#D9AD74"/><path d="m124 374 52-43 56 43Z" fill="#C77C57"/><path d="M169 425v-30h20v30m-56 4h91m-99 10h107" fill="none"/></g>
+<circle cx="178" cy="465" r="8" fill="#78523B"/>
+<rect x="106" y="482" width="214" height="39" rx="12" fill="#FFF7DC" stroke="#B1875B" stroke-width="2"/><text x="213" y="508" text-anchor="middle" font-size="20" font-weight="700">Trạm Giao Giới</text>
+<!-- Lối Rễ: rễ cây xoắn và nút vị trí người chơi. -->
+<g fill="none" stroke="#795037" stroke-width="6"><path d="M381 298q-20 41 0 68t-33 34m43-85q8 46 33 62l17 14m-58-33-32 11-15 19m61-29-1 39 18 18"/><path d="m366 309 16-29 21 27" stroke-width="4"/></g>
+<circle cx="396" cy="423" r="25" fill="#FFF3D6" stroke="#66523C" stroke-width="3"/><path d="m396 402 12 32-12-6-12 6Z" fill="#597C39"/>
+<rect x="328" y="462" width="137" height="37" rx="12" fill="#3A2A3F"/><text x="396" y="487" text-anchor="middle" fill="#FFF3D6" font-size="20" font-weight="700">Lối Rễ</text>
+<text x="396" y="525" text-anchor="middle" fill="#426028" font-size="17" font-weight="700">Bạn ở đây</text>
+<!-- Mưa bay ngược: giọt bạc có viền nâu để rõ trên giấy. -->
+<g fill="#D9DFD8" stroke="#796F63" stroke-width="2"><path d="M540 266q-14 20 0 20t0-20Zm37-42q-14 20 0 20t0-20Zm34 40q-14 20 0 20t0-20Zm-47-64q-12 18 0 18t0-18Z"/></g>
+<g fill="none" stroke="#8C8D82" stroke-width="2"><path d="M540 308v-15m37-33v-9m34 57v-16m-82-40v-18m-5 7 5-7 5 7m89 9v-20m-5 7 5-7 5 7"/></g>
+<circle cx="579" cy="309" r="8" fill="#78523B"/>
+<rect x="468" y="328" width="234" height="38" rx="12" fill="#FFF7DC" stroke="#B1875B" stroke-width="2"/><text x="585" y="354" text-anchor="middle" font-size="20" font-weight="700">Đường Mưa Ngược</text>
+<!-- Vùng khoanh dấu mờ, có đúng ba vạch la bàn trên đá. -->
+<path d="M734 311Q746 277 829 284T964 325Q995 372 951 444T813 469Q733 464 716 402T734 311Z" fill="#FFD54A" fill-opacity=".16" stroke="#9A5C30" stroke-width="4" stroke-dasharray="12 9"/>
+<path d="m786 376 21-59 61-6 36 61-29 25-74-2Z" fill="#C1AB8C" stroke="#76513D" stroke-width="4"/>
+<path d="m819 356 9-26m12 23 8-26m11 28 7-23" stroke="#684536" stroke-width="4"/>
+<circle cx="850" cy="399" r="8" fill="#78523B"/>
+<rect x="727" y="422" width="245" height="37" rx="12" fill="#FFF7DC" stroke="#B1875B" stroke-width="2"/><text x="849" y="447" text-anchor="middle" font-size="20" font-weight="700">Bãi Đá Chỉ Phương</text>
+<path d="m845 468-1 20" stroke="#9A5C30" stroke-width="3"/>
+<rect x="667" y="487" width="365" height="68" rx="17" fill="#3A2A3F"/>
+<text x="849" y="514" text-anchor="middle" fill="#FFD54A" font-size="20" font-weight="700">Dấu mờ · xem hai manh mối (0/2)</text>
+<text x="849" y="540" text-anchor="middle" fill="#FFF3D6" font-size="15">Tìm trong vùng khoanh nét đứt</text>
+<!-- Đài có vòm đá; ví dụ dấu rõ dùng một ghim riêng. -->
+<path d="M1030 252v-46q0-56 45-56t45 56v46h-24v-46q0-28-21-28t-21 28v46Z" fill="#C7AD8B" stroke="#76513D" stroke-width="4"/>
+<path d="m1032 205 22 4m42 0 23-4m-55-53 7 27m25-21-12 24m-65 72h108" stroke="#76513D" stroke-width="3"/>
+<path d="M1098 205q-23-30-23-43a23 23 0 1 1 46 0q0 13-23 43Z" fill="#FF8C7C" stroke="#643E36" stroke-width="3"/><circle cx="1098" cy="161" r="8" fill="#FFF3D6"/>
+<rect x="993" y="270" width="181" height="37" rx="12" fill="#FFF7DC" stroke="#B1875B" stroke-width="2"/><text x="1083" y="295" text-anchor="middle" font-size="20" font-weight="700">Đài Quan Sát</text>
+<rect x="943" y="323" width="238" height="65" rx="15" fill="#3A2A3F"/><text x="1062" y="349" text-anchor="middle" fill="#FFAF9B" font-size="19" font-weight="700">Dấu rõ · ghim thẳng</text><text x="1062" y="374" text-anchor="middle" fill="#FFF3D6" font-size="14">Ví dụ vị trí gặp chính xác</text>
+<!-- La bàn vẽ mực, không dùng bản đồ có sẵn. -->
+<g transform="translate(154 218)" stroke="#79523B" fill="none" stroke-width="2"><circle r="39"/><path d="M0-47v94m-47 0h94" transform="rotate(0)"/><path d="m0-32 10 32L0 32-10 0Z" fill="#D9AD74"/></g><text x="154" y="163" text-anchor="middle" font-size="16" font-weight="700">B</text>
+<!-- Chú giải và hành động theo phong cách HUD ấm. -->
+<rect x="98" y="580" width="1083" height="77" rx="19" fill="#3A2A3F"/>
+<text x="118" y="607" fill="#FFF3D6" font-size="16" font-weight="700">Chú giải</text>
+<circle cx="131" cy="632" r="8" fill="#B9EB87"/><text x="148" y="638" fill="#FFF3D6" font-size="16">Vị trí của bạn</text>
+<path d="M291 630h43" stroke="#FFD54A" stroke-width="3" stroke-dasharray="6 5"/><text x="346" y="638" fill="#FFF3D6" font-size="16">Vùng dấu mờ</text>
+<path d="m504 642-9-16a10 10 0 1 1 18 0Z" fill="#FF8C7C"/><text x="525" y="638" fill="#FFF3D6" font-size="16">Ghim dấu rõ</text>
+<path d="M679 631h43" stroke="#E4C597" stroke-width="4" stroke-dasharray="2 8"/><text x="732" y="638" fill="#FFF3D6" font-size="16">Đường đi</text>
+<rect x="959" y="596" width="201" height="45" rx="13" fill="#FFD54A"/><text x="1059" y="626" text-anchor="middle" font-size="22" font-weight="700">Theo dõi</text>
+</g></svg>
