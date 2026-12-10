@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng điều hành Dấu Chân Vạn Giới</title>
+<meta name="claude:search" content="Bảng điều hành đội phát triển game Dấu Chân Vạn Giới: đề xuất hình ảnh chờ duyệt theo từng giai đoạn, việc và trạng thái của từng model, nhật ký mọi lệnh đã chạy và các lần gọi Codex, cùng hướng dẫn thiết kế pet. Giống một bảng sản xuất của studio game nhỏ, nền xanh rừng mưa.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bảng sản xuất của một studio game nhỏ, điềm tĩnh, dày thông tin.
+   IDEA: sổ thám hiểm ghi dấu chân: mỗi model là một người trong đoàn, mỗi lệnh là một dấu.
+   PICTURE: các phương án hình ảnh chờ duyệt, ảnh lớn; khi trống là sơ đồ tỉ lệ và khối hình pet.
+   COLOUR and TYPE: xanh rừng mưa đậm, sương trắng, ánh vàng chanh của Bọ Đèn; Be Vietnam Pro.
+   LAYOUT: dải đầu có số liệu chính, rồi Duyệt, Đội, Lệnh, Ảnh theo giai đoạn, Hướng dẫn pet. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f2,#0c1716);--ink:light-dark(#122422,#e6efe9);--mute:light-dark(#566b66,#93a9a2);
+--card:light-dark(#ffffff,#13221f);--line:light-dark(#d5e0da,#24372f);--deep:#0f3b36;--deep2:#164b45;--mist:#e8f1ec;--glow:#d9f26a;--warn:#ff8a65;--ok:light-dark(#1d7a52,#6fd3a0);--wait:light-dark(#9a6a00,#f2c14e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 6px;text-wrap:balance}h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 10px}.mute{color:var(--mute)}.sm{font-size:14px}
+.top{background:var(--deep);color:var(--mist)}.top .mute{color:#a8c4bb}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:22px;border-top:1px solid #2f6159}
+.fg{padding:14px 16px 6px 0;border-right:1px solid #2f6159;margin-right:16px}.fg:last-child{border:0}
+.fg b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}.fg span{font-size:14px;color:#a8c4bb}
+.fg.hot b{color:var(--glow)}
+nav{position:sticky;top:0;z-index:5;background:var(--deep2);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;color:var(--mist);text-decoration:none;padding:12px 14px;font-size:15px;min-height:44px;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:var(--glow);outline:none}
+section{border-bottom:1px solid var(--line)}
+.lead{max-width:70ch}
+.prop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+.prop header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.p-waiting{color:var(--wait)}.p-chosen{color:var(--ok)}.p-redo{color:var(--warn)}
+.opts{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 4px}
+.opt{flex:0 0 min(420px,86%);scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.opt.rec{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.opt .ims{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:8px 0}
+.opt img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--mist);border-radius:8px;cursor:zoom-in}
+.how{background:var(--card);border-left:4px solid var(--glow);padding:12px 16px;border-radius:6px;margin-top:16px;max-width:76ch}
+code{font-size:.92em;background:light-dark(#e6eee9,#1c2d29);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+.mem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.mem h3{display:flex;justify-content:space-between;gap:8px}.mem h3 small{font-weight:500;color:var(--mute);font-size:13px;text-align:right}
+.tk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.st{width:18px;height:18px;border-radius:50%;border:2px solid var(--mute);margin-top:2px}
+.st.s-x{background:var(--ok);border-color:var(--ok)}.st.s-\~{border-color:var(--wait);background:conic-gradient(var(--wait) 50%,transparent 0)}.st.s-\!{border-color:var(--warn);background:var(--warn)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input{flex:1 1 220px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mute)}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}td.c{font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
+.bad{color:var(--warn)}.agent{font-weight:600;white-space:nowrap}
+.stage{margin-top:22px}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:10px}
+.gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}.gal img{width:100%;aspect-ratio:1;object-fit:contain;cursor:zoom-in}
+.gal figcaption{font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:300px;background:var(--deep);border-radius:14px;margin-top:16px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.guide{max-width:78ch}.guide table{margin:10px 0}.guide h3{margin-top:26px;font-size:21px}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+#zoom{position:fixed;inset:0;background:rgba(5,15,14,.88);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#zoom.on{display:flex}#zoom img{max-width:100%;max-height:100%;background:var(--mist);border-radius:8px}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.fg{border-right:0}}
+@media(prefers-reduced-motion:no-preference){.prop,.mem{transition:border-color .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <p class="mute sm" id="meta">Đang tải…</p>
+  <h1 id="headline">Bảng điều hành đội Dấu Chân Vạn Giới</h1>
+  <p class="lead" id="sub"></p>
+  <div class="figs" id="figs"></div>
+</div></header>
+<nav aria-label="Mục"><a href="#duyet">Chờ duyệt</a><a href="#doi">Đội model</a><a href="#lenh">Lệnh đã chạy</a><a href="#codex">Codex</a><a href="#anh">Ảnh theo giai đoạn</a><a href="#pet">Thiết kế pet</a></nav>
+
+<section class="band" id="duyet"><div class="wrap">
+  <h2>Thiết kế chờ bạn duyệt</h2>
+  <p class="mute lead">Mỗi đề xuất có 2–3 phương án; khung viền xanh là phương án artist khuyến nghị. Bấm ảnh để phóng to.</p>
+  <div id="props"></div>
+  <div class="how"><b>Cách duyệt.</b> Mỗi đề xuất mới có một thẻ chọn trong thread “Theo dõi và duyệt thiết kế trên dashboard” của dự án. Bạn cũng có thể trả lời ở đó, ví dụ <code>Chọn T-006 B</code> hoặc <code>Làm lại T-006: tán to hơn</code>. Lựa chọn được ghi vào <code>docs/art/CHOSEN.md</code> và <code>docs/TODO.md</code> trên GitHub; PM ở máy đọc ở đợt kế tiếp.</div>
+</div></section>
+
+<section class="band" id="doi"><div class="wrap">
+  <h2>Mỗi model đang làm gì</h2>
+  <p class="mute lead">Theo <code>docs/TODO.md</code>. Vòng tròn: trống là chưa làm, nửa vàng là đang làm, xanh là xong, cam là bị chặn. Số lệnh và lần hoạt động cuối lấy từ nhật ký hook.</p>
+  <div class="team" id="team"></div>
+</div></section>
+
+<section class="band" id="lenh"><div class="wrap">
+  <h2>Mọi lệnh đã chạy</h2>
+  <p class="mute lead">Ghi tự động bởi hook của Claude Code ở máy bạn: lệnh Bash, việc PM giao cho subagent, file được sửa. Chuỗi giống khóa hay token đã được che.</p>
+  <div class="ctl"><select id="fAgent" aria-label="Lọc theo model"></select><select id="fKind" aria-label="Loại"><option value="">Mọi loại</option><option value="Bash">Lệnh</option><option value="Agent">Giao việc</option><option value="file">Sửa file</option><option value="sub">Subagent bắt đầu/xong</option></select><input id="fText" type="search" placeholder="Tìm trong lệnh…" aria-label="Tìm"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Giờ</th><th>Model</th><th>Việc</th><th>Chi tiết</th></tr></thead><tbody id="acts"></tbody></table></div>
+  <p class="mute sm" id="actNote"></p>
+</div></section>
+
+<section class="band" id="codex"><div class="wrap">
+  <h2>Các lần gọi Codex</h2>
+  <div id="codexSum" class="figs" style="border-color:var(--line)"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Bắt đầu</th><th>Việc</th><th>Tầng</th><th>Model</th><th>Kết quả</th></tr></thead><tbody id="cx"></tbody></table></div>
+</div></section>
+
+<section class="band" id="anh"><div class="wrap">
+  <h2>Ảnh thiết kế theo giai đoạn</h2>
+  <p class="mute lead">Mọi ảnh đề xuất và ảnh đã chọn, xếp theo mốc M0–M5.</p>
+  <div id="stages"></div>
+</div></section>
+
+<section class="band" id="pet"><div class="wrap">
+  <h2>Pet nên được thiết kế thế nào</h2>
+  <p class="mute lead">Tỉ lệ so với Nhà Chinh Phục và ngôn ngữ khối hình của bốn pet demo. Đây là sơ đồ khối để định hướng, không phải concept; concept thật do artist và Codex trình ở mục Chờ duyệt.</p>
+  <div class="fig"><svg id="scale" role="img" aria-label="Sơ đồ tỉ lệ pet"></svg></div>
+  <div class="guide" id="guide"></div>
+</div></section>
+<div id="zoom" role="dialog" aria-label="Ảnh phóng to"><img alt=""></div>
+
+<script>
+{
+const D=/*__DATA__*/null, IM=/*__IMAGES__*/null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+const img=(k,alt)=>k&&k.tooBig?`<div class="empty sm">Ảnh quá lớn: ${esc(k.rel)}</div>`:(IM[k]?`<img src="${IM[k]}" alt="${esc(alt)}" loading="lazy">`:'');
+const T=D.tasks, P=D.proposals, A=D.activity;
+const wait=P.filter(p=>p.status==='waiting');
+const now=Date.now(), day=A.filter(a=>now-new Date(a.t)<864e5&&a.tool==='Bash').length;
+$('#meta').textContent=`Cập nhật ${tm(D.built)} · commit ${D.commit.split('·')[0]||'?'} · ${D.milestone||''}`;
+const cnt=s=>T.filter(t=>t.state===s).length;
+$('#sub').textContent=wait.length?`${wait.length} đề xuất hình ảnh đang chờ bạn chọn. ${cnt('~')} việc đang làm, ${cnt('!')} việc bị chặn.`:`Chưa có đề xuất nào chờ duyệt. ${cnt('~')} việc đang làm, ${cnt(' ')} việc chưa bắt đầu, ${cnt('!')} bị chặn.`;
+$('#figs').innerHTML=[[wait.length,'thiết kế chờ duyệt',wait.length>0],[cnt('~'),'việc đang làm'],[cnt('x')+'/'+T.length,'việc đã xong'],[cnt('!'),'việc bị chặn',cnt('!')>0],[day,'lệnh trong 24 giờ'],[D.codex.length,'lần gọi Codex']].map(([v,l,h])=>`<div class="fg${h?' hot':''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+
+const propHTML=p=>`<article class="prop"><header><div><h3>${esc(p.id)} · ${esc(p.title)}</h3><span class="mute sm">${esc(p.stage)} · ${esc(p.kind)} · ${esc(p.tier)} · vòng ${esc(p.round)}</span></div>
+<span class="pill p-${p.status}">${p.status==='chosen'?'Đã chọn '+esc(p.pick.option):p.status==='redo'?'Làm lại':'Chờ duyệt'}</span></header>
+${p.summary?`<p>${esc(p.summary)}</p>`:''}<div class="opts">${p.options.map(o=>`<div class="opt${o.key===p.recommended?' rec':''}"><b>${esc(o.key)} · ${esc(o.name)}</b>${o.key===p.recommended?' <span class="pill p-chosen">khuyến nghị</span>':''}
+<div class="ims">${o.imgs.map(k=>img(k,p.title+' '+o.key)).join('')||'<div class="empty sm">Chưa có ảnh</div>'}</div>
+${o.pros?`<p class="sm"><b>Ưu:</b> ${esc(o.pros)}</p>`:''}${o.cons?`<p class="sm"><b>Nhược:</b> ${esc(o.cons)}</p>`:''}</div>`).join('')}</div>
+${p.pick?`<p class="sm mute">Chọn ngày ${esc(p.pick.date)}: ${esc(p.pick.why)}</p>`:''}</article>`;
+$('#props').innerHTML=wait.length?wait.map(propHTML).join(''):`<div class="empty">Chưa có đề xuất chờ duyệt. Đề xuất đầu tiên dự kiến: T-005 (Nhà Chinh Phục nam/nữ) và T-006 (4 pet demo).</div>`;
+
+const owners=[...new Set([...D.roleOrder.filter(r=>T.some(t=>t.owner===r)||D.lastSeen[r]),...T.map(t=>t.owner),...Object.keys(D.lastSeen)])];
+$('#team').innerHTML=owners.map(o=>{const ts=T.filter(t=>t.owner===o).sort((a,b)=>'~! x'.indexOf(a.state)-'~! x'.indexOf(b.state));
+return`<div class="mem"><h3>@${esc(o)}<small>${esc(D.models[o]||'')}</small></h3><p class="sm mute">${D.cmdCount[o]||0} lệnh · hoạt động cuối ${D.lastSeen[o]?tm(D.lastSeen[o]):'chưa có'}</p>
+${ts.map(t=>`<div class="tk"><span class="st s-${t.state==' '?'o':esc(t.state)}" title="${esc(t.state)}"></span><div><b>${esc(t.id)}</b> ${esc(t.title)}<br><span class="mute">${esc([t.ms,t.tier].filter(Boolean).join(' · '))}${t.blocked?' · <span class="bad">chặn: '+esc(t.blocked)+'</span>':''}${t.done?' · xong '+esc(t.done):''}</span></div></div>`).join('')||'<p class="sm mute">Không có việc trên bảng.</p>'}</div>`}).join('');
+
+const agents=[...new Set(A.map(a=>a.agent))];
+$('#fAgent').innerHTML='<option value="">Mọi model</option>'+agents.map(a=>`<option>${esc(a)}</option>`).join('');
+const kind=a=>a.tool==='Bash'?'Bash':(a.tool==='Agent'||a.tool==='Task')?'Agent':a.file!==undefined?'file':/^Subagent/.test(a.ev)?'sub':'';
+const detail=a=>a.tool==='Bash'?`<span class="c">${esc(a.cmd)}</span>`:a.to?`Giao <b>@${esc(a.to)}</b>: ${esc(a.task)}`:a.file!==undefined?`Sửa <code>${esc(a.file)}</code>`:a.ev==='SubagentStart'?'Bắt đầu':'Xong lượt';
+const drawActs=()=>{const fa=$('#fAgent').value,fk=$('#fKind').value,fx=$('#fText').value.toLowerCase();
+const rows=A.filter(a=>(!fa||a.agent===fa)&&(!fk||kind(a)===fk)&&(!fx||JSON.stringify(a).toLowerCase().includes(fx))).slice(-300).reverse();
+$('#acts').innerHTML=rows.map(a=>`<tr><td class="t">${tm(a.t)}</td><td class="agent">@${esc(a.agent)}</td><td>${esc(a.desc||'')}${a.ok===false?' <span class="bad">lỗi</span>':''}</td><td class="c">${detail(a)}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">Chưa có lệnh nào được ghi. Nhật ký bắt đầu khi đội ở máy chạy với hook mới và PM đẩy lên bằng scripts/dashboard/publish.sh.</td></tr>';
+$('#actNote').textContent=`Hiện ${rows.length} dòng mới nhất (tối đa 300 trên ${A.length}).`};
+['#fAgent','#fKind','#fText'].forEach(s=>$(s).addEventListener('input',drawActs));drawActs();
+
+const byTier={};D.codex.forEach(c=>byTier[c.tier]=(byTier[c.tier]||0)+1);
+$('#codexSum').innerHTML=Object.keys(byTier).length?Object.entries(byTier).map(([k,v])=>`<div class="fg" style="border-color:var(--line)"><b>${v}</b><span class="mute">lần ${esc(k)}</span></div>`).join(''):'';
+$('#cx').innerHTML=D.codex.slice(-100).reverse().map(c=>`<tr><td class="t">${tm(c.start)}</td><td>${esc(c.id)}</td><td>${esc(c.tier)}</td><td>${esc(c.model)}</td><td class="${c.code==='0'?'':'bad'}">${c.code==='0'?'xong':'lỗi '+esc(c.code)}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Chưa có lần gọi Codex nào.</td></tr>';
+
+const stages=['M0','M1','M2','M3','M4','M5'];
+$('#stages').innerHTML=stages.map(s=>{const ps=P.filter(p=>p.stage===s);const ref=s==='M0'&&D.ref?`<figure>${img(D.ref,'Ảnh tham chiếu UI demo')}<figcaption>Tham chiếu UI demo từ bộ kit</figcaption></figure>`:'';
+const figs=ps.flatMap(p=>p.options.flatMap(o=>o.imgs.map(k=>`<figure>${img(k,p.title)}<figcaption>${esc(p.id)} ${esc(o.key)} · ${esc(p.title)}${p.pick&&p.pick.option.startsWith(o.key)?' · <b>đã chọn</b>':''}</figcaption></figure>`))).join('');
+return`<div class="stage"><h3>${s}</h3>${figs||ref?`<div class="gal">${ref}${figs}</div>`:'<p class="mute sm">Chưa có ảnh.</p>'}</div>`}).join('');
+
+const md=src=>{const L=src.split('\n');let h='',i=0;const il=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+while(i<L.length){const l=L[i];
+if(/^#\s/.test(l)){i++;continue}
+if(/^#{2,3}\s/.test(l)){h+=`<h3>${il(l.replace(/^#+\s/,''))}</h3>`;i++;continue}
+if(/^\|/.test(l)){const rows=[];while(i<L.length&&/^\|/.test(L[i]))rows.push(L[i++]);const cells=r=>r.split('|').slice(1,-1).map(c=>c.trim());
+h+=`<div class="scroll"><table class="stack"><thead><tr>${cells(rows[0]).map(c=>`<th>${il(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(2).map(r=>`<tr>${cells(r).map(c=>`<td>${il(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;continue}
+if(/^(-|\d+\.)\s/.test(l)){const ol=/^\d/.test(l);let it=[];while(i<L.length&&/^(-|\d+\.)\s/.test(L[i]))it.push(L[i++].replace(/^(-|\d+\.)\s/,''));h+=`<${ol?'ol':'ul'}>${it.map(x=>`<li>${il(x)}</li>`).join('')}</${ol?'ol':'ul'}>`;continue}
+if(l.trim()){let p=[];while(i<L.length&&L[i].trim()&&!/^(#|\||-\s|\d+\.\s)/.test(L[i]))p.push(L[i++]);h+=`<p>${il(p.join(' '))}</p>`;continue}i++}
+return h};
+$('#guide').innerHTML=D.petGuide?md(D.petGuide):'<p class="mute">Chưa có docs/art/PET-GUIDE.md.</p>';
+
+const sc=$('#scale');
+const drawScale=()=>{const W=sc.clientWidth,H=sc.clientHeight,g=H-50,u=Math.min(H*.68,W/6.2*1.6);const narrow=W<520;
+const items=[['Nhà Chinh Phục',1,'hero'],['Cú La Bàn',.8,'owl'],['Ốc Bậc Thang',.6,'snail'],['Nấm Ô',.5,'shroom'],['Bọ Đèn',.4,'bug']];
+const step=W/(items.length+.2);let s=`<line x1="12" x2="${W-12}" y1="${g}" y2="${g}" stroke="#2f6159" stroke-width="2"/>`;
+items.forEach(([n,r,k],i)=>{const cx=step*(i+.6),h=u*r,w=h*.75,top=g-h;let sh='';
+if(k==='hero')sh=`<rect x="${cx-h*.16}" y="${top+h*.2}" width="${h*.32}" height="${h*.8}" rx="${h*.12}" fill="#e8f1ec"/><circle cx="${cx}" cy="${top+h*.11}" r="${h*.11}" fill="#e8f1ec"/>`;
+if(k==='owl')sh=`<path d="M${cx-w*.45},${g} L${cx-w*.38},${top+h*.25} L${cx-w*.2},${top} L${cx},${top+h*.14} L${cx+w*.2},${top} L${cx+w*.38},${top+h*.25} L${cx+w*.45},${g}Z" fill="#9fc7bd"/><circle cx="${cx}" cy="${top+h*.52}" r="${h*.13}" fill="none" stroke="#d9f26a" stroke-width="3"/><path d="M${cx},${top+h*.42} L${cx+h*.04},${top+h*.52} L${cx},${top+h*.62} L${cx-h*.04},${top+h*.52}Z" fill="#d9f26a"/>`;
+if(k==='snail'){const st=4;for(let j=0;j<st;j++){const sw=w*(1-j*.2),shh=h/st;sh+=`<rect x="${cx-sw/2+w*.08}" y="${g-shh*(j+1)}" width="${sw}" height="${shh-2}" rx="3" fill="${j===st-1?'#d9f26a':'#9fc7bd'}"/>`}sh+=`<rect x="${cx-w*.62}" y="${g-h*.22}" width="${w*.4}" height="${h*.22}" rx="${h*.1}" fill="#cfe3db"/>`}
+if(k==='shroom')sh=`<ellipse cx="${cx}" cy="${g-h*.25}" rx="${w*.42}" ry="${h*.25}" fill="#cfe3db"/><path d="M${cx-w*.75},${top+h*.42} Q${cx},${top-h*.25} ${cx+w*.75},${top+h*.42}Z" fill="#9fc7bd"/>${[-.45,-.15,.15,.45].map(d=>`<circle cx="${cx+w*d}" cy="${top+h*.5}" r="${h*.05}" fill="#d9f26a"/>`).join('')}`;
+if(k==='bug')sh=`<path d="M${cx},${top} C${cx+w*.55},${top+h*.35} ${cx+w*.5},${g} ${cx},${g} C${cx-w*.5},${g} ${cx-w*.55},${top+h*.35} ${cx},${top}Z" fill="#9fc7bd"/><circle cx="${cx}" cy="${g-h*.3}" r="${h*.2}" fill="#d9f26a"/>`;
+s+=sh+`<text x="${cx}" y="${g+20}" text-anchor="middle" fill="#e8f1ec" font-size="${narrow?11:14}" font-weight="600">${narrow?n.split(' ').pop():n}</text><text x="${cx}" y="${g+38}" text-anchor="middle" fill="#a8c4bb" font-size="12">${r===1?'1,0':String(r).replace('.',',')}</text>`});
+sc.innerHTML=s};
+const ro=new ResizeObserver(drawScale);ro.observe(sc);
+
+const zm=$('#zoom');document.addEventListener('click',e=>{if(e.target.matches('.opt img,.gal img')){zm.querySelector('img').src=e.target.src;zm.classList.add('on')}else if(zm.contains(e.target))zm.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')zm.classList.remove('on')});
+}
+</script>
+</body>
+</html>

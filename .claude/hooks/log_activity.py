@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Ghi lệnh và việc giao subagent vào docs/dashboard/activity/<YYYY-MM>.jsonl.
+
+Claude Code gọi script này qua hook (xem .claude/settings.json). Script đọc JSON
+từ stdin và không bao giờ chặn công cụ: lỗi gì cũng thoát 0.
+Repo là public: lệnh được che các chuỗi giống khóa/token trước khi ghi.
+"""
+import json, os, re, sys, datetime
+
+MAX_CMD = 400
+SECRET_PATTERNS = [
+    (re.compile(r"(sk|pk|rk)-[A-Za-z0-9_\-]{12,}"), "***"),
+    (re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"), "***"),
+    (re.compile(r"github_pat_[A-Za-z0-9_]{20,}"), "***"),
+    (re.compile(r"AKIA[0-9A-Z]{16}"), "***"),
+    (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._\-]{12,}"), r"\1***"),
+    (re.compile(r"(?i)([A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD|PASS)[A-Z0-9_]*\s*=\s*)(\"[^\"]*\"|'[^']*'|\S+)"), r"\1***"),
+    (re.compile(r"(?i)(--?(api-?key|token|password|secret)[= ]+)\S+"), r"\1***"),
+    (re.compile(r"(https?://)[^/\s:@]+:[^/\s@]+@"), r"\1***@"),
+]
+
+
+def clean(text, limit=MAX_CMD):
+    text = " ".join(str(text or "").split())
+    for pat, rep in SECRET_PATTERNS:
+        text = pat.sub(rep, text)
+    return text[:limit] + ("…" if len(text) > limit else "")
+
+
+def main():
+    try:
+        data = json.load(sys.stdin)
+    except Exception:
+        return
+    event = data.get("hook_event_name", "")
+    agent = data.get("agent_type") or ("pm" if not data.get("agent_id") else "subagent")
+    rec = {
+        "t": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "ev": event,
+        "agent": agent,
+        "session": str(data.get("session_id", ""))[:8],
+    }
+    tool = data.get("tool_name", "")
+    tin = data.get("tool_input") or {}
+    tres = data.get("tool_response")
+
+    if event in ("PostToolUse", "PostToolUseFailure"):
+        rec["tool"] = tool
+        ok = event == "PostToolUse"
+        if tool == "Bash":
+            rec["cmd"] = clean(tin.get("command"))
+            if tin.get("description"):
+                rec["desc"] = clean(tin.get("description"), 160)
+            if isinstance(tres, dict) and (tres.get("interrupted") or tres.get("exit_code") not in (None, 0)):
+                ok = False
+        elif tool in ("Task", "Agent"):
+            rec["to"] = tin.get("subagent_type") or "general-purpose"
+            rec["desc"] = clean(tin.get("description"), 160)
+            rec["task"] = clean(tin.get("prompt"), 300)
+        elif tool in ("Write", "Edit", "MultiEdit"):
+            path = tin.get("file_path", "")
+            root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ""
+            if root and path.startswith(root):
+                path = path[len(root):].lstrip("/")
+            if path.startswith("docs/dashboard/activity/"):
+                return
+            rec["file"] = path
+        else:
+            return
+        rec["ok"] = ok
+    elif event in ("SubagentStart", "SubagentStop", "Stop"):
+        pass
+    else:
+        return
+
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
+    month = datetime.date.today().strftime("%Y-%m")
+    out_dir = os.path.join(root, "docs", "dashboard", "activity")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, month + ".jsonl"), "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        pass
+    sys.exit(0)
