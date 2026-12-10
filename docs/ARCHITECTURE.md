@@ -210,6 +210,15 @@ Ca nghiệm thu bắt buộc phải có test: ví dụ Gió Quặt đổi chỗ 
 - `version` lớn hơn bản mới nhất mà code biết: từ chối nạp, không ghi đè, báo người chơi cập nhật game.
 - Tải lại giữa trận: không lưu trận; về `checkpointId` trước trận với HP đã lưu. Tải lại sau chiến thắng: `pendingTaming` mở lại màn thuần hóa.
 
+Quyết định khi làm T-018 (PM duyệt 2026-12-11):
+
+- `SaveStore.read` trả `null` chỉ khi chưa có khóa; đọc lỗi thật thì ném lỗi, `loadGame` trả `loi` với `canStartNew: false` để không ghi đè bản cũ.
+- `migrate` chỉ xử lý phiên bản; nội dung luôn phải qua `validateSave(unknown, { species })`. Không truyền `species` thì chỉ kẹp HP ≥ 0.
+- `loadGame` không bao giờ ghi khóa chính; bản đã sửa chỉ nằm trong bộ nhớ tới lệnh `persist` kế tiếp. Không chép được `.bak` khi cần sửa thì không nạp.
+- `session.dispatch` trả `Promise`; lệnh gửi từ trong listener xếp cuối hàng. Đang chờ Thử lại thì mọi lệnh khác bị từ chối. `retrySave` ghi lại đúng kết quả cũ, chỉ `savedAt` lấy giờ mới.
+- `claimedRewardIds` lạ được giữ, không lọc.
+- Chưa xử lý hai tab cùng ghi (để sau M5).
+
 ## 8. Thế giới
 
 ```ts
