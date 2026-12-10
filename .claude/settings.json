@@ -1,5 +1,5 @@
 {
-  "model": "opus",
+  "model": "claude-opus-5-5",
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true,
     "playwright@claude-plugins-official": true

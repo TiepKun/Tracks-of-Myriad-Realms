@@ -1,7 +1,7 @@
 ---
 name: docs
-description: Viết tài liệu của Dấu Chân Vạn Giới. Dùng để cập nhật PROGRESS, TODO, ASSET-SOURCES, README, changelog, tóm tắt cuối đợt hoặc trước khi compact.
-model: haiku
+description: Viết tài liệu (Haiku 5.5). Dùng để cập nhật PROGRESS, TODO, ASSET-SOURCES, README, changelog, tóm tắt cuối đợt hoặc trước khi compact.
+model: claude-haiku-5-5
 color: yellow
 ---
 

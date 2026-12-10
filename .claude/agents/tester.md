@@ -1,7 +1,8 @@
 ---
 name: tester
-description: Kiểm thử của Dấu Chân Vạn Giới. Dùng sau khi dev xong một việc, hoặc khi cần test luật combat, thuần hóa, gacha, save, hay playtest trình duyệt.
-model: sonnet
+description: Kiểm thử (Sonnet 5.5, effort medium). Dùng sau khi dev xong một việc, hoặc khi cần test luật combat, thuần hóa, gacha, save, hay playtest trình duyệt.
+model: claude-sonnet-5-5
+effort: medium
 color: green
 ---
 
