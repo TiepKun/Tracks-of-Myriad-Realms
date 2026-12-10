@@ -1,7 +1,7 @@
 # Tiến độ Dấu Chân Vạn Giới
 
 **Mốc hiện tại** · M3 (M0, M1, M2 đóng 2026-12-11)  
-**Bước tiếp theo** · M3: T-057 (luật chăm pet, đội, D03) đang làm → T-058 Che Mưa → T-059 pet đi theo + T-060 menu Đội/bàn chăm → T-061 playtest → T-062 reviewer. Người dùng duyệt T-023/T-024/T-046.
+**Bước tiếp theo** · M3: T-062 reviewer → đóng M3 → chia M4 (Đài Dò Vết, dấu Cú, trận 3 pet). Người dùng duyệt T-023/T-024/T-046.
 
 ## Checklist
 
@@ -36,6 +36,7 @@
 | T-040…T-043 | Xong (M2) | Diệp cho mượn Bọ Đèn, cổng cần cờ; UI trận ba ô + thuần hóa; playtest M2 | `npm run check` 424 test; `npm run e2e` 22/22 qua 2 lần; tuyến chính không cấy save: thắng Nấm Ô sau 6 vòng, thuần hóa sai→đúng, đánh lại bị từ chối; thua về Trạm hồi HP; FPS trận 3 pet: M4 Metal 59,9 FPS p95 16,8 ms, SwiftShader 43,1 FPS (mốc sàn) |
 | T-044, T-056 | Đạt / Xong 2026-12-11 | Reviewer duyệt M2: không lỗi chặn. Sửa: StartEncounter cần vật neo ở vùng hiện tại (chặn thuần hóa Cú không qua dấu vết), encounter thử cân bằng ra khỏi dữ liệu thật, Esc thuần hóa hỏi xác nhận | `npm run check` 437 test (HEAD sạch); `npm run e2e` 23/23 |
 | M2 | **Đóng 2026-12-11** | Combat ba ô, thuần hóa Nấm Ô, Diệp cho mượn Bọ Đèn | Bản chạy được + playtest (T-043) + reviewer (T-044) |
+| T-057…T-061 | Xong (M3) | Luật chăm pet/đội/D03 (care.ts); luồng mưa + UseFieldAbility; pet đi theo (FollowTrail, FollowerView); menu Đội (P) + bàn chăm; playtest M3 | `npm run check` 488 test (HEAD sạch); `npm run e2e` 38/38 qua 2 lần; tuyến liền mạch không cấy save tới qua vách mưa; FPS đi bộ có pet M4 Metal 60 FPS p95 16,7 ms, SwiftShader 30 FPS. Sự cố: commit T-060 stage hunk sai làm main.ts hỏng ở HEAD máy (chưa push), sửa ở T-059 |
 
 ## Đo hiệu năng M1
 
