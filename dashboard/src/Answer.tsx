@@ -19,7 +19,8 @@ export type Choice = {key: string; label: string; detail?: string};
 type Sent = {option: string; label: string; note?: string; at: string; round?: number};
 
 type Doc = {exists: boolean; data: () => Sent};
-type Db = {doc: (p: string) => {set: (d: unknown) => Promise<void>; onSnapshot: (cb: (s: Doc) => void, err?: (e: unknown) => void) => () => void}};
+type QSnap = {docs: {id: string; data: () => Sent & {key?: string; title?: string}}[]};
+type Db = {collection: (p: string) => {onSnapshot: (cb: (s: QSnap) => void, err?: (e: unknown) => void) => () => void}; doc: (p: string) => {set: (d: unknown) => Promise<void>; onSnapshot: (cb: (s: Doc) => void, err?: (e: unknown) => void) => () => void}};
 type Mcp = {callTool: (s: string, t: string, i?: unknown) => Promise<unknown>};
 type ClaudeRt = {use: (n: string) => Promise<unknown>};
 const rt = () => (window as unknown as {claude?: ClaudeRt}).claude;
@@ -34,6 +35,26 @@ const ERR: Record<string, string> = {
   approval_required: 'Cần bạn cho phép trang gọi lượt cập nhật. Câu trả lời đã lưu; bấm Gửi lại để cho phép, hoặc chờ lượt mỗi giờ.',
   not_in_manifest: 'Trang chưa được phép gọi lượt cập nhật. Câu trả lời đã lưu; lượt cập nhật mỗi giờ sẽ nhận.',
 };
+
+export type SentItem = Sent & {key: string; title?: string};
+
+// Mọi câu trả lời đã gửi (đọc trực tiếp từ dữ liệu của trang): mục đã gửi chuyển vào kho lưu trữ ngay.
+export function useSentAnswers(): Record<string, SentItem> {
+  const [map, setMap] = useState<Record<string, SentItem>>({});
+  useEffect(() => {
+    let off: (() => void) | undefined; let alive = true;
+    getDb().then(db => {
+      if (!alive || !db) return;
+      off = db.collection('answers').onSnapshot(s => {
+        const m: Record<string, SentItem> = {};
+        for (const d of s.docs) { const v = d.data(); m[d.id] = {...v, key: v.key ?? d.id}; }
+        setMap(m);
+      }, () => {});
+    });
+    return () => { alive = false; off?.(); };
+  }, []);
+  return map;
+}
 
 export function AnswerBox({k, title, round = 1, options, recommended, answered}: {
   k: string; title: string; round?: number; options: Choice[]; recommended?: string | null; answered?: Sent | null;

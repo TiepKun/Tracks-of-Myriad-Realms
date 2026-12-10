@@ -16,7 +16,7 @@ import {Thumbnail} from '@astryxdesign/core/Thumbnail';
 import {Lightbox} from '@astryxdesign/core/Lightbox';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
-import {AnswerBox, type Choice} from './Answer';
+import {AnswerBox, useSentAnswers, type Choice} from './Answer';
 import {
   LineChart, Line, BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList,
 } from 'recharts';
@@ -138,8 +138,17 @@ function Section({id, title, lead, children}: {id: string; title: string; lead?:
 // ---------- trang ----------
 export default function App() {
   const T = D.tasks, P = D.proposals;
-  const waiting = P.filter(p => p.status === 'waiting');
-  const openQs = (D.questions ?? []).filter(q => !q.answer);
+  // Đã gửi (trên trang hoặc đã về GitHub) thì vào kho lưu trữ; chỉ mục mới hiện ra.
+  const sentLive = useSentAnswers();
+  const isSent = (k: string, round = 1) => !!sentLive[k] && (sentLive[k].round ?? 1) >= round;
+  const waiting = P.filter(p => p.status === 'waiting' && !isSent(p.dir, p.round));
+  const openQs = (D.questions ?? []).filter(q => !q.answer && !isSent(q.key));
+  const archive = [
+    ...P.filter(p => p.status !== 'waiting' || isSent(p.dir, p.round)).map(p => ({
+      key: p.dir, title: `${p.id} · ${p.title}`,
+      choice: isSent(p.dir, p.round) ? sentLive[p.dir] : p.pick ? {option: p.pick.option, label: '', note: p.pick.why, at: p.pick.date} : null})),
+    ...(D.questions ?? []).filter(q => q.answer || isSent(q.key)).map(q => ({key: q.key, title: q.question, choice: sentLive[q.key] ?? q.answer})),
+  ];
   const L = D.limits;
   const cnt = (s: string) => T.filter(t => t.state === s).length;
   const now = Date.now();
@@ -409,7 +418,7 @@ export default function App() {
                 </VStack>
               ) : null}
               {waiting.length === 0 ? (
-                <EmptyState title="Chưa có đề xuất chờ duyệt" description="Đề xuất đầu tiên dự kiến: T-005 (Nhà Chinh Phục nam và nữ) và T-006 (bốn pet demo)." />
+                <EmptyState title="Không có thiết kế mới chờ duyệt" description="Mục đã gửi nằm trong Kho lưu trữ bên dưới." />
               ) : waiting.map(p => (
                 <Card key={p.dir} padding={5} elevation="low">
                   <VStack gap={4}>
@@ -449,6 +458,19 @@ export default function App() {
                   </VStack>
                 </Card>
               ))}
+              {archive.length ? (
+                <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Kho lưu trữ: đã gửi ({archive.length}) · bấm để mở</Text>}>
+                  <Card padding={2}>
+                    <section style={{overflowX: "auto", position: "relative"}}><section style={{minWidth: 560}}>
+                    <Table data={archive.map(a => ({...a, id: a.key}))} idKey="id" density="compact" verticalAlign="top" columns={[
+                      {key: 'title', header: 'Mục', renderCell: a => <Text weight="semibold">{a.title}</Text>},
+                      {key: 'choice', header: 'Bạn đã chọn', renderCell: a => <Clamp lines={1} text={!a.choice ? '–' : a.choice.option === 'khac' ? `Phương án khác${a.choice.note ? ': ' + a.choice.note : ''}` : [a.choice.option, a.choice.label].filter(Boolean).join(' · ')} />},
+                      {key: 'at', header: 'Lúc', renderCell: a => <Text type="supporting" color="secondary">{a.choice?.at ? fmt(a.choice.at) : ''}</Text>},
+                    ]} />
+                    </section></section>
+                  </Card>
+                </Collapsible>
+              ) : null}
             </Section>
 
             <Divider />
