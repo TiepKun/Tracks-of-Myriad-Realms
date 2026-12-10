@@ -1,4 +1,4 @@
-import {useMemo, useState, type ReactNode} from 'react';
+import {useCallback, useMemo, useState, type ReactNode} from 'react';
 import {VStack, HStack, Layout, LayoutContent} from '@astryxdesign/core/Layout';
 import {Text, Heading} from '@astryxdesign/core/Text';
 import {Card} from '@astryxdesign/core/Card';
@@ -31,7 +31,7 @@ type Agent = {agent: string; family: string; model: string; cmds: number; errors
 type Act = {t: string; ev: string; agent: string; tool?: string; cmd?: string; desc?: string; to?: string; task?: string; file?: string; ok?: boolean};
 type Opt = {key: string; name: string; imgs: (string | {tooBig: true; rel: string})[]; pros?: string; cons?: string};
 type Proposal = {dir: string; id: string; title: string; stage: string; kind: string; tier: string; summary: string; recommended: string;
-  round: number; options: Opt[]; status: 'waiting' | 'chosen' | 'redo'; pick: null | {option: string; date: string; why: string}};
+  round: number; options: Opt[]; status: 'waiting' | 'chosen' | 'redo' | 'superseded'; pick: null | {option: string; date: string; why: string}};
 const D = raw as unknown as {
   built: string; commit: string; milestone: string; sample: boolean; tasks: Task[]; agents: Agent[]; activity: Act[];
   perDay: Record<string, number | string>[]; byTier: Record<string, number>; codex: {start: string; id: string; tier: string; model: string; code: string}[];
@@ -138,8 +138,14 @@ function Section({id, title, lead, children}: {id: string; title: string; lead?:
 // ---------- trang ----------
 export default function App() {
   const T = D.tasks, P = D.proposals;
-  const waiting = P.filter(p => p.status === 'waiting');
-  const openQs = (D.questions ?? []).filter(q => !q.answer);
+  // Mục đã gửi vào lưu trữ: không hiện nữa. Vừa bấm Gửi thì để 2,5 giây cho thấy "Đã gửi" rồi mới ẩn.
+  const [archived, setArchived] = useState<Set<string>>(() => new Set());
+  const archive = useCallback((k: string, justNow: boolean) => {
+    const add = () => setArchived(s => (s.has(k) ? s : new Set(s).add(k)));
+    if (justNow) window.setTimeout(add, 2500); else add();
+  }, []);
+  const waiting = P.filter(p => p.status === 'waiting' && !archived.has(p.dir));
+  const openQs = (D.questions ?? []).filter(q => !q.answer && !archived.has(q.key));
   const L = D.limits;
   const cnt = (s: string) => T.filter(t => t.state === s).length;
   const now = Date.now();
@@ -402,7 +408,7 @@ export default function App() {
                           <Text weight="semibold">{q.question}</Text>
                           <Text type="supporting" color="secondary">Hỏi lúc {fmt(q.asked)} · {q.key}</Text>
                         </VStack>
-                        <AnswerBox k={q.key} title={q.question} options={q.options} recommended={q.recommended} />
+                        <AnswerBox k={q.key} title={q.question} options={q.options} recommended={q.recommended} onSent={archive} />
                       </VStack>
                     </Card>
                   ))}
@@ -444,7 +450,7 @@ export default function App() {
                       })}
                     </Grid>
                     <Divider />
-                    <AnswerBox k={p.dir} title={`${p.id} · ${p.title}`} round={p.round} recommended={p.recommended}
+                    <AnswerBox k={p.dir} title={`${p.id} · ${p.title}`} round={p.round} recommended={p.recommended} onSent={archive}
                       options={p.options.map(o => ({key: o.key, label: o.name, detail: o.pros}))} />
                   </VStack>
                 </Card>
@@ -492,9 +498,9 @@ export default function App() {
 
             <Divider />
 
-            <Section id="anh" title="Ảnh thiết kế theo giai đoạn" lead="Mọi ảnh đề xuất và ảnh đã chọn, xếp theo mốc.">
-              {['M0', 'M1', 'M2', 'M3', 'M4', 'M5'].filter(s => s === 'M0' || P.some(p => p.stage === s)).map(s => {
-                const items = P.filter(p => p.stage === s).flatMap(p => p.options.flatMap(o => o.imgs.map(IMG).filter(Boolean).map(src => ({src: src as string, cap: `${p.id} ${o.key} · ${p.title}`, chosen: !!p.pick && p.pick.option.startsWith(o.key)}))));
+            <Section id="anh" title="Ảnh thiết kế theo giai đoạn" lead="Ảnh của các đề xuất đang chờ bạn chọn, xếp theo mốc. Đề xuất đã gửi vào lưu trữ (docs/art/CHOSEN.md), không hiện ở đây.">
+              {['M0', 'M1', 'M2', 'M3', 'M4', 'M5'].filter(s => s === 'M0' || waiting.some(p => p.stage === s)).map(s => {
+                const items = waiting.filter(p => p.stage === s).flatMap(p => p.options.flatMap(o => o.imgs.map(IMG).filter(Boolean).map(src => ({src: src as string, cap: `${p.id} ${o.key} · ${p.title}`, chosen: !!p.pick && p.pick.option.startsWith(o.key)}))));
                 if (s === 'M0' && IMG(D.ref)) items.unshift({src: IMG(D.ref)!, cap: 'Tham chiếu UI từ bộ kit', chosen: false});
                 return (
                   <VStack key={s} gap={2}>
@@ -513,9 +519,7 @@ export default function App() {
                   </VStack>
                 );
               })}
-              {['M1', 'M2', 'M3', 'M4', 'M5'].some(s => !P.some(p => p.stage === s)) ? (
-                <Text type="supporting" color="secondary">Chưa có ảnh ở: {['M1', 'M2', 'M3', 'M4', 'M5'].filter(s => !P.some(p => p.stage === s)).join(', ')}.</Text>
-              ) : null}
+              <Text type="supporting" color="secondary">Đã lưu trữ {P.length - waiting.length} đề xuất.</Text>
             </Section>
 
             <Divider />

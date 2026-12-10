@@ -142,6 +142,10 @@ if (fs.existsSync(propDir)) {
     });
   }
 }
+// Vòng cũ của cùng ID (có vòng mới hơn) coi như đã thay thế: vào lưu trữ, không hiện.
+for (const p of proposals) {
+  if (p.status === "waiting" && proposals.some((q) => q.id === p.id && q.round > p.round && q.dir !== p.dir && q.kind === p.kind)) p.status = "superseded";
+}
 const ref = embed(path.join(root, "docs/reference/dau-chan-van-gioi-demo-ui.png"));
 const petGuide = rd("docs/art/PET-GUIDE.md");
 

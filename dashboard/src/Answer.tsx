@@ -35,8 +35,9 @@ const ERR: Record<string, string> = {
   not_in_manifest: 'Trang chưa được phép gọi lượt cập nhật. Câu trả lời đã lưu; lượt cập nhật mỗi giờ sẽ nhận.',
 };
 
-export function AnswerBox({k, title, round = 1, options, recommended, answered}: {
+export function AnswerBox({k, title, round = 1, options, recommended, answered, onSent}: {
   k: string; title: string; round?: number; options: Choice[]; recommended?: string | null; answered?: Sent | null;
+  onSent?: (k: string, justNow: boolean) => void;
 }) {
   const [choice, setChoice] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -44,6 +45,7 @@ export function AnswerBox({k, title, round = 1, options, recommended, answered}:
   const [msg, setMsg] = useState<{tone: 'ok' | 'warn' | 'err'; text: string} | null>(null);
   const [sent, setSent] = useState<Sent | null>(answered ?? null);
   const [canSend, setCanSend] = useState<boolean | null>(null);
+  const [justNow, setJustNow] = useState(false);
 
   useEffect(() => {
     let off: (() => void) | undefined; let alive = true;
@@ -57,6 +59,9 @@ export function AnswerBox({k, title, round = 1, options, recommended, answered}:
     });
     return () => { alive = false; off?.(); };
   }, [k, round]);
+
+  // Đã gửi thì báo App chuyển mục này vào lưu trữ (ẩn khỏi dashboard).
+  useEffect(() => { if (sent) onSent?.(k, justNow); }, [sent, k, onSent, justNow]);
 
   if (sent) {
     return (
@@ -88,7 +93,7 @@ export function AnswerBox({k, title, round = 1, options, recommended, answered}:
       try { await mcp.callTool(SERVER, 'fire_trigger', {trigger_id: TRIGGER_ID}); }
       catch (e) { const c = (e as {code?: string}).code ?? ''; text = ERR[c] ?? 'Đã lưu. Chưa gọi được lượt cập nhật ngay; lượt mỗi giờ sẽ chuyển cho đội.'; tone = 'warn'; }
     }
-    setBusy(false); setMsg({tone, text}); setSent(rec);
+    setBusy(false); setMsg({tone, text}); setJustNow(true); setSent(rec);
   };
 
   // Khóa ngắn (A, B, C) hiện trước nhãn; khóa dài (chay-het) chỉ để máy đọc.
