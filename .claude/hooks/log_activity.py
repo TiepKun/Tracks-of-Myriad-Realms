@@ -17,6 +17,7 @@ SECRET_PATTERNS = [
     (re.compile(r"(?i)([A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD|PASS)[A-Z0-9_]*\s*=\s*)(\"[^\"]*\"|'[^']*'|\S+)"), r"\1***"),
     (re.compile(r"(?i)(--?(api-?key|token|password|secret)[= ]+)\S+"), r"\1***"),
     (re.compile(r"(https?://)[^/\s:@]+:[^/\s@]+@"), r"\1***@"),
+    (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "<email>"),
 ]
 
 
