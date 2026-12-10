@@ -5,14 +5,16 @@ import { SeededRng } from './core/rng';
 import { planBoot } from './game/boot';
 import { createSession } from './game/session';
 import type { Session } from './game/session';
-import { defaultSpawn } from './game/spawns';
+import { commandFor, findInteractable } from './game/interact';
 import { LocalStorageSaveStore } from './platform/LocalStorageSaveStore';
+import { Hud } from './ui/Hud';
 import { HeroSelect } from './ui/HeroSelect';
 import { LoadErrorScreen } from './ui/LoadErrorScreen';
 import { SaveErrorBanner } from './ui/SaveErrorBanner';
 import { showToast } from './ui/Toast';
 import type { HeroBody, HeroCalling } from './core/state/types';
 import { REGIONS } from './core/data/regions';
+import type { Interactable } from './core/world/region';
 import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
 import { AssetCache } from './render/AssetCache';
@@ -51,6 +53,7 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   current?.dispose();
   current = new RegionScene(def, cache);
   scene.add(current.group);
+  hud.setRegion(def.name);
   const sp = def.spawns[spawn] ?? Object.values(def.spawns)[0];
   if (sp) {
     pos = { x: sp.x, z: sp.z };
@@ -65,6 +68,9 @@ renderer.onTick((dt) => {
   pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS);
   hero.setPosition(pos.x, pos.z);
   if (dir.x !== 0 || dir.z !== 0) hero.setFacing(Math.atan2(dir.x, dir.z));
+  const found = session ? findInteractable(current.def, pos, session.getState().persistent.claimedRewardIds) : null;
+  nearest = found?.interactable ?? null;
+  hud.setHint(found ? found.hint : null);
   rig.update(pos.x, pos.z, dt);
   hero.chestPoint(chest);
   fader.update(rig.camera, current.group, chest, dt);
@@ -72,6 +78,10 @@ renderer.onTick((dt) => {
 
 const uiRoot = document.getElementById('ui') as HTMLElement;
 let uiBlocking = true; // đang ở màn UI: chặn WASD
+let nearest: Interactable | null = null;
+let busy = false; // đang chờ dispatch: khóa phím E
+const hud = new Hud();
+const ITEM_NAMES: Record<string, string> = { 'hat-mua': 'Hạt Mưa', 'khau-phan': 'Khẩu Phần', 've-do-vet': 'Vé Dò Vết' };
 let session: Session | null = null;
 let heroSelect: HeroSelect | null = null;
 let loadError: LoadErrorScreen | null = null;
@@ -79,7 +89,7 @@ const banner = new SaveErrorBanner({
   onRetry: () => void session?.retrySave(),
   onDiscard: () => session?.discardPending(),
 });
-uiRoot.append(banner.el);
+uiRoot.append(hud.el, banner.el);
 const store = new LocalStorageSaveStore();
 const newRng = (): SeededRng => new SeededRng(Date.now() >>> 0); // main được dùng đồng hồ
 const nowIso = (): string => new Date().toISOString();
@@ -97,11 +107,16 @@ function attach(s: Session): void {
       banner.hide();
       if (n.type === 'pending-cleared') heroSelect?.setBusy(false);
     }
+    if (n.type === 'rejected' && !uiBlocking) showToast(uiRoot, n.reason);
     if (n.type !== 'applied') return;
+    hud.setSeeds(n.state.persistent.inventory['hat-mua'] ?? 0);
     for (const e of n.events) {
       if (e.kind === 'region-entered') {
         loadRegion(e.regionId, e.spawnId);
         uiBlocking = false;
+        hud.setVisible(true);
+      } else if (e.kind === 'reward-claimed') {
+        showToast(uiRoot, `+${e.amount} ${ITEM_NAMES[e.itemId] ?? e.itemId}`);
       } else if (e.kind === 'hero-chosen') {
         closeHeroSelect();
         void s.dispatch({ kind: 'EnterRegion', regionId: 'tram-giao-gioi', spawnId: 'bat-dau' });
@@ -112,6 +127,7 @@ function attach(s: Session): void {
 
 function showHeroSelect(s: Session): void {
   uiBlocking = true;
+  hud.setVisible(false);
   const hs = new HeroSelect({
     onStart: (body: HeroBody, calling: HeroCalling) => {
       hs.setBusy(true);
@@ -150,14 +166,20 @@ if (plan.screen === 'load-error') {
   attach(s);
   loadRegion(plan.regionId, plan.spawnId);
   uiBlocking = false;
+  hud.setSeeds(plan.state.persistent.inventory['hat-mua'] ?? 0);
+  hud.setVisible(true);
   if (plan.toast) showToast(uiRoot, plan.toast);
 }
 
-// Phím tạm 1/2 đổi vùng qua session. TODO T-016: thay bằng cổng.
+// Phím E: tương tác với vật gần nhất. Bỏ qua phím giữ (repeat) và khóa khi lệnh trước chưa xong.
 window.addEventListener('keydown', (e) => {
-  if (uiBlocking || !session) return;
-  if (e.key === '1') void session.dispatch({ kind: 'EnterRegion', regionId: 'tram-giao-gioi', spawnId: defaultSpawn('tram-giao-gioi') });
-  else if (e.key === '2') void session.dispatch({ kind: 'EnterRegion', regionId: 'loi-re', spawnId: defaultSpawn('loi-re') });
+  if (e.code !== 'KeyE' || e.repeat || busy || uiBlocking || !session || !nearest) return;
+  const cmd = commandFor(nearest);
+  if (!cmd) return;
+  busy = true;
+  void session.dispatch(cmd).finally(() => {
+    busy = false;
+  });
 });
 
 if (import.meta.env.DEV) {
