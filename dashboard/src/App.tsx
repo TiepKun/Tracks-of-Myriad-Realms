@@ -47,6 +47,7 @@ const fmt = (s: string) => {
   return isNaN(+d) ? s : d.toLocaleString('vi-VN', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
 };
 const dayLabel = (s: string) => {
+  if (s.includes('T')) return `${Number(s.slice(11, 13))}h ${Number(s.slice(8, 10))}/${Number(s.slice(5, 7))}`;
   const [, m, d] = s.split('-');
   return `${Number(d)}/${Number(m)}`;
 };
