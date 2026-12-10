@@ -5,11 +5,11 @@ Trạng thái `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[!]` bị c
 Chủ việc `@pm` (Opus 5.5 high, phiên chính) · `@scout` `@docs` (Haiku 5.5) · `@dev` `@tester` `@artist` (Sonnet 5.5 medium) · `@dev-high` (Sonnet 5.5 high) · `@dev-opus` `@reviewer` (Opus 5.5 high) · `@user` (người dùng quyết).
 Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, chỉ PM ghi `codex:astra`. Luật chọn tầng: mục **Đội model** trong `CLAUDE.md`.
 
-**Mốc hiện tại** · M0 · Khởi động đội và chốt nền tảng
+**Mốc hiện tại** · M1 · Đi từ trạm sang Lối Rễ (M0 đóng 2026-12-11; T-023/T-024 duyệt hình mang sang M1)
 
 ## Hộp thư đến (việc mới, PM phân loại)
 
-- [~] T-025 · @pm · M0 · Hook .claude/hooks/log_activity.py ghi đường dẫn tuyệt đối có tên người dùng máy vào log public: đổi về đường dẫn tương đối với repo, thay $HOME bằng ~ · nghiệm thu: log mới không chứa /Users/ · mở lại 2026-12-11: reviewer thấy đường dẫn file Write/Edit chưa che và vài mẫu token lọt; sửa ở T-026
+- [x] T-025 · @pm · M0 · Hook .claude/hooks/log_activity.py ghi đường dẫn tuyệt đối có tên người dùng máy vào log public: đổi về đường dẫn tương đối với repo, thay $HOME bằng ~ · nghiệm thu: log mới không chứa /Users/ · mở lại 2026-12-11: reviewer thấy đường dẫn file Write/Edit chưa che và vài mẫu token lọt; sửa ở T-026 · xong: 2026-12-11 · T-026 (670fec2), 21 test hook
 - [x] T-028 · @pm · M0 · Vá ARCHITECTURE theo duyệt M0 (PetUid tất định, flag tamed, LeaveTaming, luồng thắng/thua, kiểm phase, tách công thức sát thương, hạn hiệu ứng, phản đòn, save đồng bộ + .bak, version tương lai, Node 22) · nghiệm thu: reviewer mục 2–10, 15 có câu trả lời trong tài liệu · xong: 2026-12-11 · docs/ARCHITECTURE.md
 - [x] T-026 · @dev · tier:dev · M0 · Hook log_activity: che path của Write/Edit, đảo thứ tự (che bí mật trước, path sau), thêm mẫu x-api-key, -u user:pass, sk_live_, AIza, xoxb-, npm_, JSON "api_key", test tự động cho hook · nghiệm thu: test hook qua, không chuỗi nào ở danh sách lọt · xong: 2026-12-11 · npm run check qua, 21 test hook
 - [x] T-027 · @dev · tier:dev · M0 · Boundary test cấm core→game, Math.random/Date/performance/setTimeout, test âm cho hàm quét; rng.int kiểm n nguyên dương, FixedRng kiểm 0≤v<1; CI Node 22 + permissions read; engines >=22.12 · nghiệm thu: npm run check qua, test âm thất bại đúng · xong: 2026-12-11 · npm run check qua, 35 test
