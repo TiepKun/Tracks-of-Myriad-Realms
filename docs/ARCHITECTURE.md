@@ -1,16 +1,232 @@
 # Kiến trúc · Dấu Chân Vạn Giới
 
-> PM (Opus) viết tài liệu này ở việc T-002, sau khi người dùng chốt engine và camera (T-001).
+PM viết ở T-002 (2026-12-11), sau khi chốt T-001: **Three.js + TypeScript + Vite**, **camera 2.5D góc 3/4 cố định**.
+Tài liệu này là hợp đồng giữa các agent. Muốn đổi điều gì ở đây, thêm việc `@pm` vào Hộp thư đến, không tự sửa.
 
-## Nguyên tắc đã chốt
+## 1. Nguyên tắc
 
-- Luật combat, dữ liệu pet, gacha/dấu vết và bản lưu là TypeScript thuần, không import engine. Test chạy không cần trình duyệt.
-- Lớp hiển thị (renderer, HUD, hoạt ảnh) chỉ đọc trạng thái và gửi lệnh vào bộ giải quyết vòng.
-- Một renderer, nạp asset theo vùng.
+1. **Luật là TypeScript thuần.** `src/core/` không import `three`, không dùng DOM, không đọc đồng hồ hay `Math.random`. Mọi ngẫu nhiên đi qua `Rng` truyền vào. Test chạy bằng Node, không cần trình duyệt.
+2. **Một chiều phụ thuộc.** `core` ← `game` ← `render`, `ui` ← `main`. `platform` hiện thực các cổng (port) do `core`/`game` khai báo.
+3. **Hiển thị chỉ phản ánh.** `render` và `ui` đọc trạng thái, nhận sự kiện đã tính, gửi lệnh. Không sửa trạng thái trực tiếp. Hoạt ảnh lỗi hoặc thiếu clip vẫn phải kết thúc (có timeout).
+4. **Lệnh là đơn vị thay đổi.** Mọi thay đổi trạng thái đi qua `applyCommand`. Lệnh tự kiểm điều kiện và chống ghi nhận trùng; UI khóa nút chỉ là lớp bảo vệ thứ hai.
+5. **Một renderer, nạp theo vùng.** Một `WebGLRenderer`, một canvas, một vòng render. Asset nạp khi vào vùng, giải phóng khi hết chủ.
+6. **Số nguyên.** HP, sát thương, phần trăm đều là số nguyên. Phần trăm viết dạng `50` chứ không `0.5`.
 
-## Cần PM điền
+## 2. Thư mục và module
 
-- Sơ đồ module và hướng phụ thuộc
-- Hợp đồng dữ liệu: Pet, Encounter, Trace, SaveData (kèm version)
-- Vòng đời một vòng combat
-- Cấu trúc thư mục và lệnh typecheck/test/build
+```text
+src/
+  core/                 # TS thuần. Không three, không DOM. Typecheck riêng với lib ES2022.
+    ids.ts              # kiểu ID: SpeciesId, PetUid, RegionId, RewardId, ...
+    rng.ts              # Rng (seed, next(), int(n)); FixedRng cho test
+    data/               # dữ liệu tĩnh dạng TS const: species, skills, intents, encounters, items, regions, rewards
+    combat/             # BattleState, resolveRound, damage, intent
+    taming/             # pendingTaming, chooseTamingAction
+    care/               # feed, upgrade, heal
+    trace/              # rollTrace, inspectClue cho dấu hiếm
+    world/              # RegionDef, va chạm 2D (tròn vs hộp/tròn), trigger, link vùng
+    state/              # GameState, GameCommand, applyCommand, GameEvent
+    save/               # SaveV1, serialize, migrate, validate, SaveStore (port)
+  game/                 # Phiên chơi: giữ GameState, nhận lệnh, gọi applyCommand, ghi save, phát sự kiện. Không three.
+  render/               # Three.js: renderer, vòng lặp, CameraRig 3/4, RegionScene, actor, AssetCache, chất lượng
+  ui/                   # HTML/CSS: HUD, menu, hội thoại, combat HUD, màn chọn nhân vật
+  platform/             # LocalStorageSaveStore, input bàn phím, đo thời gian khung
+  main.ts               # Nối mọi thứ
+tests/                  # *.test.ts cho core và game (Vitest); e2e/ cho Playwright
+```
+
+Ranh giới được kiểm tự động:
+
+- `tsconfig.core.json` chỉ gồm `src/core`, `lib: ["ES2022"]`, `types: []`. Dùng DOM hay `three` trong core sẽ lỗi typecheck.
+- `tests/boundary.test.ts` quét import của `src/core` và `src/game`, thất bại nếu thấy `three`, `../render`, `../ui`, `../platform`.
+
+## 3. Lệnh của repo
+
+| Lệnh | Làm gì |
+|---|---|
+| `npm run dev` | Vite dev server |
+| `npm run typecheck` | `tsc --noEmit -p tsconfig.json` và `tsc --noEmit -p tsconfig.core.json` |
+| `npm test` | `vitest run` (core, game, boundary) |
+| `npm run build` | `vite build` ra `dist/` |
+| `npm run check` | typecheck + test + build; CI chạy lệnh này |
+| `npm run e2e` | Playwright trên bản `vite preview` (thêm từ M1) |
+
+Node ≥ 20, npm. TypeScript `strict`, `noUncheckedIndexedAccess`. Không thêm thư viện runtime ngoài `three` khi chưa có việc `@pm` duyệt.
+
+## 4. Hợp đồng dữ liệu
+
+ID là chuỗi kebab-case ổn định (`nam-o`, `rain-trail-01`). Đổi tên hiển thị hay đường dẫn mô hình không đổi ID.
+
+```ts
+type Slot = 0 | 1 | 2;                       // trái, giữa, phải
+type HeroBody = 'nam' | 'nu';
+
+interface SkillDef {
+  id: string; name: string;
+  focusCost: 1;
+  kind: 'damage' | 'guard';
+  powerByLevel?: number[];                   // damage: Tia Đèn [10], Kim Xoáy [12, 15]
+  reductionPctByLevel?: number[];            // guard: Tán Che [50, 75], Vỏ Xoắn [50, 50]
+  reflectByLevel?: number[];                 // Vỏ Xoắn [4, 6]
+}
+
+interface SpeciesDef {
+  id: SpeciesId; name: string;
+  hpByLevel: number[];                       // chỉ số khi thuộc đội người chơi
+  basicPower: number;
+  skillId: string;
+  fieldAbilityId?: string;                   // che-mua, dung-bac, chi-cong
+  modelId: string; tamingId?: string;
+}
+
+interface IntentDef {
+  id: string; name: string;
+  power: number;                             // 0 = không gây sát thương
+  preferSlot: Slot | null;                   // null = không nhắm ô
+  effect?: 'player-damage-50-next-round';    // Xòe Tán của Nấm Ô
+  exposesOnBlocked?: number;                 // Húc Vỏ: 150 = đòn kế nhân 1,5 nếu bị chặn
+}
+
+interface EncounterDef {
+  id: string; speciesId: SpeciesId; regionId: RegionId; anchorId: string;
+  enemyHp: number;                           // HP khi là đối thủ, tách khỏi hpByLevel
+  intentLoop: string[];                      // ID IntentDef theo chu kỳ
+  tameable: boolean; requiresFlags: string[];
+}
+
+interface PetInstance { uid: PetUid; speciesId: SpeciesId; level: number; hp: number; bond: number; isLoan: boolean }
+
+interface TraceState {
+  id: string; speciesId: SpeciesId;
+  quality: 'mo' | 'ro';                      // dấu mờ 70%, dấu rõ 30%
+  clueIds: string[]; inspectedIds: string[];
+  encounterId: string; status: 'dang-theo' | 'mo-diem-gap' | 'xong';
+}
+
+interface QuestState { completedSteps: string[]; openedRoutes: string[] }
+
+interface SaveV1 {
+  version: 1; savedAt: string;               // ISO, do platform điền
+  hero: { body: HeroBody; calling: 'do-dau' | 'cham-thu' } | null;
+  regionId: RegionId; checkpointId: string;
+  inventory: Record<ItemId, number>;         // hat-mua, khau-phan, ve-do-vet
+  pets: PetInstance[];                       // sổ pet (cả pet mượn, isLoan)
+  party: [PetUid | null, PetUid | null, PetUid | null];
+  followerUid: PetUid | null; followerVisible: boolean;
+  quest: QuestState;
+  claimedRewardIds: RewardId[];
+  traces: TraceState[];
+  pendingTaming: { encounterId: string; speciesId: SpeciesId; wrongTries: number } | null;
+  flags: string[];
+}
+```
+
+`GameState` = `SaveV1` (phần bền) + `session` (phần trong phiên: vị trí nhân vật, `battle: BattleState | null`, nút đang khóa). Chỉ phần bền được ghi.
+
+## 5. Lệnh và sự kiện
+
+```ts
+applyCommand(state: GameState, cmd: GameCommand, ctx: { rng: Rng }): CommandResult
+type CommandResult =
+  | { ok: true; state: GameState; events: GameEvent[]; persist: boolean }
+  | { ok: false; reason: string };           // lý do tiếng Việt cho UI
+```
+
+Lệnh: `ChooseHero`, `InspectClue`, `EnterRegion`, `StartEncounter`, `SubmitRound`, `ChooseTamingAction`, `SetParty`, `SetFollower`, `ToggleFollower`, `UseFieldAbility`, `FeedPet`, `UpgradePet`, `HealParty`, `RollTrace`, `ReturnToStation`.
+
+Chống trùng nằm trong luật, không nằm trong UI: `InspectClue` kiểm `claimedRewardIds`; `ChooseTamingAction` cần `pendingTaming` khác null và xóa nó trong cùng kết quả; `UpgradePet` kiểm tài nguyên và cấp hiện tại; `RollTrace` trừ vé và ghi `TraceState` trong cùng kết quả; `SubmitRound` kiểm `round` khớp.
+
+## 6. Combat ba ô
+
+```ts
+interface BattleState {
+  encounterId: string; round: number;        // bắt đầu 1
+  phase: 'lap-lenh' | 'thang' | 'thua';
+  slots: [PetUid | null, PetUid | null, PetUid | null];
+  fighters: Record<PetUid, { hp: number; maxHp: number; focus: 0 | 1 | 2 }>;
+  enemy: { speciesId: SpeciesId; hp: number; maxHp: number; loopIndex: number;
+           playerDamagePct: number;          // 100 thường, 50 sau Xòe Tán
+           exposedPct: number };             // 100 thường, 150 sau Húc Vỏ bị chặn
+  intent: { intentId: string; targetSlot: Slot | null };   // đã khóa khi công bố
+}
+type PetCommand = { kind: 'danh-thuong' } | { kind: 'ky-nang' } | { kind: 'phong-thu' } | { kind: 'doi-cho'; withSlot: Slot };
+interface RoundPlan { round: number; commands: Record<PetUid, PetCommand> }
+
+resolveRound(battle: BattleState, plan: RoundPlan, data: GameData):
+  { ok: true; battle: BattleState; events: BattleEvent[] } | { ok: false; reason: string }
+```
+
+`resolveRound` là hàm thuần. Cùng đầu vào cho cùng đầu ra. Thứ tự một vòng:
+
+1. **Kiểm.** `plan.round === battle.round` (gửi lặp bị từ chối). Mỗi pet còn HP có đúng một lệnh. Tối đa một `doi-cho`, ô đích có pet còn HP và khác ô mình. `ky-nang` cần Tập trung ≥ 1.
+2. **Đổi chỗ trước.** Hoán đổi hai pet. Pet khởi xướng mất lượt. Pet kia giữ lệnh của nó.
+3. **Lệnh còn lại** theo ô trái → giữa → phải sau hoán đổi. Lệnh gắn với `PetUid`. Sau mỗi hành động kiểm HP; địch về 0 thì dừng, `phase = 'thang'`, tạo `pendingTaming` nếu `tameable`.
+4. **Địch thi triển ý định** vào `intent.targetSlot` đã khóa, đánh pet đang đứng ở ô đó sau hoán đổi. Ô không có pet còn HP thì đòn trượt (sự kiện `truot`).
+5. **Kết vòng.** Cả đội gục → `phase = 'thua'`. Còn không: `round + 1`, tăng `loopIndex`, công bố ý định mới.
+
+**Công bố ý định:** lấy `IntentDef` kế tiếp. Nếu `preferSlot` có pet còn HP thì nhắm ô đó, nếu không nhắm ô còn HP đầu tiên từ trái. Ô khóa không đổi trong vòng.
+
+**Sát thương:** `max(1, floor(power × exposedPct × (100 − giảm) / 10000))` khi `power > 0`. Giảm lấy mức cao nhất trong vòng: Phòng thủ 50, Tán Che theo cấp, Vỏ Xoắn 50. Đòn người chơi vào địch nhân thêm `playerDamagePct`. HP kẹp trong `[0, maxHp]`.
+
+**Tập trung** riêng từng pet, 0–2, bắt đầu 0. Đánh thường +1 (kẹp 2). Kỹ năng −1. Pet gục bỏ lệnh chưa chạy.
+
+### Chỗ lệch giữa GDD và GAME-BRIEF (PM đã giải quyết theo GAME-BRIEF)
+
+| Điểm | GDD | Quyết định |
+|---|---|---|
+| Tập trung | Dùng chung cả đội | **Riêng từng pet** (GAME-BRIEF). |
+| Đổi pet | Đổi với pet dự bị | **Đổi chỗ giữa hai ô trên sân**. Đội tối đa 3 nên không có dự bị trong trận. |
+| HP Cú khi là đối thủ | 36 (bài cân bằng một mình) | `EncounterDef.enemyHp`: trận demo đủ 3 pet dùng **72**. Bài cân bằng "Nấm Ô Lv. 2 thắng Cú một mình, còn 18 HP" giữ làm test với encounter thử `cu-la-ban-thu` có `enemyHp: 36`. |
+
+Ca nghiệm thu bắt buộc phải có test: ví dụ Gió Quặt đổi chỗ trong GAME-BRIEF; Phòng thủ trước Húc Vỏ (12 → 6, đòn kế 6 → 9); bài cân bằng Cú 36 HP; gửi cùng `RoundPlan` hai lần chỉ xử lý một lần.
+
+## 7. Bản lưu
+
+- Một khóa `localStorage`: `dcvg.save`. Ghi toàn bộ snapshot `SaveV1` dạng JSON sau mỗi lệnh có `persist: true`.
+- `game/` chỉ phát sự kiện thành công **sau** khi `SaveStore.write` thành công. Ghi lỗi: giữ trạng thái cũ, hiện **Thử lại**. Thử lại `RollTrace` dùng lại kết quả đã tính trong phiên.
+- `migrate(raw: unknown): { ok: true; save: SaveLatest } | { ok: false; reason }`. Mỗi phiên bản mới thêm một bước `vN → vN+1` và test với file mẫu cũ trong `tests/fixtures/saves/`.
+- `validate` sửa nhẹ: HP kẹp về khoảng hợp lệ, ID tham chiếu không tồn tại thì bỏ, `party`/`followerUid` phải thuộc `pets`.
+- Tải lại giữa trận: không lưu trận; về `checkpointId` trước trận với HP đã lưu. Tải lại sau chiến thắng: `pendingTaming` mở lại màn thuần hóa.
+
+## 8. Thế giới
+
+```ts
+interface RegionDef {
+  id: RegionId; continentId: string; worldId: string; name: string;
+  size: { w: number; d: number };            // mét, mặt phẳng XZ
+  spawns: Record<string, { x: number; z: number; facing: number }>;
+  colliders: Array<{ kind: 'box'; x: number; z: number; w: number; d: number; rot?: number } | { kind: 'circle'; x: number; z: number; r: number }>;
+  interactables: Array<{ id: string; kind: 'clue' | 'encounter' | 'gate' | 'npc' | 'care-bench' | 'trace-shrine'; x: number; z: number; radius: number; requiresFlags?: string[] }>;
+  links: Array<{ gateId: string; toRegion: RegionId; toSpawn: string; requiresFlags?: string[] }>;
+  props: Array<{ modelId: string; x: number; z: number; rot?: number; scale?: number }>;   // trang trí, không ảnh hưởng luật
+}
+```
+
+- Di chuyển và va chạm chạy trong `core/world` trên mặt phẳng XZ: nhân vật là hình tròn bán kính 0,35 m, trượt dọc vách. Độ cao chỉ là hiển thị ở M1.
+- `World → Continent → Region` theo GAME-BRIEF. Đường bộ, bến và cổng đều là `links` có điều kiện.
+- Dữ liệu vùng là TS const trong `core/data/regions/`. Khi cần công cụ đặt vật thể, xuất/nhập JSON cùng schema.
+
+## 9. Render và camera
+
+- `render/Renderer`: một `WebGLRenderer`, `outputColorSpace` sRGB, tone mapping ACES nhẹ, DPR tối đa 1,5 (Balanced) hoặc 1 (Low).
+- `render/CameraRig`: `PerspectiveCamera` FOV 32°, nhìn xuống 50°, hướng cố định, khoảng cách 14–22 m (cuộn chuột). Bám nhân vật bằng nội suy theo thời gian (không phụ thuộc FPS).
+- **Làm mờ vật che:** mỗi khung, tia từ camera tới nhân vật; mesh có `userData.occluder` trúng tia thì opacity về 0,35 trong 0,15 s, ra khỏi tia thì trở lại. Không đẩy camera.
+- `render/AssetCache`: đếm tham chiếu geometry/material/texture/GLB. `RegionScene.dispose()` trả tham chiếu; về 0 thì `dispose()`. Kiểm bằng `renderer.info.memory` sau 5 lần qua cổng.
+- Mô hình tạm M1: khối và trụ low-poly màu theo bảng màu đã chọn (T-005). Chưa có lựa chọn thì dùng màu trung tính sáng.
+- Phong cách: cel 2–3 tông (`MeshToonMaterial` với gradient map) và viền nhẹ, theo `docs/art/PET-GUIDE.md` mục 3–4. Bộ lọc viền hậu kỳ chỉ thêm khi đã đo.
+
+## 10. UI
+
+- HTML/CSS chồng lên canvas, tiếng Việt, thiết kế 16:9, kiểm ở 1280×720 và 1920×1080.
+- Phím: WASD (theo hướng màn hình), E tương tác, M bản đồ, P đội pet, R gọi/thu pet đi theo, Esc menu. Combat dùng chuột và phím số 1–4.
+- UI đọc `GameState` qua `game.subscribe`, gửi `GameCommand` qua `game.dispatch`. Nút gửi lệnh khóa tới khi nhận kết quả.
+
+## 11. Tầng model cho từng phần
+
+| Phần | Tầng |
+|---|---|
+| `core/combat`, `core/save`, `game/` (ghi save, thử lại) | `dev-high` |
+| `render/CameraRig` làm mờ vật che, `AssetCache`, đo hiệu năng | `dev`, lên `dev-high` khi đo hiệu năng hoặc `dev` hỏng một lần |
+| `core/world`, `core/care`, `core/trace`, `ui/`, dữ liệu | `dev` |
+| Test luật và playtest | `tester` |
+| Duyệt sau combat/save và trước khi đóng mốc | `reviewer` |

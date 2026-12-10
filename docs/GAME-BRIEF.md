@@ -1,5 +1,11 @@
 # Đặc tả hiện hành · Dấu Chân Vạn Giới
 
+## Quyết định đã chốt (T-001, 2026-12-11)
+
+- **Engine:** Three.js + TypeScript + Vite, chạy trên trình duyệt máy tính.
+- **Camera khám phá:** 2.5D, góc 3/4 cố định. `PerspectiveCamera` FOV hẹp (khoảng 30–35°), nhìn xuống khoảng 50°, hướng cố định, bám nhân vật có làm mượt, zoom trong khoảng hẹp. Vật cản che nhân vật thì làm mờ dần, không đẩy camera. Xoay 90° là tùy chọn sau M5.
+- **Màu:** xem mục Bản sắc hình ảnh.
+
 ## Nhiệm vụ của Claude Code
 
 Xây một game chơi đơn 3D trên trình duyệt bằng **Three.js + TypeScript + Vite**. Người chơi chọn nhà huấn luyện, đi qua các khu vực mở để lần dấu pet, đánh theo lượt, thuần hóa, chăm sóc, nâng cấp và dùng pet mở đường. Viết UI và lời thoại tiếng Việt. Ưu tiên một bản demo chạy được từ đầu đến cuối cùng thời gian khung hình ổn định trên trình duyệt máy tính.
@@ -8,7 +14,8 @@ Dùng [GDD nền](GDD-NARRATIVE.md) cho cốt truyện, nhân vật và lời th
 
 ## Bản sắc hình ảnh và thế giới
 
-- Tham chiếu Palworld ở góc máy sau vai, cảm giác khám phá địa hình rộng và sinh vật cách điệu dễ nhận dạng từ xa. Dùng thiết kế gốc cho pet, huấn luyện viên, bản đồ, cổng, HUD, hoạt ảnh và âm thanh.
+- Góc 2.5D 3/4 cố định nhìn từ trên, cảm giác khám phá địa hình rộng và sinh vật cách điệu dễ nhận dạng từ xa. Dùng thiết kế gốc cho pet, huấn luyện viên, bản đồ, cổng, HUD, hoạt ảnh và âm thanh.
+- **Màu (chốt 2026-12-11):** tươi sáng, rực rỡ, anime fantasy thế giới mở, chỉ lấy tinh thần, không sao chép. Tránh xanh dương làm chủ đạo. Chi tiết ở `docs/art/PET-GUIDE.md` mục 3.
 - Định hướng là 3D cách điệu với khối lớn, bề mặt mờ, cây và đá có silhouette rõ. **Nấm Ô** là nhím có tán nấm giữ giọt mưa bên dưới, **Ốc Bậc Thang** có vỏ tách thành từng bậc, **Cú La Bàn** có kim nổi xoay trước ngực. Sương mỏng và các vệt mưa đi lên tạo bản sắc của khu rừng.
 - **Cốt truyện.** Hội Điều Cổng dùng Neo Đồng giữ đường vận chuyển mở quanh năm, làm thời tiết và đường di cư trộn lẫn giữa các thế giới. Nhạn mất liên lạc khi đi khảo sát. Lam hoặc Vũ lần dấu tìm Nhạn, thuần hóa các loài có khả năng mở đường và học lại chu kỳ cổng. Tuyến dài đi qua Rừng Mưa Ngược, Biển Treo, Sa Mạc Gương rồi trở về trạm mở đường sơ tán cuối cùng.
 - **Cấu trúc bản đồ.** `World → Continent → Region`. Mỗi thế giới có thể có nhiều lục địa và mỗi lục địa có các vùng có thể nối liền khi đi bộ. Đường bộ nối vùng cùng lục địa, bến vận chuyển nối lục địa trong cùng thế giới, cổng nối hai thế giới. Mỗi đường nối ghi vùng đích, điểm xuất hiện và điều kiện mở.
@@ -51,7 +58,7 @@ Quy ước **ba pet có thể đồng thời ra sân** tại ba vị trí **trá
 
 - Dùng `WebGLRenderer`, một canvas, một vòng render. Three.js phụ trách cảnh, camera và hoạt ảnh. State và luật chiến đấu là TypeScript thuần. HUD, menu và hội thoại dùng HTML/CSS. Thiết kế theo 16:9, kiểm tra ở 1280×720 và 1920×1080.
 - Tổ chức theo các thư mục `game/`, `world/`, `render/`, `ui/`, `data/`, `save/` hoặc theo cấu trúc tương đương sẵn có. Giữ trạng thái trò chơi độc lập với mesh. Animation nhận sự kiện đã tính, có đường hoàn tất nếu clip lỗi hoặc thiếu.
-- Cài chế độ khám phá với camera sau vai, WASD, chuột, E tương tác, M bản đồ, P đội pet. Dùng collider tĩnh đơn giản, capsule cho nhân vật và kiểm tra vật cản trên đường từ vai đến camera. Thêm ngoại lệ cam khi combat bằng điểm đặt sẵn trong vùng.
+- Cài chế độ khám phá với camera 2.5D 3/4 cố định, WASD di chuyển theo hướng màn hình, E tương tác, M bản đồ, P đội pet, R gọi/thu pet đi theo. Dùng collider tĩnh đơn giản (hộp, trụ) và hình tròn cho nhân vật trên mặt phẳng XZ. Kiểm tra vật cản trên tia từ camera tới nhân vật và làm mờ vật đó. Thêm ngoại lệ cam khi combat bằng điểm đặt sẵn trong vùng.
 - Bắt đầu bằng vùng nạp riêng theo cổng. Mỗi vùng có ID, spawn, danh sách tương tác và các điểm đặt trận theo đội hình. Giữ tài nguyên dùng chung trong cache. Khi rời vùng, giải phóng geometry, material, texture và listener riêng nếu chúng hết chủ sở hữu. Thiết kế ID và ranh giới vùng để có thể nạp theo cụm khi các lục địa lớn hơn.
 - Lưu client theo schema có phiên bản gồm nhiệm vụ, pet sở hữu, đội, pet đi theo, checkpoint, dấu hiếm và cảnh thuần hóa còn chờ. Việc áp dụng nâng cấp, lĩnh thưởng hoặc quay dấu phải xác thực tài nguyên và chống ghi nhận trùng. Khi tải lại giữa trận, trở về checkpoint trước trận cùng HP đã lưu. Khi tải lại sau chiến thắng, khôi phục bước thuần hóa còn chờ.
 - Dùng JSON hoặc TypeScript data cho các đoạn thoại ngắn trong demo. Xem xét `inkjs` khi hội thoại phân nhánh cần một runtime riêng.
@@ -72,7 +79,7 @@ Ghi nguồn, tác giả, giấy phép và file tương ứng cho mỗi asset nh�
 
 ## Mốc triển khai
 
-1. **M1 · Khám phá.** Khởi tạo hoặc dùng repo hiện có. Tạo camera, di chuyển, va chạm, một khu trạm và Lối Rễ bằng khối tạm. Xem dấu nhận đúng hai Hạt Mưa, có thể bước vào trận từ điểm gặp.
+1. **M1 · Khám phá.** Khởi tạo hoặc dùng repo hiện có. Tạo camera 3/4, di chuyển, va chạm, làm mờ vật che, một khu trạm và Lối Rễ bằng khối tạm. Xem dấu nhận đúng hai Hạt Mưa, có thể bước vào trận từ điểm gặp.
 2. **M2 · Combat và thuần hóa.** Xây bộ giải quyết vòng cho tối đa ba ô, thử bằng dữ liệu tạm. Nối trận Nấm Ô với UI và bước thuần hóa. Kiểm thử đổi chỗ, bỏ qua pet đã gục, thắng mới mở thuần hóa và khôi phục sau tải lại.
 3. **M3 · Đội hình và nuôi pet.** Hoàn thiện pet đi theo, chăm sóc, tăng cấp, Che Mưa và Bọ Đèn mượn. Xác nhận đội 3 pet xuất hiện đúng, đổi được vị trí và sổ pet sở hữu tách khỏi đội tạm.
 4. **M4 · Săn hiếm.** Đài Dò Vết, hai nhánh dẫn tới Cú, trận ba pet, thuần hóa và cảnh mở bản đồ dẫn tới Biển Treo. Thử nhấn quay liên tục, thua và reload để kiểm tra dấu vết tồn tại.
