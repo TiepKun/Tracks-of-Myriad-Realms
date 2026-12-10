@@ -19,7 +19,7 @@ function stripComments(text: string): string {
 
 function badImport(spec: string, layer: Layer): string | null {
   if (spec === 'three' || spec.startsWith('three/')) return `import ${spec}`;
-  const local = spec.startsWith('.') || spec.startsWith('@/');
+  const local = spec.startsWith('.') || spec.startsWith('@/') || spec.startsWith('/src/');
   if (!local) return null;
   const segs = spec.split('/');
   for (const s of segs) {
@@ -89,6 +89,12 @@ describe('findViolations (test âm)', () => {
       expect(findViolations(`const a = await import('../platform/dom');`, layer)).not.toEqual([]);
       expect(findViolations(`import a from './rendering';`, layer)).toEqual([]);
     }
+  });
+  it('bắt import tuyệt đối kiểu Vite /src/...', () => {
+    expect(findViolations(`import x from '/src/render/x'`, 'core')).not.toEqual([]);
+    expect(findViolations(`import x from '/src/ui/hud';`, 'game')).not.toEqual([]);
+    expect(findViolations(`import x from '/src/game/x';`, 'core')).not.toEqual([]);
+    expect(findViolations(`import x from '/src/core/x';`, 'game')).toEqual([]);
   });
   it('core cấm import game, game thì được', () => {
     expect(findViolations(`import a from '../game/x';`, 'core')).not.toEqual([]);

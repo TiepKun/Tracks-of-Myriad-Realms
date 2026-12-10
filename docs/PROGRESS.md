@@ -1,12 +1,12 @@
 # Tiến độ Dấu Chân Vạn Giới
 
-**Mốc hiện tại** · M1 (M0 đóng 2026-12-11)  
-**Bước tiếp theo** · M1: giao song song T-012 (render), T-014 (di chuyển + va chạm), T-018 (save, dev-high). Người dùng duyệt T-023/T-024.
+**Mốc hiện tại** · M2 (M0, M1 đóng 2026-12-11)  
+**Bước tiếp theo** · M2: T-041/T-042 (UI trận + thuần hóa) đang làm → T-040 (Diệp cho mượn Bọ Đèn) → T-043 playtest → T-044 reviewer. Người dùng duyệt T-023/T-024/T-046.
 
 ## Checklist
 
 - [x] M0 · Chốt engine và camera, viết ARCHITECTURE, scaffold repo, đề xuất hình ảnh đầu tiên.
-- [ ] M1 · Đi từ trạm sang Lối Rễ, camera 3/4 làm mờ vật che, mỗi dấu Nấm Ô chỉ cấp một Hạt Mưa.
+- [x] M1 · Đi từ trạm sang Lối Rễ, camera 3/4 làm mờ vật che, mỗi dấu Nấm Ô chỉ cấp một Hạt Mưa.
 - [ ] M2 · Giải quyết vòng theo ba ô, kiểm thử đổi chỗ, thắng và thuần hóa Nấm Ô.
 - [ ] M3 · Gọi một pet theo chân, cho ăn/nâng Lv. 2, dùng Che Mưa và thử đủ ba pet ra sân.
 - [ ] M4 · Hai dạng dấu vết dẫn tới cùng cuộc gặp Cú La Bàn. Dấu vết giữ qua tải lại và thua trận.
@@ -28,7 +28,11 @@
 | T-011 | Xong | src/core/world, data/regions (Trạm 30×30, Lối Rễ 40×60) | validateRegions rỗng; liên thông đường đi chưa kiểm bằng thuật toán |
 | Sự cố | Đã xử lý 2026-12-11 | Nhật ký public từng chứa email người dùng | Người dùng chọn viết lại lịch sử: git-filter-repo trên main và nhánh PR #3, force-with-lease; kiểm lại 0 lần xuất hiện trên GitHub. Hook che email/đường dẫn (T-025, T-026) |
 | T-021 | Xong 2026-12-11 | Playwright e2e trên bản production: playwright.config.ts, tests/e2e/ (hero-select, route, save-errors, focus, perf), script `e2e`, `e2e:perf` | `npm run e2e`: 8/8 qua (a: 4 tổ hợp; b: tuyến Trạm→Lối Rễ→2 dấu→trận tạm→tải lại→về Trạm; c: lỗi ghi + Thử lại; d: bản lưu hỏng + .bak; e: blur). Không tìm thấy lỗi game. `npm run check` qua, 236 test |
-| M1 | Chờ bắt đầu | - | Chưa chạy trên repo game |
+| T-022 | Đạt 2026-12-11 | Reviewer duyệt M1: không lỗi chặn; kiểm tay đổi vùng 6 lần khi đang mờ, tài nguyên ổn định | `npm run check` qua 236 test; e2e lần đầu 6/8 (chập chờn) → T-034 |
+| T-033, T-035 | Xong | Kẹt màn trống sau ghi lỗi + Bỏ (ChooseHero một lần ghi, planRecovery); EnterRegion/InspectClue/ChooseHero tự kiểm; đầu dò `?e2e=1`; test OcclusionFader, gate, boundary `/src/` | `npm run check` qua; test mới đỏ trên code cũ |
+| T-034 | Xong | e2e đi theo vị trí từ đầu dò thay vì giữ phím theo ms; ca HUD 1280×720 + 1920×1080; qua cổng 5 lần đọc renderer.info | `npm run e2e` 13/13 qua 3 lần liên tiếp (1,6–1,8 phút); `--repeat-each=3` route/focus/gate-loop 9/9 |
+| M1 | **Đóng 2026-12-11** | Tuyến Trạm → Lối Rễ, camera 3/4 làm mờ vật che, 2 Hạt Mưa một lần, trận tạm, bản lưu + phục hồi | Bản chạy được + playtest (T-021, T-034) + reviewer (T-022) |
+| T-037, T-038, T-039 | Xong (M2) | Dữ liệu thuần hóa; `src/core/combat` resolveRound; lệnh StartEncounter/SubmitRound/ChooseTamingAction/LeaveTaming | 6 ca bắt buộc mục 6 qua, cân bằng Cú còn đúng 18 HP; `npm run check` 407 test |
 
 ## Đo hiệu năng M1
 
@@ -59,4 +63,6 @@ Ngày 2026-12-11, việc T-021. Bản production (`vite build` + `vite preview`)
 
 Cập nhật theo kết quả thực tế khi bắt đầu triển khai. Ghi cách tái hiện, điều kiện môi trường và bước xử lý tiếp theo nếu có.
 
-T-021 (e2e M1, bản production): không có lỗi game. Chưa kiểm chứng: ca e (blur) dùng sự kiện `blur` phát từ mã vì headless không có focus cửa sổ thật; e2e chỉ chạy 1280×720 (HUD ở 1920×1080 chưa kiểm bằng e2e, chỉ có đo hiệu năng); chưa thử Firefox/Safari; đường đi giữa các vách dựa vào thời gian giữ phím nên nếu máy chậm dưới ~10 FPS (dt bị kẹp 0,1 s) ca b có thể lệch.
+T-021 (e2e M1, bản production): không có lỗi game. Chưa kiểm chứng: ca e (blur) dùng sự kiện `blur` phát từ mã vì headless không có focus cửa sổ thật; e2e chỉ chạy 1280×720 (HUD ở 1920×1080 chưa kiểm bằng e2e, chỉ có đo hiệu năng); chưa thử Firefox/Safari; đường đi giữa các vách dựa vào thời gian giữ phím nên nếu máy chậm dưới ~10 FPS (dt bị kẹp 0,1 s) ca b có thể lệch. → Đã sửa ở T-034 (đi theo đầu dò; HUD 1920×1080 có e2e).
+
+Sau M1 còn: e2e chỉ chạy SwiftShader, chưa Firefox/Safari; chế độ chất lượng `low` chưa đo; rễ cây cao 1,5 m nên chỉ làm mờ khi đứng sát (đổi khi thay mô hình); `nearest = null` khi đổi vùng chưa có test tự động (một dòng ở main.ts); hiệu năng vòng khung → T-036.

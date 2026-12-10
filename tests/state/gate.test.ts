@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { SeededRng } from '../../src/core/rng';
 import { applyCommand } from '../../src/core/state/apply';
 import { createInitialState } from '../../src/core/state/initial';
@@ -42,19 +42,34 @@ describe('UseGate', () => {
     expect(r.ok).toBe(false);
   });
 
-  it('từ chối khi thiếu cờ yêu cầu', () => {
-    const s = atTram();
-    const loiRe = REGIONS['tram-giao-gioi']!;
-    const old = loiRe.links[0]!;
-    loiRe.links[0] = { ...old, requiresFlags: ['mo-cong'] };
-    try {
-      const r = applyCommand(s, { kind: 'UseGate', gateId: 'cong-loi-re' }, ctx);
-      expect(r).toEqual({ ok: false, reason: 'Lối này chưa mở.' });
-      const withFlag = { ...s, persistent: { ...s.persistent, flags: ['mo-cong'] } };
-      expect(applyCommand(withFlag, { kind: 'UseGate', gateId: 'cong-loi-re' }, ctx).ok).toBe(true);
-    } finally {
-      loiRe.links[0] = old;
-    }
+  describe('cờ yêu cầu', () => {
+    // Luật chỉ đọc REGIONS toàn cục: vá tạm vùng Trạm, luôn khôi phục nguyên bản.
+    const tram = REGIONS['tram-giao-gioi']!;
+    const origLinks = tram.links;
+    const origInteractables = tram.interactables;
+    afterEach(() => {
+      tram.links = origLinks;
+      tram.interactables = origInteractables;
+    });
+    const gateCmd: GameCommand = { kind: 'UseGate', gateId: 'cong-loi-re' };
+    const withFlags = (s: GameState, flags: string[]): GameState => ({ ...s, persistent: { ...s.persistent, flags } });
+
+    it('link.requiresFlags: thiếu cờ bị từ chối, có cờ thì qua', () => {
+      tram.links = origLinks.map((l) => (l.gateId === 'cong-loi-re' ? { ...l, requiresFlags: ['mo-cong'] } : l));
+      expect(applyCommand(atTram(), gateCmd, ctx)).toEqual({ ok: false, reason: 'Lối này chưa mở.' });
+      expect(applyCommand(withFlags(atTram(), ['mo-cong']), gateCmd, ctx).ok).toBe(true);
+    });
+
+    it('gate.requiresFlags: thiếu cờ bị từ chối, có cờ thì qua', () => {
+      tram.interactables = origInteractables.map((i) => (i.id === 'cong-loi-re' ? { ...i, requiresFlags: ['co-chia-khoa'] } : i));
+      expect(applyCommand(atTram(), gateCmd, ctx)).toEqual({ ok: false, reason: 'Lối này chưa mở.' });
+      expect(applyCommand(withFlags(atTram(), ['co-chia-khoa']), gateCmd, ctx).ok).toBe(true);
+    });
+
+    it('khôi phục dữ liệu vùng sau test', () => {
+      expect(tram.links).toBe(origLinks);
+      expect(applyCommand(atTram(), gateCmd, ctx).ok).toBe(true);
+    });
   });
 
   it('từ chối khi chưa có hero', () => {

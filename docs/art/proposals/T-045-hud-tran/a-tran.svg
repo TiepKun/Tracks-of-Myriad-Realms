@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <title>Dấu Chân Vạn Giới — HUD trận, phương án A</title>
+  <desc>Ba thẻ đội hình ở đáy. Nấm Ô đang được chọn, Bọ Đèn bị Cú La Bàn nhắm bằng Gió Quặt 12.</desc>
+  <defs>
+    <linearGradient id="forest" x2="0.8" y2="1"><stop stop-color="#FFF9EA"/><stop offset="1" stop-color="#8FD14F" stop-opacity=".28"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#FFD54A" stop-opacity=".3"/><stop offset="1" stop-color="#FFF9EA" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g font-family="'Be Vietnam Pro','Segoe UI',Arial,sans-serif" fill="#3A2A3F">
+    <path fill="url(#forest)" d="M0 0H1280V720H0Z"/>
+    <ellipse cx="655" cy="285" rx="570" ry="270" fill="url(#sun)"/>
+    <g fill="#5DB04A" opacity=".09"><rect x="35" y="120" width="110" height="300" rx="55"/><rect x="177" y="80" width="70" height="300" rx="35"/><rect x="1100" y="84" width="125" height="340" rx="60"/><ellipse cx="640" cy="430" rx="600" ry="65"/></g>
+    <path d="M290 398Q640 300 1000 403L1110 466H170Z" fill="#FFF3D6" opacity=".45"/>
+    <rect x="24" y="22" width="228" height="48" rx="16" fill="#3A2A3F"/>
+    <text x="42" y="53" font-size="20" font-weight="700" fill="#FFF3D6">DẤU CHÂN VẠN GIỚI</text>
+    <rect x="1120" y="22" width="136" height="48" rx="16" fill="#FFD54A" stroke="#3A2A3F" stroke-width="2"/>
+    <text x="1188" y="53" text-anchor="middle" font-size="22" font-weight="700">Vòng 4</text>
+    <!-- Thẻ đối thủ và ý định luôn nhìn thấy ở giữa phía trên. -->
+    <rect x="420" y="18" width="440" height="76" rx="20" fill="#3A2A3F"/>
+    <text x="442" y="49" font-size="24" font-weight="700" fill="#FFF9EA">Cú La Bàn</text>
+    <text x="838" y="49" text-anchor="end" font-size="18" fill="#FFF3D6">HP 72/72</text>
+    <rect x="442" y="64" width="396" height="12" rx="6" fill="#8FD14F"/>
+    <rect x="420" y="102" width="440" height="82" rx="18" fill="#FF6F7D" stroke="#3A2A3F" stroke-width="3"/>
+    <text x="442" y="127" font-size="14" font-weight="700">Ý ĐỊNH ĐỊCH</text>
+    <text x="442" y="162" font-size="29" font-weight="700">Gió Quặt · 12</text>
+    <text x="838" y="157" text-anchor="end" font-size="23" font-weight="700">→ ô Giữa</text>
+    <text x="640" y="205" text-anchor="middle" font-size="14">Ý định đã khóa</text>
+    <!-- Các nhân vật chỉ là bóng khối, dành vùng cảnh cho 3D. -->
+    <ellipse cx="826" cy="293" rx="62" ry="14" fill="#8A5A3C" opacity=".15"/>
+    <rect x="785" y="228" width="82" height="61" rx="27" fill="#B79CF0" opacity=".5"/>
+    <text x="826" y="322" text-anchor="middle" font-size="14">Cú La Bàn</text>
+    <ellipse cx="390" cy="405" rx="70" ry="15" fill="#8A5A3C" opacity=".16"/>
+    <rect x="347" y="346" width="86" height="57" rx="25" fill="#8FD14F" opacity=".55"/>
+    <text x="390" y="433" text-anchor="middle" font-size="14">Nấm Ô</text>
+    <ellipse cx="635" cy="400" rx="65" ry="14" fill="#8A5A3C" opacity=".16"/>
+    <rect x="600" y="348" width="70" height="50" rx="24" fill="#FFD54A" opacity=".55"/>
+    <text x="635" y="430" text-anchor="middle" font-size="14">Bọ Đèn</text>
+    <path d="M876 271Q1000 333 1000 416L1000 523H698" fill="none" stroke="#FF6F7D" stroke-width="5" stroke-dasharray="9 8"/>
+    <path d="m711 514-17 9 17 9" fill="none" stroke="#FF6F7D" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="635" cy="372" r="42" fill="none" stroke="#FF6F7D" stroke-width="3"/>
+    <path d="M635 321v17m0 68v17m-51-51h17m68 0h17" stroke="#FF6F7D" stroke-width="3"/>
+    <text x="24" y="464" font-size="18" font-weight="700">Lệnh cho: Nấm Ô</text>
+    <text x="1256" y="464" text-anchor="end" font-size="14">Chọn lệnh cho từng pet, rồi bấm Chốt vòng</text>
+    <!-- Hàng lệnh gắn với thẻ đang chọn. -->
+    <g stroke="#3A2A3F" stroke-width="2">
+      <rect x="24" y="477" width="252" height="48" rx="14" fill="#FFD54A"/>
+      <rect x="288" y="477" width="320" height="48" rx="14" fill="#FFD54A"/>
+      <rect x="620" y="477" width="252" height="48" rx="14" fill="#FFF9EA"/>
+      <rect x="884" y="477" width="252" height="48" rx="14" fill="#FFF9EA"/>
+    </g>
+    <g font-size="20" font-weight="700" text-anchor="middle"><text x="150" y="508">[1] Đánh thường</text><text x="448" y="507">[2] Kỹ năng · ≥ 1</text><text x="746" y="508">[3] Phòng thủ</text><text x="1010" y="508">[4] Đổi chỗ</text></g>
+    <path d="M0 536H1280V720H0Z" fill="#4B3650"/>
+    <rect x="24" y="545" width="400" height="162" rx="18" fill="#FFF9EA" stroke="#FFD54A" stroke-width="4"/>
+    <rect x="440" y="545" width="400" height="162" rx="18" fill="#FFF3D6" stroke="#FF6F7D" stroke-width="6"/>
+    <rect x="856" y="545" width="400" height="162" rx="18" fill="#3A2A3F" stroke="#B79CF0" stroke-width="2"/>
+    <text x="42" y="572" font-size="16" font-weight="700">TRÁI · ĐANG CHỌN</text>
+    <ellipse cx="77" cy="649" rx="29" ry="8" fill="#8A5A3C" opacity=".2"/>
+    <rect x="50" y="602" width="54" height="44" rx="18" fill="#8FD14F"/>
+    <text x="124" y="607" font-size="24" font-weight="700">Nấm Ô</text>
+    <text x="124" y="632" font-size="16">HP 24/30</text>
+    <rect x="124" y="642" width="274" height="12" rx="6" fill="#3A2A3F"/><rect x="124" y="642" width="219" height="12" rx="6" fill="#5DB04A"/>
+    <text x="124" y="684" font-size="16">Tập trung 1/2</text>
+    <circle cx="365" cy="679" r="8" fill="#FFD54A" stroke="#3A2A3F" stroke-width="2"/><circle cx="390" cy="679" r="8" fill="#FFF9EA" stroke="#3A2A3F" stroke-width="2"/>
+    <text x="458" y="572" font-size="16" font-weight="700">GIỮA</text>
+    <rect x="692" y="553" width="132" height="29" rx="12" fill="#FF6F7D"/>
+    <text x="758" y="574" text-anchor="middle" font-size="16" font-weight="700">Bị nhắm</text>
+    <ellipse cx="493" cy="645" rx="28" ry="8" fill="#8A5A3C" opacity=".2"/><rect x="468" y="601" width="50" height="40" rx="18" fill="#FFD54A"/>
+    <text x="538" y="606" font-size="24" font-weight="700">Bọ Đèn</text>
+    <text x="538" y="630" font-size="16">HP 18/24</text>
+    <rect x="538" y="638" width="278" height="10" rx="5" fill="#3A2A3F"/><rect x="538" y="638" width="209" height="10" rx="5" fill="#5DB04A"/>
+    <text x="458" y="674" font-size="16">Tập trung 0/2</text>
+    <g fill="#FFF9EA" stroke="#3A2A3F" stroke-width="2"><circle cx="598" cy="669" r="7"/><circle cx="620" cy="669" r="7"/></g>
+    <text x="458" y="697" font-size="14">Kỹ năng khóa: Cần Tập trung 1</text>
+    <text x="874" y="572" font-size="16" font-weight="700" fill="#FFF3D6">PHẢI</text>
+    <rect x="877" y="590" width="46" height="46" rx="14" fill="#4B3650" stroke="#B79CF0" stroke-dasharray="4 4"/>
+    <text x="938" y="619" font-size="22" fill="#FFF3D6">Trống</text>
+    <rect x="880" y="651" width="352" height="44" rx="14" fill="#FFD54A"/>
+    <text x="1056" y="680" text-anchor="middle" font-size="22" font-weight="700">Chốt vòng  [Enter]</text>
+  </g>
+</svg>

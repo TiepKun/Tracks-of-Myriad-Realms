@@ -10,6 +10,7 @@ export interface Found {
 }
 
 const LABELS: Record<string, string> = {
+  diep: 'Diệp',
   'ban-cham-pet': 'Bàn Chăm Pet',
   'dai-do-vet': 'Đài Dò Vết',
 };
@@ -27,10 +28,9 @@ function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[])
     }
     case 'encounter':
       return 'E · Tiếp cận';
-    case 'npc':
-      return 'E · Nói chuyện';
     default:
-      return `E · ${LABELS[i.id] ?? i.id}`;
+      // Chưa có hành động (T-019 trở đi): chỉ hiện tên, không mời bấm E.
+      return LABELS[i.id] ?? i.id;
   }
 }
 

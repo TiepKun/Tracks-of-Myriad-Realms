@@ -25,7 +25,7 @@ describe('findInteractable', () => {
   it('chọn cái gần nhất', () => {
     const f = findInteractable(tram, { x: 20, z: 18 });
     expect(f?.interactable.id).toBe('diep');
-    expect(f?.hint).toBe('E · Nói chuyện');
+    expect(f?.hint).toBe('Diệp'); // T-033: chưa có hành động thì không hiện "E ·"
   });
 });
 

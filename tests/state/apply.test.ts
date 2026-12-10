@@ -24,7 +24,7 @@ const hasViet = (s: string) => /[À-ỹ]/.test(s) || /\s/.test(s);
 
 function ready(): GameState {
   let s = run(createInitialState(), { kind: 'ChooseHero', body: 'nu', calling: 'do-dau' });
-  s = run(s, { kind: 'EnterRegion', regionId: 'loi-re', spawnId: 'tu-tram' });
+  s = run(s, { kind: 'UseGate', gateId: 'cong-loi-re' }); // T-033: EnterRegion không còn dùng để đi vùng khác
   return s;
 }
 
@@ -66,7 +66,7 @@ describe('applyCommand', () => {
   it('từ chối: dấu của vùng khác, chưa chọn hero, dấu không tồn tại', () => {
     const s = ready();
     const wrongRegion = applyCommand(
-      run(s, { kind: 'EnterRegion', regionId: 'tram-giao-gioi', spawnId: 'tu-loi-re' }),
+      run(s, { kind: 'UseGate', gateId: 'cong-tram' }),
       { kind: 'InspectClue', clueId: 'rain-trail-01' },
       ctx,
     );

@@ -1,0 +1,15 @@
+{
+  "id": "T-045",
+  "title": "HUD trận ba ô và màn thuần hóa",
+  "stage": "M2",
+  "kind": "hud",
+  "tier": "codex:sol61",
+  "summary": "Ba bố cục HUD trận ba ô và màn thuần hóa ở 1280x720: thanh lệnh dưới đáy theo ô, thẻ lệnh nổi cạnh pet, bảng bên phải. Pet chỉ là khối tạm.",
+  "options": [
+    { "key": "A", "name": "Thanh lệnh dưới đáy theo ô", "images": ["a-tran.svg", "a-thuan-hoa.svg"], "pros": "Ba thẻ Trái/Giữa/Phải thẳng hàng, khớp thứ tự giải quyết trái, giữa, phải. Dễ dựng bằng CSS grid. Nút 1-4 luôn ở một chỗ.", "cons": "Dải đáy cao khoảng 190 px, che phần dưới cảnh. Ý định địch nằm xa nút lệnh." },
+    { "key": "B", "name": "Thẻ lệnh nổi cạnh từng pet", "images": ["b-tran.svg", "b-thuan-hoa.svg"], "pros": "Gắn thông tin vào pet, ý định địch nối thẳng tới ô bị nhắm. Thuần hóa có cảm giác cảnh tương tác.", "cons": "Phải chiếu vị trí 3D sang 2D mỗi khung, thẻ dễ chồng nhau khi đổi góc camera. Nhiều chỗ chồng chữ cần tinh chỉnh." },
+    { "key": "C", "name": "Bảng bên phải", "images": ["c-tran.svg", "c-thuan-hoa.svg"], "pros": "Cảnh 3D thoáng nhất, bố cục ổn định, dễ đọc, dễ đổi cỡ 1920x1080.", "cons": "Cột 320 px chiếm 25% bề ngang. Mắt phải chạy giữa cảnh và cột. Ít cảm giác chiến đấu theo ô." }
+  ],
+  "recommended": "A",
+  "round": 1
+}

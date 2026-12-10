@@ -130,7 +130,7 @@ interface SaveV1 {
 ## 5. Lệnh và sự kiện
 
 ```ts
-applyCommand(state: GameState, cmd: GameCommand, ctx: { rng: Rng }): CommandResult
+applyCommand(state: GameState, cmd: GameCommand, ctx: { rng: Rng; data?: GameData }): CommandResult   // data mặc định GAME_DATA
 type CommandResult =
   | { ok: true; state: GameState; events: GameEvent[]; persist: boolean }
   | { ok: false; reason: string };           // lý do tiếng Việt cho UI
@@ -140,11 +140,15 @@ Lệnh: `ChooseHero`, `InspectClue`, `EnterRegion`, `StartEncounter`, `SubmitRou
 
 Chống trùng nằm trong luật, không nằm trong UI:
 
-- `InspectClue` kiểm `claimedRewardIds`.
+- `ChooseHero` kiểm `body`/`calling` lúc chạy và đặt luôn vùng, checkpoint và vị trí khởi đầu (`START_REGION_ID`, `START_SPAWN_ID` trong `core/state/initial.ts`) trong cùng một kết quả: sự kiện `hero-chosen` rồi `region-entered`. Một lần ghi, không có trạng thái "có hero, chưa vào vùng".
+- `EnterRegion` chỉ để vào lại vùng đang đứng hoặc checkpoint (cần hero). Sang vùng khác chỉ qua `UseGate`, nơi kiểm `requiresFlags`.
+- `InspectClue` kiểm `claimedRewardIds` và `clue.requiresFlags`.
 - `StartEncounter` từ chối khi: có flag `tamed:<encounterId>`, `pendingTaming ≠ null`, hoặc đội không còn pet sống. Nó công bố ý định vòng 1.
 - `SubmitRound` là nơi duy nhất gọi `resolveRound`. Khi thắng: ghi HP từ `fighters` về `pets[].hp`, tạo `pendingTaming` nếu `tameable`, `persist: true`. Khi thua: đưa về Trạm (`regionId` trạm, `checkpointId` trạm), hồi đầy HP cả đội, xóa `battle`, `persist: true`. Tài nguyên, pet, dấu vết giữ nguyên.
 - `ChooseTamingAction` cần `pendingTaming ≠ null`. Đúng: thêm `pet:<encounterId>`, thêm flag `tamed:<encounterId>`, xóa `pendingTaming` trong cùng kết quả. Sai: tăng `wrongTries`, trả gợi ý, `persist: true`.
 - `LeaveTaming` (lệnh mới): xóa `pendingTaming`, pet trở lại hoang; lần gặp sau bắt đầu trận lại.
+- Thực tế T-039 (`core/state/encounter.ts`): `StartEncounter` còn kiểm hero, vùng của điểm gặp, `requiresFlags` (điểm gặp và vật cùng `anchorId`), và không ghi (`persist: false`). `SubmitRound` thắng chỉ tạo `pendingTaming` khi `tameable` và loài có `TamingDef`. `ChooseTamingAction` đúng đặt pet vào **ô trống đầu tiên** của `party` (đội đầy thì chỉ vào sổ pet; sự kiện `pet-tamed.joinedParty` = false). Trong trận `UseGate`/`InspectClue`/`EnterRegion` bị từ chối; khi chờ thuần hóa `UseGate`/`InspectClue` bị từ chối (`EnterRegion` nạp lại vùng vẫn được).
+- Sự kiện mới: `encounter-started`, `round-resolved {round, events: BattleEvent[]}`, `battle-ended {result}`, `taming-pending`, `party-healed`, `taming-feedback`, `pet-tamed`, `taming-left`. Selector `tamingView(state, data?, lastActionId?)` (`core/state/taming-view.ts`) cho màn thuần hóa: không lộ `correct`, gợi ý nghề chỉ khi `cham-thu`; phản hồi sai cuối do UI truyền `lastActionId` vì bản lưu không giữ.
 - `UpgradePet` kiểm tài nguyên và cấp hiện tại; `RollTrace` trừ vé và ghi `TraceState` trong cùng kết quả. Quy ước gacha: `rng.int(100) < 70` → dấu mờ, còn lại dấu rõ.
 
 ## 6. Combat ba ô
@@ -154,7 +158,7 @@ interface BattleState {
   encounterId: string; round: number;        // bắt đầu 1
   phase: 'lap-lenh' | 'thang' | 'thua';
   slots: [PetUid | null, PetUid | null, PetUid | null];
-  fighters: Record<PetUid, { hp: number; maxHp: number; focus: 0 | 1 | 2 }>;
+  fighters: Record<PetUid, { speciesId: SpeciesId; level: number; hp: number; maxHp: number; focus: 0 | 1 | 2 }>;   // speciesId/level để tra đòn, kỹ năng theo cấp (T-038)
   enemy: { speciesId: SpeciesId; hp: number; maxHp: number; loopIndex: number;
            playerDamagePct: number;          // 100 thường, 50 sau Xòe Tán
            exposedPct: number };             // 100 thường, 150 sau Húc Vỏ bị chặn
@@ -166,6 +170,8 @@ interface RoundPlan { round: number; commands: Record<PetUid, PetCommand> }
 resolveRound(battle: BattleState, plan: RoundPlan, data: GameData):
   { ok: true; battle: BattleState; events: BattleEvent[] } | { ok: false; reason: string }
 ```
+
+`GameData` gộp các bảng dữ liệu (species, skills, intents, encounters, tamings) và sống ở `src/core/data/game-data.ts`; combat và thuần hóa nhận nó qua tham số. Cấp vượt độ dài bảng theo cấp thì lấy phần tử cuối. Khi `phase` thành `thang`/`thua`, `round`, `loopIndex`, `intent` giữ nguyên.
 
 `resolveRound` là hàm thuần. Cùng đầu vào cho cùng đầu ra. Thứ tự một vòng:
 
@@ -252,6 +258,7 @@ interface RegionDef {
 - HTML/CSS chồng lên canvas, tiếng Việt, thiết kế 16:9, kiểm ở 1280×720 và 1920×1080.
 - Phím: WASD (theo hướng màn hình), E tương tác, M bản đồ, P đội pet, R gọi/thu pet đi theo, Esc menu. Combat dùng chuột và phím số 1–4.
 - UI đọc `GameState` qua `game.subscribe`, gửi `GameCommand` qua `game.dispatch`. Nút gửi lệnh khóa tới khi nhận kết quả.
+- Đầu dò e2e (T-033, `src/game/probe.ts`): chỉ khi URL có `?e2e=1`, `window.__dcvgProbe()` trả ảnh chụp chỉ đọc `{regionId, hero:{x,z}, nearest, uiBlocking, rendererInfo:{geometries,textures,programs}}` (`regionId` là vùng đang nạp ở render, `nearest` là id vật gần nhất hoặc null). Không có `?e2e=1` thì không gắn gì. `window.__dcvg` vẫn chỉ có ở bản DEV.
 
 ## 11. Tầng model cho từng phần
 

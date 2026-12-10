@@ -1,6 +1,8 @@
 import type { GameState } from './types';
 
 export const START_REGION_ID = 'tram-giao-gioi';
+/** Điểm xuất hiện khi mới chọn Nhà Chinh Phục (spawn có thật trong `START_REGION_ID`). */
+export const START_SPAWN_ID = 'bat-dau';
 
 export function createInitialState(): GameState {
   return {

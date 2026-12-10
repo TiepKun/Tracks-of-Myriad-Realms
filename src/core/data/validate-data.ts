@@ -2,6 +2,36 @@ import { ENCOUNTERS } from './encounters';
 import { INTENTS } from './intents';
 import { SKILLS } from './skills';
 import { SPECIES } from './species';
+import { TAMINGS } from './taming';
+import type { SpeciesDef, TamingDef } from './types';
+import { getOwn, hasKey } from '../util/record';
+
+/** Kiểm dữ liệu thuần hóa so với bảng loài. Tách hàm để test âm với dữ liệu giả. */
+export function validateTamings(
+  tamings: Readonly<Record<string, TamingDef>>,
+  species: Readonly<Record<string, SpeciesDef>>,
+): string[] {
+  const errors: string[] = [];
+  for (const [key, t] of Object.entries(tamings)) {
+    if (t.id !== key) errors.push(`taming "${key}": id lệch "${t.id}"`);
+    if (!hasKey(species, t.speciesId)) errors.push(`taming "${key}": speciesId "${t.speciesId}" không tồn tại`);
+    else if (getOwn(species, t.speciesId)?.tamingId !== key) errors.push(`taming "${key}": loài "${t.speciesId}" không trỏ lại`);
+    if (t.actions.length !== 3) errors.push(`taming "${key}": phải đúng 3 hành động`);
+    const correct = t.actions.filter((a) => a.correct).length;
+    if (correct !== 1) errors.push(`taming "${key}": phải đúng 1 hành động correct (có ${correct})`);
+    const ids = new Set<string>();
+    for (const a of t.actions) {
+      if (ids.has(a.id)) errors.push(`taming "${key}": id hành động "${a.id}" trùng`);
+      ids.add(a.id);
+    }
+  }
+  for (const [key, sp] of Object.entries(species)) {
+    if (sp.tamingId !== undefined && !hasKey(tamings, sp.tamingId)) {
+      errors.push(`species "${key}": tamingId "${sp.tamingId}" không tồn tại`);
+    }
+  }
+  return errors;
+}
 
 /** Kiểm tham chiếu chéo của dữ liệu tĩnh. Trả danh sách lỗi (rỗng = hợp lệ). */
 export function validateData(): string[] {
@@ -29,5 +59,6 @@ export function validateData(): string[] {
       if (!INTENTS[id]) errors.push(`encounter "${key}": intent "${id}" không tồn tại`);
     }
   }
+  errors.push(...validateTamings(TAMINGS, SPECIES));
   return errors;
 }

@@ -44,3 +44,23 @@ export interface EncounterDef {
   tameable: boolean;
   requiresFlags: string[];
 }
+
+export interface TamingActionDef {
+  id: string;
+  label: string;
+  correct: boolean;
+  /** Phản hồi hiển thị khi chọn; với cách sai là gợi ý cập nhật. */
+  feedback: string;
+}
+
+/** Cảnh thuần hóa: GDD-NARRATIVE mục 06. Đúng 3 hành động, đúng 1 hành động `correct`. */
+export interface TamingDef {
+  id: string;
+  speciesId: SpeciesId;
+  /** Tín hiệu người chơi đọc được. */
+  signal: string;
+  actions: TamingActionDef[];
+  /** Gợi ý thêm cho nghề Chăm thú (`cham-thu`) trước khi chọn. */
+  callingHint: string;
+  successText: string;
+}

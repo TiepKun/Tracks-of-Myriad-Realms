@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <title>Dấu Chân Vạn Giới — Thuần hóa Nấm Ô, phương án A</title>
+  <desc>Cảnh gặp gỡ thoáng với bóng khối Nấm Ô, bảng quan sát và ba lựa chọn ở đáy.</desc>
+  <defs>
+    <linearGradient id="forest" x2=".7" y2="1"><stop stop-color="#FFF9EA"/><stop offset="1" stop-color="#8FD14F" stop-opacity=".3"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#FFD54A" stop-opacity=".5"/><stop offset="1" stop-color="#FFD54A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <g font-family="'Be Vietnam Pro','Segoe UI',Arial,sans-serif" fill="#3A2A3F">
+    <path d="M0 0H1280V720H0Z" fill="url(#forest)"/>
+    <g fill="#5DB04A" opacity=".09"><rect x="48" y="130" width="110" height="330" rx="55"/><rect x="205" y="75" width="68" height="330" rx="34"/><rect x="1110" y="105" width="130" height="350" rx="65"/><ellipse cx="640" cy="440" rx="560" ry="65"/></g>
+    <path d="M240 440 596 310 1040 433 1130 523H130Z" fill="#FFF3D6" opacity=".5"/>
+    <rect x="32" y="28" width="460" height="74" rx="22" fill="#3A2A3F"/>
+    <text x="56" y="56" font-size="14" font-weight="700" fill="#FFD54A">DẤU CHÂN VẠN GIỚI · CUỘC GẶP</text>
+    <text x="56" y="86" font-size="28" font-weight="700" fill="#FFF9EA">Thuần hóa · Nấm Ô</text>
+    <rect x="1012" y="30" width="236" height="48" rx="16" fill="#FFF9EA" stroke="#3A2A3F" stroke-width="2"/>
+    <text x="1130" y="61" text-anchor="middle" font-size="18" font-weight="700">Rời cuộc gặp  [Esc]</text>
+    <!-- Pet là một khối đơn giản, không có đặc điểm tạo hình. -->
+    <ellipse cx="640" cy="354" rx="210" ry="150" fill="url(#glow)"/>
+    <ellipse cx="640" cy="414" rx="145" ry="39" fill="none" stroke="#FFD54A" stroke-width="5" opacity=".5"/>
+    <ellipse cx="640" cy="407" rx="88" ry="21" fill="#8A5A3C" opacity=".2"/>
+    <rect x="564" y="275" width="152" height="127" rx="48" fill="#8FD14F" opacity=".65"/>
+    <rect x="582" y="447" width="116" height="36" rx="16" fill="#FFF9EA" stroke="#3A2A3F" stroke-width="2"/>
+    <text x="640" y="471" text-anchor="middle" font-size="18" font-weight="700">Nấm Ô</text>
+    <circle cx="750" cy="301" r="4" fill="#4FA3E0"/><circle cx="526" cy="352" r="3" fill="#DCE9F2"/>
+    <!-- Bảng đáy: quan sát bên trái, hành động nằm ngang bên phải. -->
+    <rect x="24" y="530" width="1232" height="166" rx="24" fill="#FFF9EA" stroke="#3A2A3F" stroke-width="3"/>
+    <path d="M505 550V676" stroke="#8A5A3C" stroke-width="2" opacity=".3"/>
+    <text x="46" y="558" font-size="14" font-weight="700" fill="#8A5A3C">DẤU HIỆU QUAN SÁT</text>
+    <text x="46" y="587" font-size="18">Tán rũ xuống khi mưa cuốn ngược.</text>
+    <rect x="44" y="604" width="438" height="46" rx="14" fill="#FFD54A" fill-opacity=".3"/>
+    <text x="58" y="633" font-size="17"><tspan font-weight="700">Gợi ý:</tspan> Nó đang tìm chỗ khô ráo.</text>
+    <text x="46" y="678" font-size="14">Chọn một cách để thử</text>
+    <text x="528" y="559" font-size="16" font-weight="700">CHỌN BẰNG CHUỘT HOẶC PHÍM 1–3</text>
+    <g stroke="#3A2A3F" stroke-width="2">
+      <rect x="528" y="577" width="214" height="70" rx="16" fill="#FFD54A"/>
+      <rect x="754" y="577" width="260" height="70" rx="16" fill="#FFF3D6"/>
+      <rect x="1026" y="577" width="206" height="70" rx="16" fill="#FFF3D6"/>
+    </g>
+    <g font-size="18" font-weight="700" text-anchor="middle"><text x="635" y="619">[1] Che bằng lá</text><text x="884" y="619">[2] Chìa tay làm quen</text><text x="1129" y="619">[3] Lùi ra xa</text></g>
+    <text x="528" y="677" font-size="14" fill="#8A5A3C">Quan sát tín hiệu rồi chọn cách tiếp cận.</text>
+  </g>
+</svg>
