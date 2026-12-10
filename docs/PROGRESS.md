@@ -1,13 +1,13 @@
 # Tiến độ Dấu Chân Vạn Giới
 
-**Mốc hiện tại** · M2 (M0, M1 đóng 2026-12-11)  
-**Bước tiếp theo** · M2: T-044 reviewer duyệt combat + bản lưu → đóng M2 → chia M3. Người dùng duyệt T-023/T-024/T-046.
+**Mốc hiện tại** · M3 (M0, M1, M2 đóng 2026-12-11)  
+**Bước tiếp theo** · M3: T-057 (luật chăm pet, đội, D03) đang làm → T-058 Che Mưa → T-059 pet đi theo + T-060 menu Đội/bàn chăm → T-061 playtest → T-062 reviewer. Người dùng duyệt T-023/T-024/T-046.
 
 ## Checklist
 
 - [x] M0 · Chốt engine và camera, viết ARCHITECTURE, scaffold repo, đề xuất hình ảnh đầu tiên.
 - [x] M1 · Đi từ trạm sang Lối Rễ, camera 3/4 làm mờ vật che, mỗi dấu Nấm Ô chỉ cấp một Hạt Mưa.
-- [ ] M2 · Giải quyết vòng theo ba ô, kiểm thử đổi chỗ, thắng và thuần hóa Nấm Ô.
+- [x] M2 · Giải quyết vòng theo ba ô, kiểm thử đổi chỗ, thắng và thuần hóa Nấm Ô.
 - [ ] M3 · Gọi một pet theo chân, cho ăn/nâng Lv. 2, dùng Che Mưa và thử đủ ba pet ra sân.
 - [ ] M4 · Hai dạng dấu vết dẫn tới cùng cuộc gặp Cú La Bàn. Dấu vết giữ qua tải lại và thua trận.
 - [ ] M5 · Mở lối tắt của Ốc, hoàn tất demo, kiểm tra trình duyệt và đo hiệu năng.
@@ -34,6 +34,8 @@
 | M1 | **Đóng 2026-12-11** | Tuyến Trạm → Lối Rễ, camera 3/4 làm mờ vật che, 2 Hạt Mưa một lần, trận tạm, bản lưu + phục hồi | Bản chạy được + playtest (T-021, T-034) + reviewer (T-022) |
 | T-037, T-038, T-039 | Xong (M2) | Dữ liệu thuần hóa; `src/core/combat` resolveRound; lệnh StartEncounter/SubmitRound/ChooseTamingAction/LeaveTaming | 6 ca bắt buộc mục 6 qua, cân bằng Cú còn đúng 18 HP; `npm run check` 407 test |
 | T-040…T-043 | Xong (M2) | Diệp cho mượn Bọ Đèn, cổng cần cờ; UI trận ba ô + thuần hóa; playtest M2 | `npm run check` 424 test; `npm run e2e` 22/22 qua 2 lần; tuyến chính không cấy save: thắng Nấm Ô sau 6 vòng, thuần hóa sai→đúng, đánh lại bị từ chối; thua về Trạm hồi HP; FPS trận 3 pet: M4 Metal 59,9 FPS p95 16,8 ms, SwiftShader 43,1 FPS (mốc sàn) |
+| T-044, T-056 | Đạt / Xong 2026-12-11 | Reviewer duyệt M2: không lỗi chặn. Sửa: StartEncounter cần vật neo ở vùng hiện tại (chặn thuần hóa Cú không qua dấu vết), encounter thử cân bằng ra khỏi dữ liệu thật, Esc thuần hóa hỏi xác nhận | `npm run check` 437 test (HEAD sạch); `npm run e2e` 23/23 |
+| M2 | **Đóng 2026-12-11** | Combat ba ô, thuần hóa Nấm Ô, Diệp cho mượn Bọ Đèn | Bản chạy được + playtest (T-043) + reviewer (T-044) |
 
 ## Đo hiệu năng M1
 
