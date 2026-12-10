@@ -3,10 +3,11 @@ import type { RegionId } from '../ids';
 // Hợp đồng: docs/ARCHITECTURE.md mục 8. Không đổi tên trường.
 // Tọa độ: mét, mặt phẳng XZ, gốc ở góc vùng (0..size.w, 0..size.d). facing tính bằng radian.
 export type Collider =
-  | { kind: 'box'; x: number; z: number; w: number; d: number; rot?: number }
-  | { kind: 'circle'; x: number; z: number; r: number };
+  | { kind: 'box'; x: number; z: number; w: number; d: number; rot?: number; openWhenFlag?: string }
+  | { kind: 'circle'; x: number; z: number; r: number; openWhenFlag?: string };
+// `openWhenFlag` (T-058): vật cản có điều kiện, chặn khi thiếu cờ này và không chặn khi đã có (hai chiều).
 
-export type InteractableKind = 'clue' | 'encounter' | 'gate' | 'npc' | 'care-bench' | 'trace-shrine';
+export type InteractableKind = 'clue' | 'encounter' | 'gate' | 'npc' | 'care-bench' | 'trace-shrine' | 'field-obstacle';
 
 export interface Interactable {
   id: string;
@@ -15,6 +16,8 @@ export interface Interactable {
   z: number;
   radius: number;
   requiresFlags?: string[];
+  /** Với `field-obstacle`: khả năng ngoài trận mở được chướng ngại (khớp `SpeciesDef.fieldAbilityId`). */
+  abilityId?: string;
 }
 
 export interface RegionLink {

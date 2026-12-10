@@ -17,6 +17,7 @@ const MARK: Record<Interactable['kind'], number> = {
   npc: 0xfff3d6,
   'care-bench': 0xfff3d6,
   'trace-shrine': 0xfff3d6,
+  'field-obstacle': 0xffc45a,
 };
 
 // Dựng khối tạm từ RegionDef. Chỉ đọc dữ liệu; dispose trả mọi tham chiếu về AssetCache.
@@ -24,6 +25,9 @@ export class RegionScene {
   readonly group = new Group();
   private readonly held: string[] = [];
   private disposed = false;
+  // Vách mưa ngược (T-058): dải hạt đi lên, hiện khi thiếu cờ mở của collider và ẩn khi đã có.
+  private readonly rainWalls: Array<{ flag: string; group: Group; streaks: Mesh[] }> = [];
+  private rainClock = 0;
 
   constructor(
     readonly def: RegionDef,
@@ -32,6 +36,7 @@ export class RegionScene {
     this.group.name = `region:${def.id}`;
     this.buildGround();
     this.buildColliders();
+    this.buildRainWalls();
     this.buildInteractables();
     this.buildProps();
     this.buildLights();
@@ -63,12 +68,52 @@ export class RegionScene {
 
   private buildColliders(): void {
     for (const c of this.def.colliders) {
+      if (c.openWhenFlag !== undefined) continue; // vẽ ở buildRainWalls
       if (c.kind === 'box') {
         const m = this.mesh(this.cache.box(c.w, 2, c.d), this.cache.toon(COLOR.wall), c.x, 1, c.z, true);
         m.rotation.y = c.rot ?? 0;
       } else {
         this.mesh(this.cache.cylinder(c.r, c.r, 1.5), this.cache.toon(COLOR.root), c.x, 0.75, c.z, true);
       }
+    }
+  }
+
+  private buildRainWalls(): void {
+    const tones = [0xffc45a, 0x9be36a, 0xff9a5c];
+    for (const c of this.def.colliders) {
+      if (c.openWhenFlag === undefined || c.kind !== 'box') continue;
+      const group = new Group();
+      group.position.set(c.x, 0, c.z);
+      group.rotation.y = c.rot ?? 0;
+      const streaks: Mesh[] = [];
+      const n = Math.max(6, Math.round(c.w * 1.5));
+      for (let k = 0; k < n; k++) {
+        const g = this.cache.box(0.12, 1.6, 0.12);
+        const m = this.cache.glow(tones[k % tones.length] as number, 0.55);
+        this.held.push(g.key, m.key);
+        const s = new Mesh(g.geometry, m.material);
+        s.position.set(-c.w / 2 + ((k + 0.5) * c.w) / n, 1 + (k % 3) * 0.6, ((k * 7) % 5 - 2) * 0.1);
+        s.userData.phase = (k * 0.37) % 1;
+        group.add(s);
+        streaks.push(s);
+      }
+      this.group.add(group);
+      this.rainWalls.push({ flag: c.openWhenFlag, group, streaks });
+    }
+  }
+
+  /** Cập nhật hiển thị theo cờ (chỉ đọc): vách mưa ẩn khi đã có cờ mở. */
+  setFlags(flags: readonly string[]): void {
+    for (const w of this.rainWalls) w.group.visible = !flags.includes(w.flag);
+  }
+
+  /** Hạt mưa trôi lên rồi quay về chân vách. */
+  update(dt: number): void {
+    if (this.rainWalls.length === 0) return;
+    this.rainClock += dt;
+    for (const w of this.rainWalls) {
+      if (!w.group.visible) continue;
+      for (const s of w.streaks) s.position.y = ((this.rainClock * 0.9 + (s.userData.phase as number)) % 1) * 2.6 + 0.3;
     }
   }
 

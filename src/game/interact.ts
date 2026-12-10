@@ -1,6 +1,10 @@
 import { CLUE_REWARDS } from '../core/data/rewards';
 import { REGIONS } from '../core/data/regions';
-import type { GameCommand } from '../core/state/types';
+import { SPECIES } from '../core/data/species';
+import { FLAG_D03 } from '../core/data/npcs';
+import { ABILITY_FLAGS } from '../core/state/field';
+import type { GameCommand, PersistentState, PetInstance } from '../core/state/types';
+import { getOwn } from '../core/util/record';
 import type { Interactable, RegionDef } from '../core/world/region';
 
 export interface Found {
@@ -13,9 +17,39 @@ const LABELS: Record<string, string> = {
   diep: 'Diệp',
   'ban-cham-pet': 'Bàn Chăm Pet',
   'dai-do-vet': 'Đài Dò Vết',
+  'ria-luong-mua': 'Rìa luồng mưa',
 };
+const ABILITY_VERB: Record<string, string> = { 'che-mua': 'Che Mưa' };
 
-function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[]): string {
+/** Phần trạng thái bền mà gợi ý và lệnh chướng ngại cần đọc. */
+export interface FieldCtx {
+  flags: readonly string[];
+  pets: readonly PetInstance[];
+  followerUid: PersistentState['followerUid'];
+  followerVisible: boolean;
+}
+
+type FieldAction = { kind: 'use'; verb: string } | { kind: 'call'; uid: string; name: string };
+
+/** Việc E làm được ở chướng ngại: dùng khả năng, gọi pet đi theo, hoặc không có gì (chỉ hiện tên). */
+function fieldAction(i: Interactable, ctx: FieldCtx | undefined): FieldAction | null {
+  const ability = i.abilityId;
+  if (!ctx || ability === undefined) return null;
+  const flag = getOwn(ABILITY_FLAGS, ability);
+  if (flag === undefined || ctx.flags.includes(flag) || !ctx.flags.includes(FLAG_D03)) return null;
+  const fits = (uid: string): boolean => {
+    const pet = ctx.pets.find((x) => x.uid === uid && !x.isLoan);
+    return !!pet && getOwn(SPECIES, pet.speciesId)?.fieldAbilityId === ability;
+  };
+  if (ctx.followerUid !== null && ctx.followerVisible && fits(ctx.followerUid)) {
+    return { kind: 'use', verb: getOwn(ABILITY_VERB, ability) ?? 'Dùng khả năng' };
+  }
+  const pet = ctx.pets.find((x) => fits(x.uid));
+  if (!pet) return null;
+  return { kind: 'call', uid: pet.uid, name: getOwn(SPECIES, pet.speciesId)?.name ?? 'pet' };
+}
+
+function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[], ctx?: FieldCtx): string {
   switch (i.kind) {
     case 'clue': {
       const rid = CLUE_REWARDS[i.id];
@@ -30,6 +64,11 @@ function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[])
       return 'E · Tiếp cận';
     case 'npc':
       return 'E · Nói chuyện';
+    case 'field-obstacle': {
+      const a = fieldAction(i, ctx);
+      if (a) return a.kind === 'use' ? `E · ${a.verb}` : `E · Gọi ${a.name}`;
+      return LABELS[i.id] ?? i.id;
+    }
     default:
       // Chưa có hành động (T-019 trở đi): chỉ hiện tên, không mời bấm E.
       return LABELS[i.id] ?? i.id;
@@ -42,20 +81,26 @@ export function findInteractable(
   pos: { x: number; z: number },
   claimedRewardIds: readonly string[] = [],
   reach = 2.5,
+  ctx?: FieldCtx,
 ): Found | null {
   let best: Found | null = null;
   for (const i of region.interactables) {
     const dist = Math.hypot(i.x - pos.x, i.z - pos.z);
     if (dist > i.radius + reach) continue;
-    if (!best || dist < best.dist) best = { interactable: i, hint: hintFor(region, i, claimedRewardIds), dist };
+    if (!best || dist < best.dist) best = { interactable: i, hint: hintFor(region, i, claimedRewardIds, ctx), dist };
   }
   return best;
 }
 
 /** Lệnh cho interactable; null với loại chưa có hành động (T-019 trở đi). */
-export function commandFor(i: Interactable): GameCommand | null {
+export function commandFor(i: Interactable, ctx?: FieldCtx): GameCommand | null {
   if (i.kind === 'clue') return { kind: 'InspectClue', clueId: i.id };
   if (i.kind === 'gate') return { kind: 'UseGate', gateId: i.id };
   if (i.kind === 'npc') return { kind: 'TalkToNpc', npcId: i.id };
+  if (i.kind === 'field-obstacle') {
+    const a = fieldAction(i, ctx);
+    if (!a) return null;
+    return a.kind === 'use' ? { kind: 'UseFieldAbility', obstacleId: i.id } : { kind: 'SetFollower', uid: a.uid };
+  }
   return null;
 }

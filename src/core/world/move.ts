@@ -77,12 +77,13 @@ function pushOut(c: Collider, x: number, z: number, radius: number): Vec2 | null
   return { x: c.x + nx * cos - nz * sin, z: c.z + nx * sin + nz * cos };
 }
 
-function resolve(p: Vec2, region: RegionDef, radius: number): Vec2 {
+function resolve(p: Vec2, region: RegionDef, radius: number, flags: readonly string[]): Vec2 {
   let x = p.x;
   let z = p.z;
   for (let i = 0; i < MAX_ITER; i++) {
     let moved = false;
     for (const c of region.colliders) {
+      if (c.openWhenFlag !== undefined && flags.includes(c.openWhenFlag)) continue;
       const r = pushOut(c, x, z, radius);
       if (r) {
         x = r.x;
@@ -104,6 +105,7 @@ export function stepHero(
   dtMs: number,
   region: RegionDef,
   radius: number = HERO_RADIUS,
+  flags: readonly string[] = [],
 ): Vec2 {
   const dt = Math.max(0, Math.min(MAX_STEP_MS, dtMs)) / 1000;
   const dist = speed * dt;
@@ -112,6 +114,6 @@ export function stepHero(
   const sx = (dir.x * dist) / n;
   const sz = (dir.z * dist) / n;
   let p = { x: pos.x, z: pos.z };
-  for (let i = 0; i < n; i++) p = resolve({ x: p.x + sx, z: p.z + sz }, region, radius);
+  for (let i = 0; i < n; i++) p = resolve({ x: p.x + sx, z: p.z + sz }, region, radius, flags);
   return p;
 }

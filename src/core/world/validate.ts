@@ -1,4 +1,5 @@
 import type { RegionId } from '../ids';
+import { KNOWN_FLAGS } from '../data/flags';
 import type { Collider, RegionDef } from './region';
 
 function inCollider(c: Collider, x: number, z: number): boolean {
@@ -33,6 +34,13 @@ export function validateRegions(regions: Record<RegionId, RegionDef>): string[] 
       if (r.colliders.some((c) => inCollider(c, x, z)))
         errors.push(`${tag}: ${what} nằm trong vật cản (${x}, ${z})`);
     };
+
+    for (const c of r.colliders)
+      if (c.openWhenFlag !== undefined && !KNOWN_FLAGS.includes(c.openWhenFlag))
+        errors.push(`${tag}: vật cản đọc cờ "${c.openWhenFlag}" không có trong danh sách cờ`);
+    for (const i of r.interactables)
+      if (i.kind === 'field-obstacle' && (typeof i.abilityId !== 'string' || i.abilityId === ''))
+        errors.push(`${tag}: chướng ngại "${i.id}" thiếu abilityId`);
 
     for (const [id, s] of Object.entries(r.spawns)) check(`điểm xuất hiện "${id}"`, s.x, s.z);
     for (const i of r.interactables) check(`đối tượng "${i.id}"`, i.x, i.z);

@@ -3,19 +3,24 @@ import type { RegionDef } from '../../world/region';
 // TODO(PM): continentId/worldId là giá trị tạm, chờ chốt tên lục địa và thế giới.
 // Đường đi từ nam (cổng về Trạm, z lớn) lên bắc (bãi đấu, z nhỏ), zigzag qua hai vách chắn.
 // Nhánh phụ: túi đất phía đông sau vách thứ hai, chứa dấu rain-trail-02.
+// Vách luồng mưa ngược (T-058) ở z 5, ngay sau điểm gặp Nấm Ô; vùng rộng 60 m để M4 có chỗ phía đông.
 // Rễ cây (circle) nằm sát lối đi để có thể che nhân vật ở góc 3/4 (T-013).
 export const LOI_RE: RegionDef = {
   id: 'loi-re',
   continentId: 'luc-dia-giao-gioi',
   worldId: 'the-gioi-goc',
   name: 'Lối Rễ',
-  size: { w: 40, d: 60 },
+  size: { w: 60, d: 60 },
   spawns: {
     'tu-tram': { x: 20, z: 52, facing: Math.PI },
+    // Khoảng trống tạm phía sau vách mưa; M4 đặt khu săn Cú La Bàn ở đây (mở rộng sang x 40..60).
+    'sau-luong-mua': { x: 24, z: 2.5, facing: 0 },
   },
   colliders: [
     { kind: 'box', x: 4, z: 30, w: 8, d: 60 }, // vách tây
-    { kind: 'box', x: 37, z: 30, w: 6, d: 60 }, // vách đông
+    { kind: 'box', x: 37, z: 32.75, w: 6, d: 54.5 }, // vách đông, dừng ở z 5,5 để chừa lối phía sau vách mưa
+    // T-058: vách luồng mưa ngược chắn lối bắc, sau bãi đấu. Mở (hai chiều) khi có cờ mo-luong-mua.
+    { kind: 'box', x: 21.5, z: 5, w: 27, d: 1, openWhenFlag: 'mo-luong-mua' },
     { kind: 'box', x: 24, z: 42, w: 24, d: 2 }, // vách chắn 1: chừa khe phía tây (x 8..12)
     { kind: 'box', x: 16, z: 28, w: 16, d: 2 }, // vách chắn 2: chừa lối phía đông (x 24..34)
     { kind: 'box', x: 28, z: 16, w: 12, d: 2 }, // vách che nhánh phụ
@@ -28,6 +33,7 @@ export const LOI_RE: RegionDef = {
     { id: 'rain-trail-01', kind: 'clue', x: 18, z: 47, radius: 1.5 },
     { id: 'rain-trail-02', kind: 'clue', x: 30, z: 21, radius: 1.5 },
     { id: 'gap-nam-o', kind: 'encounter', x: 18, z: 9, radius: 2.5 },
+    { id: 'ria-luong-mua', kind: 'field-obstacle', x: 22, z: 7, radius: 1.5, abilityId: 'che-mua' },
   ],
   links: [{ gateId: 'cong-tram', toRegion: 'tram-giao-gioi', toSpawn: 'tu-loi-re' }],
   props: [

@@ -61,6 +61,7 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   current = new RegionScene(def, cache);
   scene.add(current.group);
   hud.setRegion(def.name);
+  current.setFlags(session?.getState().persistent.flags ?? []);
   const sp = def.spawns[spawn] ?? Object.values(def.spawns)[0];
   if (sp) {
     pos = { x: sp.x, z: sp.z };
@@ -72,10 +73,12 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
 renderer.onTick((dt) => {
   if (!current || uiBlocking) return;
   const dir = inputToDir(input.read());
-  pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS);
+  const persistent = session?.getState().persistent;
+  pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
+  current.update(dt);
   hero.setPosition(pos.x, pos.z);
   if (dir.x !== 0 || dir.z !== 0) hero.setFacing(Math.atan2(dir.x, dir.z));
-  const found = session ? findInteractable(current.def, pos, session.getState().persistent.claimedRewardIds) : null;
+  const found = persistent ? findInteractable(current.def, pos, persistent.claimedRewardIds, undefined, persistent) : null;
   nearest = found?.interactable ?? null;
   hud.setHint(found ? found.hint : null);
   rig.update(pos.x, pos.z, dt);
@@ -139,6 +142,7 @@ function attach(s: Session): void {
     for (const e of n.events) {
       if (e.kind === 'region-entered') {
         loadRegion(e.regionId, e.spawnId);
+    current?.setFlags(n.state.persistent.flags);
         uiBlocking = false;
         hud.setVisible(true);
       } else if (e.kind === 'reward-claimed') {
@@ -249,7 +253,7 @@ function openTamingIfPending(): void {
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyE' || e.repeat || busy || uiBlocking || !session || !nearest) return;
   const cmd: GameCommand | null =
-    nearest.kind === 'encounter' ? { kind: 'StartEncounter', encounterId: nearest.id } : commandFor(nearest);
+    nearest.kind === 'encounter' ? { kind: 'StartEncounter', encounterId: nearest.id } : commandFor(nearest, session.getState().persistent);
   if (!cmd) return;
   busy = true;
   void session.dispatch(cmd).finally(() => {

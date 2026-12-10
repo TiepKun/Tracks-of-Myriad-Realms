@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferGeometry, CylinderGeometry, ConeGeometry, Material, MeshToonMaterial, SphereGeometry } from 'three';
+import { BoxGeometry, BufferGeometry, CylinderGeometry, ConeGeometry, Material, MeshBasicMaterial, MeshToonMaterial, SphereGeometry } from 'three';
 
 type Disposable = { dispose(): void };
 
@@ -51,6 +51,15 @@ export class AssetCache {
   toon(color: number): { key: string; material: Material } {
     const key = `mat:${color.toString(16)}`;
     return { key, material: this.acquire(key, () => new MeshToonMaterial({ color })) };
+  }
+
+  /** Vật liệu trong suốt, không đổ sáng (hạt, dải mưa). */
+  glow(color: number, opacity: number): { key: string; material: Material } {
+    const key = `glow:${color.toString(16)}:${opacity}`;
+    return {
+      key,
+      material: this.acquire(key, () => new MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })),
+    };
   }
 
   stats(): { entries: number; refs: number } {

@@ -39,3 +39,30 @@ describe('commandFor', () => {
     expect(commandFor(get(tram, 'ban-cham-pet'))).toBeNull();
   });
 });
+
+// T-058: gợi ý và lệnh của rìa luồng mưa theo trạng thái.
+describe('ria-luong-mua', () => {
+  const loi2 = REGIONS['loi-re']!;
+  const rim = loi2.interactables.find((i) => i.id === 'ria-luong-mua')!;
+  const at = { x: rim.x, z: rim.z };
+  const pet = { uid: 'pet:gap-nam-o', speciesId: 'nam-o', level: 2, hp: 36, bond: 1, isLoan: false };
+  const base = { flags: ['d03-ve-tram'], pets: [pet], followerUid: null, followerVisible: false } as const;
+  it('chưa có Nấm Ô hoặc chưa D03: chỉ hiện tên, không có lệnh', () => {
+    expect(findInteractable(loi2, at, [], 2.5, { ...base, pets: [] })?.hint).toBe('Rìa luồng mưa');
+    expect(findInteractable(loi2, at, [], 2.5, { ...base, flags: [] })?.hint).toBe('Rìa luồng mưa');
+    expect(commandFor(rim, { ...base, pets: [] })).toBeNull();
+    expect(commandFor(rim)).toBeNull();
+  });
+  it('có Nấm Ô chưa đi theo: Gọi Nấm Ô -> SetFollower; đã theo: Che Mưa -> UseFieldAbility', () => {
+    expect(findInteractable(loi2, at, [], 2.5, base)?.hint).toBe('E · Gọi Nấm Ô');
+    expect(commandFor(rim, base)).toEqual({ kind: 'SetFollower', uid: 'pet:gap-nam-o' });
+    const f = { ...base, followerUid: 'pet:gap-nam-o', followerVisible: true };
+    expect(findInteractable(loi2, at, [], 2.5, f)?.hint).toBe('E · Che Mưa');
+    expect(commandFor(rim, f)).toEqual({ kind: 'UseFieldAbility', obstacleId: 'ria-luong-mua' });
+  });
+  it('đã mở: chỉ hiện tên', () => {
+    const f = { ...base, flags: ['d03-ve-tram', 'mo-luong-mua'], followerUid: 'pet:gap-nam-o', followerVisible: true };
+    expect(findInteractable(loi2, at, [], 2.5, f)?.hint).toBe('Rìa luồng mưa');
+    expect(commandFor(rim, f)).toBeNull();
+  });
+});

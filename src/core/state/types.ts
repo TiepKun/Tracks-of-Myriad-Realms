@@ -136,6 +136,11 @@ export interface ToggleFollowerCommand {
   kind: 'ToggleFollower';
 }
 
+export interface UseFieldAbilityCommand {
+  kind: 'UseFieldAbility';
+  obstacleId: string;
+}
+
 export type GameCommand =
   | ChooseHeroCommand
   | EnterRegionCommand
@@ -151,7 +156,8 @@ export type GameCommand =
   | HealPartyCommand
   | SetPartyCommand
   | SetFollowerCommand
-  | ToggleFollowerCommand;
+  | ToggleFollowerCommand
+  | UseFieldAbilityCommand;
 
 export interface RewardGrant {
   rewardId: RewardId;
@@ -181,6 +187,7 @@ export type GameEvent =
   | { kind: 'pet-upgraded'; uid: PetUid; level: number; hp: number; maxHp: number; cost: number; lines?: string[] }
   | { kind: 'party-set'; slots: [PetUid | null, PetUid | null, PetUid | null] }
   | { kind: 'follower-set'; uid: PetUid | null; visible: boolean }
+  | { kind: 'field-ability-used'; obstacleId: string; abilityId: string; flag: string }
   | { kind: 'taming-feedback'; actionId: string; feedback: string; wrongTries: number }
   | {
       kind: 'pet-tamed'; uid: PetUid; speciesId: SpeciesId; encounterId: EncounterId; actionId: string;

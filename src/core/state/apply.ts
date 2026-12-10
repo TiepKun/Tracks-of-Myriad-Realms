@@ -4,6 +4,7 @@ import { REGIONS } from '../data/regions';
 import { GAME_DATA } from '../data/game-data';
 import { busyReason, chooseTamingAction, leaveTaming, startEncounter, submitRound } from './encounter';
 import { feedPet, healParty, setFollower, setParty, toggleFollower, upgradePet } from './care';
+import { useFieldAbility } from './field';
 import { talkToNpc } from './npc';
 import { START_REGION_ID, START_SPAWN_ID } from './initial';
 import { getOwn } from '../util/record';
@@ -178,5 +179,7 @@ export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandCon
       return setFollower(state, cmd);
     case 'ToggleFollower':
       return toggleFollower(state);
+    case 'UseFieldAbility':
+      return useFieldAbility(state, cmd, data);
   }
 }
