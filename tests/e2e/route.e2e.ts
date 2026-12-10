@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { SAVE_KEY, gotoLoiRe, hold, holdUntilHint, hud, startGame, walkClue1ToClue2, walkClue2ToEncounter, walkToClue1 } from './helpers';
+import { LOI_RE, SAVE_KEY, gotoLoiRe, hud, startGame, probe, waitNearest, walkClue1ToClue2, walkClue2ToEncounter, walkTo, walkToClue1 } from './helpers';
 
 test('b. đi trọn tuyến M1 bằng phím, tải lại giữ trạng thái', async ({ page }, info) => {
   const errors: string[] = [];
@@ -53,11 +53,13 @@ test('b. đi trọn tuyến M1 bằng phím, tải lại giữ trạng thái', a
   await expect(page.locator('.dc-screen')).toHaveCount(0); // không hỏi chọn hero lại
 
   // Sau tải lại: về spawn Lối Rễ, đi xuống cổng về Trạm.
-  await holdUntilHint(page, ['KeyS'], /Đi tới Trạm Giao Giới/);
+  await walkTo(page, LOI_RE.gateToTram, { stopWhenNearest: 'cong-tram' });
+  await waitNearest(page, 'cong-tram');
+  await expect(h.hint).toHaveText(/Đi tới Trạm Giao Giới/);
   await page.keyboard.press('KeyE');
   await expect(h.region).toHaveText('Trạm Giao Giới');
   await expect(h.seeds).toHaveText('Hạt Mưa × 2');
   await page.screenshot({ path: info.outputPath('b6-ve-tram.png') });
-  await hold(page, ['KeyD'], 200);
+  expect((await probe(page)).regionId).toBe('tram-giao-gioi');
   expect(errors).toEqual([]);
 });
