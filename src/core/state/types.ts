@@ -76,7 +76,12 @@ export interface InspectClueCommand {
   clueId: string;
 }
 
-export type GameCommand = ChooseHeroCommand | EnterRegionCommand | InspectClueCommand;
+export interface UseGateCommand {
+  kind: 'UseGate';
+  gateId: string;
+}
+
+export type GameCommand = ChooseHeroCommand | EnterRegionCommand | InspectClueCommand | UseGateCommand;
 
 export interface RewardGrant {
   rewardId: RewardId;
@@ -86,7 +91,7 @@ export interface RewardGrant {
 
 export type GameEvent =
   | { kind: 'hero-chosen'; hero: Hero }
-  | { kind: 'region-entered'; regionId: RegionId; spawnId: string }
+  | { kind: 'region-entered'; regionId: RegionId; spawnId: string; viaGate?: string }
   | { kind: 'clue-inspected'; clueId: string; rewards: RewardGrant[] }
   | { kind: 'reward-claimed'; rewardId: RewardId; itemId: ItemId; amount: number };
 

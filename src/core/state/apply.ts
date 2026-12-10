@@ -9,6 +9,7 @@ import type {
   GameEvent,
   GameState,
   InspectClueCommand,
+  UseGateCommand,
   RewardGrant,
 } from './types';
 
@@ -36,6 +37,29 @@ function enterRegion(state: GameState, cmd: EnterRegionCommand): CommandResult {
     events: [{ kind: 'region-entered', regionId: cmd.regionId, spawnId: cmd.spawnId }],
     state: {
       persistent: { ...state.persistent, regionId: cmd.regionId, checkpointId: cmd.regionId },
+      session: { ...state.session, hero: { x: spawn.x, z: spawn.z } },
+    },
+  };
+}
+
+function useGate(state: GameState, cmd: UseGateCommand): CommandResult {
+  const p = state.persistent;
+  if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
+  const region = REGIONS[p.regionId];
+  const gate = region?.interactables.find((i) => i.id === cmd.gateId && i.kind === 'gate');
+  const link = region?.links.find((l) => l.gateId === cmd.gateId);
+  if (!gate || !link) return fail('Không có cổng này ở vùng hiện tại.');
+  const required = [...(gate.requiresFlags ?? []), ...(link.requiresFlags ?? [])];
+  if (required.some((f) => !p.flags.includes(f))) return fail('Lối này chưa mở.');
+  const dest = REGIONS[link.toRegion];
+  const spawn = dest?.spawns[link.toSpawn];
+  if (!dest || !spawn) return fail('Lối này chưa mở.');
+  return {
+    ok: true,
+    persist: true,
+    events: [{ kind: 'region-entered', regionId: link.toRegion, spawnId: link.toSpawn, viaGate: cmd.gateId }],
+    state: {
+      persistent: { ...p, regionId: link.toRegion, checkpointId: link.toRegion },
       session: { ...state.session, hero: { x: spawn.x, z: spawn.z } },
     },
   };
@@ -92,5 +116,7 @@ export function applyCommand(state: GameState, cmd: GameCommand, _ctx: { rng: Rn
       return enterRegion(state, cmd);
     case 'InspectClue':
       return inspectClue(state, cmd);
+    case 'UseGate':
+      return useGate(state, cmd);
   }
 }
