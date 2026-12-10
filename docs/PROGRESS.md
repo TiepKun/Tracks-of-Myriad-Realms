@@ -16,7 +16,7 @@
 
 | Mốc hoặc việc | Trạng thái | File hoặc thay đổi | Lệnh và kết quả |
 |---|---|---|---|
-| M0 | Đã dựng đội model | CLAUDE.md, .claude/agents/, docs/TODO.md, .mcp.json | Chưa có code |
+| M0 | Đã dựng đội model | CLAUDE.md, .claude/agents/, docs/TODO.md; Codex gọi bằng codex exec | Chưa có code |
 | M1 | Chờ bắt đầu | - | Chưa chạy trên repo game |
 
 ## Lỗi còn lại và việc chưa kiểm chứng
