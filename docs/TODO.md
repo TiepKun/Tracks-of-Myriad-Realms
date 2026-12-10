@@ -5,7 +5,7 @@ Trạng thái `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[!]` bị c
 Chủ việc `@pm` (Opus 5.5 high, phiên chính) · `@scout` `@docs` (Haiku 5.5) · `@dev` `@tester` `@artist` (Sonnet 5.5 medium) · `@dev-high` (Sonnet 5.5 high) · `@dev-opus` `@reviewer` (Opus 5.5 high) · `@user` (người dùng quyết).
 Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, chỉ PM ghi `codex:astra`. Luật chọn tầng: mục **Đội model** trong `CLAUDE.md`.
 
-**Mốc hiện tại** · M1 · Đi từ trạm sang Lối Rễ (M0 đóng 2026-12-11; T-023/T-024 duyệt hình mang sang M1)
+**Mốc hiện tại** · M2 · Combat ba ô và thuần hóa Nấm Ô (M0, M1 đóng 2026-12-11; T-023/T-024/T-046 chờ người dùng duyệt)
 
 ## Hộp thư đến (việc mới, PM phân loại)
 
@@ -16,7 +16,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 - [ ] T-036 · @pm · M2 · Hiệu năng vòng khung: raycast chỉ danh sách vật che lập sẵn khi dựng vùng, bớt cấp phát mỗi khung (Set, chuỗi gợi ý); tách three thành chunk riêng · nguồn: duyệt T-022 mục 11 · ưu tiên thấp
 - [ ] T-046 · @user · M2 · Chọn phương án T-045 (HUD trận + thuần hóa) trên dashboard · ghi chú PM: A rẻ dựng nhất và khớp thứ tự trái→giữa→phải; B đẹp nhưng tốn công chiếu 3D→2D; T-041/T-042 dựng khối tạm theo A cho tới khi bạn chọn
 - [ ] T-024 · @user · M0 · Chọn phương án T-006 (4 pet) trên dashboard · ghi chú PM: Bọ Đèn cả hai phương án giống rùa hơn bọ, nên chọn "Làm lại" kèm góp ý nếu bạn thấy vậy
-- [~] T-046 · @artist · codex:sol61 · M1 · T-005 vòng 2: Nhà Chinh Phục nam/nữ, 3 hướng phong cách khác hẳn vòng 1 (ngoại hình, trang phục, phụ kiện, màu), theo PET-GUIDE mục 3: tươi sáng, ấm, không lấy xanh làm chủ đạo · nghiệm thu: docs/art/proposals/T-005-nha-chinh-phuc-v2/ có README, ảnh từng hướng và proposal.json `round: 2`
+- [~] T-047 · @artist · codex:sol61 · M1 · T-005 vòng 2: Nhà Chinh Phục nam/nữ, 3 hướng phong cách khác hẳn vòng 1 (ngoại hình, trang phục, phụ kiện, màu), theo PET-GUIDE mục 3: tươi sáng, ấm, không lấy xanh làm chủ đạo · nghiệm thu: docs/art/proposals/T-005-nha-chinh-phuc-v2/ có README, ảnh từng hướng và proposal.json `round: 2`
 - [ ] T-023 · @user · M0 · Chọn phương án T-005 (Nhà Chinh Phục + bảng màu) trên dashboard · ghi chú PM: vòng 1 để chọn hình khối và màu; nét còn thô, vòng 2 sẽ làm đẹp
 
 ## Đang làm và sắp làm
@@ -55,7 +55,7 @@ Mỗi việc ≤ nửa ngày. Hợp đồng ở docs/ARCHITECTURE.md. Thứ tự
 - [x] T-021 · @tester · tier:tester · M1 · Playtest e2e cả tuyến M1 + đo nhanh FPS bản production (ghi cấu hình máy) · nghiệm thu: báo cáo trong PROGRESS với bước tái hiện cho mỗi lỗi · xong: 2026-12-11 · `npm run e2e`: 8/8 qua (a×4, b, c, d, e); `npm run e2e:perf` + `DCVG_GPU=1`: số đo ở PROGRESS "Đo hiệu năng M1"; npm run check qua, 236 test · playwright.config.ts, tests/e2e/
 - [x] T-022 · @reviewer · tier:reviewer · M1 · Duyệt M1 trước khi đóng mốc (ranh giới core, save, dispose) · nghiệm thu: không còn lỗi mức chặn · xong: 2026-12-11 · đạt, không lỗi chặn; kiểm tay đổi vùng 6 lần khi đang mờ: geometries/textures/programs/AssetCache ổn định; mục nên sửa → T-033, T-034, T-035
 - [x] T-033 · @dev-high · tier:dev-high · M1 · Sửa duyệt T-022 phần luật/save: ChooseHero đặt vùng + spawn trong một lần ghi (không kẹt màn trống khi ghi lỗi + "Bỏ thay đổi"); EnterRegion tự kiểm điều kiện hoặc bỏ khỏi union; ChooseHero kiểm body/calling lúc chạy; InspectClue kiểm clue.requiresFlags; loadRegion đặt nearest=null; NPC chưa có hành động không hiện "E · …"; đầu dò `?e2e=1` chỉ đọc trên production · nghiệm thu: test mới đỏ trên code cũ, xanh sau sửa; npm run check + npm run e2e qua · lý do dev-high: luồng ghi bản lưu · xong: 2026-12-11 · a29343f · ChooseHero đặt vùng+spawn một lần ghi, planRecovery, EnterRegion chỉ vùng hiện tại/checkpoint (giữ trong union vì gate.test dùng), đầu dò src/game/probe.ts · npm run check qua, 355 test; 51 test mới, phần lớn đỏ trên code cũ; e2e route b chập chờn có từ trước (T-034)
-- [~] T-034 · @tester · tier:tester · M1 · Ổn định e2e: helper giữ phím tới khi đến vị trí (đọc đầu dò T-033) thay vì theo ms; ca focus so vị trí thay vì pixel; thêm ca HUD 1920×1080 không tràn chữ; e2e T-016 qua lại 5 lần đọc renderer.info · nghiệm thu: `npm run e2e` qua 3 lần liên tiếp · sau: T-033
+- [x] T-034 · @tester · tier:tester · M1 · Ổn định e2e: helper giữ phím tới khi đến vị trí (đọc đầu dò T-033) thay vì theo ms; ca focus so vị trí thay vì pixel; thêm ca HUD 1920×1080 không tràn chữ; e2e T-016 qua lại 5 lần đọc renderer.info · nghiệm thu: `npm run e2e` qua 3 lần liên tiếp · sau: T-033 · xong: 2026-12-11 · 1c068d2 · tests/e2e/{helpers,route,focus,hud,gate-loop}.e2e.ts · `npm run e2e` 13/13 qua 3 lần liên tiếp
 - [x] T-035 · @dev · tier:dev · M1 · Test bổ sung: unit test OcclusionFader (clone, restore, dispose khi về 1 và khi reset) bằng three trong Node; sửa tests/state/gate.test.ts (không sửa REGIONS dùng chung, phủ gate.requiresFlags, đặt tên đúng); boundary chặn import tuyệt đối '/src/…' · nghiệm thu: npm run check qua, test âm đỏ đúng chỗ · xong: 2026-12-11 · cf290c9 · tests/render/occlusion-fader.test.ts, tests/state/gate.test.ts, tests/boundary.test.ts · npm run check qua, 300 test; đảo điều kiện thì test âm đỏ
 
 ### M2 · Combat ba ô và thuần hóa Nấm Ô
