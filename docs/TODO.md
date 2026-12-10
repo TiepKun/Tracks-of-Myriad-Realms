@@ -106,7 +106,7 @@ Theo GAME-BRIEF M4 + "Quy tắc nuôi, đi theo và dấu vết", GDD D05, mục
 - [ ] T-081 · @dev · tier:dev · M4 · Đài Quan Sát: `UseFieldAbility` Chỉ Cổng cần Cú đi theo → cờ `chi-cong-xong`, cảnh mở bản đồ tạm (overlay chữ + bản đồ hiện đường tới Biển Treo, lời ghi âm của Nhạn theo GDD dòng 104), lưu kết quả demo; Cú Lv. 1 HP 36 khi thuần hóa · nghiệm thu: e2e từ khi có Cú tới cảnh mở bản đồ, tải lại giữ cờ · sau: T-079
 - [ ] T-082 · @tester · tier:tester · M4 · Playtest e2e M4 trên production: nhánh mờ và nhánh rõ (ép rng qua bản cấy/đầu dò test), nhấn quay liên tục, thua trước Cú rồi tải lại giữ dấu, trận ba pet đối Cú 72 HP (Nấm Ô Lv. 2 + hai Bọ Đèn mượn), thuần hóa Cú (dời mảnh quặng), Chỉ Cổng; đo FPS trận Cú · nghiệm thu: báo cáo trong PROGRESS · sau: T-080, T-081
 - [ ] T-083 · @reviewer · tier:reviewer · M4 · Duyệt gacha + dấu vết + bản lưu trước khi đóng M4 · nghiệm thu: không còn lỗi mức chặn · sau: T-082
-- [ ] T-084 · @artist · codex:sol61 · M4 · Mockup màn Đài Dò Vết + bản đồ M (vẽ tay, Trạm · Lối Rễ · Bãi Đá · Đài Quan Sát; vùng khoanh dấu mờ, ghim dấu rõ), 2–3 phương án theo bảng màu đã chọn (T-005 B), tránh xanh dương chủ đạo · nghiệm thu: docs/art/proposals/T-084-dai-do-vet/ có proposal.json; người dùng duyệt trên dashboard
+- [~] T-084 · @artist · codex:sol61 · M4 · Mockup màn Đài Dò Vết + bản đồ M (vẽ tay, Trạm · Lối Rễ · Bãi Đá · Đài Quan Sát; vùng khoanh dấu mờ, ghim dấu rõ), 2–3 phương án theo bảng màu đã chọn (T-005 B), tránh xanh dương chủ đạo · nghiệm thu: docs/art/proposals/T-084-dai-do-vet/ có proposal.json; người dùng duyệt trên dashboard
 
 ## Đã xong
 
