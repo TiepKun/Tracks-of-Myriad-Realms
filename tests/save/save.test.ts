@@ -34,7 +34,7 @@ function richState(): GameState {
       traces: [
         {
           id: 't1', speciesId: 'cu-la-ban', quality: 'ro', clueIds: ['a', 'b'], inspectedIds: ['a'],
-          encounterId: 'cu-la-ban-thu', status: 'mo-diem-gap',
+          encounterId: 'gap-cu-la-ban', status: 'mo-diem-gap',
         },
       ],
       pendingTaming: { encounterId: 'gap-oc', speciesId: 'oc-bac-thang', wrongTries: 1 },
@@ -148,6 +148,18 @@ describe('loadGame với file mẫu', () => {
     expect(r.state.persistent).toEqual(expected);
     expect(r.state.session.hero).toBeNull();
     expect(store.writes).toEqual([]);
+  });
+
+  it('v1-truoc-t040 (T-056): bù cờ nhan-bo-den một lần, lần validate sau không còn sửa', () => {
+    const raw = JSON.parse(fixture('v1-truoc-t040.json')) as { flags: string[] };
+    expect(raw.flags).toEqual(['tamed:gap-nam-o']); // đúng bản gốc trước T-040
+    const first = validateSave(raw, ctx);
+    expect(first.save.flags).toContain('nhan-bo-den');
+    expect(first.repaired.some((m) => m.includes('nhan-bo-den'))).toBe(true);
+    expect(first.save.pets.map((p) => p.uid)).toEqual(['pet:gap-nam-o', 'loan:bo-den-1']); // đã có pet mượn: không thêm
+    const second = validateSave(first.save, ctx);
+    expect(second.repaired).toEqual([]);
+    expect(second.save).toEqual(first.save);
   });
 
   it('v1-thieu-truong: điền mặc định, liệt kê sửa, chép .bak nguyên văn', () => {

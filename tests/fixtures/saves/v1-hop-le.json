@@ -18,7 +18,7 @@
     {
       "id": "trace-1", "speciesId": "cu-la-ban", "quality": "mo",
       "clueIds": ["rain-trail-01", "rain-trail-02"], "inspectedIds": ["rain-trail-01"],
-      "encounterId": "cu-la-ban-thu", "status": "dang-theo"
+      "encounterId": "gap-cu-la-ban", "status": "dang-theo"
     }
   ],
   "pendingTaming": null,

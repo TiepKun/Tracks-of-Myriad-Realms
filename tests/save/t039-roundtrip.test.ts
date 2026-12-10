@@ -6,6 +6,7 @@ import { fromSave, serialize, toSave } from '../../src/core/save/serialize';
 import { SAVE_KEY } from '../../src/core/save/types';
 import { validateSave } from '../../src/core/save/validate';
 import type { GameState } from '../../src/core/state/types';
+import { TEST_DATA } from '../fixtures/encounters';
 import { MemoryStore } from '../helpers/memory-store';
 import { loan, ok, playOut, start, stateWith as stateWithRaw } from '../helpers/t039';
 
@@ -86,11 +87,13 @@ describe('T-039 round-trip bản lưu', () => {
 
 describe('T-039 validate bỏ pendingTaming hỏng', () => {
   const raw = (): Loose => JSON.parse(roundTrip(won()).json) as Loose;
-  const withPending = (p: unknown, patch: (r: Loose) => void = () => {}): ReturnType<typeof validateSave> => {
+  const withPending = (
+    p: unknown, patch: (r: Loose) => void = () => {}, extra: Partial<Parameters<typeof validateSave>[1]> = {},
+  ): ReturnType<typeof validateSave> => {
     const r = raw();
     r.pendingTaming = p;
     patch(r);
-    return validateSave(r, ctx);
+    return validateSave(r, { ...ctx, ...extra });
   };
 
   it('bản mẫu sạch', () => {
@@ -111,7 +114,9 @@ describe('T-039 validate bỏ pendingTaming hỏng', () => {
     expect(v.repaired.some((m) => m.includes('đã thuần hóa'))).toBe(true);
   });
   it('điểm gặp không thuần hóa được → bỏ', () => {
-    const v = withPending({ encounterId: 'cu-la-ban-thu', speciesId: 'cu-la-ban', wrongTries: 0 });
+    const v = withPending(
+      { encounterId: 'cu-la-ban-thu', speciesId: 'cu-la-ban', wrongTries: 0 }, undefined, { encounters: TEST_DATA.encounters },
+    );
     expect(v.save.pendingTaming).toBeNull();
     expect(v.repaired.some((m) => m.includes('không thuần hóa được'))).toBe(true);
   });

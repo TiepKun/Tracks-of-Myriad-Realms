@@ -3,6 +3,7 @@ import { GAME_DATA, type GameData } from '../../src/core/data/game-data';
 import { applyCommand } from '../../src/core/state/apply';
 import { tamingView } from '../../src/core/state/taming-view';
 import type { GameState } from '../../src/core/state/types';
+import { TEST_DATA } from '../fixtures/encounters';
 import { attackAll, ctx, kinds, loan, ok, playOut, reason, run, start, stateWith } from '../helpers/t039';
 
 // T-039: StartEncounter, SubmitRound, ChooseTamingAction, LeaveTaming.
@@ -159,7 +160,8 @@ describe('T-039 SubmitRound', () => {
   });
   it('thắng trận không thuần hóa được thì không có pendingTaming', () => {
     const s = stateWith([loan(1), loan(2), loan(3)]);
-    const done = playOut(start(s, 'cu-la-ban-thu'));
+    const c = { ...ctx, data: TEST_DATA };
+    const done = playOut(start(s, 'cu-la-ban-thu', c), 30, c);
     expect(kinds(done.last.events)).toEqual(['round-resolved', 'battle-ended']);
     expect(done.state.persistent.pendingTaming).toBeNull();
     expect(done.last.persist).toBe(true);

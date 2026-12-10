@@ -12,11 +12,6 @@ export const ENCOUNTERS: Record<string, EncounterDef> = {
     id: 'gap-cu-la-ban', speciesId: 'cu-la-ban', regionId: 'loi-re', anchorId: 'dai-quan-sat',
     enemyHp: 72, intentLoop: CU_LOOP, tameable: true, requiresFlags: [],
   },
-  // Chỉ dùng cho bài cân bằng (Nấm Ô Lv. 2 thắng Cú một mình): Cú 36 HP, không thuần hóa.
-  'cu-la-ban-thu': {
-    id: 'cu-la-ban-thu', speciesId: 'cu-la-ban', regionId: 'loi-re', anchorId: 'dai-quan-sat',
-    enemyHp: 36, intentLoop: CU_LOOP, tameable: false, requiresFlags: [],
-  },
   // TODO M5: chuyển sang vùng của Ốc Bậc Thang; regionId và anchorId hiện là tạm.
   'gap-oc': {
     id: 'gap-oc', speciesId: 'oc-bac-thang', regionId: 'loi-re', anchorId: 'gap-oc',

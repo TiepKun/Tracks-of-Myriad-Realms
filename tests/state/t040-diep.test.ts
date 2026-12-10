@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NPCS } from '../../src/core/data/npcs';
 import { createInitialState } from '../../src/core/state/initial';
 import type { GameState } from '../../src/core/state/types';
-import { ok, reason, run } from '../helpers/t039';
+import { loan, ok, reason, run, start, stateWith } from '../helpers/t039';
 
 const atTram = (over: Partial<GameState['persistent']> = {}): GameState => {
   const s = createInitialState();
@@ -50,5 +50,29 @@ describe('T-040 TalkToNpc Diệp', () => {
     const r = ok(met, { kind: 'UseGate', gateId: 'cong-loi-re' });
     expect(r.state.persistent.regionId).toBe('loi-re');
     expect(run(met, talk).ok).toBe(true);
+  });
+});
+
+describe('T-056 TalkToNpc bị từ chối khi bận', () => {
+  // Đặt người chơi ở Trạm (nơi Diệp đứng) nhưng đang trong trận / chờ thuần hóa, để chỉ có lý do "bận" chặn lệnh.
+  const atTramFrom = (s: GameState): GameState => ({ ...s, persistent: { ...s.persistent, regionId: 'tram-giao-gioi' } });
+
+  it('đang trong trận: từ chối, không đổi state', () => {
+    const inBattle = atTramFrom(start(stateWith([loan()], { flags: ['nhan-bo-den'] }), 'gap-nam-o'));
+    expect(inBattle.session.battle).not.toBeNull();
+    expect(reason(inBattle, talk)).toContain('trận');
+  });
+  it('đang chờ thuần hóa: từ chối', () => {
+    const pending = atTramFrom(stateWith([loan()], {
+      flags: ['nhan-bo-den'], pendingTaming: { encounterId: 'gap-nam-o', speciesId: 'nam-o', wrongTries: 0 },
+    }));
+    expect(reason(pending, talk)).toContain('thuần hóa');
+  });
+  it('đang chờ thuần hóa, chưa nhận Bọ Đèn: vẫn không được nhận qua Diệp', () => {
+    const pending = atTramFrom(stateWith([], {
+      pendingTaming: { encounterId: 'gap-nam-o', speciesId: 'nam-o', wrongTries: 0 },
+    }));
+    reason(pending, talk);
+    expect(pending.persistent.pets).toEqual([]);
   });
 });

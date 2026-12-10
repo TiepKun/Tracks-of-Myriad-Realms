@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-10T08:00:00.000Z",
+  "hero": { "body": "nu", "calling": "cham-thu" },
+  "regionId": "loi-re",
+  "checkpointId": "loi-re",
+  "inventory": { "hat-mua": 1, "khau-phan": 2, "ve-do-vet": 0 },
+  "pets": [
+    { "uid": "pet:gap-nam-o", "speciesId": "nam-o", "level": 2, "hp": 30, "bond": 3, "isLoan": false },
+    { "uid": "loan:bo-den-1", "speciesId": "bo-den", "level": 1, "hp": 32, "bond": 0, "isLoan": true }
+  ],
+  "party": ["pet:gap-nam-o", "loan:bo-den-1", null],
+  "followerUid": "pet:gap-nam-o",
+  "followerVisible": true,
+  "quest": { "completedSteps": ["inspect:rain-trail-01"], "openedRoutes": [] },
+  "claimedRewardIds": ["rain-trail-01"],
+  "traces": [
+    {
+      "id": "trace-1", "speciesId": "cu-la-ban", "quality": "mo",
+      "clueIds": ["rain-trail-01", "rain-trail-02"], "inspectedIds": ["rain-trail-01"],
+      "encounterId": "cu-la-ban-thu", "status": "dang-theo"
+    }
+  ],
+  "pendingTaming": null,
+  "flags": ["tamed:gap-nam-o"]
+}

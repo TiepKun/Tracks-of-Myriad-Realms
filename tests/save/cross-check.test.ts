@@ -25,7 +25,7 @@ function validRaw(): Loose {
       traces: [
         {
           id: 't1', speciesId: 'cu-la-ban', quality: 'mo' as const, clueIds: ['a'], inspectedIds: [],
-          encounterId: 'cu-la-ban-thu', status: 'dang-theo' as const,
+          encounterId: 'gap-cu-la-ban', status: 'dang-theo' as const,
         },
       ],
       pendingTaming: { encounterId: 'gap-oc', speciesId: 'oc-bac-thang', wrongTries: 0 },

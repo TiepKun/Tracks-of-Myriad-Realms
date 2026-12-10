@@ -53,8 +53,10 @@ export function startEncounter(state: GameState, cmd: StartEncounterCommand, dat
   if (p.flags.includes(tamedFlag(enc.id)) || p.pets.some((pet) => pet.uid === `pet:${enc.id}`)) {
     return fail('Bạn đã thuần hóa pet ở điểm gặp này rồi.');
   }
+  // Điểm gặp chỉ bắt đầu được khi vùng hiện tại có vật neo (kind 'encounter') khớp anchorId.
   const anchor = getOwn(REGIONS, p.regionId)?.interactables.find((i) => i.id === enc.anchorId && i.kind === 'encounter');
-  const needed = [...enc.requiresFlags, ...(anchor?.requiresFlags ?? [])];
+  if (!anchor) return fail('Không có điểm gặp này ở đây.');
+  const needed = [...enc.requiresFlags, ...(anchor.requiresFlags ?? [])];
   if (needed.some((f) => !p.flags.includes(f))) return fail('Điểm gặp này chưa mở.');
 
   const byUid = new Map<PetUid, PetInstance>(p.pets.map((pet) => [pet.uid, pet]));

@@ -3,7 +3,7 @@ import type { RoundPlan } from '../../src/core/combat';
 import { SeededRng } from '../../src/core/rng';
 import { applyCommand } from '../../src/core/state/apply';
 import { createInitialState } from '../../src/core/state/initial';
-import type { GameCommand, GameEvent, GameState, PetInstance } from '../../src/core/state/types';
+import type { CommandContext, GameCommand, GameEvent, GameState, PetInstance } from '../../src/core/state/types';
 
 export const ctx = { rng: new SeededRng(1) };
 export const hasViet = (s: string): boolean => /[À-ỹ]/.test(s) || /\s/.test(s);
@@ -19,12 +19,12 @@ export function deepFreeze<T>(o: T): T {
 }
 
 /** Chạy lệnh trên bản sao đóng băng sâu: lệnh mà đột biến đầu vào sẽ ném lỗi. */
-export function run(state: GameState, cmd: GameCommand, c: typeof ctx & { data?: never } = ctx) {
+export function run(state: GameState, cmd: GameCommand, c: CommandContext = ctx) {
   return applyCommand(deepFreeze(structuredClone(state)), deepFreeze(structuredClone(cmd)), c);
 }
 
-export function ok(state: GameState, cmd: GameCommand): Ok {
-  const r = run(state, cmd);
+export function ok(state: GameState, cmd: GameCommand, c: CommandContext = ctx): Ok {
+  const r = run(state, cmd, c);
   if (!r.ok) throw new Error(`Bị từ chối: ${r.reason}`);
   return r;
 }
@@ -73,15 +73,15 @@ export const attackAll = (state: GameState): RoundPlan => {
   return { round: b.round, commands };
 };
 
-export function start(state: GameState, encounterId: string): GameState {
-  return ok(state, { kind: 'StartEncounter', encounterId }).state;
+export function start(state: GameState, encounterId: string, c: CommandContext = ctx): GameState {
+  return ok(state, { kind: 'StartEncounter', encounterId }, c).state;
 }
 
 /** Đánh (đánh thường mọi pet còn sống) tới khi kết thúc. Trả state cuối và sự kiện của vòng cuối. */
-export function playOut(state: GameState, maxRounds = 30): { state: GameState; last: Ok; rounds: number } {
+export function playOut(state: GameState, maxRounds = 30, c: CommandContext = ctx): { state: GameState; last: Ok; rounds: number } {
   let s = state;
   for (let i = 1; i <= maxRounds; i++) {
-    const r = ok(s, { kind: 'SubmitRound', plan: attackAll(s) });
+    const r = ok(s, { kind: 'SubmitRound', plan: attackAll(s) }, c);
     s = r.state;
     if (s.session.battle === null) return { state: s, last: r, rounds: i };
   }

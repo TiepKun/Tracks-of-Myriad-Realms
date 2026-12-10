@@ -1,5 +1,6 @@
 import type { PetUid, SpeciesId } from '../ids';
 import { ENCOUNTERS } from '../data/encounters';
+import type { EncounterDef } from '../data/types';
 import { NPCS } from '../data/npcs';
 import { REGIONS } from '../data/regions';
 import { withLoan } from '../state/npc';
@@ -11,6 +12,8 @@ import type { SaveLatest } from './types';
 /** Dữ liệu loài (nếu có) để kiểm speciesId và kẹp HP theo `hpByLevel`. Chưa có thì chỉ kẹp HP ≥ 0. */
 export interface ValidateContext {
   species?: Record<SpeciesId, { hpByLevel: readonly number[] }>;
+  /** Bảng điểm gặp để đối chiếu bước thuần hóa đang chờ; mặc định `ENCOUNTERS`. Test truyền bảng có thêm điểm gặp giả. */
+  encounters?: Readonly<Record<string, EncounterDef>>;
 }
 
 type Raw = Record<string, unknown>;
@@ -292,14 +295,15 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
   }
   if (pendingTaming) {
     const enc = pendingTaming.encounterId;
-    if (!hasKey(ENCOUNTERS, enc)) {
+    const encounters = ctx.encounters ?? ENCOUNTERS;
+    if (!hasKey(encounters, enc)) {
       pendingTaming = null;
       note(`Bước thuần hóa đang chờ trỏ tới điểm gặp "${enc}" không tồn tại, bỏ.`);
     } else if (flags.includes(`tamed:${enc}`) || petByUid.has(`pet:${enc}`)) {
       pendingTaming = null;
       note(`Điểm gặp "${enc}" đã thuần hóa, bỏ bước thuần hóa đang chờ.`);
     } else {
-      const def = getOwn(ENCOUNTERS, enc);
+      const def = getOwn(encounters, enc);
       if (def && !def.tameable) {
         pendingTaming = null;
         note(`Điểm gặp "${enc}" không thuần hóa được, bỏ bước thuần hóa đang chờ.`);

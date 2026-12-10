@@ -1,5 +1,6 @@
 import { expect } from 'vitest';
 import { ENCOUNTERS } from '../../src/core/data/encounters';
+import type { GameData } from '../../src/core/data/game-data';
 import { createBattle, GAME_DATA, announceIntent, resolveRound } from '../../src/core/combat';
 import type {
   BattleEvent, BattleState, CombatPet, PetCommand, ResolveResult, RoundPlan,
@@ -24,8 +25,9 @@ export function pet(uid: string, speciesId: string, level = 1, hp?: number): Com
 export function start(
   encounterId: string,
   party: [CombatPet | null, CombatPet | null, CombatPet | null],
+  d: GameData = GAME_DATA,
 ): BattleState {
-  const r = createBattle(ENCOUNTERS[encounterId]!, party, GAME_DATA);
+  const r = createBattle(d.encounters[encounterId]!, party, d);
   if (!r.ok) throw new Error(r.reason);
   return r.battle;
 }
@@ -50,10 +52,10 @@ export function ok(r: ResolveResult): { battle: BattleState; events: BattleEvent
 }
 
 /** Gọi resolveRound trên đầu vào đóng băng sâu; đảm bảo không đổi đầu vào dù thành công hay từ chối. */
-export function resolveFrozen(b: BattleState, p: RoundPlan): ResolveResult {
+export function resolveFrozen(b: BattleState, p: RoundPlan, d: GameData = GAME_DATA): ResolveResult {
   const bj = JSON.stringify(b);
   const pj = JSON.stringify(p);
-  const r = resolveRound(deepFreeze(structuredClone(b)), deepFreeze(structuredClone(p)), deepFreeze(GAME_DATA));
+  const r = resolveRound(deepFreeze(structuredClone(b)), deepFreeze(structuredClone(p)), deepFreeze(d));
   expect(JSON.stringify(b)).toBe(bj);
   expect(JSON.stringify(p)).toBe(pj);
   return r;

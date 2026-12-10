@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveRound } from '../../src/core/combat';
+import { CU_LA_BAN_THU, TEST_DATA } from '../fixtures/encounters';
 import { ATK, atRound, data, GUARD, ok, pet, plan, resolveFrozen, SKILL, start, swapWith, withFocus } from './util';
 
 describe('ca bắt buộc 1: Gió Quặt và đổi chỗ', () => {
@@ -79,14 +80,15 @@ describe('ca bắt buộc 3: bài cân bằng Nấm Ô Lv.2 một mình thắng 
   //  V7 Lắng Gió: đánh 6 (Cú 6), Tập trung 2.
   //  V8 Vỗ Cánh: đánh 6 (Cú 0) → Cú gục trước khi hành động, Nấm Ô còn 18 HP.
   it('Cú gục ở vòng 8 trước khi hành động, Nấm Ô còn 18 HP', () => {
-    let b = start('cu-la-ban-thu', [pet('nam', 'nam-o', 2), null, null]);
+    expect(CU_LA_BAN_THU.enemyHp).toBe(36);
+    let b = start('cu-la-ban-thu', [pet('nam', 'nam-o', 2), null, null], TEST_DATA);
     expect(b.fighters['nam']!.hp).toBe(36);
     expect(b.enemy.hp).toBe(36);
     const seq = [ATK, ATK, SKILL, ATK, ATK, SKILL, ATK, ATK];
     const hpAfter: number[] = [];
     let last: ReturnType<typeof ok> | undefined;
     seq.forEach((cmd, i) => {
-      last = ok(resolveFrozen(b, plan(i + 1, { nam: cmd })));
+      last = ok(resolveFrozen(b, plan(i + 1, { nam: cmd }), TEST_DATA));
       b = last.battle;
       hpAfter.push(b.fighters['nam']!.hp);
     });

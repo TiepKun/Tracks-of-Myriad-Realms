@@ -49,7 +49,7 @@ describe('dữ liệu tĩnh', () => {
     expect(ENCOUNTERS['gap-cu-la-ban']).toMatchObject({
       enemyHp: 72, intentLoop: ['lang-gio', 'vo-canh', 'gio-quat'], tameable: true,
     });
-    expect(ENCOUNTERS['cu-la-ban-thu']).toMatchObject({ enemyHp: 36, tameable: false });
+    expect(ENCOUNTERS['cu-la-ban-thu']).toBeUndefined(); // T-056: chỉ còn ở tests/fixtures/encounters.ts
     expect(ENCOUNTERS['gap-oc']).toMatchObject({
       speciesId: 'oc-bac-thang', enemyHp: 38, intentLoop: ['gom-suc', 'quet-vo', 'huc-vo'],
     });
