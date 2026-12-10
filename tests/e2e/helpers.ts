@@ -142,3 +142,99 @@ export async function walkClue2ToEncounter(page: Page): Promise<void> {
   await walkPath(page, [...LOI_RE.clue2ToEncounter]);
   await waitNearest(page, 'gap-nam-o');
 }
+
+// ---- T-061: helper dùng chung cho playtest M3 (không đổi hành vi các ca cũ) ----
+
+export interface SavedPet { uid: string; speciesId: string; level: number; hp: number; bond: number; isLoan: boolean }
+export interface Saved {
+  regionId: string; pets: SavedPet[]; party: (string | null)[]; flags: string[]; inventory: Record<string, number>;
+  pendingTaming: unknown; followerUid: string | null; followerVisible: boolean;
+}
+
+export const readSave = async (page: Page): Promise<Saved> =>
+  JSON.parse((await page.evaluate((k) => localStorage.getItem(k), SAVE_KEY)) as string) as Saved;
+export const screenOf = async (page: Page): Promise<string> => ((await probe(page)) as unknown as { screen: string }).screen;
+export const expectScreen = (page: Page, s: string) => expect.poll(() => screenOf(page), { timeout: 8000 }).toBe(s);
+
+export interface FollowerView { x: number; z: number; visible: boolean }
+export const followerOf = async (page: Page): Promise<FollowerView | null> =>
+  ((await probe(page)) as unknown as { follower: FollowerView | null }).follower;
+
+/** Cấy bản lưu một lần (lần tải sau giữ bản lưu do game ghi) rồi mở trang. */
+export async function seedSave(page: Page, json: string, regionName: string): Promise<void> {
+  await page.addInitScript(([k, v]) => {
+    if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
+  }, [SAVE_KEY, json]);
+  await page.goto('/?e2e=1');
+  await expect(hud(page).region).toHaveText(regionName);
+}
+
+export function petSave(
+  pets: SavedPet[], party: (string | null)[],
+  o: { regionId?: string; flags?: string[]; inventory?: Record<string, number>; followerUid?: string | null; followerVisible?: boolean } = {},
+): string {
+  return JSON.stringify({
+    version: 1, savedAt: '2026-12-11T00:00:00.000Z',
+    hero: { body: 'nam', calling: 'do-dau' }, regionId: o.regionId ?? 'loi-re', checkpointId: 'tram-giao-gioi',
+    inventory: o.inventory ?? { 'hat-mua': 2, 'khau-phan': 0, 've-do-vet': 0 },
+    pets, party, followerUid: o.followerUid ?? null, followerVisible: o.followerVisible ?? false,
+    quest: { completedSteps: [], openedRoutes: [] }, claimedRewardIds: [], traces: [], pendingTaming: null,
+    flags: o.flags ?? ['nhan-bo-den', ...pets.filter((p) => !p.isLoan).map((p) => `tamed:${p.uid.slice(4)}`)],
+  });
+}
+
+/** Chốt lệnh cho mọi pet còn đứng (ưu tiên Kỹ năng khi dùng được, không thì Đánh thường) tới khi kết quả hiện. */
+export async function fightAll(page: Page, maxRounds = 30, onRound?: () => Promise<void>): Promise<number> {
+  let rounds = 0;
+  for (; rounds < maxRounds; rounds++) {
+    if (await page.locator('.dcb-result').isVisible()) break;
+    const label = await page.locator('.dcb-round').textContent();
+    if (onRound) await onRound();
+    for (let i = 0; i < 4; i++) {
+      if (await page.locator('.dcb-submit').isEnabled()) break;
+      await page.keyboard.press((await page.locator('.dcb-act.is-dim').count()) ? 'Digit1' : 'Digit2');
+    }
+    await expect(page.locator('.dcb-submit')).toBeEnabled();
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(async () => (await page.locator('.dcb-result').isVisible()) || (await page.locator('.dcb-round').textContent()) !== label, { timeout: 8000 })
+      .toBe(true);
+  }
+  await expect(page.locator('.dcb-result')).toBeVisible();
+  return rounds;
+}
+
+/** Từ spawn Lối Rễ tới điểm gặp Nấm Ô và nhấn E vào trận. */
+export async function startNamOBattle(page: Page): Promise<void> {
+  await walkToClue1(page);
+  await walkClue1ToClue2(page);
+  await walkClue2ToEncounter(page);
+  await page.keyboard.press('KeyE');
+  await expectScreen(page, 'tran');
+}
+
+/** Từ spawn tới rìa luồng mưa (phía nam vách). */
+export async function walkToRim(page: Page): Promise<void> {
+  await walkToClue1(page);
+  await walkClue1ToClue2(page);
+  await walkClue2ToEncounter(page);
+  await walkTo(page, { x: 22, z: 8 }, { stopWhenNearest: 'ria-luong-mua' });
+  await waitNearest(page, 'ria-luong-mua');
+}
+
+/** Chạy `fn` trong lúc lấy mẫu khoảng cách hero-pet đi theo mỗi ~100 ms. */
+export async function withFollowerSamples<T>(page: Page, fn: () => Promise<T>): Promise<{ result: T; dists: number[] }> {
+  const dists: number[] = [];
+  let run = true;
+  const sampler = (async () => {
+    while (run) {
+      try {
+        const p = await probe(page);
+        const f = (p as unknown as { follower: FollowerView | null }).follower;
+        if (f && f.visible) dists.push(Math.hypot(p.hero.x - f.x, p.hero.z - f.z));
+      } catch { /* trang đang chuyển vùng */ }
+      await page.waitForTimeout(100);
+    }
+  })();
+  try { return { result: await fn(), dists }; } finally { run = false; await sampler; }
+}
