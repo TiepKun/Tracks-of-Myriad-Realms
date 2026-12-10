@@ -15,7 +15,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 - [x] T-027 · @dev · tier:dev · M0 · Boundary test cấm core→game, Math.random/Date/performance/setTimeout, test âm cho hàm quét; rng.int kiểm n nguyên dương, FixedRng kiểm 0≤v<1; CI Node 22 + permissions read; engines >=22.12 · nghiệm thu: npm run check qua, test âm thất bại đúng · xong: 2026-12-11 · npm run check qua, 35 test
 - [ ] T-024 · @user · M0 · Chọn phương án T-006 (4 pet) trên dashboard · ghi chú PM: Bọ Đèn cả hai phương án giống rùa hơn bọ, nên chọn "Làm lại" kèm góp ý nếu bạn thấy vậy
 - [x] T-023 · @user · M0 · Chọn phương án T-005 (Nhà Chinh Phục + bảng màu) trên dashboard · ghi chú PM: vòng 1 để chọn hình khối và màu; nét còn thô, vòng 2 sẽ làm đẹp · xong: 2026-12-11 · chọn "Làm lại" (docs/art/CHOSEN.md)
-- [ ] T-033 · @pm · M0 · Làm lại T-005 Nhà Chinh Phục: người dùng không chọn A/B/C ở vòng 1, muốn đổi cả ngoại hình, trang phục, phụ kiện và màu sắc (góp ý 2026-12-11); giao artist vòng 2 với hướng mới, không giữ khối hình vòng 1 · nghiệm thu: proposal T-005 vòng 2 có góp ý của người dùng
+- [ ] T-033 · @pm · M0 · Làm lại T-005 Nhà Chinh Phục: người dùng không chọn A/B/C ở vòng 1, muốn đổi cả ngoại hình, trang phục, phụ kiện và màu sắc (góp ý 2026-12-11); giao artist vòng 2: artist tự đề xuất 3 hướng phong cách khác hẳn vòng 1 (người dùng chọn trên thẻ 2026-12-11), không giữ khối hình vòng 1 · nghiệm thu: proposal T-005 vòng 2 có góp ý của người dùng
 
 ## Đang làm và sắp làm
 
