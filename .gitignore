@@ -7,3 +7,5 @@ dashboard/node_modules/
 dashboard/dist/
 dashboard/src/data.json
 .playwright-mcp/
+test-results/
+playwright-report/
