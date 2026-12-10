@@ -5,6 +5,7 @@
 - **Engine:** Three.js + TypeScript + Vite, chạy trên trình duyệt máy tính.
 - **Camera khám phá:** 2.5D, góc 3/4 cố định. `PerspectiveCamera` FOV hẹp (khoảng 30–35°), nhìn xuống khoảng 50°, hướng cố định, bám nhân vật có làm mượt, zoom trong khoảng hẹp. Vật cản che nhân vật thì làm mờ dần, không đẩy camera. Xoay 90° là tùy chọn sau M5.
 - **Màu:** xem mục Bản sắc hình ảnh.
+- **Nhà Chinh Phục (2026-12-11):** chọn thân hình **nam/nữ** và nghề **Dò dấu/Chăm thú** độc lập, thành 4 tổ hợp. Nghề giữ lợi thế trong GDD: Dò dấu thấy dấu xa hơn, Chăm thú có thêm một gợi ý thuần hóa mỗi loài. "Lam" và "Vũ" trong GDD giờ là tên gọi của hai nghề trong lời thoại cũ; lời thoại mới gọi người chơi là Nhà Chinh Phục. Bản lưu: `hero: { body, calling }`.
 
 ## Nhiệm vụ của Claude Code
 
@@ -23,7 +24,7 @@ Dùng [GDD nền](GDD-NARRATIVE.md) cho cốt truyện, nhân vật và lời th
 
 ## Tuyến demo có thể chơi
 
-1. Chọn **Lam · Dò dấu** hoặc **Vũ · Chăm thú**. Diệp cho mượn Bọ Đèn và giao nhiệm vụ theo dấu Nhạn.
+1. Chọn thân hình **nam/nữ** và nghề **Dò dấu** (thấy dấu xa hơn) hoặc **Chăm thú** (thêm gợi ý thuần hóa). Diệp cho mượn Bọ Đèn và giao nhiệm vụ theo dấu Nhạn.
 2. Tại Lối Rễ, xem hai dấu Nấm Ô, nhận tổng cộng **2 Hạt Mưa**. Đánh thắng Nấm Ô, che nó khỏi mưa bằng một chiếc lá, rồi nhận pet Lv. 1.
 3. Về trạm, cho Nấm Ô ăn **1 Khẩu phần** để tăng Thân thiết lên 1. Tiêu 2 Hạt Mưa để nâng Lv. 2. Nhận **1 Vé Dò Vết** và quay tại đài.
 4. Chọn một pet đi theo và dùng **Che Mưa** của Nấm Ô để qua luồng mưa. Có thể săn Ốc Bậc Thang để mở lối tắt bằng **Dựng Bậc**. Đường chính tự nó vẫn tới được khu săn Cú.
