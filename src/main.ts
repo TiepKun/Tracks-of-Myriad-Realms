@@ -10,6 +10,9 @@ import { LocalStorageSaveStore } from './platform/LocalStorageSaveStore';
 import { Hud } from './ui/Hud';
 import { BattleStub } from './ui/BattleStub';
 import { buildEncounterPreview } from './game/encounter-preview';
+import { installProbe } from './game/probe';
+import { planRecovery } from './game/recovery';
+import { defaultSpawn } from './game/spawns';
 import { HeroSelect } from './ui/HeroSelect';
 import { LoadErrorScreen } from './ui/LoadErrorScreen';
 import { SaveErrorBanner } from './ui/SaveErrorBanner';
@@ -51,6 +54,7 @@ const chest = { x: 0, y: 0, z: 0 };
 function loadRegion(id: string, spawn = 'bat-dau'): void {
   const def = REGIONS[id];
   if (!def) return;
+  nearest = null; // không để phím E gửi cổng/vật của vùng cũ trước khi tick đầu của vùng mới chạy
   fader.reset(); // trả material gốc trước khi RegionScene dispose
   current?.dispose();
   current = new RegionScene(def, cache);
@@ -101,13 +105,29 @@ function closeHeroSelect(): void {
   heroSelect = null;
 }
 
+function recoverScreen(): void {
+  if (!session) return;
+  const plan = planRecovery(session.getState(), { regionLoaded: current !== null, heroSelectOpen: heroSelect !== null });
+  if (plan.kind === 'load-region') {
+    closeHeroSelect();
+    loadRegion(plan.regionId, plan.spawnId);
+    uiBlocking = false;
+    hud.setVisible(true);
+  } else if (plan.kind === 'hero-select') {
+    showHeroSelect(session);
+  }
+}
+
 function attach(s: Session): void {
   session = s;
   s.subscribe((n) => {
     if (n.type === 'save-failed') banner.show(n.reason);
     else if (n.type === 'applied' || n.type === 'pending-cleared') {
       banner.hide();
-      if (n.type === 'pending-cleared') heroSelect?.setBusy(false);
+      if (n.type === 'pending-cleared') {
+        heroSelect?.setBusy(false);
+        recoverScreen(); // bỏ thao tác mà chưa có vùng nào: không để màn trống chặn input
+      }
     }
     if (n.type === 'rejected' && !uiBlocking) showToast(uiRoot, n.reason);
     if (n.type !== 'applied') return;
@@ -121,7 +141,6 @@ function attach(s: Session): void {
         showToast(uiRoot, `+${e.amount} ${ITEM_NAMES[e.itemId] ?? e.itemId}`);
       } else if (e.kind === 'hero-chosen') {
         closeHeroSelect();
-        void s.dispatch({ kind: 'EnterRegion', regionId: 'tram-giao-gioi', spawnId: 'bat-dau' });
       }
     }
   });
@@ -202,6 +221,18 @@ window.addEventListener('keydown', (e) => {
   void session.dispatch(cmd).finally(() => {
     busy = false;
   });
+});
+
+installProbe(window, window.location.search, {
+  regionId: () => current?.def.id ?? null,
+  hero: () => pos,
+  nearest: () => nearest?.id ?? null,
+  uiBlocking: () => uiBlocking,
+  rendererInfo: () => ({
+    geometries: renderer.gl.info.memory.geometries,
+    textures: renderer.gl.info.memory.textures,
+    programs: renderer.gl.info.programs?.length ?? 0,
+  }),
 });
 
 if (import.meta.env.DEV) {

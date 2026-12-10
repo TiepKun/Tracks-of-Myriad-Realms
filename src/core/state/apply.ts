@@ -1,6 +1,7 @@
 import { CLUE_REWARDS, REWARDS } from '../data/rewards';
 import { REGIONS } from '../data/regions';
 import type { Rng } from '../rng';
+import { START_REGION_ID, START_SPAWN_ID } from './initial';
 import { getOwn } from '../util/record';
 import type {
   ChooseHeroCommand,
@@ -9,6 +10,8 @@ import type {
   GameCommand,
   GameEvent,
   GameState,
+  HeroBody,
+  HeroCalling,
   InspectClueCommand,
   UseGateCommand,
   RewardGrant,
@@ -16,28 +19,48 @@ import type {
 
 const fail = (reason: string): CommandResult => ({ ok: false, reason });
 
+const BODIES: readonly string[] = ['nam', 'nu'] satisfies HeroBody[];
+const CALLINGS: readonly string[] = ['do-dau', 'cham-thu'] satisfies HeroCalling[];
+
+// Chọn hero và đặt luôn vùng, vị trí khởi đầu trong một kết quả (một lần ghi): không có trạng thái
+// "có hero nhưng chưa vào vùng" để kẹt khi ghi bước hai lỗi.
 function chooseHero(state: GameState, cmd: ChooseHeroCommand): CommandResult {
   if (state.persistent.hero) return fail('Nhà Chinh Phục đã được chọn.');
+  if (typeof cmd.body !== 'string' || !BODIES.includes(cmd.body)) return fail('Hãy chọn dáng của Nhà Chinh Phục.');
+  if (typeof cmd.calling !== 'string' || !CALLINGS.includes(cmd.calling)) return fail('Hãy chọn thiên hướng của Nhà Chinh Phục.');
+  const start = getOwn(REGIONS, START_REGION_ID);
+  const spawn = start ? getOwn(start.spawns, START_SPAWN_ID) : undefined;
+  if (!spawn) return fail('Chưa có điểm khởi đầu để vào game.');
   const hero = { body: cmd.body, calling: cmd.calling };
   return {
     ok: true,
     persist: true,
-    events: [{ kind: 'hero-chosen', hero }],
-    state: { ...state, persistent: { ...state.persistent, hero } },
+    events: [
+      { kind: 'hero-chosen', hero },
+      { kind: 'region-entered', regionId: START_REGION_ID, spawnId: START_SPAWN_ID },
+    ],
+    state: {
+      persistent: { ...state.persistent, hero, regionId: START_REGION_ID, checkpointId: START_REGION_ID },
+      session: { ...state.session, hero: { x: spawn.x, z: spawn.z } },
+    },
   };
 }
 
+// Vào lại vùng đang đứng hoặc checkpoint (nạp lại, hồi sinh). Đi sang vùng khác phải qua UseGate.
 function enterRegion(state: GameState, cmd: EnterRegionCommand): CommandResult {
+  const p = state.persistent;
+  if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
   const region = getOwn(REGIONS, cmd.regionId);
   if (!region) return fail('Vùng này không tồn tại.');
   const spawn = getOwn(region.spawns, cmd.spawnId);
   if (!spawn) return fail('Điểm xuất hiện này không tồn tại trong vùng.');
+  if (cmd.regionId !== p.regionId && cmd.regionId !== p.checkpointId) return fail('Lối này chưa mở.');
   return {
     ok: true,
     persist: true,
     events: [{ kind: 'region-entered', regionId: cmd.regionId, spawnId: cmd.spawnId }],
     state: {
-      persistent: { ...state.persistent, regionId: cmd.regionId, checkpointId: cmd.regionId },
+      persistent: { ...p, regionId: cmd.regionId, checkpointId: cmd.regionId },
       session: { ...state.session, hero: { x: spawn.x, z: spawn.z } },
     },
   };
@@ -73,6 +96,7 @@ function inspectClue(state: GameState, cmd: InspectClueCommand): CommandResult {
   const region = getOwn(REGIONS, p.regionId);
   const clue = region?.interactables.find((i) => i.id === cmd.clueId && i.kind === 'clue');
   if (!clue) return fail('Không có dấu này ở vùng hiện tại.');
+  if (clue.requiresFlags?.some((f) => !p.flags.includes(f))) return fail('Dấu này chưa mở.');
   const rewardId = getOwn(CLUE_REWARDS, cmd.clueId);
   const reward = rewardId === undefined ? undefined : getOwn(REWARDS, rewardId);
   if (rewardId === undefined || !reward) return fail('Dấu này chưa có dữ liệu phần thưởng.');
