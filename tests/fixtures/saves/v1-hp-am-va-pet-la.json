@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "savedAt": "2026-12-10T09:00:00.000Z",
+  "hero": { "body": "nam", "calling": "do-dau" },
+  "regionId": "vung-khong-co",
+  "checkpointId": "tram-giao-gioi",
+  "inventory": { "hat-mua": -3, "khau-phan": 2, "ve-do-vet": 1 },
+  "pets": [
+    { "uid": "pet:a", "speciesId": "nam-o", "level": 1, "hp": -5, "bond": 0, "isLoan": false },
+    { "uid": "pet:b", "speciesId": "nam-o", "level": 2, "hp": 999, "bond": 1, "isLoan": false },
+    { "uid": "pet:la", "speciesId": "loai-khong-ton-tai", "level": 1, "hp": 10, "bond": 0, "isLoan": false },
+    { "uid": "loan:bo-den-1", "speciesId": "bo-den", "level": 1, "hp": 32, "bond": 0, "isLoan": true }
+  ],
+  "party": ["pet:a", "pet:la", "pet:khong-co"],
+  "followerUid": "loan:bo-den-1",
+  "followerVisible": true,
+  "quest": { "completedSteps": [], "openedRoutes": [] },
+  "claimedRewardIds": ["rain-trail-01"],
+  "traces": [],
+  "pendingTaming": null,
+  "flags": []
+}

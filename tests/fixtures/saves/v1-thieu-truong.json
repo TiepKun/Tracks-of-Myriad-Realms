@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "hero": { "body": "nam", "calling": "do-dau" },
+  "regionId": "loi-re",
+  "pets": [],
+  "party": [null, null, null],
+  "claimedRewardIds": ["rain-trail-01"]
+}
