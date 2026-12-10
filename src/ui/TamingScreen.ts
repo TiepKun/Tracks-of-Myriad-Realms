@@ -18,6 +18,8 @@ export class TamingScreen {
   private success: { speciesName: string; feedback: string; successText: string; joinedParty: boolean } | null = null;
   private locked = false;
   private message = '';
+  /** Đang hỏi xác nhận rời cuộc gặp (T-056): Esc hoặc nút Rời chỉ mở hỏi, không rời ngay. */
+  private confirmLeave = false;
   private finished = false;
   private readonly onKey = (e: KeyboardEvent): void => this.handleKey(e);
 
@@ -81,6 +83,17 @@ export class TamingScreen {
       }
       return;
     }
+    if (this.confirmLeave) {
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        this.setConfirm(false);
+      } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !(document.activeElement instanceof HTMLButtonElement)) {
+        // Enter khi đang focus một nút thì để nút tự xử lý (tránh gửi hai lần).
+        e.preventDefault();
+        this.send({ kind: 'LeaveTaming' });
+      }
+      return;
+    }
     const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
     if (digit) {
       e.preventDefault();
@@ -88,8 +101,15 @@ export class TamingScreen {
       if (a) this.send({ kind: 'ChooseTamingAction', actionId: a.id });
     } else if (e.code === 'Escape') {
       e.preventDefault();
-      this.send({ kind: 'LeaveTaming' });
+      this.setConfirm(true);
     }
+  }
+
+  private setConfirm(on: boolean): void {
+    if (this.finished || this.locked) return;
+    this.confirmLeave = on;
+    this.message = '';
+    this.render();
   }
 
   private render(): void {
@@ -110,6 +130,19 @@ export class TamingScreen {
     const pending = this.state.persistent.pendingTaming;
     const name = view?.speciesName ?? (pending ? (SPECIES[pending.speciesId]?.name ?? pending.speciesId) : 'Pet hoang');
     panel.append(h('h1', '', name));
+    if (this.confirmLeave) {
+      panel.append(h('p', 'dct-confirm', `Rời đi? ${name} sẽ trở lại hoang dã, lần sau phải đánh lại.`));
+      if (this.message) panel.append(h('p', 'dc-msg', this.message));
+      const row = h('div', 'dc-actions');
+      const stay = button('Ở lại (Esc)', 'dc-btn primary', () => this.setConfirm(false));
+      const go = button('Rời đi (Enter)', 'dc-btn danger', () => this.send({ kind: 'LeaveTaming' }));
+      stay.disabled = this.locked;
+      go.disabled = this.locked;
+      row.append(stay, go);
+      panel.append(row);
+      this.el.replaceChildren(panel);
+      return;
+    }
     if (view) {
       panel.append(h('p', 'dct-signal', view.signal));
       if (view.hint) panel.append(h('p', 'dct-hint', view.hint));
@@ -127,7 +160,7 @@ export class TamingScreen {
     }
     if (this.message) panel.append(h('p', 'dc-msg', this.message));
     const actions = h('div', 'dc-actions');
-    const leave = button('Rời cuộc gặp (Esc)', 'dc-btn', () => this.send({ kind: 'LeaveTaming' }));
+    const leave = button('Rời cuộc gặp (Esc)', 'dc-btn', () => this.setConfirm(true));
     leave.disabled = this.locked;
     actions.append(leave);
     panel.append(actions);

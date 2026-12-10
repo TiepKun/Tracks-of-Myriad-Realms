@@ -115,12 +115,37 @@ test('(b) thắng rồi tải lại ở màn thuần hóa vẫn ở màn thuần
 test('(c) Rời cuộc gặp: về khám phá, tải lại không còn màn thuần hóa', async ({ page }) => {
   await seed(page, { encounterId: 'gap-nam-o', speciesId: 'nam-o', wrongTries: 0 });
   await expectScreen(page, 'thuan-hoa');
+  // Esc lần đầu chỉ hỏi xác nhận, chưa rời (T-056).
   await page.keyboard.press('Escape');
+  await expect(page.locator('.dct-confirm')).toContainText('Rời đi? Nấm Ô sẽ trở lại hoang dã, lần sau phải đánh lại.');
+  expect(await screenOf(page)).toBe('thuan-hoa');
+  // Esc lần hai hủy: quay lại các hành động thuần hóa.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.dct-confirm')).toHaveCount(0);
+  await expect(page.locator('.dct-act')).toHaveCount(3);
+  expect(await screenOf(page)).toBe('thuan-hoa');
+  // Nút Ở lại cũng hủy.
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^Ở lại/ }).click();
+  await expect(page.locator('.dct-confirm')).toHaveCount(0);
+  expect(await screenOf(page)).toBe('thuan-hoa');
+  // Esc rồi Enter: rời thật.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Enter');
   await expectScreen(page, 'kham-pha');
   expect((await probe(page)).uiBlocking).toBe(false);
   await page.reload();
   await expect(hud(page).region).toHaveText('Lối Rễ');
   expect(await screenOf(page)).toBe('kham-pha');
+});
+
+test('(c2) nút Rời cuộc gặp rồi nút Rời đi cũng rời', async ({ page }) => {
+  await seed(page, { encounterId: 'gap-nam-o', speciesId: 'nam-o', wrongTries: 0 });
+  await expectScreen(page, 'thuan-hoa');
+  await page.getByRole('button', { name: /^Rời cuộc gặp/ }).click();
+  await expect(page.locator('.dct-confirm')).toBeVisible();
+  await page.getByRole('button', { name: /^Rời đi/ }).click();
+  await expectScreen(page, 'kham-pha');
 });
 
 test('(d) màn trận và thuần hóa không tràn chữ ở 1280x720 và 1920x1080', async ({ page }) => {
