@@ -20,8 +20,25 @@ SECRET_PATTERNS = [
 ]
 
 
+HOME = os.path.expanduser("~")
+USER = os.path.basename(HOME.rstrip("/"))
+
+
+def scrub_paths(text):
+    """Bỏ đường dẫn máy và tên người dùng (T-025): repo public."""
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or ""
+    if root:
+        text = text.replace(root, ".")
+    text = re.sub(r"/(private/)?tmp/claude-\d+/\S*", "<tmp>", text)
+    if HOME and HOME != "/":
+        text = text.replace(HOME, "~")
+    if len(USER) >= 3:
+        text = re.sub(re.escape(USER), "<user>", text, flags=re.I)
+    return text
+
+
 def clean(text, limit=MAX_CMD):
-    text = " ".join(str(text or "").split())
+    text = scrub_paths(" ".join(str(text or "").split()))
     for pat, rep in SECRET_PATTERNS:
         text = pat.sub(rep, text)
     return text[:limit] + ("…" if len(text) > limit else "")
