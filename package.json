@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Dấu Chân Vạn Giới: game 2.5D thế giới mở trên trình duyệt",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "vite",
