@@ -1,7 +1,7 @@
 # Tiến độ Dấu Chân Vạn Giới
 
 **Mốc hiện tại** · M2 (M0, M1 đóng 2026-12-11)  
-**Bước tiếp theo** · M2: T-041/T-042 (UI trận + thuần hóa) đang làm → T-040 (Diệp cho mượn Bọ Đèn) → T-043 playtest → T-044 reviewer. Người dùng duyệt T-023/T-024/T-046.
+**Bước tiếp theo** · M2: T-044 reviewer duyệt combat + bản lưu → đóng M2 → chia M3. Người dùng duyệt T-023/T-024/T-046.
 
 ## Checklist
 
@@ -33,6 +33,7 @@
 | T-034 | Xong | e2e đi theo vị trí từ đầu dò thay vì giữ phím theo ms; ca HUD 1280×720 + 1920×1080; qua cổng 5 lần đọc renderer.info | `npm run e2e` 13/13 qua 3 lần liên tiếp (1,6–1,8 phút); `--repeat-each=3` route/focus/gate-loop 9/9 |
 | M1 | **Đóng 2026-12-11** | Tuyến Trạm → Lối Rễ, camera 3/4 làm mờ vật che, 2 Hạt Mưa một lần, trận tạm, bản lưu + phục hồi | Bản chạy được + playtest (T-021, T-034) + reviewer (T-022) |
 | T-037, T-038, T-039 | Xong (M2) | Dữ liệu thuần hóa; `src/core/combat` resolveRound; lệnh StartEncounter/SubmitRound/ChooseTamingAction/LeaveTaming | 6 ca bắt buộc mục 6 qua, cân bằng Cú còn đúng 18 HP; `npm run check` 407 test |
+| T-040…T-043 | Xong (M2) | Diệp cho mượn Bọ Đèn, cổng cần cờ; UI trận ba ô + thuần hóa; playtest M2 | `npm run check` 424 test; `npm run e2e` 22/22 qua 2 lần; tuyến chính không cấy save: thắng Nấm Ô sau 6 vòng, thuần hóa sai→đúng, đánh lại bị từ chối; thua về Trạm hồi HP; FPS trận 3 pet: M4 Metal 59,9 FPS p95 16,8 ms, SwiftShader 43,1 FPS (mốc sàn) |
 
 ## Đo hiệu năng M1
 
