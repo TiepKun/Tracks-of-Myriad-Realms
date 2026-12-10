@@ -10,3 +10,5 @@ dashboard/src/data.json
 test-results/
 playwright-report/
 .claude/usage-state.json
+.claude/usage-limits.json
+.claude/approvals/

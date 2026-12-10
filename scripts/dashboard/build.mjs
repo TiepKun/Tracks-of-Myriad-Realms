@@ -67,7 +67,9 @@ for (const a of activity) {
   if (a.tool === "Bash") cmdCount[who] = (cmdCount[who] || 0) + 1;
 }
 const usage = activity.filter((a) => a.ev === "usage");
-const allActivity = activity.filter((a) => a.ev !== "usage");
+const limitsLog = activity.filter((a) => a.ev === "limits");
+const limits = limitsLog.length ? limitsLog[limitsLog.length - 1] : null;
+const allActivity = activity.filter((a) => a.ev !== "usage" && a.ev !== "limits");
 activity = allActivity.filter((a) => a.ev !== "Stop").slice(-600);
 
 // ---- Codex ----
@@ -95,6 +97,22 @@ for (const l of rd("docs/art/CHOSEN.md").split("\n")) {
   const c = l.split("|").map((s) => s.trim());
   if (c.length >= 5 && /^T-\d+/.test(c[1])) chosen[c[1]] = { option: c[2], date: c[3], why: c[4] };
 }
+// ---- Câu trả lời từ dashboard (nút Gửi) ----
+// Nằm ở nhánh claude/approvals, file approvals/<khóa>.json. Khóa = thư mục đề xuất hoặc khóa câu hỏi.
+const approvals = {};
+try {
+  try { execSync("git fetch -q origin claude/approvals:refs/remotes/origin/claude/approvals", { cwd: root, stdio: "ignore" }); } catch {}
+  const names = execSync("git ls-tree --name-only refs/remotes/origin/claude/approvals approvals/", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().split("\n").filter((n) => n.endsWith(".json"));
+  for (const n of names) {
+    try { const a = JSON.parse(execSync(`git show refs/remotes/origin/claude/approvals:${n}`, { cwd: root }).toString()); approvals[a.key || path.basename(n, ".json")] = a; } catch {}
+  }
+} catch {}
+// ---- Câu hỏi của PM (scripts/approvals/ask.sh) ----
+const questions = [];
+const qDir = path.join(root, "docs/dashboard/questions");
+if (fs.existsSync(qDir)) for (const f of fs.readdirSync(qDir).filter((f) => f.endsWith(".json")).sort()) {
+  try { const q = JSON.parse(fs.readFileSync(path.join(qDir, f), "utf8")); q.key ||= path.basename(f, ".json"); q.answer = approvals[q.key] || null; questions.push(q); } catch {}
+}
 const proposals = [];
 const propDir = path.join(root, "docs/art/proposals");
 if (fs.existsSync(propDir)) {
@@ -110,11 +128,17 @@ if (fs.existsSync(propDir)) {
       options = files.map((f, i) => ({ key: String.fromCharCode(65 + i), name: f, images: [f] }));
     }
     options = options.map((o) => ({ ...o, imgs: (o.images || []).map((f) => embed(path.join(dir, f))).filter(Boolean) }));
-    const pick = chosen[id];
+    // Bốn pet T-006 dùng chung ID: lựa chọn ghi theo tên thư mục; dòng theo ID chỉ dùng khi ID là duy nhất.
+    const sameId = fs.readdirSync(propDir).filter((x) => (x.match(/^T-\d+/) || [x])[0] === id).length;
+    const round = meta.round || 1;
+    const ans = approvals[d] && (approvals[d].round || 1) >= round ? approvals[d] : null;
+    let pick = chosen[d] || (sameId <= 1 ? chosen[id] : undefined) ||
+      (ans ? { option: ans.option === "khac" ? "Làm lại" : `${ans.option} · ${ans.label || ""}`, date: String(ans.at || "").slice(0, 10), why: ans.note || "chọn trên dashboard" } : undefined);
+    if (pick && /làm lại/i.test(pick.option) && round > 1 && !(ans && ans.option !== "khac")) pick = undefined;
     proposals.push({
       dir: d, id, title: meta.title || d, stage: meta.stage || (tasks.find((t) => t.id === id) || {}).ms || "M0",
       kind: meta.kind || "khac", tier: meta.tier || "", summary: meta.summary || "", recommended: meta.recommended || "",
-      round: meta.round || 1, options, status: pick ? (/làm lại/i.test(pick.option) ? "redo" : "chosen") : "waiting", pick: pick || null,
+      round, options, status: pick ? (/làm lại/i.test(pick.option) ? "redo" : "chosen") : "waiting", pick: pick || null,
     });
   }
 }
@@ -153,6 +177,8 @@ function stats(acts, cdx) {
   }
   return { perDay, agents: Object.values(agents).filter((r) => r.agent !== "user").sort((a, b) => ROLE_ORDER.indexOf(a.agent) - ROLE_ORDER.indexOf(b.agent)), byTier };
 }
+
+// ---- Mức dùng 5 giờ / tuần (dòng ev=limits do hook ghi) ----
 
 // ---- Token ----
 // Claude: dòng {ev:"usage"} do hook ghi khi Stop/SubagentStop. Codex: cột token trong codex.tsv.
@@ -224,7 +250,7 @@ const st = stats(sActs, sCodex);
 const data = {
   built: new Date().toISOString(), commit, milestone, models: MODELS, roleOrder: ROLE_ORDER,
   tasks, activity, lastSeen, cmdCount, codex, proposals, chosen, ref, petGuide,
-  sample, days, perDay: st.perDay, agents: st.agents, byTier: st.byTier, images, tokens,
+  sample, days, perDay: st.perDay, agents: st.agents, byTier: st.byTier, images, tokens, questions, approvals, limits,
 };
 fs.mkdirSync(path.dirname(dataOut), { recursive: true });
 fs.writeFileSync(dataOut, JSON.stringify(data));

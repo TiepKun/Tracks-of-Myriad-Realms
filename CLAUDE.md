@@ -89,6 +89,20 @@ Người dùng theo dõi đội và duyệt hình ảnh trên dashboard của d�
 - `artist` trình mỗi đề xuất kèm `proposal.json` (định dạng trong `docs/art/README.md`) và theo `docs/art/PET-GUIDE.md` với việc pet.
 - PM chạy `scripts/dashboard/publish.sh` cuối mỗi đợt và ngay sau khi có đề xuất mới. Đầu mỗi đợt, PM `git pull` để nhận lựa chọn duyệt ghi về `docs/art/CHOSEN.md` và `docs/TODO.md`.
 
+### Hỏi người dùng và chờ trả lời (bắt buộc)
+
+Người dùng chỉ trả lời bằng cách bấm chọn trên dashboard rồi bấm **Gửi**. Câu trả lời về nhánh `origin/claude/approvals`.
+
+1. **Đề xuất hình ảnh:** sau khi artist trình `proposal.json` và PM chạy `publish.sh`, chờ bằng `scripts/approvals/wait.sh <tên-thư-mục-đề-xuất>`.
+2. **Câu hỏi khác cần người dùng duyệt** (thiết kế, phạm vi, việc không đảo ngược được): `scripts/approvals/ask.sh <khóa> "<câu hỏi>" "A|<nhãn>|<giải thích>" "B|..." "C|..." --de-xuat <A>`, rồi `scripts/approvals/wait.sh <khóa>`. Thường đưa 3 phương án; dashboard tự thêm "Phương án khác".
+3. Chạy `wait.sh` **ở chế độ nền** và **không làm tiếp phần phụ thuộc câu trả lời** cho tới khi có kết quả. Việc độc lập vẫn làm được.
+4. Câu trả lời `"option": "khac"`: đọc `note`. Nếu trống hoặc chưa rõ, hỏi lại bằng `ask.sh` với khóa mới (`<khóa>-2`) rồi chờ tiếp.
+5. Ghi lựa chọn vào `docs/art/CHOSEN.md` (đề xuất hình ảnh, khóa theo tên thư mục) và dòng việc trong `docs/TODO.md`, rồi `publish.sh`.
+
+### Mức dùng gói Claude (5 giờ và tuần)
+
+`.claude/statusline.py` ghi mức dùng vào `.claude/usage-limits.json`. Hook `usage_guard.py` chặn lệnh mới khi cửa sổ 5 giờ hoặc tuần đạt **95%**, và in lệnh `ask.sh` hỏi người dùng: "Chạy hết usage" hay "Tạm dừng đợi reset". Làm đúng như hook in ra: ghi việc dở vào TODO, hỏi, `wait.sh`. Chọn tạm dừng thì chạy nền `scripts/approvals/sleep-until.sh <giờ reset>` rồi làm tiếp. Không ai tự bấm reset mức dùng trong cài đặt tài khoản.
+
 ## Đọc theo việc đang làm
 
 | Tài liệu | Dùng khi |

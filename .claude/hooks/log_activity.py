@@ -136,6 +136,37 @@ def read_usage(path, root, skip_sidechain):
     return totals
 
 
+def read_limits(root):
+    """Mức dùng 5 giờ / tuần do .claude/statusline.py lưu. Chỉ trả về khi đổi so với lần ghi trước."""
+    try:
+        lim = json.load(open(os.path.join(root, ".claude", "usage-limits.json"), encoding="utf-8"))
+    except Exception:
+        return None
+    out = {}
+    for k, short in (("five_hour", "h5"), ("seven_day", "d7")):
+        w = lim.get(k) or {}
+        if w.get("used_percentage") is not None:
+            out[short] = round(float(w["used_percentage"]), 1)
+            out[short + "_reset"] = int(w.get("resets_at") or 0)
+    if not out:
+        return None
+    state_path = os.path.join(root, STATE_FILE)
+    try:
+        state = json.load(open(state_path, encoding="utf-8"))
+    except Exception:
+        state = {}
+    if state.get("_limits") == out:
+        return None
+    state["_limits"] = out
+    try:
+        with open(state_path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(state, f)
+        os.replace(state_path + ".tmp", state_path)
+    except Exception:
+        pass
+    return out
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -199,6 +230,10 @@ def main():
                     lines.append(u)
         except Exception:
             pass
+    if event == "Stop":
+        lim = read_limits(root)
+        if lim:
+            lines.append({"t": rec["t"], "ev": "limits", "agent": "pm", "session": rec["session"], **lim})
     if not lines:
         return
     month = datetime.date.today().strftime("%Y-%m")

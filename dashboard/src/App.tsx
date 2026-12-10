@@ -15,6 +15,8 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {Thumbnail} from '@astryxdesign/core/Thumbnail';
 import {Lightbox} from '@astryxdesign/core/Lightbox';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
+import {AnswerBox, type Choice} from './Answer';
 import {
   LineChart, Line, BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList,
 } from 'recharts';
@@ -35,7 +37,10 @@ const D = raw as unknown as {
   perDay: Record<string, number | string>[]; byTier: Record<string, number>; codex: {start: string; id: string; tier: string; model: string; code: string}[];
   proposals: Proposal[]; ref: string | null; petGuide: string; images: Record<string, string>;
   tokens: Tokens;
+  questions: Question[];
+  limits: null | {t: string; h5?: number; h5_reset?: number; d7?: number; d7_reset?: number};
 };
+type Question = {key: string; question: string; options: Choice[]; recommended?: string | null; asked: string; answer: null | {option: string; label: string; note?: string; at: string}};
 type Tok = {in: number; out: number; cw: number; cr: number; total: number; cost: number; priced: boolean; n: number};
 type Tokens = {has: boolean; total: Tok; byFamily: Record<string, Tok & {family: string}>; agents: (Tok & {agent: string; family: string; model: string})[];
   tiers: (Tok & {tier: string; model: string})[]; perDay: Record<string, number | string>[]; perHour: Record<string, number | string>[]; activeDays: number};
@@ -102,6 +107,20 @@ function ChartTip({active, payload, label, big}: {active?: boolean; payload?: {n
   );
 }
 
+// Dòng đã xong hoặc OK: gọn trong 1–2 dòng, bấm để xem đủ.
+function Clamp({text, lines = 1, code}: {text: string; lines?: number; code?: boolean}) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > (lines === 1 ? 90 : 180);
+  return (
+    <VStack gap={0.5}>
+      <section style={open || !long ? undefined : {display: '-webkit-box', WebkitLineClamp: lines, WebkitBoxOrient: 'vertical', overflow: 'hidden'}}>
+        <Text type={code ? 'code' : 'body'}>{text}</Text>
+      </section>
+      {long ? <Button label={open ? 'Thu gọn' : 'Xem đủ'} variant="ghost" size="sm" onClick={() => setOpen(!open)} /> : null}
+    </VStack>
+  );
+}
+
 function Section({id, title, lead, children}: {id: string; title: string; lead?: string; children: ReactNode}) {
   return (
     <section id={id} aria-labelledby={`${id}-h`}>
@@ -120,6 +139,8 @@ function Section({id, title, lead, children}: {id: string; title: string; lead?:
 export default function App() {
   const T = D.tasks, P = D.proposals;
   const waiting = P.filter(p => p.status === 'waiting');
+  const openQs = (D.questions ?? []).filter(q => !q.answer);
+  const L = D.limits;
   const cnt = (s: string) => T.filter(t => t.state === s).length;
   const now = Date.now();
   const cmd24 = D.activity.filter(a => a.tool === 'Bash' && now - +new Date(a.t) < 864e5).length;
@@ -189,7 +210,7 @@ export default function App() {
     {key: 'id', header: 'Việc', width: undefined, renderCell: t => <Text weight="semibold">{t.id}</Text>},
     {key: 'owner', header: 'Chủ', renderCell: t => <Text>@{t.owner}</Text>},
     {key: 'title', header: 'Nội dung', renderCell: t => (
-      <VStack gap={0.5}><Text>{t.title}</Text><Text type="supporting" color="secondary">{[t.ms, t.tier, t.blocked && 'chặn: ' + t.blocked, t.done && 'xong ' + t.done].filter(Boolean).join(' · ')}</Text></VStack>)},
+      <VStack gap={0.5}>{t.state === 'x' ? <Clamp text={t.title} lines={2} /> : <Text>{t.title}</Text>}<Text type="supporting" color="secondary">{[t.ms, t.tier, t.blocked && 'chặn: ' + t.blocked, t.done && 'xong ' + t.done].filter(Boolean).join(' · ')}</Text></VStack>)},
     {key: 'state', header: 'Trạng thái', renderCell: t => <Badge variant={STATE_BADGE[t.state]} label={STATE_TEXT[t.state]} />},
   ];
 
@@ -199,7 +220,10 @@ export default function App() {
     {key: 'detail', header: 'Chi tiết', renderCell: a => (
       <VStack gap={0.5}>
         {a.desc ? <Text type="supporting" color="secondary">{a.desc}</Text> : null}
-        <Text type="code">{a.tool === 'Bash' ? a.cmd : a.to ? `giao @${a.to}: ${a.task}` : a.file !== undefined ? `sửa ${a.file}` : a.ev === 'SubagentStart' ? 'bắt đầu' : 'xong lượt'}</Text>
+        {(() => {
+          const t = a.tool === 'Bash' ? a.cmd ?? '' : a.to ? `giao @${a.to}: ${a.task}` : a.file !== undefined ? `sửa ${a.file}` : a.ev === 'SubagentStart' ? 'bắt đầu' : 'xong lượt';
+          return a.ok === false ? <Text type="code">{t}</Text> : <Clamp text={t} lines={1} code />;
+        })()}
       </VStack>)},
     {key: 'ok', header: 'Kết quả', renderCell: a => a.ok === false ? <Badge variant="error" label="Lỗi" /> : a.tool === 'Bash' ? <Badge variant="success" label="OK" /> : null},
   ];
@@ -220,7 +244,7 @@ export default function App() {
                 <Text>{waiting.length ? `${waiting.length} thiết kế đang chờ bạn chọn.` : 'Chưa có thiết kế nào chờ duyệt.'} {cnt('~')} việc đang làm, {cnt('!')} việc bị chặn.</Text>
               </VStack>
               <Grid columns={{minWidth: 150, max: 6, repeat: 'fit'}} gap={3}>
-                <Stat label="Chờ duyệt" value={waiting.length} note="thiết kế" tone={waiting.length ? 'hot' : undefined} />
+                <Stat label="Chờ bạn" value={waiting.length + openQs.length} note={`${waiting.length} thiết kế, ${openQs.length} câu hỏi`} tone={waiting.length + openQs.length ? 'hot' : undefined} />
                 <Stat label="Đang làm" value={cnt('~')} note={`${cnt(' ')} chưa bắt đầu`} />
                 <Stat label="Đã xong" value={`${cnt('x')}/${T.length}`} note="việc trên bảng" />
                 <Stat label="Lệnh 24 giờ" value={D.sample ? '–' : cmd24} note={`${D.sample ? 'chưa có nhật ký' : totalCmds + ' tổng'}`} />
@@ -236,6 +260,11 @@ export default function App() {
           </header>
 
           <VStack gap={10} padding={6}>
+            {L && Math.max(L.h5 ?? 0, L.d7 ?? 0) >= 95 ? (
+              <Banner status={Math.max(L.h5 ?? 0, L.d7 ?? 0) >= 100 ? 'error' : 'warning'}
+                title={Math.max(L.h5 ?? 0, L.d7 ?? 0) >= 100 ? 'Đã hết mức dùng Claude' : 'Mức dùng Claude đã qua 95%'}
+                description={`5 giờ: ${Math.round(L.h5 ?? 0)}%, tuần: ${Math.round(L.d7 ?? 0)}%. ${(L.h5 ?? 0) >= 100 || (L.d7 ?? 0) >= 100 ? 'Đội dừng tới giờ reset.' : 'Trả lời câu hỏi của PM ở mục Chờ duyệt: chạy hết hay đợi reset.'}`} collapsible={false} />
+            ) : null}
             {D.sample ? (
               <Banner status="warning" title="Biểu đồ đang dùng số liệu mẫu"
                 description="Đội ở máy chưa đẩy nhật ký lên. Khi PM chạy scripts/dashboard/publish.sh, số liệu thật sẽ thay vào ở lượt cập nhật kế tiếp." collapsible={false} />
@@ -287,6 +316,25 @@ export default function App() {
 
             <Section id="token" title="Token theo từng model"
               lead="Claude: hook đọc transcript khi mỗi lượt và mỗi subagent kết thúc. Codex: số token cuối mỗi lần gọi scripts/codex/run.sh. Chi phí là ước tính theo giá API công bố, không phải hóa đơn gói thuê bao.">
+              <Card padding={5}>
+                <VStack gap={3}>
+                  <Heading level={4} accessibilityLevel={3}>Mức dùng gói Claude</Heading>
+                  {L && (L.h5 !== undefined || L.d7 !== undefined) ? (
+                    <Grid columns={{minWidth: 260, max: 2, repeat: 'fit'}} gap={4}>
+                      {([['5 giờ', L.h5, L.h5_reset], ['Tuần', L.d7, L.d7_reset]] as const).map(([name, v, r]) => v === undefined ? null : (
+                        <VStack key={name} gap={1}>
+                          <ProgressBar label={`Mức dùng ${name}`} value={Math.min(100, v)} max={100} hasValueLabel formatValueLabel={x => `${Math.round(x)}%`}
+                            variant={v >= 95 ? 'error' : v >= 80 ? 'warning' : 'success'} />
+                          <Text type="supporting" color="secondary">
+                            {v >= 100 ? 'Đã hết. ' : v >= 95 ? 'Quá ngưỡng 95%: PM dừng và hỏi bạn. ' : ''}Reset lúc {r ? fmt(new Date(r * 1000).toISOString()) : '?'}
+                          </Text>
+                        </VStack>
+                      ))}
+                    </Grid>
+                  ) : <Text color="secondary">Chưa có số liệu. Thanh trạng thái của Claude Code ở máy ghi mức dùng sau lượt đầu tiên (gói Pro, Max, Ultra).</Text>}
+                  {L ? <Text type="supporting" color="secondary">Số đo lúc {fmt(L.t)}. Ở 95% PM dừng và hỏi bạn: chạy hết hay đợi reset.</Text> : null}
+                </VStack>
+              </Card>
               {!K.has ? (
                 <EmptyState title="Chưa có số token" description="Số liệu xuất hiện sau khi đội ở máy kéo bản hook mới (git pull), chạy thêm một lượt, rồi PM chạy scripts/dashboard/publish.sh." />
               ) : (
@@ -343,7 +391,23 @@ export default function App() {
             <Divider />
 
             <Section id="duyet" title="Thiết kế chờ bạn duyệt"
-              lead="Mỗi đề xuất có 2–3 phương án. Chọn bằng thẻ trong thread duyệt của dự án, hoặc trả lời “Chọn T-006 B” / “Làm lại T-006: góp ý”.">
+              lead="Xem ảnh, chọn một phương án hoặc “Phương án khác” kèm góp ý, rồi bấm Gửi. PM ở máy chờ câu trả lời này rồi mới làm tiếp.">
+              {openQs.length ? (
+                <VStack gap={4}>
+                  <Heading level={3} accessibilityLevel={3}>Câu hỏi của PM</Heading>
+                  {openQs.map(q => (
+                    <Card key={q.key} padding={5} elevation="low">
+                      <VStack gap={3}>
+                        <VStack gap={0.5}>
+                          <Text weight="semibold">{q.question}</Text>
+                          <Text type="supporting" color="secondary">Hỏi lúc {fmt(q.asked)} · {q.key}</Text>
+                        </VStack>
+                        <AnswerBox k={q.key} title={q.question} options={q.options} recommended={q.recommended} />
+                      </VStack>
+                    </Card>
+                  ))}
+                </VStack>
+              ) : null}
               {waiting.length === 0 ? (
                 <EmptyState title="Chưa có đề xuất chờ duyệt" description="Đề xuất đầu tiên dự kiến: T-005 (Nhà Chinh Phục nam và nữ) và T-006 (bốn pet demo)." />
               ) : waiting.map(p => (
@@ -379,6 +443,9 @@ export default function App() {
                         );
                       })}
                     </Grid>
+                    <Divider />
+                    <AnswerBox k={p.dir} title={`${p.id} · ${p.title}`} round={p.round} recommended={p.recommended}
+                      options={p.options.map(o => ({key: o.key, label: o.name, detail: o.pros}))} />
                   </VStack>
                 </Card>
               ))}
@@ -386,13 +453,22 @@ export default function App() {
 
             <Divider />
 
-            <Section id="viec" title="Việc trên bảng" lead="Theo docs/TODO.md, việc đang làm và bị chặn lên đầu.">
+            <Section id="viec" title="Việc trên bảng" lead="Theo docs/TODO.md. Việc đang làm và bị chặn lên đầu; việc đã xong thu gọn ở dưới.">
               <Card padding={2}>
                 <section style={{overflowX: "auto", position: "relative"}}><section style={{minWidth: 720}}>
-                <Table data={[...T].sort((a, b) => '~! x'.indexOf(a.state) - '~! x'.indexOf(b.state)).map(t => ({...t, key: t.id}))}
-                  columns={taskCols} idKey="key" density="compact" hasHover verticalAlign="top" />
+                <Table data={T.filter(t => t.state !== 'x').sort((a, b) => '~! '.indexOf(a.state) - '~! '.indexOf(b.state)).map(t => ({...t, key: t.id}))}
+                  columns={taskCols} idKey="key" density="compact" hasHover verticalAlign="top"
+                  emptyState={<EmptyState title="Không còn việc mở" description="Mọi việc trên bảng đã xong." isCompact />} />
                 </section></section>
               </Card>
+              <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Việc đã xong ({cnt('x')}) · bấm để mở</Text>}>
+                <Card padding={2}>
+                  <section style={{overflowX: "auto", position: "relative"}}><section style={{minWidth: 720}}>
+                  <Table data={T.filter(t => t.state === 'x').reverse().map(t => ({...t, key: t.id}))}
+                    columns={taskCols} idKey="key" density="compact" hasHover verticalAlign="top" />
+                  </section></section>
+                </Card>
+              </Collapsible>
             </Section>
 
             <Divider />
