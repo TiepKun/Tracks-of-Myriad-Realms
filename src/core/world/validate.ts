@@ -1,0 +1,58 @@
+import type { RegionId } from '../ids';
+import type { Collider, RegionDef } from './region';
+
+function inCollider(c: Collider, x: number, z: number): boolean {
+  if (c.kind === 'circle') return (x - c.x) ** 2 + (z - c.z) ** 2 <= c.r ** 2;
+  const rot = c.rot ?? 0;
+  const dx = x - c.x;
+  const dz = z - c.z;
+  const cos = Math.cos(rot);
+  const sin = Math.sin(rot);
+  const lx = dx * cos + dz * sin;
+  const lz = -dx * sin + dz * cos;
+  return Math.abs(lx) <= c.w / 2 && Math.abs(lz) <= c.d / 2;
+}
+
+function findDuplicates(ids: string[]): string[] {
+  const seen = new Set<string>();
+  const dup = new Set<string>();
+  for (const id of ids) (seen.has(id) ? dup : seen).add(id);
+  return [...dup];
+}
+
+// Trả danh sách lỗi (tiếng Việt); rỗng nghĩa là dữ liệu hợp lệ.
+export function validateRegions(regions: Record<RegionId, RegionDef>): string[] {
+  const errors: string[] = [];
+  for (const [key, r] of Object.entries(regions)) {
+    const tag = `Vùng "${r.id}"`;
+    if (key !== r.id) errors.push(`${tag}: khóa "${key}" không khớp id`);
+
+    const inside = (x: number, z: number) => x >= 0 && x <= r.size.w && z >= 0 && z <= r.size.d;
+    const check = (what: string, x: number, z: number) => {
+      if (!inside(x, z)) errors.push(`${tag}: ${what} nằm ngoài kích thước vùng (${x}, ${z})`);
+      if (r.colliders.some((c) => inCollider(c, x, z)))
+        errors.push(`${tag}: ${what} nằm trong vật cản (${x}, ${z})`);
+    };
+
+    for (const [id, s] of Object.entries(r.spawns)) check(`điểm xuất hiện "${id}"`, s.x, s.z);
+    for (const i of r.interactables) check(`đối tượng "${i.id}"`, i.x, i.z);
+
+    for (const id of findDuplicates(r.interactables.map((i) => i.id)))
+      errors.push(`${tag}: ID đối tượng "${id}" bị trùng`);
+    for (const id of findDuplicates(r.links.map((l) => l.gateId)))
+      errors.push(`${tag}: cổng "${id}" có nhiều hơn một liên kết`);
+
+    const gates = r.interactables.filter((i) => i.kind === 'gate').map((i) => i.id);
+    const gateSet = new Set(gates);
+    for (const g of gates)
+      if (!r.links.some((l) => l.gateId === g)) errors.push(`${tag}: cổng "${g}" không có liên kết`);
+    for (const l of r.links) {
+      if (!gateSet.has(l.gateId)) errors.push(`${tag}: liên kết trỏ tới cổng "${l.gateId}" không tồn tại`);
+      const to = regions[l.toRegion];
+      if (!to) errors.push(`${tag}: liên kết "${l.gateId}" trỏ tới vùng "${l.toRegion}" không tồn tại`);
+      else if (!(l.toSpawn in to.spawns))
+        errors.push(`${tag}: liên kết "${l.gateId}" trỏ tới điểm xuất hiện "${l.toSpawn}" không có trong vùng "${l.toRegion}"`);
+    }
+  }
+  return errors;
+}
