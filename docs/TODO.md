@@ -9,7 +9,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 
 ## Hộp thư đến (việc mới, PM phân loại)
 
-- [ ] T-?? · @user · M0 · Chọn phương án T-005 trên dashboard
+- [ ] T-023 · @user · M0 · Chọn phương án T-005 (Nhà Chinh Phục + bảng màu) trên dashboard · ghi chú PM: vòng 1 để chọn hình khối và màu; nét còn thô, vòng 2 sẽ làm đẹp
 
 ## Đang làm và sắp làm
 
@@ -20,7 +20,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 - [ ] T-010 · @user · M0 · Kéo bản mới, mở lại `claude` để nạp hook, chạy một lệnh bất kỳ rồi `scripts/dashboard/publish.sh` · nghiệm thu: dashboard trong Claude app hiện lệnh đầu tiên và đúng tên model
 - [x] T-002 · @pm · M0 · Viết docs/ARCHITECTURE.md: module, ranh giới luật/engine, hợp đồng dữ liệu pet và bản lưu · nghiệm thu: dev có thể scaffold mà không hỏi thêm · xong: 2026-12-11 · docs/ARCHITECTURE.md (11 mục, gồm 3 chỗ lệch GDD/BRIEF đã giải quyết)
 - [x] T-003 · @pm · M0 · Chia M1 thành việc ≤ nửa ngày, có chủ và tiêu chí nghiệm thu · nghiệm thu: mục M1 bên dưới đầy đủ · xong: 2026-12-11 · T-011…T-022
-- [~] T-004 · @dev · tier:dev · M0 · Scaffold repo (TypeScript, lệnh typecheck/test/build, CI tối thiểu) theo ARCHITECTURE · nghiệm thu: ba lệnh chạy qua trên repo rỗng
+- [x] T-004 · @dev · tier:dev · M0 · Scaffold repo (TypeScript, lệnh typecheck/test/build, CI tối thiểu) theo ARCHITECTURE · nghiệm thu: ba lệnh chạy qua trên repo rỗng · xong: 2026-12-11 · npm run check qua
 - [x] T-005 · @artist · codex:sol61 · M0 · Đề xuất bảng màu và 3 phương án silhouette Nhà Chinh Phục nam/nữ ở góc camera của game (giao Codex) · nghiệm thu: docs/art/proposals/T-005-*/README.md có ảnh và khuyến nghị · xong: 2026-12-11 · docs/art/proposals/T-005-nha-chinh-phuc/
 - [~] T-006 · @artist · codex:sol61 · M0 · Đề xuất concept 4 pet demo: Nấm Ô, Ốc Bậc Thang, Cú La Bàn, Bọ Đèn (giao Codex) · nghiệm thu: mỗi pet 2 phương án silhouette + bảng màu
 - [ ] T-007 · @docs · tier:docs · M0 · Viết README.md giới thiệu dự án, cách chạy, cách đội model làm việc · nghiệm thu: README khớp lệnh thật sau T-004
