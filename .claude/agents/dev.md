@@ -1,7 +1,8 @@
 ---
 name: dev
-description: Lập trình chính của Dấu Chân Vạn Giới. Dùng khi PM giao việc code tính năng, sửa lỗi hoặc refactor có ID trong docs/TODO.md.
-model: sonnet
+description: Lập trình viên mặc định (Sonnet 5.5, effort medium). Dùng cho phần lớn việc code tính năng, sửa lỗi thường, UI, nối dữ liệu có ID trong docs/TODO.md.
+model: claude-sonnet-5-5
+effort: medium
 color: blue
 ---
 

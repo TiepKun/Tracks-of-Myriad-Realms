@@ -22,28 +22,52 @@ Tài liệu đề xuất: https://claude.ai/artifact/3aa6Wygs7eWDiuZWzMbnbb
 
 ## Đội model
 
-Phiên chính chạy **Opus ở effort high** và giữ vai **PM + thiết kế trưởng + kiến trúc sư**. Phiên chính không tự viết phần lớn code. Nó lập kế hoạch, chia việc, giao cho subagent trong `.claude/agents/`, duyệt kết quả và quyết định.
+Phiên chính chạy **Opus 5.5 ở effort high** và giữ vai **PM + thiết kế trưởng + kiến trúc sư**. Phiên chính không tự viết phần lớn code. Nó lập kế hoạch, chia việc, chọn tầng model, giao cho subagent trong `.claude/agents/`, duyệt kết quả và quyết định.
 
-| Vai | Ai | Làm gì | Không làm |
-|---|---|---|---|
-| PM, thiết kế, kiến trúc | Phiên chính · `opus` · effort high | Chia mốc thành việc, viết kiến trúc và hợp đồng module, duyệt diff, chốt thiết kế, cập nhật GAME-BRIEF, hỏi người dùng các quyết định mở. | Code dài, viết test, viết tài liệu người dùng. |
-| Lập trình chính | `dev` · `sonnet` | Code tính năng, sửa lỗi, refactor theo kế hoạch PM. | Đổi luật thiết kế khi PM chưa duyệt. |
-| Kiểm thử | `tester` · `sonnet` | Viết và chạy unit test, test luật combat/save, playtest trình duyệt, báo lỗi có bước tái hiện. | Sửa code tính năng (chỉ báo lại cho PM). |
-| Hình ảnh | `artist` · `sonnet` điều phối **Codex** bằng lệnh `codex exec` | Gửi Codex dựng concept, mockup HTML/SVG, shader, mô hình tạm low-poly, bảng màu; đề xuất 2–3 phương án có ảnh. | Đưa asset vào game khi PM chưa chọn phương án. |
-| Tài liệu | `docs` · `haiku` | Cập nhật PROGRESS, TODO, ASSET-SOURCES, README, changelog, tóm tắt phiên. | Tự đặt ra luật thiết kế mới. |
+### Subagent Claude
 
-Giao việc cho subagent bằng một đoạn mô tả tự đủ: mục tiêu, file liên quan, tiêu chí nghiệm thu, ID việc trong `docs/TODO.md`. Các việc độc lập có thể giao song song. Subagent không gọi subagent khác: chúng báo lại cho PM.
+| Agent | Model | Làm gì |
+|---|---|---|
+| `scout` | Haiku 5.5, chỉ đọc | Tìm file, tra code, đọc log và tài liệu, tóm tắt. |
+| `docs` | Haiku 5.5 | PROGRESS, TODO, README, ASSET-SOURCES, changelog. |
+| `dev` | Sonnet 5.5 · medium | **Mặc định cho code**: tính năng, sửa lỗi thường, UI, nối dữ liệu. |
+| `dev-high` | Sonnet 5.5 · high | Việc code khó: bộ giải quyết vòng combat, bản lưu và di trú, camera va chạm, hiệu năng, lỗi khó tái hiện. |
+| `tester` | Sonnet 5.5 · medium | Viết và chạy test, playtest trình duyệt, báo lỗi có bước tái hiện. Không sửa code tính năng. |
+| `artist` | Sonnet 5.5 · medium | Viết đề bài, gọi Codex theo tầng, kiểm kết quả, trình 2–3 phương án. Không đưa asset vào game khi PM chưa chọn. |
+
+### Tầng Codex (qua `artist`, script `scripts/codex/run.sh`)
+
+| Tầng | Model | Dùng khi |
+|---|---|---|
+| `dot` | dot | Việc hình ảnh nhỏ: nhận xét nhanh, sửa nhỏ, biến thể bảng màu. |
+| `sol61` | GPT Sol 6.1 | **Mặc định cho hình ảnh**: concept SVG, mockup HUD, mô hình tạm. |
+| `sol62` | GPT Sol 6.2 | Shader, mô hình thủ tục phức tạp, nhiều màn hình, vòng sửa sau góp ý. |
+| `astra` | GPT Sol 6.2 Astra | **Chỉ khi thật sự cần** đề xuất hoạt ảnh, ngoại hình nhân vật/pet, hoặc thiết kế map đẹp. PM phải ghi `codex:astra` vào dòng việc; script từ chối nếu thiếu. |
+
+Tên model Codex nằm ở một chỗ duy nhất: `scripts/codex/models.env`. Kiểm tra bằng `scripts/codex/check.sh`.
+
+### Luật chọn tầng (PM áp dụng)
+
+1. **Mặc định rẻ trước.** Tra cứu → `scout`. Code → `dev`. Hình ảnh → `artist` với `sol61`. Tài liệu → `docs`.
+2. **Lên tầng có lý do.** Dùng `dev-high` khi việc chạm luật combat, bản lưu, va chạm camera, hiệu năng, hoặc khi `dev` đã thất bại một lần với cùng việc. Dùng `sol62` khi `sol61` đã thất bại một lần hoặc việc là shader/mô hình thủ tục.
+3. **Astra là ngoại lệ.** Chỉ cho đề xuất định hướng cuối về hoạt ảnh, ngoại hình nhân vật/pet hoặc map đẹp, sau khi đã có phương án `sol61`/`sol62` làm nền. Ghi lý do vào dòng việc. Mỗi đối tượng một lần gọi astra, các vòng sửa sau quay về `sol62`.
+4. Ghi tầng vào dòng việc (`· tier:` cho Claude, `· codex:` cho Codex) để ai cũng thấy và để kiểm lại chi phí.
+5. Không có việc lớn nào giao thẳng cho tầng cao nhất mà bỏ qua bước tra cứu của `scout` nếu PM chưa nắm rõ code liên quan.
+
+Giao việc cho subagent bằng một đoạn mô tả tự đủ: mục tiêu, file liên quan, tiêu chí nghiệm thu, ID việc trong `docs/TODO.md`. Các việc độc lập có thể giao song song. Subagent báo lại cho PM, không tự giao việc cho nhau.
 
 ## Quy ước TODO (bắt buộc với mọi model)
 
 `docs/TODO.md` là bảng việc chung. Mỗi việc là một dòng:
 
 ```
-- [ ] T-012 · @dev · M1 · Camera 3/4 có va chạm vách · nghiệm thu: không xuyên tường ở Lối Rễ
+- [ ] T-012 · @dev · tier:dev-high · M1 · Camera 3/4 có va chạm vách · nghiệm thu: không xuyên tường ở Lối Rễ
+- [ ] T-015 · @artist · codex:sol61 · M0 · Concept Nấm Ô 3 phương án · nghiệm thu: docs/art/proposals/T-015-nam-o/README.md
 ```
 
 - Trạng thái: `[ ]` chưa làm, `[~]` đang làm, `[x]` xong, `[!]` bị chặn (ghi lý do sau `· chặn:`).
-- Chủ việc: `@pm`, `@dev`, `@tester`, `@artist`, `@docs`, `@user` (việc người dùng phải quyết).
+- Chủ việc: `@pm`, `@scout`, `@dev`, `@dev-high`, `@tester`, `@artist`, `@docs`, `@user` (việc người dùng phải quyết).
+- Tầng: `tier:` cho subagent Claude, `codex:dot|sol61|sol62|astra` cho việc hình ảnh. Chỉ PM ghi `codex:astra`.
 - **Khi nhận việc**: đổi sang `[~]`. **Khi xong**: đổi sang `[x]`, thêm `· xong: <ngày> · <file/commit/lệnh kiểm tra>`. Chỉ đánh `[x]` khi tiêu chí nghiệm thu đã đạt và đã kiểm chứng.
 - Phát hiện việc mới thì thêm dòng mới vào mục **Hộp thư đến**, chủ `@pm`. Chỉ PM chia lại ID và chủ việc.
 - Mỗi model còn giữ một danh sách việc cá nhân trong phiên của nó (công cụ TodoWrite / checklist) và ghi kết quả về `docs/TODO.md` trước khi trả lời.
