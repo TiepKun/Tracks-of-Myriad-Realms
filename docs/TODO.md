@@ -9,7 +9,8 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 
 ## Hộp thư đến (việc mới, PM phân loại)
 
-- [ ] T-? · @user · M0 · Chọn phương án T-006 (4 pet) trên dashboard
+- [ ] T-025 · @pm · M0 · Hook .claude/hooks/log_activity.py ghi đường dẫn tuyệt đối có tên người dùng máy vào log public: đổi về đường dẫn tương đối với repo, thay $HOME bằng ~ · nghiệm thu: log mới không chứa /Users/
+- [ ] T-024 · @user · M0 · Chọn phương án T-006 (4 pet) trên dashboard · ghi chú PM: Bọ Đèn cả hai phương án giống rùa hơn bọ, nên chọn "Làm lại" kèm góp ý nếu bạn thấy vậy
 - [ ] T-023 · @user · M0 · Chọn phương án T-005 (Nhà Chinh Phục + bảng màu) trên dashboard · ghi chú PM: vòng 1 để chọn hình khối và màu; nét còn thô, vòng 2 sẽ làm đẹp
 
 ## Đang làm và sắp làm
@@ -24,7 +25,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 - [x] T-004 · @dev · tier:dev · M0 · Scaffold repo (TypeScript, lệnh typecheck/test/build, CI tối thiểu) theo ARCHITECTURE · nghiệm thu: ba lệnh chạy qua trên repo rỗng · xong: 2026-12-11 · npm run check qua
 - [x] T-005 · @artist · codex:sol61 · M0 · Đề xuất bảng màu và 3 phương án silhouette Nhà Chinh Phục nam/nữ ở góc camera của game (giao Codex) · nghiệm thu: docs/art/proposals/T-005-*/README.md có ảnh và khuyến nghị · xong: 2026-12-11 · docs/art/proposals/T-005-nha-chinh-phuc/
 - [x] T-006 · @artist · codex:sol61 · M0 · Đề xuất concept 4 pet demo: Nấm Ô, Ốc Bậc Thang, Cú La Bàn, Bọ Đèn (giao Codex) · nghiệm thu: mỗi pet 2 phương án silhouette + bảng màu · xong: 2026-12-11 · docs/art/proposals/T-006-*
-- [ ] T-007 · @docs · tier:docs · M0 · Viết README.md giới thiệu dự án, cách chạy, cách đội model làm việc · nghiệm thu: README khớp lệnh thật sau T-004
+- [~] T-007 · @docs · tier:docs · M0 · Viết README.md giới thiệu dự án, cách chạy, cách đội model làm việc · nghiệm thu: README khớp lệnh thật sau T-004
 - [ ] T-008 · @tester · tier:tester · M0 · Dựng khung test luật (fixture pet, runner) và một test mẫu chạy được · nghiệm thu: lệnh test qua, có fixture Nấm Ô và Bọ Đèn
 
 ### M1 · Đi từ trạm sang Lối Rễ

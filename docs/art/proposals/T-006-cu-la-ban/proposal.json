@@ -1,0 +1,33 @@
+{
+  "id": "T-006",
+  "title": "Concept Cú La Bàn",
+  "stage": "M0",
+  "kind": "pet",
+  "tier": "codex:sol61",
+  "summary": "Hai phương án Cú La Bàn: tròn cánh chữ V và dáng cao chùm tên. Ảnh so sánh silhouette 48 px của cả 4 pet: compare-48px.svg.",
+  "options": [
+    {
+      "key": "A",
+      "name": "Mũi V lanh lợi",
+      "images": [
+        "a-silhouette.svg",
+        "a-sheet.svg",
+        "compare-48px.svg"
+      ],
+      "pros": "Mặt cú to đọc rõ ở 64 px, đĩa ngực nổi thấy từ trên, dễ thương mà vẫn sắc nhờ cánh nhọn.",
+      "cons": "Dáng tròn nên ít nhanh nhẹn hơn B."
+    },
+    {
+      "key": "B",
+      "name": "Tiêu vũ định hướng",
+      "images": [
+        "b-silhouette.svg",
+        "b-sheet.svg"
+      ],
+      "pros": "Rất sắc, 'chỉ hướng' mạnh về ý.",
+      "cons": "Nhiều góc nhọn, đĩa kim lẫn vào ngực, mặt khó đọc ở 64 px; bố cục sheet chữ chạm hình. Cần vòng sửa."
+    }
+  ],
+  "recommended": "A",
+  "round": 1
+}

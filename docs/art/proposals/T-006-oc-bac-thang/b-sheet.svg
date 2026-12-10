@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc"><title id="title">Phương án B — Ốc Bậc Thang: Vuông Xoắn</title><desc id="desc">Thiết kế nguyên bản. Vỏ bậc ở nửa trên; thân kem sáng. Hai góc nhìn, thước tỉ lệ, bảng màu và kiểm tra 64 px.</desc><defs><g id="pet-b"><g stroke="#654135" stroke-width="19" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#FFF3D7" d="M69 393 Q44 450 91 494 L180 524 L436 524 Q563 505 564 424 Q555 357 467 351 L180 351Z"/>
+<path fill="#E9BD91" stroke="none" d="M77 459 Q240 503 409 476 Q515 488 555 443 Q541 511 436 524 L180 524 L91 494Z"/>
+<path fill="#CE922D" d="M89 272 L281 189 L444 264 L444 387 L272 459 L89 374Z"/>
+<path fill="#F6C945" d="M89 272 L281 189 L444 264 L272 340Z"/>
+<path fill="#FFE58A" d="M89 272 L89 217 L281 134 L444 209 L444 264 L281 189Z"/>
+<path fill="#F6C945" d="M89 217 L89 162 L281 79 L444 154 L444 209 L281 134Z"/>
+<path fill="#FFE58A" d="M89 162 L281 79 L444 154 L365 189 L281 151 L169 200Z"/>
+<path fill="#CE922D" d="M169 200 L281 151 L365 189 L365 260 L287 295 L287 225 L248 207 L169 242Z"/>
+<path fill="#FFE58A" d="M169 242 L248 207 L287 225 L287 295 L365 260 L365 315 L287 350 L209 314 L209 280 L169 297Z"/>
+<path fill="#EE9DA7" d="M272 340 L444 264 L444 291 L272 367Z"/>
+<path fill="#F6C945" d="M272 367 L444 291 L444 387 L272 459Z"/>
+<path fill="#FFF3D7" d="M349 416 Q336 357 383 325 Q460 286 531 347 Q586 403 540 462 Q490 517 407 480 Q371 464 349 416Z"/>
+<path fill="none" d="M399 348 L365 299 M492 339 L527 292"/>
+<ellipse fill="#EE9DA7" cx="353" cy="281" rx="27" ry="28"/><ellipse fill="#EE9DA7" cx="540" cy="276" rx="27" ry="28"/>
+<ellipse fill="#654135" stroke="none" cx="359" cy="284" rx="11" ry="15"/><ellipse fill="#654135" stroke="none" cx="546" cy="280" rx="11" ry="15"/>
+<path fill="none" d="M425 419 Q451 443 477 416"/>
+</g></g><g id="side-b" stroke="#654135" stroke-width="19" stroke-linejoin="round" stroke-linecap="round"><path fill="#FFF3D7" d="M65 419 Q64 367 142 367 L427 367 Q472 316 536 352 Q594 397 554 464 L170 490 Q83 484 65 419Z"/><path fill="#F6C945" d="M99 366 L99 162 L221 162 L221 217 L279 217 L279 269 L337 269 L337 318 L398 318 L398 392 L219 426Z"/><path fill="#FFE58A" d="M99 162 L221 162 L221 190 L99 190Z M221 217 L279 217 L279 245 L221 245Z"/><path fill="#EE9DA7" d="M279 269 L337 269 L337 297 L279 297Z M337 318 L398 318 L398 346 L337 346Z"/><path fill="none" d="M498 356 L516 294"/><ellipse fill="#EE9DA7" cx="520" cy="278" rx="27" ry="29"/><ellipse fill="#654135" stroke="none" cx="529" cy="281" rx="11" ry="15"/><path fill="none" d="M523 412 Q544 426 557 409"/></g><linearGradient id="forest" x2="0" y2="1"><stop stop-color="#8FCB5E"/><stop offset="1" stop-color="#4E8F3A"/></linearGradient><filter id="gray" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter><filter id="solid"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/></filter><g id="scene-b"><rect width="100" height="100" rx="7" fill="url(#forest)"/><path d="M0 18 Q25 0 40 25 Q12 39 0 18 M66 85 Q78 55 100 65 L100 100Z" fill="#6DB84A"/><path d="M70 0 L94 0 L43 100 L20 100Z" fill="#FFF3D7" opacity=".16"/><svg x="18" y="18" width="64" height="64" viewBox="0 0 600 600"><use href="#pet-b"/></svg></g></defs><rect width="1600" height="1000" fill="#FBF4E5"/><g font-family="sans-serif" fill="#654135">
+<text x="40" y="48" font-size="32" font-weight="700">B / ỐC BẬC THANG — Vuông Xoắn</text><text x="40" y="80" font-size="19" >Tò mò và tháo vát, chú ốc thích vòng quanh rồi tìm ra lối lên bất ngờ.</text>
+<g fill="#FFFCF5" stroke="#E2D3B9" stroke-width="2"><rect x="30" y="105" width="735" height="575" rx="20"/><rect x="785" y="105" width="410" height="370" rx="20"/><rect x="1215" y="105" width="355" height="575" rx="20"/><rect x="785" y="495" width="410" height="185" rx="20"/><rect x="30" y="700" width="945" height="270" rx="20"/><rect x="995" y="700" width="575" height="270" rx="20"/></g>
+<text x="52" y="140" font-size="19" font-weight="700">01 / Góc 3/4 từ trên • khối chính</text>
+<use href="#pet-b" transform="translate(150 103) scale(.8)"/>
+<text x="58" y="648" font-size="18" >Vỏ bậc ≈ 38% khối hình • đầu + thân + vỏ</text>
+<text x="807" y="140" font-size="19" font-weight="700">02 / Mặt bên</text><use href="#side-b" transform="translate(815 80) scale(.55)"/>
+<text x="807" y="451" font-size="16" >Mặt bậc rộng, phẳng; vỏ mờ, không phát sáng.</text>
+<text x="1235" y="140" font-size="19" font-weight="700">03 / Thước chiều cao</text>
+<g fill="#B9A994" stroke="#654135" stroke-width="8" stroke-linecap="round"><circle cx="1290" cy="258" r="24"/><path d="M1290 294 L1290 416 M1260 323 L1320 323 M1290 416 L1266 514 M1290 416 L1314 514" fill="none" stroke-width="23"/></g>
+<use href="#pet-b" transform="translate(1341 320) scale(.36)"/>
+<path d="M1240 514 H1545 M1331 234 V514 M1323 234 H1339 M1323 514 H1339 M1552 346 V514 M1544 346 H1560" fill="none" stroke="#967A61" stroke-width="2"/>
+<text x="1240" y="554" font-size="18" >Nhà Chinh Phục: 1,0</text><text x="1240" y="583" font-size="18" >Pet: ≈ 0,6 chiều cao</text><text x="1240" y="617" font-size="15" >Cùng mặt đất; tính cả cuống mắt.</text><text x="1240" y="646" font-size="15" >Vỏ đọc rõ cả khi nhìn sau vai.</text>
+<text x="807" y="528" font-size="19" font-weight="700">04 / Dấu hiệu &amp; kỹ năng</text>
+<text x="807" y="558" font-size="19" font-weight="700">Vỏ bậc → Dựng Bậc</text><text x="807" y="583" font-size="17" >Dựng lối tắt tại vách có mốc.</text><text x="807" y="610" font-size="17" >Vỏ Xoắn: giảm sát thương, phản đòn.</text><text x="807" y="640" font-size="16" >Cuống mắt cụp: tín hiệu chịu thuần hóa.</text>
+<text x="52" y="735" font-size="20" font-weight="700">05 / Bảng màu 60 / 30 / 10</text>
+<rect x="52" y="754" width="504" height="56" fill="#F6C945"/><rect x="556" y="754" width="252" height="56" fill="#FFF3D7"/><rect x="808" y="754" width="84" height="56" fill="#EE9DA7"/>
+<text x="63" y="788" font-size="19" >60% • chủ đạo • #F6C945</text><text x="566" y="788" font-size="16" >30% • phụ • #FFF3D7</text>
+<text x="52" y="839" font-size="17" >10% nhấn: #EE9DA7 • mép bậc &amp; cuống mắt</text>
+<rect x="52" y="856" width="32" height="24" fill="#FFE58A"/><rect x="281" y="856" width="32" height="24" fill="#CE922D"/><rect x="506" y="856" width="32" height="24" fill="#E9BD91"/><rect x="745" y="856" width="32" height="24" fill="#654135"/>
+<text x="94" y="875" font-size="16" >Sáng #FFE58A</text><text x="323" y="875" font-size="16" >Bóng #CE922D</text><text x="548" y="875" font-size="16" >Bóng thân #E9BD91</text><text x="787" y="875" font-size="16" >Viền #654135</text>
+<text x="52" y="913" font-size="17" >Đổi màu cá thể: dải hồng ở mép bậc; giữ vỏ vàng và thân kem.</text><text x="52" y="943" font-size="16" >Màu nền rừng không tính vào tỉ lệ • Không dùng xanh dương.</text>
+<text x="1017" y="735" font-size="20" font-weight="700">06 / Kiểm tra thực tế 64 px</text>
+<use href="#scene-b" x="1040" y="756"/><use href="#scene-b" x="1230" y="756" filter="url(#gray)"/>
+<text x="1024" y="880" font-size="15" >Màu / pet rộng 64 px</text><text x="1220" y="880" font-size="15" >Xám / pet rộng 64 px</text>
+<text x="1017" y="914" font-size="17" >Thân kem sáng tách khỏi nền lục trung độ.</text><text x="1017" y="942" font-size="17" >Ba khối lớn; viền 2 px tại mẫu 64 px.</text>
+</g></svg>

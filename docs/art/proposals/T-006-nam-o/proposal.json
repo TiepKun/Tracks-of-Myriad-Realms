@@ -1,0 +1,33 @@
+{
+  "id": "T-006",
+  "title": "Concept Nấm Ô",
+  "stage": "M0",
+  "kind": "pet",
+  "tier": "codex:sol61",
+  "summary": "Hai phương án Nấm Ô: tán ủ tròn thấp và tán vươn như ô. Ảnh so sánh silhouette 48 px của cả 4 pet: compare-48px.svg.",
+  "options": [
+    {
+      "key": "A",
+      "name": "Tán ủ",
+      "images": [
+        "a-silhouette.svg",
+        "a-sheet.svg"
+      ],
+      "pros": "Mềm, hiền, dễ thương; tán ôm gọn nên gọn mô hình.",
+      "cons": "Silhouette ở 48 px gần một cục tròn có gai, ít lộ khe giữa tán và thân; giọt mưa nhỏ."
+    },
+    {
+      "key": "B",
+      "name": "Tán vươn",
+      "images": [
+        "b-silhouette.svg",
+        "b-sheet.svg",
+        "compare-48px.svg"
+      ],
+      "pros": "Đọc ra 'ô' ngay ở 48 px nhờ tán chìa ra hai bên và khe sáng dưới tán; giọt mưa nổi rõ hơn.",
+      "cons": "Nhiều đường cong hơn, tán rời thân nên cần khớp riêng (thêm 1 xương)."
+    }
+  ],
+  "recommended": "B",
+  "round": 1
+}

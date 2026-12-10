@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
+<title id="title">Bảng màu chung - Dấu Chân Vạn Giới</title>
+<desc id="desc">Ba nhóm màu Thế giới, UI và Nhân vật. Mỗi nhóm có tám màu với mã hex và tỉ lệ tổng cộng 100%, chia vai trò chủ đạo 60%, hỗ trợ 30%, điểm nhấn 10%. Xanh trời chỉ chiếm 1% nhóm UI.</desc>
+<rect width="1400" height="900" fill="#FFF3D6"/>
+<g font-family="sans-serif" fill="#3A2A3F">
+<path d="M40 35H110" stroke="#5DB04A" stroke-width="8" stroke-linecap="round"/>
+<text x="130" y="42" font-size="14" font-weight="700" fill="#3A2A3F" >CẨM NANG MÀU / T-005</text>
+<text x="40" y="92" font-size="36" font-weight="700" fill="#3A2A3F" >Bảng màu chung - Dấu Chân Vạn Giới</text>
+<text x="40" y="124" font-size="18" font-weight="400" fill="#3A2A3F" >Anime fantasy • Sắc ấm rực rỡ • Cel 2–3 tông • Viền sạch #3A2A3F</text>
+<text x="1360" y="42" font-size="12" font-weight="700" fill="#3A2A3F" text-anchor="end">ĐỊNH HƯỚNG MỸ THUẬT</text>
+<rect x="40" y="151" width="424" height="626" rx="20" fill="#FFF9EA" stroke="#3A2A3F" stroke-width="2"/>
+<rect x="58" y="170" width="38" height="32" rx="10" fill="#8FD14F"/>
+<text x="77" y="192" font-size="16" font-weight="700" fill="#3A2A3F" text-anchor="middle">01</text>
+<text x="108" y="195" font-size="26" font-weight="700" fill="#3A2A3F" >Thế giới</text>
+<text x="58" y="225" font-size="14" font-weight="400" fill="#3A2A3F" >Đồng cỏ ấm • đường đất • hoa dại</text>
+<rect x="58" y="245" width="64" height="39" rx="9" fill="#8FD14F" stroke="#3A2A3F" stroke-width="2"/>
+<text x="136" y="261" font-size="16" font-weight="700" fill="#3A2A3F" >Lục non</text>
+<text x="136" y="280" font-size="13" font-weight="400" fill="#3A2A3F" >#8FD14F</text>
+<text x="444" y="270" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">35%</text>
+<rect x="58" y="296" width="64" height="39" rx="9" fill="#5DB04A" stroke="#3A2A3F" stroke-width="2"/>
+<text x="136" y="312" font-size="16" font-weight="700" fill="#3A2A3F" >Lục rêu sáng</text>
+<text x="136" y="331" font-size="13" font-weight="400" fill="#3A2A3F" >#5DB04A</text>
+<text x="444" y="321" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">25%</text>
+<rect x="58" y="347" width="64" height="39" rx="9" fill="#FFD54A" stroke="#3A2A3F" stroke-width="2"/>
+<text x="136" y="363" font-size="16" font-weight="700" fill="#3A2A3F" >Vàng nắng</text>
+<text x="136" y="382" font-size="13" font-weight="400" fill="#3A2A3F" >#FFD54A</text>
+<text x="444" y="372" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">15%</text>
+<rect x="58" y="398" width="64" height="39" rx="9" fill="#FFF3D6" stroke="#3A2A3F" stroke-width="2"/>
+<text x="136" y="414" font-size="16" font-weight="700" fill="#3A2A3F" >Kem</text>
+<text x="136" y="433" font-size="13" font-weight="400" fill="#3A2A3F" >#FFF3D6</text>
+<text x="444" y="423" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">15%</text>
+<rect x="58" y="449" width="64" height="39" rx="9" fill="#FF9E6B" stroke="#3A2A3F" stroke-width="2"/>
+<text x="136" y="465" font-size="16" font-weight="700" fill="#3A2A3F" >Cam đào</text>
+<text x="136" y="484" font-size="13" font-weight="400" fill="#3A2A3F" >#FF9E6B</text>
+<text x="444" y="474" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">4%</text>
+<rect x="58" y="500" width="64" height="39" rx="9" fill="#FF6F7D" stroke="#3A2A3F" stroke-width="2"/>
+<text x="136" y="516" font-size="16" font-weight="700" fill="#3A2A3F" >Hồng san hô</text>
+<text x="136" y="535" font-size="13" font-weight="400" fill="#3A2A3F" >#FF6F7D</text>
+<text x="444" y="525" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">3%</text>
+<rect x="58" y="551" width="64" height="39" rx="9" fill="#B79CF0" stroke="#3A2A3F" stroke-width="2"/>
+<text x="136" y="567" font-size="16" font-weight="700" fill="#3A2A3F" >Tím hoa cà</text>
+<text x="136" y="586" font-size="13" font-weight="400" fill="#3A2A3F" >#B79CF0</text>
+<text x="444" y="576" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">2%</text>
+<rect x="58" y="602" width="64" height="39" rx="9" fill="#8A5A3C" stroke="#3A2A3F" stroke-width="2"/>
+<text x="136" y="618" font-size="16" font-weight="700" fill="#3A2A3F" >Nâu đất</text>
+<text x="136" y="637" font-size="13" font-weight="400" fill="#3A2A3F" >#8A5A3C</text>
+<text x="444" y="627" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">1%</text>
+<text x="58" y="678" font-size="12" font-weight="700" fill="#3A2A3F" >PHÂN BỔ VAI TRÒ</text>
+<text x="444" y="678" font-size="12" font-weight="400" fill="#3A2A3F" text-anchor="end">Tổng 100%</text>
+<rect x="58" y="691" width="232.8" height="31" fill="#8FD14F"/>
+<text x="174.4" y="712" font-size="14" font-weight="700" fill="#3A2A3F" text-anchor="middle">60</text>
+<rect x="290.8" y="691" width="116.4" height="31" fill="#FFD54A"/>
+<text x="349.0" y="712" font-size="14" font-weight="700" fill="#3A2A3F" text-anchor="middle">30</text>
+<rect x="407.2" y="691" width="38.8" height="31" fill="#FF9E6B"/>
+<text x="426.6" y="712" font-size="14" font-weight="700" fill="#3A2A3F" text-anchor="middle">10</text>
+<rect x="58" y="691" width="388" height="31" rx="0" fill="none" stroke="#3A2A3F" stroke-width="2"/>
+<text x="58" y="747" font-size="12" font-weight="400" fill="#3A2A3F" >60% Nền cỏ · 30% Ánh sáng · 10% Hoa &amp; đất</text>
+<rect x="488" y="151" width="424" height="626" rx="20" fill="#FFF9EA" stroke="#3A2A3F" stroke-width="2"/>
+<rect x="506" y="170" width="38" height="32" rx="10" fill="#FFF3D6"/>
+<text x="525" y="192" font-size="16" font-weight="700" fill="#3A2A3F" text-anchor="middle">02</text>
+<text x="556" y="195" font-size="26" font-weight="700" fill="#3A2A3F" >UI</text>
+<text x="506" y="225" font-size="14" font-weight="400" fill="#3A2A3F" >Nền kem • chữ mực • điểm nhấn ấm</text>
+<rect x="506" y="245" width="64" height="39" rx="9" fill="#FFF3D6" stroke="#3A2A3F" stroke-width="2"/>
+<text x="584" y="261" font-size="16" font-weight="700" fill="#3A2A3F" >Kem</text>
+<text x="584" y="280" font-size="13" font-weight="400" fill="#3A2A3F" >#FFF3D6</text>
+<text x="892" y="270" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">40%</text>
+<rect x="506" y="296" width="64" height="39" rx="9" fill="#DCE9F2" stroke="#3A2A3F" stroke-width="2"/>
+<text x="584" y="312" font-size="16" font-weight="700" fill="#3A2A3F" >Bạc mưa</text>
+<text x="584" y="331" font-size="13" font-weight="400" fill="#3A2A3F" >#DCE9F2</text>
+<text x="892" y="321" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">20%</text>
+<rect x="506" y="347" width="64" height="39" rx="9" fill="#3A2A3F" stroke="#3A2A3F" stroke-width="2"/>
+<text x="584" y="363" font-size="16" font-weight="700" fill="#3A2A3F" >Mực viền</text>
+<text x="584" y="382" font-size="13" font-weight="400" fill="#3A2A3F" >#3A2A3F</text>
+<text x="892" y="372" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">20%</text>
+<rect x="506" y="398" width="64" height="39" rx="9" fill="#8A5A3C" stroke="#3A2A3F" stroke-width="2"/>
+<text x="584" y="414" font-size="16" font-weight="700" fill="#3A2A3F" >Nâu đất</text>
+<text x="584" y="433" font-size="13" font-weight="400" fill="#3A2A3F" >#8A5A3C</text>
+<text x="892" y="423" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">10%</text>
+<rect x="506" y="449" width="64" height="39" rx="9" fill="#FFD54A" stroke="#3A2A3F" stroke-width="2"/>
+<text x="584" y="465" font-size="16" font-weight="700" fill="#3A2A3F" >Vàng nắng</text>
+<text x="584" y="484" font-size="13" font-weight="400" fill="#3A2A3F" >#FFD54A</text>
+<text x="892" y="474" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">4%</text>
+<rect x="506" y="500" width="64" height="39" rx="9" fill="#FF9E6B" stroke="#3A2A3F" stroke-width="2"/>
+<text x="584" y="516" font-size="16" font-weight="700" fill="#3A2A3F" >Cam đào</text>
+<text x="584" y="535" font-size="13" font-weight="400" fill="#3A2A3F" >#FF9E6B</text>
+<text x="892" y="525" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">3%</text>
+<rect x="506" y="551" width="64" height="39" rx="9" fill="#B79CF0" stroke="#3A2A3F" stroke-width="2"/>
+<text x="584" y="567" font-size="16" font-weight="700" fill="#3A2A3F" >Tím hoa cà</text>
+<text x="584" y="586" font-size="13" font-weight="400" fill="#3A2A3F" >#B79CF0</text>
+<text x="892" y="576" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">2%</text>
+<rect x="506" y="602" width="64" height="39" rx="9" fill="#4FA3E0" stroke="#3A2A3F" stroke-width="2"/>
+<text x="584" y="618" font-size="16" font-weight="700" fill="#3A2A3F" >Xanh trời nhấn</text>
+<text x="584" y="637" font-size="13" font-weight="400" fill="#3A2A3F" >#4FA3E0</text>
+<text x="892" y="627" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">1%</text>
+<text x="506" y="678" font-size="12" font-weight="700" fill="#3A2A3F" >PHÂN BỔ VAI TRÒ</text>
+<text x="892" y="678" font-size="12" font-weight="400" fill="#3A2A3F" text-anchor="end">Tổng 100%</text>
+<rect x="506" y="691" width="232.8" height="31" fill="#FFF3D6"/>
+<text x="622.4" y="712" font-size="14" font-weight="700" fill="#3A2A3F" text-anchor="middle">60</text>
+<rect x="738.8" y="691" width="116.4" height="31" fill="#3A2A3F"/>
+<text x="797.0" y="712" font-size="14" font-weight="700" fill="#FFF3D6" text-anchor="middle">30</text>
+<rect x="855.2" y="691" width="38.8" height="31" fill="#FFD54A"/>
+<text x="874.5999999999999" y="712" font-size="14" font-weight="700" fill="#3A2A3F" text-anchor="middle">10</text>
+<rect x="506" y="691" width="388" height="31" rx="0" fill="none" stroke="#3A2A3F" stroke-width="2"/>
+<text x="506" y="747" font-size="12" font-weight="400" fill="#3A2A3F" >60% Nền &amp; thẻ · 30% Chữ &amp; viền · 10% Tương tác</text>
+<rect x="936" y="151" width="424" height="626" rx="20" fill="#FFF9EA" stroke="#3A2A3F" stroke-width="2"/>
+<rect x="954" y="170" width="38" height="32" rx="10" fill="#8FD14F"/>
+<text x="973" y="192" font-size="16" font-weight="700" fill="#3A2A3F" text-anchor="middle">03</text>
+<text x="1004" y="195" font-size="26" font-weight="700" fill="#3A2A3F" >Nhân vật</text>
+<text x="954" y="225" font-size="14" font-weight="400" fill="#3A2A3F" >Nhà Chinh Phục • trang phục • pet</text>
+<rect x="954" y="245" width="64" height="39" rx="9" fill="#8FD14F" stroke="#3A2A3F" stroke-width="2"/>
+<text x="1032" y="261" font-size="16" font-weight="700" fill="#3A2A3F" >Lục non</text>
+<text x="1032" y="280" font-size="13" font-weight="400" fill="#3A2A3F" >#8FD14F</text>
+<text x="1340" y="270" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">35%</text>
+<rect x="954" y="296" width="64" height="39" rx="9" fill="#FFF3D6" stroke="#3A2A3F" stroke-width="2"/>
+<text x="1032" y="312" font-size="16" font-weight="700" fill="#3A2A3F" >Kem</text>
+<text x="1032" y="331" font-size="13" font-weight="400" fill="#3A2A3F" >#FFF3D6</text>
+<text x="1340" y="321" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">25%</text>
+<rect x="954" y="347" width="64" height="39" rx="9" fill="#FF9E6B" stroke="#3A2A3F" stroke-width="2"/>
+<text x="1032" y="363" font-size="16" font-weight="700" fill="#3A2A3F" >Cam đào</text>
+<text x="1032" y="382" font-size="13" font-weight="400" fill="#3A2A3F" >#FF9E6B</text>
+<text x="1340" y="372" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">15%</text>
+<rect x="954" y="398" width="64" height="39" rx="9" fill="#8A5A3C" stroke="#3A2A3F" stroke-width="2"/>
+<text x="1032" y="414" font-size="16" font-weight="700" fill="#3A2A3F" >Nâu đất</text>
+<text x="1032" y="433" font-size="13" font-weight="400" fill="#3A2A3F" >#8A5A3C</text>
+<text x="1340" y="423" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">15%</text>
+<rect x="954" y="449" width="64" height="39" rx="9" fill="#FF6F7D" stroke="#3A2A3F" stroke-width="2"/>
+<text x="1032" y="465" font-size="16" font-weight="700" fill="#3A2A3F" >Hồng san hô</text>
+<text x="1032" y="484" font-size="13" font-weight="400" fill="#3A2A3F" >#FF6F7D</text>
+<text x="1340" y="474" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">4%</text>
+<rect x="954" y="500" width="64" height="39" rx="9" fill="#B79CF0" stroke="#3A2A3F" stroke-width="2"/>
+<text x="1032" y="516" font-size="16" font-weight="700" fill="#3A2A3F" >Tím hoa cà</text>
+<text x="1032" y="535" font-size="13" font-weight="400" fill="#3A2A3F" >#B79CF0</text>
+<text x="1340" y="525" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">3%</text>
+<rect x="954" y="551" width="64" height="39" rx="9" fill="#FFD54A" stroke="#3A2A3F" stroke-width="2"/>
+<text x="1032" y="567" font-size="16" font-weight="700" fill="#3A2A3F" >Vàng nắng</text>
+<text x="1032" y="586" font-size="13" font-weight="400" fill="#3A2A3F" >#FFD54A</text>
+<text x="1340" y="576" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">2%</text>
+<rect x="954" y="602" width="64" height="39" rx="9" fill="#3A2A3F" stroke="#3A2A3F" stroke-width="2"/>
+<text x="1032" y="618" font-size="16" font-weight="700" fill="#3A2A3F" >Mực viền</text>
+<text x="1032" y="637" font-size="13" font-weight="400" fill="#3A2A3F" >#3A2A3F</text>
+<text x="1340" y="627" font-size="19" font-weight="700" fill="#3A2A3F" text-anchor="end">1%</text>
+<text x="954" y="678" font-size="12" font-weight="700" fill="#3A2A3F" >PHÂN BỔ VAI TRÒ</text>
+<text x="1340" y="678" font-size="12" font-weight="400" fill="#3A2A3F" text-anchor="end">Tổng 100%</text>
+<rect x="954" y="691" width="232.8" height="31" fill="#8FD14F"/>
+<text x="1070.4" y="712" font-size="14" font-weight="700" fill="#3A2A3F" text-anchor="middle">60</text>
+<rect x="1186.8" y="691" width="116.4" height="31" fill="#FF9E6B"/>
+<text x="1245.0" y="712" font-size="14" font-weight="700" fill="#3A2A3F" text-anchor="middle">30</text>
+<rect x="1303.2" y="691" width="38.8" height="31" fill="#FF6F7D"/>
+<text x="1322.6000000000001" y="712" font-size="14" font-weight="700" fill="#3A2A3F" text-anchor="middle">10</text>
+<rect x="954" y="691" width="388" height="31" rx="0" fill="none" stroke="#3A2A3F" stroke-width="2"/>
+<text x="954" y="747" font-size="12" font-weight="400" fill="#3A2A3F" >60% Áo &amp; mảng lớn · 30% Da &amp; đồ da · 10% Phụ kiện</text>
+<path d="M40 798H1360" stroke="#3A2A3F" stroke-width="2"/>
+<text x="40" y="825" font-size="13" font-weight="700" fill="#3A2A3F" >QUY TẮC ÁP DỤNG</text>
+<text x="245" y="825" font-size="15" font-weight="400" fill="#3A2A3F" >60 / 30 / 10 = chủ đạo / hỗ trợ / điểm nhấn; gộp theo thứ tự các ô màu.</text>
+<text x="40" y="851" font-size="15" font-weight="400" fill="#3A2A3F" >Xanh trời: 1% UI, chỉ nhấn; tổng mảng xanh dương ≤20% (riêng #4FA3E0 ≤15%).</text>
+<text x="40" y="877" font-size="14" font-weight="400" fill="#3A2A3F" >Đọc rõ ở góc 3/4 từ trên • Cao 90–140 px / 1080p • Chi tiết ≥2 px ở 64 px • Nam / nữ cùng khối nhận diện.</text>
+</g></svg>

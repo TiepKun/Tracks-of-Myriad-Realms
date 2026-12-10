@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><title>Nấm Ô — A · Tán Ủ</title><defs><symbol id="pet-a" viewBox="20 30 375 335"><g stroke="#693846" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"><path fill="#F45B70" d="M77 206 L55 222 34 244 59 260 48 287 72 294 69 322 92 328 Q106 350 126 337 L270 336 Q307 329 313 285 L291 221Z"/>
+<path fill="#CA3D58" stroke="none" d="M74 289 Q167 320 293 284 L282 326 254 338 128 337 103 343 77 321Z"/>
+<path fill="#FFF0D2" d="M234 224 Q299 205 335 238 L350 249 382 272 Q389 286 369 295 L352 302 Q351 329 329 338 L297 339 Q277 350 257 334 Q217 300 234 224Z"/>
+<path fill="#E3BFA9" stroke="none" d="M248 300 Q290 328 352 301 Q351 330 329 338 L297 339 Q269 351 248 327Z"/>
+<path fill="#FFF0D2" d="M106 321 Q122 311 141 324 L139 337 Q123 355 106 342Z"/>
+<path fill="#FFF0D2" d="M255 324 Q275 312 290 329 L283 345 Q266 360 250 341Z"/>
+<path fill="#FFF0D2" d="M276 236 Q262 203 282 202 Q308 202 310 231Z"/>
+<path fill="#F45B70" d="M44 208 Q20 184 35 147 Q55 61 161 57 Q267 44 326 123 Q354 156 340 190 Q267 233 174 217 Q99 230 44 208Z"/>
+<path fill="#CA3D58" d="M35 177 Q164 206 342 167 L340 190 Q267 233 174 217 Q99 230 44 208Z"/>
+<path fill="#FF9B9F" stroke="none" d="M67 137 Q110 74 192 82 Q226 82 248 102 Q137 98 100 156Z"/>
+<path fill="#FFF0D2" d="M116 111 Q139 91 163 108 Q175 133 147 141 Q118 144 116 111Z"/>
+<path fill="#FFF0D2" d="M220 134 Q244 117 265 139 Q269 159 245 164 Q219 162 220 134Z"/>
+<path fill="#FFD35A" stroke="none" opacity=".22" d="M178 203 Q219 237 199 267 Q165 292 150 260 Q142 240 178 203Z"/>
+<path fill="#FFD35A" d="M178 214 Q166 235 163 247 Q160 263 178 265 Q197 262 193 247Z"/>
+<path fill="#693846" stroke="none" d="M312 253 Q325 248 325 263 Q325 277 312 273Z M368 268 Q387 272 378 283 L365 282Z"/></g></symbol><symbol id="side-a" viewBox="20 30 375 335"><g stroke="#693846" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#F45B70" d="M90 218 L60 238 79 260 58 280 84 295 77 321 110 329 Q153 351 247 328 L300 289 282 234Z"/>
+<path fill="#CA3D58" stroke="none" d="M83 290 Q164 318 281 285 L247 328 Q155 350 110 329 L77 321Z"/>
+<path fill="#FFF0D2" d="M254 227 Q284 222 311 250 L371 276 Q384 288 360 297 L332 300 Q328 328 298 330 L256 328 Q224 294 254 227Z"/>
+<path fill="#FFF0D2" d="M111 318 L143 318 142 341 112 341Z M262 316 L290 316 291 339 260 339Z"/>
+<path fill="#FFF0D2" d="M275 240 Q254 207 275 204 Q300 205 303 239Z"/>
+<path fill="#F45B70" d="M39 184 Q43 87 163 80 Q273 73 320 167 L323 195 Q175 238 44 210Z"/><path fill="#CA3D58" d="M39 184 Q180 212 323 175 L323 195 Q175 238 44 210Z"/><path fill="#FF9B9F" stroke="none" d="M72 155 Q112 94 207 103 L184 123 Q119 120 92 166Z"/><path fill="#FFF0D2" d="M131 119 Q156 105 174 125 Q177 147 153 149 Q128 144 131 119Z"/><path fill="#FFD35A" opacity=".22" stroke="none" d="M128 188 Q163 219 148 246 Q120 265 105 238Z"/><path fill="#FFD35A" d="M128 202 Q111 228 122 238 Q141 249 144 228Z"/><path fill="#693846" stroke="none" d="M304 257 Q317 251 317 266 Q317 279 304 275Z M362 272 L378 280 369 290 357 285Z"/></g></symbol>
+<linearGradient id="forest" x2="0" y2="1"><stop stop-color="#8FCB5E"/><stop offset=".55" stop-color="#6DB84A"/><stop offset="1" stop-color="#4E8F3A"/></linearGradient>
+<filter id="gray" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/></filter>
+<g id="forest-test"><rect width="150" height="120" rx="12" fill="url(#forest)"/><path d="M0 80 Q30 30 48 67 Q22 89 0 80 M104 14 Q143 3 150 40 Q119 44 104 14 M111 102 Q120 65 150 77 L150 120Z" fill="#4E8F3A"/><path d="M0 17 Q43 0 84 17" fill="none" stroke="#FFF0D2" stroke-width="14" opacity=".28"/><use href="#pet-a" x="43" y="29" width="64" height="58"/></g>
+<g id="human" fill="#927F82"><circle cx="0" cy="-182" r="18"/><path d="M-17-159 Q0-169 17-159 L24-94 15-89 13-3 1-3-3-86-9-3-21-3-18-94-28-96Z"/><path d="M-15-150-35-105 M16-150 33-109" stroke="#927F82" stroke-width="13" stroke-linecap="round"/></g></defs><rect width="1600" height="1000" fill="#F6EBD8"/><g font-family="sans-serif" fill="#693846"><text x="35" y="53" font-size="34" font-weight="700">A / NẤM Ô — TÁN Ủ</text><text x="36" y="87" font-size="21" >Hiền như một mái nhà nhỏ, luôn nghiêng tán che cho bạn.</text><text x="1565" y="52" font-size="18" text-anchor="end">DẤU CHÂN VẠN GIỚI</text><rect x="30" y="117" width="760" height="560" rx="20" fill="#FFFCF5" stroke="#E7D8C8" stroke-width="2"/><rect x="810" y="117" width="760" height="300" rx="20" fill="#FFFCF5" stroke="#E7D8C8" stroke-width="2"/><rect x="810" y="437" width="760" height="240" rx="20" fill="#FFFCF5" stroke="#E7D8C8" stroke-width="2"/><rect x="30" y="697" width="760" height="273" rx="20" fill="#FFFCF5" stroke="#E7D8C8" stroke-width="2"/><rect x="810" y="697" width="760" height="273" rx="20" fill="#FFFCF5" stroke="#E7D8C8" stroke-width="2"/>
+<text x="55" y="153" font-size="21" font-weight="700">01 / GÓC 3/4 TỪ TRÊN</text><use href="#pet-a" x="100" y="184" width="600" height="455"/>
+<text x="55" y="649" font-size="18" >3 khối: đầu · thân nhím · tán nấm</text>
+<text x="834" y="153" font-size="21" font-weight="700">02 / MẶT BÊN</text><use href="#side-a" x="864" y="170" width="310" height="225"/>
+<text x="1200" y="207" font-size="20" font-weight="700">Tán nấm + giọt mưa</text><text x="1200" y="241" font-size="20" font-weight="700">Che Mưa</text><text x="1200" y="267" font-size="17" >Mở lối qua mưa ngược.</text><text x="1200" y="307" font-size="20" font-weight="700">Tán Che</text><text x="1200" y="333" font-size="17" >Giảm sát thương.</text><text x="1200" y="374" font-size="16" >Chỉ giọt mưa phát sáng nhẹ.</text>
+<text x="834" y="473" font-size="21" font-weight="700">03 / TỈ LỆ CHIỀU CAO</text><path d="M850 646H1180" stroke="#D8C6B4" stroke-width="2"/><use href="#human" transform="translate(901 646) scale(.72)"/><use href="#pet-a" x="983" y="574" width="100" height="72"/>
+<path d="M1110 574V646 M1103 574H1117 M1103 646H1117" fill="none" stroke="#693846" stroke-width="2"/><text x="1140" y="530" font-size="20" >Nhà Chinh Phục = 1,0</text><text x="1140" y="563" font-size="23" font-weight="700">Nấm Ô ≈ 0,5</text><text x="1140" y="597" font-size="17" >Đo từ chân tới đỉnh tán.</text><text x="1140" y="628" font-size="17" >Gai và mõm giữ dáng nhím.</text>
+<text x="55" y="735" font-size="21" font-weight="700">04 / BẢNG MÀU 60 / 30 / 10</text>
+<rect x="55" y="756" width="420" height="50" fill="#F45B70"/><rect x="475" y="756" width="210" height="50" fill="#FFF0D2"/><rect x="685" y="756" width="70" height="50" fill="#FFD35A"/>
+<text x="55" y="832" font-size="17" >60% chủ đạo · #F45B70</text><text x="358" y="832" font-size="17" >30% phụ · #FFF0D2</text><text x="585" y="832" font-size="17" >10% nhấn</text><text x="644" y="854" font-size="16" >#FFD35A</text>
+<rect x="55" y="858" width="28" height="24" fill="#CA3D58"/><rect x="310" y="858" width="28" height="24" fill="#E3BFA9"/><rect x="561" y="858" width="28" height="24" fill="#693846"/>
+<text x="92" y="877" font-size="16" >Bóng #CA3D58</text><text x="347" y="877" font-size="16" >Bóng #E3BFA9</text><text x="598" y="877" font-size="16" >Viền #693846</text>
+<text x="55" y="913" font-size="17" >Đổi màu cá thể: mảng sáng trên đỉnh tán #FF9B9F.</text><text x="55" y="943" font-size="17" >Bề mặt mờ · 2–3 tông cel · không dùng xanh dương.</text>
+<text x="834" y="735" font-size="21" font-weight="700">05 / KIỂM 64 PX TRÊN NỀN RỪNG</text><use href="#forest-test" x="840" y="754"/><use href="#forest-test" x="1010" y="754" filter="url(#gray)"/>
+<text x="860" y="899" font-size="17" >Bản màu</text><text x="1020" y="899" font-size="17" >Thang xám</text><text x="1190" y="784" font-size="18" >Mỗi pet rộng 64 px.</text><text x="1190" y="815" font-size="17" >San hô tối hơn nền lục;</text><text x="1190" y="843" font-size="17" >mặt kem sáng, viền ấm.</text><text x="1190" y="883" font-size="17" >Gai lớn, không nét vụn.</text><text x="834" y="943" font-size="17" >Tán ở nửa trên, đọc được khi camera đi sau vai.</text>
+</g></svg>

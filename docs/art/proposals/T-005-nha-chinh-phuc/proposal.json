@@ -1,0 +1,15 @@
+{
+  "id": "T-005",
+  "title": "Nhà Chinh Phục nam/nữ và bảng màu chung",
+  "stage": "M0",
+  "kind": "nhan-vat",
+  "tier": "codex:sol61",
+  "summary": "Bảng màu chung của game và ba phương án silhouette cho Nhà Chinh Phục nam/nữ, đọc ở camera 2.5D 3/4 từ trên.",
+  "options": [
+    { "key": "A", "name": "Khăn Dài", "images": ["a-silhouette.svg", "a-color.svg", "a-mini.svg", "palette.svg"], "pros": "Dải khăn hồng san hô là điểm nhận ra từ trên cao, dễ làm chuyển động phụ; thân mảnh, ít khối", "cons": "Khăn cần mô phỏng vải hoặc xương phụ; mảnh nên ít nổi trên nền lục" },
+    { "key": "B", "name": "Túi Dò Dấu", "images": ["b-silhouette.svg", "b-color.svg", "b-mini.svg", "palette.svg"], "pros": "Túi tròn lớn thấy rõ từ trên, hợp nghề dò dấu, màu cam đào tách khỏi nền lục", "cons": "Khối nặng, che lưng khi nhìn từ sau; đĩa la bàn dễ mất chi tiết ở 64 px" },
+    { "key": "C", "name": "Mũ Rộng Vành", "images": ["c-silhouette.svg", "c-color.svg", "c-mini.svg", "palette.svg"], "pros": "Vành mũ tím hoa cà là hình tròn lớn nhất khi nhìn từ trên, nhận ra tức thì", "cons": "Vành che mặt ở góc nhìn xuống 50°; cần cắt hay làm mờ khi va chạm camera" }
+  ],
+  "recommended": "B",
+  "round": 1
+}
