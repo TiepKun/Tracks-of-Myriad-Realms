@@ -49,3 +49,18 @@ describe('validateRegions bắt lỗi', () => {
     expect(validateRegions(r).join('\n')).toContain('không có liên kết');
   });
 });
+
+describe('spawn đích không nằm trong tầm gợi ý cổng', () => {
+  it('mọi link: spawn đích cách mọi gate của vùng đích hơn radius + 2,5 m (và ≥ 5 m từ cổng đi qua)', async () => {
+    const { REGIONS } = await import('../../src/core/data/regions');
+    for (const reg of Object.values(REGIONS)) {
+      for (const link of reg.links) {
+        const dest = REGIONS[link.toRegion]!;
+        const sp = dest.spawns[link.toSpawn]!;
+        for (const g of dest.interactables.filter((i) => i.kind === 'gate')) {
+          expect(Math.hypot(g.x - sp.x, g.z - sp.z), `${link.toRegion}/${link.toSpawn} vs ${g.id}`).toBeGreaterThan(g.radius + 2.5);
+        }
+      }
+    }
+  });
+});

@@ -8,6 +8,8 @@ import type { Session } from './game/session';
 import { commandFor, findInteractable } from './game/interact';
 import { LocalStorageSaveStore } from './platform/LocalStorageSaveStore';
 import { Hud } from './ui/Hud';
+import { BattleStub } from './ui/BattleStub';
+import { buildEncounterPreview } from './game/encounter-preview';
 import { HeroSelect } from './ui/HeroSelect';
 import { LoadErrorScreen } from './ui/LoadErrorScreen';
 import { SaveErrorBanner } from './ui/SaveErrorBanner';
@@ -171,9 +173,29 @@ if (plan.screen === 'load-error') {
   if (plan.toast) showToast(uiRoot, plan.toast);
 }
 
+// Trận tạm: chỉ hiển thị, không gửi lệnh nào nên không đổi trạng thái hay bản lưu.
+let battleStub: BattleStub | null = null;
+function openBattleStub(encounterId: string): void {
+  if (!session || battleStub) return;
+  const preview = buildEncounterPreview(encounterId, session.getState().persistent);
+  if (!preview) return;
+  uiBlocking = true;
+  hud.setHint(null);
+  const stub = new BattleStub(preview, () => {
+    battleStub = null;
+    uiBlocking = false;
+  });
+  battleStub = stub;
+  uiRoot.append(stub.el);
+}
+
 // Phím E: tương tác với vật gần nhất. Bỏ qua phím giữ (repeat) và khóa khi lệnh trước chưa xong.
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyE' || e.repeat || busy || uiBlocking || !session || !nearest) return;
+  if (nearest.kind === 'encounter') {
+    openBattleStub(nearest.id);
+    return;
+  }
   const cmd = commandFor(nearest);
   if (!cmd) return;
   busy = true;

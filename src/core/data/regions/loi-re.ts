@@ -11,7 +11,7 @@ export const LOI_RE: RegionDef = {
   name: 'Lối Rễ',
   size: { w: 40, d: 60 },
   spawns: {
-    'tu-tram': { x: 20, z: 55, facing: Math.PI },
+    'tu-tram': { x: 20, z: 52, facing: Math.PI },
   },
   colliders: [
     { kind: 'box', x: 4, z: 30, w: 8, d: 60 }, // vách tây

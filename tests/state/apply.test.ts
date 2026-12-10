@@ -96,6 +96,6 @@ describe('applyCommand', () => {
     }
     expect(s.persistent.regionId).toBe('loi-re');
     expect(s.persistent.checkpointId).toBe('loi-re');
-    expect(s.session.hero).toEqual({ x: 20, z: 55 });
+    expect(s.session.hero).toEqual({ x: 20, z: 52 });
   });
 });
