@@ -1,0 +1,26 @@
+{
+  "name": "dau-chan-van-gioi",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Dấu Chân Vạn Giới: game 2.5D thế giới mở trên trình duyệt",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.core.json",
+    "test": "vitest run",
+    "build": "vite build",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
