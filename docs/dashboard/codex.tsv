@@ -13,3 +13,6 @@ bat_dau	ket_thuc	viec	tang	model	de_bai	ma_thoat	tok_vao	tok_cache	tok_ra
 2026-12-11T01:37:12	2026-12-11T01:39:14	T-045-a	sol61	gpt-6.1-sol	.codex-tasks/T-045-a.md	0	88917	79360	5057
 2026-12-11T01:37:12	2026-12-11T01:39:37	T-045-b	sol61	gpt-6.1-sol	.codex-tasks/T-045-b.md	0	93131	87296	6281
 2026-12-11T01:37:12	2026-12-11T01:40:45	T-045-c	sol61	gpt-6.1-sol	.codex-tasks/T-045-c.md	0	166261	160512	9234
+2026-12-11T01:45:29	2026-12-11T01:48:22	T-046	sol61	gpt-6.1-sol	.codex-tasks/T-046-A.md	0	168629	142464	7489
+2026-12-11T01:48:27	2026-12-11T01:48:27	T-046	sol61	gpt-6.1-sol	.codex-tasks/T-046-C.md	1	0	0	0
+2026-12-11T01:48:27	2026-12-11T01:51:01	T-046	sol61	gpt-6.1-sol	.codex-tasks/T-046-B.md	0	137908	126080	6645
