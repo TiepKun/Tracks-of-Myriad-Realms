@@ -81,6 +81,17 @@ Hợp đồng ở docs/ARCHITECTURE.md mục 5–7. Thứ tự: (T-037, T-038, T
 - [x] T-044 · @reviewer · tier:reviewer · M2 · Duyệt combat + bản lưu trước khi đóng M2 · nghiệm thu: không còn lỗi mức chặn · sau: T-043 · xong: 2026-12-11 · ĐẠT, không lỗi chặn; npm run check 424 test, npm run e2e 22/22 · nên sửa → T-056; HUD đổi chỗ/hàng đợi/hiệu ứng → T-052
 - [x] T-045 · @artist · codex:sol61 · M2 · Mockup HUD trận ba ô + màn thuần hóa, 2–3 phương án theo bảng màu T-005, tránh xanh dương chủ đạo · nghiệm thu: docs/art/proposals/T-045-hud-tran/ có proposal.json; người dùng duyệt trên dashboard · xong: 2026-12-11 · da95722 · 3 phương án (A thanh đáy, B thẻ nổi, C bảng phải), 3 lần gọi sol61; artist khuyên A
 
+### M3 · Đội hình, nuôi pet và Che Mưa
+
+Theo GAME-BRIEF mục "Quy tắc nuôi, đi theo và dấu vết", GDD D03–D04 và mục 06 "Chăm sóc". Thứ tự: T-057 → T-058 → (T-059, T-060 song song) → T-061 → T-062. Chạy tối đa 2 agent code cùng lúc.
+
+- [ ] T-057 · @dev · tier:dev · M3 · core/care + đội: lệnh `FeedPet` (1 Khẩu phần → Thân thiết 0→1), `UpgradePet` (Thân thiết 1 + 2 Hạt Mưa → Lv. 2, HP hiện tại tăng theo phần HP tối đa tăng, Lv. 2 là trần), `HealParty` (miễn phí ở bàn chăm), `SetParty` (đổi/thay ô, tối đa 3, pet phải sở hữu hoặc đang mượn), `SetFollower`/`ToggleFollower` (chỉ pet sở hữu, độc lập ô chiến đấu); D03: về Trạm lần đầu sau khi thuần hóa Nấm Ô, gặp Diệp → trả Bọ Đèn mượn (gỡ khỏi pets/party), hồi đội, cấp 1 Khẩu phần (RewardId một lần), lời thoại "Sau nâng cấp" GDD dòng 103; trước khi vào rừng xa Diệp cho mượn tối đa hai Bọ Đèn (`loan:bo-den-1`, `loan:bo-den-2`) vào ô trống · nghiệm thu: test luật + round-trip save, chống trùng (cho ăn/nâng cấp bấm đôi chỉ trừ một lần)
+- [ ] T-058 · @dev · tier:dev · M3 · Luồng mưa ngược ở Lối Rễ: dữ liệu vùng thêm vách mưa chặn lối phía bắc và vật tương tác "rìa luồng mưa"; lệnh `UseFieldAbility {abilityId:'che-mua'}` cần pet đi theo là Nấm Ô và D03 xong → cờ `mo-luong-mua`, vách mở hai chiều (collider đọc cờ); gợi ý "Gọi Nấm Ô" khi Nấm Ô có trong đội nhưng chưa đi theo · nghiệm thu: test luật, va chạm đọc cờ, e2e qua luồng mưa · sau: T-057
+- [ ] T-059 · @dev · tier:dev · M3 · render: pet đi theo bám dấu đường (lưu điểm đã đi, vận tốc theo khoảng cách, cùng collider, dịch chuyển bắt kịp khi mắc), R gọi/thu, ẩn khi vào trận và hiện lại sau, khối tạm theo loài; dispose khi đổi vùng · nghiệm thu: e2e qua cổng 5 lần với pet đi theo không rò tài nguyên; FPS không giảm quá 5% · sau: T-057
+- [ ] T-060 · @dev · tier:dev · M3 · UI: menu Đội (P) và bàn chăm pet: danh sách sổ pet tách khỏi đội tạm (pet mượn có nhãn), HP, kỹ năng, Thân thiết, so sánh trước/sau và chi phí khi nâng cấp; nút Ra sân đầu tiên, Cho đi theo, Cho ăn, Nâng cấp, Hồi phục đội; màn thuần hóa hiện "Cho đi theo" và "Xếp đội" khi đội đầy · nghiệm thu: e2e D03 đủ bước; 1280×720 và 1920×1080 không tràn · sau: T-057
+- [ ] T-061 · @tester · tier:tester · M3 · Playtest e2e M3 trên production: thuần hóa Nấm Ô → về Trạm → trả Bọ Đèn → cho ăn → nâng Lv. 2 → cho đi theo → qua luồng mưa bằng Che Mưa; đội ba pet có hai Bọ Đèn mượn; tải lại ở từng bước; đo FPS có pet đi theo · nghiệm thu: báo cáo trong PROGRESS · sau: T-058, T-059, T-060
+- [ ] T-062 · @reviewer · tier:reviewer · M3 · Duyệt M3 trước khi đóng mốc · nghiệm thu: không còn lỗi mức chặn · sau: T-061
+
 ## Đã xong
 
 
