@@ -31,7 +31,8 @@ function badImport(spec: string, layer: Layer): string | null {
 
 const CORE_PATTERNS: [RegExp, string][] = [
   [/\bMath\.random\b/, 'Math.random'],
-  [/\bnew\s+Date\b|\bDate\s*\.\s*\w+/, 'Date'],
+  [/\bnew\s+Date\b|\bDate\s*\.\s*\w+|\bDate\s*\(/, 'Date'],
+  [/\bcrypto\s*\.\s*(?:getRandomValues|randomUUID)\b/, 'crypto ngẫu nhiên'],
   [/\bperformance\b/, 'performance'],
   [/\bsetTimeout\b/, 'setTimeout'],
   [/\bsetInterval\b/, 'setInterval'],
@@ -103,7 +104,19 @@ describe('findViolations (test âm)', () => {
   it('core cấm Date', () => {
     expect(findViolations(`const t = new Date();`, 'core')).not.toEqual([]);
     expect(findViolations(`const t = Date.now();`, 'core')).not.toEqual([]);
+    expect(findViolations(`const t = Date();`, 'core')).not.toEqual([]);
+    expect(findViolations(`const t = String(Date ());`, 'core')).not.toEqual([]);
     expect(findViolations(`const updated = 1;`, 'core')).toEqual([]);
+    expect(findViolations(`const d = getDate(x); const u = update(1);`, 'core')).toEqual([]);
+    expect(findViolations(`const t = Date();`, 'game')).toEqual([]);
+  });
+  it('core cấm crypto ngẫu nhiên', () => {
+    expect(findViolations(`const a = crypto.getRandomValues(new Uint8Array(4));`, 'core')).not.toEqual([]);
+    expect(findViolations(`const id = crypto.randomUUID();`, 'core')).not.toEqual([]);
+    expect(findViolations(`const id = globalThis.crypto.randomUUID();`, 'core')).not.toEqual([]);
+    expect(findViolations(`const id = crypto . randomUUID ();`, 'core')).not.toEqual([]);
+    expect(findViolations(`const c = cryptography.randomUUIDish;`, 'core')).toEqual([]);
+    expect(findViolations(`const id = crypto.randomUUID();`, 'game')).toEqual([]);
   });
   it('core cấm performance', () => {
     expect(findViolations(`const t = performance.now();`, 'core')).not.toEqual([]);

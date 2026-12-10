@@ -1,7 +1,9 @@
 import type { PetUid, SpeciesId } from '../ids';
+import { ENCOUNTERS } from '../data/encounters';
 import { REGIONS } from '../data/regions';
 import { createInitialState, START_REGION_ID } from '../state/initial';
 import type { HeroBody, HeroCalling, PetInstance, TraceState } from '../state/types';
+import { getOwn, hasKey, setOwn } from '../util/record';
 import type { SaveLatest } from './types';
 
 /** Dữ liệu loài (nếu có) để kiểm speciesId và kẹp HP theo `hpByLevel`. Chưa có thì chỉ kẹp HP ≥ 0. */
@@ -17,6 +19,17 @@ const CALLINGS: readonly string[] = ['do-dau', 'cham-thu'] satisfies HeroCalling
 const QUALITIES: readonly string[] = ['mo', 'ro'] satisfies TraceState['quality'][];
 const STATUSES: readonly string[] = ['dang-theo', 'mo-diem-gap', 'xong'] satisfies TraceState['status'][];
 
+// Khóa đã biết của từng đối tượng. Khóa lạ bị bỏ khi nạp, nên phải được `note` để kích hoạt bản dự phòng.
+const TOP_KEYS = [
+  'version', 'savedAt', 'hero', 'regionId', 'checkpointId', 'inventory', 'pets', 'party', 'followerUid',
+  'followerVisible', 'quest', 'claimedRewardIds', 'traces', 'pendingTaming', 'flags',
+] as const;
+const HERO_KEYS = ['body', 'calling'] as const;
+const PET_KEYS = ['uid', 'speciesId', 'level', 'hp', 'bond', 'isLoan'] as const;
+const QUEST_KEYS = ['completedSteps', 'openedRoutes'] as const;
+const TRACE_KEYS = ['id', 'speciesId', 'quality', 'clueIds', 'inspectedIds', 'encounterId', 'status'] as const;
+const PENDING_KEYS = ['encounterId', 'speciesId', 'wrongTries'] as const;
+
 /**
  * Sửa nhẹ một bản lưu đã qua `migrate` (nội dung chưa được tin). Không ném lỗi với dữ liệu xấu.
  * `repaired` liệt kê mọi thay đổi bằng tiếng Việt; rỗng nghĩa là bản lưu nguyên vẹn.
@@ -27,6 +40,14 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
   const repaired: string[] = [];
   const note = (m: string) => repaired.push(m);
   const species = ctx.species;
+  const speciesDef = (id: string) => (species ? getOwn(species, id) : undefined);
+
+  const unknownKeys = (obj: Raw, known: readonly string[], label: string): void => {
+    for (const k of Object.keys(obj)) {
+      if (!known.includes(k)) note(`Trường lạ "${k}" trong ${label} bị bỏ.`);
+    }
+  };
+  unknownKeys(raw, TOP_KEYS, 'bản lưu');
 
   const missing = (key: string): boolean => {
     if (raw[key] === undefined) {
@@ -48,18 +69,21 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     const h = raw.hero;
     if (isRecord(h) && isStr(h.body) && BODIES.includes(h.body) && isStr(h.calling) && CALLINGS.includes(h.calling)) {
       hero = { body: h.body as HeroBody, calling: h.calling as HeroCalling };
+      unknownKeys(h, HERO_KEYS, 'Nhà Chinh Phục');
     } else note('Nhà Chinh Phục không hợp lệ, đặt lại để chọn lại.');
   }
 
   // regionId, checkpointId
   let regionId = START_REGION_ID;
   if (!missing('regionId')) {
-    if (isStr(raw.regionId) && REGIONS[raw.regionId]) regionId = raw.regionId;
+    if (isStr(raw.regionId) && hasKey(REGIONS, raw.regionId)) regionId = raw.regionId;
     else note(`Vùng "${String(raw.regionId)}" không tồn tại, đưa về vùng bắt đầu.`);
   }
+  // Hiện checkpoint luôn là ID vùng (đặt khi vào vùng). Khi checkpoint là điểm cổng (GDD 07) thì kiểu này đổi,
+  // cần bước migrate v2 và kiểm tra theo bảng điểm cổng, không theo REGIONS.
   let checkpointId = START_REGION_ID;
   if (!missing('checkpointId')) {
-    if (isStr(raw.checkpointId) && REGIONS[raw.checkpointId]) checkpointId = raw.checkpointId;
+    if (isStr(raw.checkpointId) && hasKey(REGIONS, raw.checkpointId)) checkpointId = raw.checkpointId;
     else note(`Điểm hồi "${String(raw.checkpointId)}" không tồn tại, đưa về vùng bắt đầu.`);
   }
 
@@ -71,14 +95,14 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
         if (typeof v === 'number' && Number.isFinite(v)) {
           const n = Math.max(0, Math.floor(v));
           if (n !== v) note(`Số lượng "${k}" (${v}) không hợp lệ, đặt về ${n}.`);
-          inventory[k] = n;
+          setOwn(inventory, k, n);
         } else {
           note(`Số lượng "${k}" không phải số, đặt về 0.`);
-          inventory[k] = 0;
+          setOwn(inventory, k, 0);
         }
       }
       for (const k of Object.keys(base.inventory)) {
-        if (!(k in raw.inventory)) note(`Thiếu vật phẩm "${k}", đặt về 0.`);
+        if (!hasKey(raw.inventory, k)) note(`Thiếu vật phẩm "${k}", đặt về 0.`);
       }
     } else note('"inventory" sai kiểu, dùng kho mặc định.');
   }
@@ -98,12 +122,13 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
           note(`Bỏ pet trùng uid "${p.uid}".`);
           return;
         }
-        const def = species?.[p.speciesId];
+        const def = speciesDef(p.speciesId);
         if (species && !def) {
           note(`Bỏ pet "${p.uid}": loài "${p.speciesId}" không tồn tại.`);
           return;
         }
         seen.add(p.uid);
+        unknownKeys(p, PET_KEYS, `pet "${p.uid}"`);
         let level = typeof p.level === 'number' && Number.isInteger(p.level) && p.level >= 1 ? p.level : 1;
         if (level !== p.level) note(`Cấp của pet "${p.uid}" không hợp lệ, đặt về ${level}.`);
         if (def && level > def.hpByLevel.length) {
@@ -192,6 +217,7 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
   let quest = base.quest;
   if (!missing('quest')) {
     if (isRecord(raw.quest)) {
+      unknownKeys(raw.quest, QUEST_KEYS, 'quest');
       quest = {
         completedSteps: strings(raw.quest.completedSteps, 'quest.completedSteps'),
         openedRoutes: strings(raw.quest.openedRoutes, 'quest.openedRoutes'),
@@ -207,6 +233,7 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
   if (!missing('traces')) {
     if (!Array.isArray(raw.traces)) note('"traces" sai kiểu, bỏ toàn bộ.');
     else {
+      const seenTrace = new Set<string>();
       raw.traces.forEach((t: unknown, i: number) => {
         if (
           !isRecord(t) || !isStr(t.id) || !isStr(t.speciesId) || !isStr(t.encounterId) ||
@@ -216,14 +243,16 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
           note(`Bỏ dấu vết thứ ${i + 1}: trường không hợp lệ.`);
           return;
         }
-        if (species && !species[t.speciesId]) {
+        if (species && !speciesDef(t.speciesId)) {
           note(`Bỏ dấu vết "${t.id}": loài "${t.speciesId}" không tồn tại.`);
           return;
         }
-        if (traces.some((x) => x.id === t.id)) {
+        if (seenTrace.has(t.id)) {
           note(`Bỏ dấu vết trùng id "${t.id}".`);
           return;
         }
+        seenTrace.add(t.id);
+        unknownKeys(t, TRACE_KEYS, `dấu vết "${t.id}"`);
         traces.push({
           id: t.id,
           speciesId: t.speciesId,
@@ -241,11 +270,33 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
   let pendingTaming = base.pendingTaming;
   if (!missing('pendingTaming') && raw.pendingTaming !== null) {
     const pt = raw.pendingTaming;
-    if (isRecord(pt) && isStr(pt.encounterId) && isStr(pt.speciesId) && !(species && !species[pt.speciesId])) {
+    if (isRecord(pt) && isStr(pt.encounterId) && isStr(pt.speciesId) && !(species && !speciesDef(pt.speciesId))) {
+      unknownKeys(pt, PENDING_KEYS, 'bước thuần hóa đang chờ');
       const w = typeof pt.wrongTries === 'number' && Number.isFinite(pt.wrongTries) ? Math.max(0, Math.floor(pt.wrongTries)) : 0;
       if (w !== pt.wrongTries) note('"wrongTries" không hợp lệ, đặt về ' + w + '.');
       pendingTaming = { encounterId: pt.encounterId, speciesId: pt.speciesId, wrongTries: w };
     } else note('Bước thuần hóa đang chờ không hợp lệ, bỏ.');
+  }
+
+  // Đối chiếu chéo thuần hóa. Pet `pet:<enc>` là kết quả thuần hóa điểm gặp <enc>: phải có cờ `tamed:<enc>`.
+  // Cờ này chặn đánh lại điểm gặp đã thuần hóa, nên thiếu thì bù.
+  for (const pet of pets) {
+    if (!pet.uid.startsWith('pet:') || pet.uid.length <= 4) continue;
+    const flag = `tamed:${pet.uid.slice(4)}`;
+    if (!flags.includes(flag)) {
+      flags.push(flag);
+      note(`Pet "${pet.uid}" đã thuần hóa nhưng thiếu cờ "${flag}", đã bù.`);
+    }
+  }
+  if (pendingTaming) {
+    const enc = pendingTaming.encounterId;
+    if (!hasKey(ENCOUNTERS, enc)) {
+      pendingTaming = null;
+      note(`Bước thuần hóa đang chờ trỏ tới điểm gặp "${enc}" không tồn tại, bỏ.`);
+    } else if (flags.includes(`tamed:${enc}`) || petByUid.has(`pet:${enc}`)) {
+      pendingTaming = null;
+      note(`Điểm gặp "${enc}" đã thuần hóa, bỏ bước thuần hóa đang chờ.`);
+    }
   }
 
   const save: SaveLatest = {

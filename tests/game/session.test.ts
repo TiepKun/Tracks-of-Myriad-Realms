@@ -178,6 +178,9 @@ describe('session: tuần tự và chống trùng', () => {
     const order: string[] = [];
     let nested: Promise<unknown> | null = null;
     session.subscribe((n) => {
+      if (n.type === 'applied' && n.command.kind === 'InspectClue' && n.command.clueId === 'rain-trail-02') {
+        order.push('nested-applied');
+      }
       if (n.type === 'applied' && n.command.kind === 'InspectClue' && nested === null) {
         order.push('listener-start');
         nested = session.dispatch({ kind: 'InspectClue', clueId: 'rain-trail-02' });
@@ -187,7 +190,7 @@ describe('session: tuần tự và chống trùng', () => {
     const first = session.dispatch(inspect);
     await first;
     await nested;
-    expect(order).toEqual(['listener-start', 'listener-end']);
+    expect(order).toEqual(['listener-start', 'listener-end', 'nested-applied']);
     expect(session.getState().persistent.inventory['hat-mua']).toBe(2);
   });
 
