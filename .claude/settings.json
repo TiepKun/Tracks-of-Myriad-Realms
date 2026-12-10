@@ -3,6 +3,5 @@
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true,
     "playwright@claude-plugins-official": true
-  },
-  "enabledMcpjsonServers": ["codex"]
+  }
 }

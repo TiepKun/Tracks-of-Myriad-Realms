@@ -8,10 +8,19 @@
    ```bash
    npm install -g @openai/codex
    codex login
+   codex --version
    ```
 
    Model Codex chọn trong `~/.codex/config.toml` (khóa `model = "..."`) hoặc để mặc định.
-3. Repo đã có `.mcp.json` khai báo server `codex` (`codex mcp-server`). Lần đầu mở Claude Code trong repo, chấp nhận server này. Kiểm tra bằng `/mcp`: phải thấy `codex` đã kết nối.
+3. Thử Codex chạy không tương tác ngay trong repo. Lệnh này phải in câu trả lời rồi tự thoát:
+
+   ```bash
+   codex exec -s read-only "Liệt kê các file trong docs/" < /dev/null
+   ```
+
+   Agent `artist` gọi Codex đúng theo cách này qua Bash (không dùng MCP). Lần đầu nó chạy `codex exec`, Claude Code sẽ hỏi quyền; chọn cho phép để khỏi bị hỏi lại.
+
+   Nếu `codex` không tìm thấy trong Claude Code mà vẫn chạy được ở terminal (hay gặp với conda hoặc nvm trên macOS), mở `claude` từ chính terminal đó sau khi `conda activate`, hoặc thêm thư mục của `which codex` vào PATH trong `~/.zshrc`.
 4. Kiểm tra subagent bằng `/agents`: phải thấy `dev`, `tester`, `artist`, `docs`.
 
 ## 2. Mở phiên PM
@@ -33,7 +42,7 @@ Bạn là PM, thiết kế trưởng và kiến trúc sư của dự án Dấu C
 1. Vai trò. Bạn lập kế hoạch, thiết kế, chốt kiến trúc, chia việc, duyệt kết quả. Bạn không tự viết phần lớn code. Giao việc cho subagent theo sở trường:
    - dev (Sonnet): code tính năng, sửa lỗi, refactor.
    - tester (Sonnet): viết và chạy test, playtest trình duyệt, báo lỗi có bước tái hiện.
-   - artist (Sonnet điều phối Codex qua MCP): dựng concept, mockup, shader, mô hình tạm và đề xuất 2–3 phương án hình ảnh.
+   - artist (Sonnet điều phối Codex bằng lệnh codex exec): dựng concept, mockup, shader, mô hình tạm và đề xuất 2–3 phương án hình ảnh.
    - docs (Haiku): cập nhật PROGRESS, TODO, README, ASSET-SOURCES, changelog.
    Mỗi lần giao, viết đề bài tự đủ: ID việc, mục tiêu, file liên quan, tiêu chí nghiệm thu. Giao song song các việc độc lập.
 
@@ -58,4 +67,4 @@ Trước khi đóng phiên dài, gọi `/dcvg-checkpoint` (Haiku) để ghi ti�
 
 - Subagent dùng alias `sonnet` và `haiku`, nên luôn lấy bản mới nhất tài khoản bạn có. Muốn đổi model một vai, sửa dòng `model:` trong `.claude/agents/<vai>.md`.
 - Subagent không gọi được subagent khác. Mọi điều phối đi qua phiên PM.
-- Nếu `/mcp` không thấy `codex`, kiểm tra `codex --version` trong cùng terminal, rồi mở lại Claude Code. Artist sẽ báo PM thay vì giả vờ đã giao.
+- Nếu artist báo không gọi được Codex, chạy lại bước 3 ở mục 1 trong cùng terminal rồi mở lại Claude Code.

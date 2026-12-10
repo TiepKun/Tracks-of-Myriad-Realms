@@ -29,7 +29,7 @@ Phiên chính chạy **Opus ở effort high** và giữ vai **PM + thiết kế 
 | PM, thiết kế, kiến trúc | Phiên chính · `opus` · effort high | Chia mốc thành việc, viết kiến trúc và hợp đồng module, duyệt diff, chốt thiết kế, cập nhật GAME-BRIEF, hỏi người dùng các quyết định mở. | Code dài, viết test, viết tài liệu người dùng. |
 | Lập trình chính | `dev` · `sonnet` | Code tính năng, sửa lỗi, refactor theo kế hoạch PM. | Đổi luật thiết kế khi PM chưa duyệt. |
 | Kiểm thử | `tester` · `sonnet` | Viết và chạy unit test, test luật combat/save, playtest trình duyệt, báo lỗi có bước tái hiện. | Sửa code tính năng (chỉ báo lại cho PM). |
-| Hình ảnh | `artist` · `sonnet` điều phối **Codex** qua MCP | Gửi Codex dựng concept, mockup HTML/SVG, shader, mô hình tạm low-poly, bảng màu; đề xuất 2–3 phương án có ảnh. | Đưa asset vào game khi PM chưa chọn phương án. |
+| Hình ảnh | `artist` · `sonnet` điều phối **Codex** bằng lệnh `codex exec` | Gửi Codex dựng concept, mockup HTML/SVG, shader, mô hình tạm low-poly, bảng màu; đề xuất 2–3 phương án có ảnh. | Đưa asset vào game khi PM chưa chọn phương án. |
 | Tài liệu | `docs` · `haiku` | Cập nhật PROGRESS, TODO, ASSET-SOURCES, README, changelog, tóm tắt phiên. | Tự đặt ra luật thiết kế mới. |
 
 Giao việc cho subagent bằng một đoạn mô tả tự đủ: mục tiêu, file liên quan, tiêu chí nghiệm thu, ID việc trong `docs/TODO.md`. Các việc độc lập có thể giao song song. Subagent không gọi subagent khác: chúng báo lại cho PM.
