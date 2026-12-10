@@ -8,6 +8,7 @@ export interface ProbeSnapshot {
   uiBlocking: boolean;
   screen: 'kham-pha' | 'tran' | 'thuan-hoa' | 'doi';
   rendererInfo: { geometries: number; textures: number; programs: number };
+  follower: { x: number; z: number; visible: boolean } | null;
 }
 
 export interface ProbeSource {
@@ -18,6 +19,7 @@ export interface ProbeSource {
   /** Màn đang mở; bỏ qua thì coi là khám phá. */
   screen?(): ProbeSnapshot['screen'];
   rendererInfo(): { geometries: number; textures: number; programs: number };
+  follower?(): { x: number; z: number; visible: boolean } | null;
 }
 
 export const PROBE_KEY = '__dcvgProbe';
@@ -34,6 +36,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       uiBlocking: src.uiBlocking(),
       screen: src.screen?.() ?? 'kham-pha',
       rendererInfo: { geometries: i.geometries, textures: i.textures, programs: i.programs },
+      follower: src.follower?.() ?? null,
     };
   };
   Object.defineProperty(target, PROBE_KEY, { value: read, writable: false, configurable: false, enumerable: false });

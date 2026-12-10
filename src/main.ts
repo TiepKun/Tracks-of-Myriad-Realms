@@ -14,6 +14,7 @@ import { BattleScreen } from './ui/BattleScreen';
 import { TamingScreen } from './ui/TamingScreen';
 import { PartyScreen } from './ui/PartyScreen';
 import { installProbe } from './game/probe';
+import { FollowTrail } from './game/follow';
 import { planRecovery } from './game/recovery';
 import { defaultSpawn } from './game/spawns';
 import { HeroSelect } from './ui/HeroSelect';
@@ -27,6 +28,7 @@ import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
 import { AssetCache } from './render/AssetCache';
 import { CameraRig } from './render/CameraRig';
+import { FollowerView } from './render/FollowerView';
 import { HeroView } from './render/HeroView';
 import { KeyInput } from './render/Input';
 import { OcclusionFader } from './render/OcclusionFader';
@@ -49,6 +51,26 @@ const fader = new OcclusionFader();
 const hero = new HeroView(cache);
 scene.add(hero.group);
 
+// T-059: pet đi theo. Vệt luôn cập nhật khi đang khám phá; mô hình chỉ có khi followerUid && followerVisible.
+const trail = new FollowTrail({ x: 0, z: 0 });
+let followerView: FollowerView | null = null;
+let followerMoving = false;
+
+function syncFollower(): void {
+  const p = session?.getState().persistent;
+  const pet = p && p.followerUid !== null && p.followerVisible ? p.pets.find((x) => x.uid === p.followerUid) : undefined;
+  const want = pet && current ? pet.speciesId : null;
+  if (followerView && followerView.speciesId !== want) {
+    followerView.dispose();
+    followerView = null;
+  }
+  if (want && !followerView) {
+    followerView = new FollowerView(cache, want);
+    scene.add(followerView.group);
+  }
+  if (followerView) followerView.group.visible = !battleScreen && !tamingScreen; // ẩn khi vào trận/thuần hóa
+}
+
 let current: RegionScene | null = null;
 // Vị trí từng khung chỉ ở render, không đi qua session và không lưu (ARCHITECTURE mục 7).
 let pos: Vec2 = { x: 0, z: 0 };
@@ -61,9 +83,9 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   fader.reset(); // trả material gốc trước khi RegionScene dispose
   current?.dispose();
   current = new RegionScene(def, cache);
+  current.setFlags(session?.getState().persistent.flags ?? []);
   scene.add(current.group);
   hud.setRegion(def.name);
-  current.setFlags(session?.getState().persistent.flags ?? []);
   const sp = def.spawns[spawn] ?? Object.values(def.spawns)[0];
   if (sp) {
     pos = { x: sp.x, z: sp.z };
@@ -71,14 +93,23 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   }
   hero.setPosition(pos.x, pos.z);
   rig.snapTo(pos.x, pos.z);
+  followerView?.dispose(); // dựng lại ở tick kế tiếp, vệt đặt cạnh spawn
+  followerView = null;
+  trail.reset(pos);
 }
 renderer.onTick((dt) => {
+  syncFollower();
   if (!current || uiBlocking) return;
   const dir = inputToDir(input.read());
   const persistent = session?.getState().persistent;
   pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
   current.update(dt);
   hero.setPosition(pos.x, pos.z);
+  const before = trail.position;
+  trail.update(pos, dt * 1000, current.def, persistent?.flags ?? []);
+  const fp = trail.position;
+  followerMoving = Math.hypot(fp.x - before.x, fp.z - before.z) > 1e-4;
+  followerView?.update(fp.x, fp.z, trail.facing, dt, followerMoving);
   if (dir.x !== 0 || dir.z !== 0) hero.setFacing(Math.atan2(dir.x, dir.z));
   const found = persistent ? findInteractable(current.def, pos, persistent.claimedRewardIds, undefined, persistent) : null;
   nearest = found?.interactable ?? null;
@@ -97,6 +128,7 @@ const ITEM_NAMES: Record<string, string> = { 'hat-mua': 'Hạt Mưa', 'khau-phan
 let session: Session | null = null;
 let battleScreen: BattleScreen | null = null;
 let tamingScreen: TamingScreen | null = null;
+let partyScreen: PartyScreen | null = null;
 let heroSelect: HeroSelect | null = null;
 let loadError: LoadErrorScreen | null = null;
 const banner = new SaveErrorBanner({
@@ -128,7 +160,6 @@ function recoverScreen(): void {
 }
 
 function attach(s: Session): void {
-let partyScreen: PartyScreen | null = null;
   session = s;
   s.subscribe((n) => {
     if (n.type === 'save-failed') banner.show(n.reason);
@@ -142,10 +173,10 @@ let partyScreen: PartyScreen | null = null;
     if (n.type === 'rejected' && !uiBlocking) showToast(uiRoot, n.reason);
     if (n.type !== 'applied') return;
     hud.setSeeds(n.state.persistent.inventory['hat-mua'] ?? 0);
+    current?.setFlags(n.state.persistent.flags);
     for (const e of n.events) {
       if (e.kind === 'region-entered') {
         loadRegion(e.regionId, e.spawnId);
-    current?.setFlags(n.state.persistent.flags);
         uiBlocking = false;
         hud.setVisible(true);
       } else if (e.kind === 'reward-claimed') {
@@ -156,6 +187,8 @@ let partyScreen: PartyScreen | null = null;
         closeHeroSelect();
       } else if (e.kind === 'encounter-started') {
         openBattle(n.state);
+      } else if (e.kind === 'pet-upgraded' && e.lines) {
+        showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
       }
     }
     battleScreen?.update(n.state, n.events);
@@ -188,8 +221,6 @@ function showHeroSelect(s: Session): void {
 }
 
 function startNew(): void {
-      } else if (e.kind === 'pet-upgraded' && e.lines) {
-        showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
   loadError?.dispose();
   loadError = null;
   const s = createSession({ store, rng: newRng(), now: nowIso });
@@ -250,44 +281,13 @@ function openTamingIfPending(): void {
       tamingScreen = null;
       uiBlocking = false;
     },
+    onArrange: () => openParty('doi'),
+    overlayOpen: () => partyScreen !== null,
   });
   tamingScreen = screen;
   uiRoot.append(screen.el);
 }
 
-// Phím E: tương tác với vật gần nhất. Bỏ qua phím giữ (repeat) và khóa khi lệnh trước chưa xong.
-window.addEventListener('keydown', (e) => {
-  if (e.code !== 'KeyE' || e.repeat || busy || uiBlocking || !session || !nearest) return;
-  const cmd: GameCommand | null =
-    nearest.kind === 'encounter' ? { kind: 'StartEncounter', encounterId: nearest.id } : commandFor(nearest, session.getState().persistent);
-  if (!cmd) return;
-  busy = true;
-  void session.dispatch(cmd).finally(() => {
-    busy = false;
-  });
-});
-
-installProbe(window, window.location.search, {
-  regionId: () => current?.def.id ?? null,
-  hero: () => pos,
-  nearest: () => nearest?.id ?? null,
-  uiBlocking: () => uiBlocking,
-  screen: () => (partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
-  rendererInfo: () => ({
-    geometries: renderer.gl.info.memory.geometries,
-    textures: renderer.gl.info.memory.textures,
-    programs: renderer.gl.info.programs?.length ?? 0,
-  }),
-});
-
-if (import.meta.env.DEV) {
-    onArrange: () => openParty('doi'),
-    overlayOpen: () => partyScreen !== null,
-  (window as unknown as { __dcvg: unknown }).__dcvg = {
-    renderer,
-    cache,
-    loadRegion,
-    get session() {
 /** Mở menu Đội ('doi') hoặc bàn chăm pet ('cham'). Khi mở từ màn thuần hóa, đóng xong vẫn ở màn đó. */
 function openParty(mode: 'doi' | 'cham'): void {
   if (!session || partyScreen || battleScreen || !session.getState().persistent.hero) return;
@@ -319,13 +319,45 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-      return session;
-    },
-    fader,
+// Phím E: tương tác với vật gần nhất. Bỏ qua phím giữ (repeat) và khóa khi lệnh trước chưa xong.
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyE' || e.repeat || busy || uiBlocking || !session || !nearest) return;
   if (nearest.kind === 'care-bench') {
     openParty('cham');
     return;
   }
+  const cmd: GameCommand | null =
+    nearest.kind === 'encounter' ? { kind: 'StartEncounter', encounterId: nearest.id } : commandFor(nearest, session.getState().persistent);
+  if (!cmd) return;
+  busy = true;
+  void session.dispatch(cmd).finally(() => {
+    busy = false;
+  });
+});
+
+installProbe(window, window.location.search, {
+  regionId: () => current?.def.id ?? null,
+  hero: () => pos,
+  nearest: () => nearest?.id ?? null,
+  uiBlocking: () => uiBlocking,
+  follower: () => (followerView ? { x: trail.position.x, z: trail.position.z, visible: followerView.group.visible } : null),
+  screen: () => (partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
+  rendererInfo: () => ({
+    geometries: renderer.gl.info.memory.geometries,
+    textures: renderer.gl.info.memory.textures,
+    programs: renderer.gl.info.programs?.length ?? 0,
+  }),
+});
+
+if (import.meta.env.DEV) {
+  (window as unknown as { __dcvg: unknown }).__dcvg = {
+    renderer,
+    cache,
+    loadRegion,
+    get session() {
+      return session;
+    },
+    fader,
     rig,
     getPos: () => pos,
     setPos: (x: number, z: number) => {
