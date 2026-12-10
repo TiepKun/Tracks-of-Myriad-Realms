@@ -23,14 +23,15 @@ Mỗi pet có một đặc điểm chiếm 30–40% khối hình, nhìn thấy r
 
 - Tỉ lệ 60/30/10: màu chủ đạo, màu phụ, màu nhấn. Màu nhấn dành cho đặc điểm chính.
 - Bốn pet demo có màu chủ đạo cách xa nhau trên vòng màu.
-- Rừng Mưa Ngược có nền xanh rêu, xanh lam và sương. Pet phải khác nền về độ sáng: kiểm bằng ảnh thang xám.
+- Hướng màu của game: **tươi, sáng, ấm**, kiểu phiêu lưu anime thế giới mở (vàng nắng, san hô, hồng, tím hoa, xanh lá non). Không để xanh lam hay xanh rêu làm màu chủ đạo của pet hay cảnh. Chỉ lấy cảm giác, không chép tài sản của game nào.
+- Pet phải khác nền về độ sáng: kiểm bằng ảnh thang xám trên nền cảnh của vùng.
 - Chỉ phần có ý nghĩa gameplay mới phát sáng (đèn Bọ Đèn, kim Cú, giọt mưa của Nấm Ô).
 - Chừa vùng màu tách riêng để đổi màu cá thể (Bọ Đèn mượn dùng chung mô hình, khác màu).
 
 ## 4. Vật liệu và mô hình
 
 - 3D cách điệu, bề mặt mờ, khối lớn. Không bóng kiểu PBR kim loại.
-- Viền sáng nhẹ (rim light) để tách khỏi nền rừng tối.
+- Viền sáng nhẹ (rim light) để tách khỏi nền cảnh.
 - Mục tiêu đề xuất: 3–5 nghìn tam giác mỗi pet, một vật liệu chính, texture tối đa 1024 px. PM chốt sau khi đo hiệu năng.
 
 ## 5. Hoạt ảnh tối thiểu
@@ -47,7 +48,7 @@ Thiết kế gốc của dự án. Không ghép hay sửa từ sinh vật của 
 2. Bản màu ở góc 3/4 nhìn từ trên, và mặt bên.
 3. Đứng cạnh Nhà Chinh Phục để thấy tỉ lệ.
 4. Bảng màu 60/30/10 kèm mã màu.
-5. Bản thu nhỏ 64 px trên nền rừng.
+5. Bản thu nhỏ 64 px trên nền cảnh của vùng.
 6. Một câu về cảm giác và tính cách.
 
 Ảnh xuất ra SVG hoặc PNG (tối đa 1600 px cạnh dài, dưới 1,5 MB) trong `docs/art/proposals/<ID>-<tên>/`, kèm `proposal.json` để dashboard hiện và để duyệt (xem `docs/art/README.md`).

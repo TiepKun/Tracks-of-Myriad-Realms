@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Dựng trang dashboard tự chứa (một file HTML) từ trạng thái repo.
-// Cách dùng: node scripts/dashboard/build.mjs [file-ra.html] [--json file-du-lieu.json]
+// Gom trạng thái repo thành dữ liệu cho dashboard (dashboard/src/data.json).
+// Trang được dựng bằng Astryx + React trong thư mục dashboard/: `cd dashboard && npm ci && npm run build`
+// ra một file dashboard/dist/index.html tự chứa.
+// Cách dùng: node scripts/dashboard/build.mjs --data <file.json>
 // Đọc: docs/TODO.md, docs/dashboard/activity/*.jsonl, docs/dashboard/codex.tsv,
 //      docs/art/proposals/*/proposal.json, docs/art/CHOSEN.md, docs/art/PET-GUIDE.md.
 // Không cần thư viện ngoài (Node 18+).
@@ -11,8 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
-const out = args.find((a) => !a.startsWith("--")) || path.join(root, "dist-dashboard/index.html");
-const jsonOut = args.includes("--json") ? args[args.indexOf("--json") + 1] : null;
+const dataOut = args.includes("--data") ? path.resolve(args[args.indexOf("--data") + 1]) : path.join(root, "dashboard/src/data.json");
 const rd = (p) => { try { return fs.readFileSync(path.join(root, p), "utf8"); } catch { return ""; } };
 
 const MODELS = {
@@ -65,6 +66,7 @@ for (const a of activity) {
   lastSeen[who] = a.t;
   if (a.tool === "Bash") cmdCount[who] = (cmdCount[who] || 0) + 1;
 }
+const allActivity = activity;
 activity = activity.filter((a) => a.ev !== "Stop").slice(-600);
 
 // ---- Codex ----
@@ -121,15 +123,59 @@ const petGuide = rd("docs/art/PET-GUIDE.md");
 let commit = "";
 try { commit = execSync("git log -1 --format=%h·%cI·%s", { cwd: root }).toString().trim(); } catch {}
 
+// ---- Thống kê ----
+const FAMILY = { pm: "Opus", "dev-opus": "Opus", reviewer: "Opus", dev: "Sonnet", tester: "Sonnet", artist: "Sonnet", "dev-high": "Sonnet", scout: "Haiku", docs: "Haiku" };
+const fam = (a) => FAMILY[a] || "Opus";
+const dayKey = (t) => String(t || "").slice(0, 10);
+const today = new Date();
+const days = [];
+for (let i = 13; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); days.push(d.toISOString().slice(0, 10)); }
+
+function stats(acts, cdx) {
+  const perDay = days.map((d) => ({ day: d, Opus: 0, Sonnet: 0, Haiku: 0, Codex: 0 }));
+  const idx = Object.fromEntries(days.map((d, i) => [d, i]));
+  const agents = {};
+  const A = (name) => (agents[name] ||= { agent: name, family: name === "codex" ? "Codex" : fam(name), model: MODELS[name] || "", cmds: 0, errors: 0, files: 0, delegated: 0, last: "" });
+  for (const a of acts) {
+    const who = a.agent || "pm"; const r = A(who);
+    if (a.t > r.last) r.last = a.t;
+    if (a.tool === "Bash") { r.cmds++; if (a.ok === false) r.errors++; const k = idx[dayKey(a.t)]; if (k !== undefined) perDay[k][fam(who)]++; }
+    else if (a.tool === "Agent" || a.tool === "Task") { A(a.to || "general-purpose").delegated++; }
+    else if (a.file !== undefined) r.files++;
+  }
+  const byTier = {};
+  for (const c of cdx) { const k = idx[dayKey(c.start)]; if (k !== undefined) perDay[k].Codex++; byTier[c.tier] = (byTier[c.tier] || 0) + 1; }
+  for (const t of tasks) { const r = A(t.owner); r.tasks = r.tasks || { todo: 0, doing: 0, done: 0, blocked: 0 }; }
+  for (const r of Object.values(agents)) {
+    r.tasks = { todo: 0, doing: 0, done: 0, blocked: 0 };
+    for (const t of tasks.filter((t) => t.owner === r.agent)) r.tasks[{ " ": "todo", "~": "doing", x: "done", "!": "blocked" }[t.state]]++;
+  }
+  return { perDay, agents: Object.values(agents).filter((r) => r.agent !== "user").sort((a, b) => ROLE_ORDER.indexOf(a.agent) - ROLE_ORDER.indexOf(b.agent)), byTier };
+}
+
+// Khi chưa có nhật ký thật: dữ liệu mẫu, có cờ sample để trang ghi rõ.
+let sample = false, sActs = allActivity, sCodex = codex;
+if (!allActivity.some((a) => a.tool === "Bash")) {
+  sample = true; sActs = []; sCodex = [];
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const base = { pm: 6, scout: 5, docs: 3, dev: 14, tester: 8, artist: 4, "dev-high": 3, "dev-opus": 0.5, reviewer: 0.6 };
+  days.forEach((d, i) => {
+    const ramp = 0.4 + i / 13;
+    for (const [ag, b] of Object.entries(base)) {
+      const n = Math.round(b * ramp * (0.6 + rnd() * 0.8));
+      for (let j = 0; j < n; j++) sActs.push({ t: `${d}T${String(9 + Math.floor(rnd() * 10)).padStart(2, "0")}:00:00`, agent: ag, tool: "Bash", ok: rnd() > 0.06 });
+    }
+    const cx = Math.round(rnd() * 3 * ramp);
+    for (let j = 0; j < cx; j++) sCodex.push({ start: `${d}T14:00:00`, tier: rnd() > 0.75 ? "sol62" : rnd() > 0.3 ? "sol61" : "dot", id: "T-006", code: "0" });
+  });
+}
+const st = stats(sActs, sCodex);
+
 const data = {
   built: new Date().toISOString(), commit, milestone, models: MODELS, roleOrder: ROLE_ORDER,
   tasks, activity, lastSeen, cmdCount, codex, proposals, chosen, ref, petGuide,
+  sample, days, perDay: st.perDay, agents: st.agents, byTier: st.byTier, images,
 };
-if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify({ ...data, images: undefined }, null, 1));
-
-const tpl = fs.readFileSync(path.join(root, "scripts/dashboard/template.html"), "utf8");
-const safe = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
-const html = tpl.replace("/*__DATA__*/null", safe(data)).replace("/*__IMAGES__*/null", safe(images));
-fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, html);
-console.log(`Đã dựng ${path.relative(process.cwd(), out)}: ${tasks.length} việc, ${activity.length} lệnh, ${proposals.length} đề xuất, ${Object.keys(images).length} ảnh, ${(html.length / 1024).toFixed(0)} KB`);
+fs.mkdirSync(path.dirname(dataOut), { recursive: true });
+fs.writeFileSync(dataOut, JSON.stringify(data));
+console.log(`Dữ liệu dashboard: ${path.relative(process.cwd(), dataOut)} · ${tasks.length} việc, ${allActivity.length} dòng nhật ký${sample ? " (đang dùng số liệu mẫu cho biểu đồ)" : ""}, ${proposals.length} đề xuất, ${Object.keys(images).length} ảnh`);
