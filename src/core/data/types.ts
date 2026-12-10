@@ -1,8 +1,8 @@
-// Kiểu tạm theo docs/ARCHITECTURE.md mục 4.
-// TODO: thay bằng import từ src/core khi việc tạo kiểu thật (M2) xong; xóa file này lúc đó.
-import type { PetUid, SpeciesId } from '../../src/core/ids';
+import type { EncounterId, RegionId, SpeciesId } from '../ids';
 
-export type Slot = 0 | 1 | 2;
+// Hợp đồng: docs/ARCHITECTURE.md mục 4. Đặt trong data/ vì đây là kiểu của dữ liệu tĩnh;
+// state/types.ts chỉ chứa kiểu trạng thái chơi.
+export type Slot = 0 | 1 | 2; // trái, giữa, phải
 
 export interface SkillDef {
   id: string;
@@ -34,11 +34,13 @@ export interface IntentDef {
   exposesOnBlocked?: number;
 }
 
-export interface PetInstance {
-  uid: PetUid;
+export interface EncounterDef {
+  id: EncounterId;
   speciesId: SpeciesId;
-  level: number;
-  hp: number;
-  bond: number;
-  isLoan: boolean;
+  regionId: RegionId;
+  anchorId: string;
+  enemyHp: number;
+  intentLoop: string[];
+  tameable: boolean;
+  requiresFlags: string[];
 }

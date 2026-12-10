@@ -1,32 +1,10 @@
-// Dữ liệu thử khớp bảng "Dữ liệu cân bằng ban đầu" (GDD-NARRATIVE mục 06).
-import type { IntentDef, SkillDef, SpeciesDef } from './types';
+// Fixture dùng dữ liệu thật từ src/core/data (T-030). Giữ file này để test cũ import ổn định.
+import { ENCOUNTERS } from '../../src/core/data/encounters';
 
-export const SKILLS: Record<string, SkillDef> = {
-  'tan-che': { id: 'tan-che', name: 'Tán Che', focusCost: 1, kind: 'guard', reductionPctByLevel: [50, 75] },
-  'tia-den': { id: 'tia-den', name: 'Tia Đèn', focusCost: 1, kind: 'damage', powerByLevel: [10] },
-  'kim-xoay': { id: 'kim-xoay', name: 'Kim Xoáy', focusCost: 1, kind: 'damage', powerByLevel: [12, 15] },
-};
+export { INTENTS } from '../../src/core/data/intents';
+export { SKILLS } from '../../src/core/data/skills';
+export { SPECIES } from '../../src/core/data/species';
+export type { IntentDef, SkillDef, SpeciesDef, Slot } from '../../src/core/data/types';
 
-export const SPECIES: Record<string, SpeciesDef> = {
-  'nam-o': {
-    id: 'nam-o', name: 'Nấm Ô', hpByLevel: [30, 36], basicPower: 6,
-    skillId: 'tan-che', fieldAbilityId: 'che-mua', modelId: 'nam-o',
-  },
-  'bo-den': {
-    id: 'bo-den', name: 'Bọ Đèn', hpByLevel: [32], basicPower: 7,
-    skillId: 'tia-den', modelId: 'bo-den',
-  },
-  'cu-la-ban': {
-    id: 'cu-la-ban', name: 'Cú La Bàn', hpByLevel: [36, 42], basicPower: 8,
-    skillId: 'kim-xoay', fieldAbilityId: 'chi-cong', modelId: 'cu-la-ban',
-  },
-};
-
-export const INTENTS: Record<string, IntentDef> = {
-  'lang-gio': { id: 'lang-gio', name: 'Lắng Gió', power: 0, preferSlot: null },
-  'vo-canh': { id: 'vo-canh', name: 'Vỗ Cánh', power: 6, preferSlot: 1 },
-  'gio-quat': { id: 'gio-quat', name: 'Gió Quặt', power: 12, preferSlot: 1 },
-};
-
-/** Vòng ý định của Cú La Bàn khi là đối thủ, preferSlot giữa. */
-export const CU_LA_BAN_INTENT_LOOP: string[] = ['lang-gio', 'vo-canh', 'gio-quat'];
+/** Vòng ý định của Cú La Bàn khi là đối thủ (lấy từ encounter thật). */
+export const CU_LA_BAN_INTENT_LOOP: string[] = ENCOUNTERS['gap-cu-la-ban']!.intentLoop;

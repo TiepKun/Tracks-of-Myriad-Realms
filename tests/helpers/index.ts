@@ -1,7 +1,7 @@
 import type { PetUid } from '../../src/core/ids';
 import { FixedRng } from '../../src/core/rng';
 import { SPECIES } from '../fixtures/species';
-import type { PetInstance } from '../fixtures/types';
+import type { PetInstance } from '../../src/core/state/types';
 
 let counter = 0;
 
