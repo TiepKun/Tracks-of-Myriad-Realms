@@ -6,6 +6,7 @@ export interface ProbeSnapshot {
   hero: { x: number; z: number };
   nearest: string | null;
   uiBlocking: boolean;
+  screen: 'kham-pha' | 'tran' | 'thuan-hoa';
   rendererInfo: { geometries: number; textures: number; programs: number };
 }
 
@@ -14,6 +15,8 @@ export interface ProbeSource {
   hero(): { x: number; z: number };
   nearest(): string | null;
   uiBlocking(): boolean;
+  /** Màn đang mở; bỏ qua thì coi là khám phá. */
+  screen?(): ProbeSnapshot['screen'];
   rendererInfo(): { geometries: number; textures: number; programs: number };
 }
 
@@ -29,6 +32,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       hero: { x: h.x, z: h.z },
       nearest: src.nearest(),
       uiBlocking: src.uiBlocking(),
+      screen: src.screen?.() ?? 'kham-pha',
       rendererInfo: { geometries: i.geometries, textures: i.textures, programs: i.programs },
     };
   };

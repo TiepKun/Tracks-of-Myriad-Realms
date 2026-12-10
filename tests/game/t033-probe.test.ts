@@ -27,6 +27,7 @@ describe('đầu dò e2e', () => {
       hero: { x: 1, z: 2 },
       nearest: 'rain-trail-01',
       uiBlocking: false,
+      screen: 'kham-pha',
       rendererInfo: { geometries: 3, textures: 4, programs: 5 },
     });
   });

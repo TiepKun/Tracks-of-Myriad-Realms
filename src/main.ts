@@ -1,5 +1,6 @@
 import { Color, Scene } from 'three';
 import './ui/ui.css';
+import './ui/battle.css';
 import { loadGame } from './core/save/load';
 import { SeededRng } from './core/rng';
 import { planBoot } from './game/boot';
@@ -8,8 +9,8 @@ import type { Session } from './game/session';
 import { commandFor, findInteractable } from './game/interact';
 import { LocalStorageSaveStore } from './platform/LocalStorageSaveStore';
 import { Hud } from './ui/Hud';
-import { BattleStub } from './ui/BattleStub';
-import { buildEncounterPreview } from './game/encounter-preview';
+import { BattleScreen } from './ui/BattleScreen';
+import { TamingScreen } from './ui/TamingScreen';
 import { installProbe } from './game/probe';
 import { planRecovery } from './game/recovery';
 import { defaultSpawn } from './game/spawns';
@@ -17,7 +18,7 @@ import { HeroSelect } from './ui/HeroSelect';
 import { LoadErrorScreen } from './ui/LoadErrorScreen';
 import { SaveErrorBanner } from './ui/SaveErrorBanner';
 import { showToast } from './ui/Toast';
-import type { HeroBody, HeroCalling } from './core/state/types';
+import type { GameCommand, GameState, HeroBody, HeroCalling } from './core/state/types';
 import { REGIONS } from './core/data/regions';
 import type { Interactable } from './core/world/region';
 import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
@@ -89,6 +90,8 @@ let busy = false; // đang chờ dispatch: khóa phím E
 const hud = new Hud();
 const ITEM_NAMES: Record<string, string> = { 'hat-mua': 'Hạt Mưa', 'khau-phan': 'Khẩu Phần', 've-do-vet': 'Vé Dò Vết' };
 let session: Session | null = null;
+let battleScreen: BattleScreen | null = null;
+let tamingScreen: TamingScreen | null = null;
 let heroSelect: HeroSelect | null = null;
 let loadError: LoadErrorScreen | null = null;
 const banner = new SaveErrorBanner({
@@ -113,6 +116,7 @@ function recoverScreen(): void {
     loadRegion(plan.regionId, plan.spawnId);
     uiBlocking = false;
     hud.setVisible(true);
+    openTamingIfPending();
   } else if (plan.kind === 'hero-select') {
     showHeroSelect(session);
   }
@@ -141,7 +145,15 @@ function attach(s: Session): void {
         showToast(uiRoot, `+${e.amount} ${ITEM_NAMES[e.itemId] ?? e.itemId}`);
       } else if (e.kind === 'hero-chosen') {
         closeHeroSelect();
+      } else if (e.kind === 'encounter-started') {
+        openBattle(n.state);
       }
+    }
+    battleScreen?.update(n.state, n.events);
+    tamingScreen?.update(n.state, n.events);
+    if (battleScreen || tamingScreen) {
+      uiBlocking = true; // region-entered (thua về Trạm) vừa mở khóa: màn trận vẫn đang chờ người chơi
+      hud.setHint(null);
     }
   });
 }
@@ -189,33 +201,53 @@ if (plan.screen === 'load-error') {
   uiBlocking = false;
   hud.setSeeds(plan.state.persistent.inventory['hat-mua'] ?? 0);
   hud.setVisible(true);
+  openTamingIfPending(); // tải lại giữa lúc chờ thuần hóa: về lại màn thuần hóa
   if (plan.toast) showToast(uiRoot, plan.toast);
 }
 
-// Trận tạm: chỉ hiển thị, không gửi lệnh nào nên không đổi trạng thái hay bản lưu.
-let battleStub: BattleStub | null = null;
-function openBattleStub(encounterId: string): void {
-  if (!session || battleStub) return;
-  const preview = buildEncounterPreview(encounterId, session.getState().persistent);
-  if (!preview) return;
+function dispatchCmd(cmd: GameCommand): ReturnType<Session['dispatch']> {
+  return (session as Session).dispatch(cmd);
+}
+
+function openBattle(state: GameState): void {
+  const battle = state.session.battle;
+  if (!battle || battleScreen) return;
   uiBlocking = true;
   hud.setHint(null);
-  const stub = new BattleStub(preview, () => {
-    battleStub = null;
-    uiBlocking = false;
+  const screen = new BattleScreen(battle, {
+    dispatch: dispatchCmd,
+    onDone: () => {
+      battleScreen = null;
+      uiBlocking = false;
+      openTamingIfPending();
+    },
   });
-  battleStub = stub;
-  uiRoot.append(stub.el);
+  battleScreen = screen;
+  uiRoot.append(screen.el);
+}
+
+function openTamingIfPending(): void {
+  if (!session || tamingScreen || battleScreen) return;
+  const state = session.getState();
+  if (!state.persistent.pendingTaming) return;
+  uiBlocking = true;
+  hud.setHint(null);
+  const screen = new TamingScreen(state, {
+    dispatch: dispatchCmd,
+    onDone: () => {
+      tamingScreen = null;
+      uiBlocking = false;
+    },
+  });
+  tamingScreen = screen;
+  uiRoot.append(screen.el);
 }
 
 // Phím E: tương tác với vật gần nhất. Bỏ qua phím giữ (repeat) và khóa khi lệnh trước chưa xong.
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyE' || e.repeat || busy || uiBlocking || !session || !nearest) return;
-  if (nearest.kind === 'encounter') {
-    openBattleStub(nearest.id);
-    return;
-  }
-  const cmd = commandFor(nearest);
+  const cmd: GameCommand | null =
+    nearest.kind === 'encounter' ? { kind: 'StartEncounter', encounterId: nearest.id } : commandFor(nearest);
   if (!cmd) return;
   busy = true;
   void session.dispatch(cmd).finally(() => {
@@ -228,6 +260,7 @@ installProbe(window, window.location.search, {
   hero: () => pos,
   nearest: () => nearest?.id ?? null,
   uiBlocking: () => uiBlocking,
+  screen: () => (battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,
     textures: renderer.gl.info.memory.textures,
