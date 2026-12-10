@@ -1,0 +1,20 @@
+import type { ItemId, KnownItemId, RewardId } from '../ids';
+
+export interface RewardDef {
+  itemId: KnownItemId;
+  amount: number;
+}
+
+// Phần thưởng một lần theo RewardId. Chống trùng bằng claimedRewardIds (luật, không phải UI).
+export const REWARDS: Record<RewardId, RewardDef> = {
+  'rain-trail-01': { itemId: 'hat-mua', amount: 1 },
+  'rain-trail-02': { itemId: 'hat-mua', amount: 1 },
+};
+
+// clueId -> rewardId. Hiện trùng tên; tách bảng để sau này một dấu có thể trỏ phần thưởng khác.
+export const CLUE_REWARDS: Record<string, RewardId> = {
+  'rain-trail-01': 'rain-trail-01',
+  'rain-trail-02': 'rain-trail-02',
+};
+
+export type { ItemId };
