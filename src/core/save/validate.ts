@@ -296,6 +296,15 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     } else if (flags.includes(`tamed:${enc}`) || petByUid.has(`pet:${enc}`)) {
       pendingTaming = null;
       note(`Điểm gặp "${enc}" đã thuần hóa, bỏ bước thuần hóa đang chờ.`);
+    } else {
+      const def = getOwn(ENCOUNTERS, enc);
+      if (def && !def.tameable) {
+        pendingTaming = null;
+        note(`Điểm gặp "${enc}" không thuần hóa được, bỏ bước thuần hóa đang chờ.`);
+      } else if (def && def.speciesId !== pendingTaming.speciesId) {
+        note(`Loài của bước thuần hóa đang chờ lệch với điểm gặp "${enc}", sửa về "${def.speciesId}".`);
+        pendingTaming = { ...pendingTaming, speciesId: def.speciesId };
+      }
     }
   }
 

@@ -1,0 +1,202 @@
+import { createBattle } from '../combat/create';
+import { resolveRound } from '../combat/resolve';
+import type { BattleState } from '../combat/types';
+import type { GameData } from '../data/game-data';
+import { REGIONS } from '../data/regions';
+import type { PetUid } from '../ids';
+import { getOwn } from '../util/record';
+import { START_REGION_ID, START_SPAWN_ID } from './initial';
+import type {
+  ChooseTamingActionCommand,
+  CommandResult,
+  GameEvent,
+  GameState,
+  PersistentState,
+  PetInstance,
+  StartEncounterCommand,
+  SubmitRoundCommand,
+} from './types';
+
+// Lệnh trận và thuần hóa (T-039). Hợp đồng: docs/ARCHITECTURE.md mục 5 và 6.
+// `SubmitRound` là nơi duy nhất gọi `resolveRound`.
+
+const fail = (reason: string): CommandResult => ({ ok: false, reason });
+
+export const tamedFlag = (encounterId: string): string => `tamed:${encounterId}`;
+
+/** HP tối đa của pet theo cấp; cấp vượt bảng thì lấy phần tử cuối. undefined khi loài hoặc bảng không hợp lệ. */
+function maxHpOf(pet: PetInstance, data: GameData): number | undefined {
+  const table = getOwn(data.species, pet.speciesId)?.hpByLevel;
+  if (!table || table.length === 0) return undefined;
+  const lv = Number.isInteger(pet.level) && pet.level >= 1 ? pet.level : 1;
+  return table[Math.min(lv, table.length) - 1];
+}
+
+/** Lý do không được làm việc khác khi đang trong trận hoặc đang chờ thuần hóa; null nếu rảnh. */
+export function busyReason(state: GameState, opts: { allowPendingTaming?: boolean } = {}): string | null {
+  if (state.session.battle) return 'Đang trong trận, hãy đánh xong trận này trước.';
+  if (!opts.allowPendingTaming && state.persistent.pendingTaming) {
+    return 'Hãy hoàn tất hoặc rời màn thuần hóa trước.';
+  }
+  return null;
+}
+
+export function startEncounter(state: GameState, cmd: StartEncounterCommand, data: GameData): CommandResult {
+  const p = state.persistent;
+  if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
+  if (state.session.battle) return fail('Đang trong trận, hãy đánh xong trận này trước.');
+  if (p.pendingTaming) return fail('Hãy hoàn tất hoặc rời màn thuần hóa trước.');
+  if (typeof cmd.encounterId !== 'string') return fail('Điểm gặp này không tồn tại.');
+  const enc = getOwn(data.encounters, cmd.encounterId);
+  if (!enc) return fail('Điểm gặp này không tồn tại.');
+  if (enc.regionId !== p.regionId) return fail('Điểm gặp này không ở vùng hiện tại.');
+  if (p.flags.includes(tamedFlag(enc.id)) || p.pets.some((pet) => pet.uid === `pet:${enc.id}`)) {
+    return fail('Bạn đã thuần hóa pet ở điểm gặp này rồi.');
+  }
+  const anchor = getOwn(REGIONS, p.regionId)?.interactables.find((i) => i.id === enc.anchorId && i.kind === 'encounter');
+  const needed = [...enc.requiresFlags, ...(anchor?.requiresFlags ?? [])];
+  if (needed.some((f) => !p.flags.includes(f))) return fail('Điểm gặp này chưa mở.');
+
+  const byUid = new Map<PetUid, PetInstance>(p.pets.map((pet) => [pet.uid, pet]));
+  const [a, b, c] = p.party.map((uid) => (uid === null ? null : (byUid.get(uid) ?? null)));
+  const slots = [a ?? null, b ?? null, c ?? null] as const;
+  if (slots.every((s) => s === null)) return fail('Đội chưa có pet. Hãy gặp Diệp ở trạm để nhận pet.');
+  if (slots.every((s) => s === null || s.hp <= 0)) {
+    return fail('Cả đội đã kiệt sức. Hãy về trạm để hồi phục.');
+  }
+
+  const made = createBattle(enc, slots, data);
+  if (!made.ok) return fail(made.reason);
+  return {
+    ok: true,
+    persist: false, // không ghi: tải lại giữa trận đứng ở điểm gặp với HP đã lưu (checkpoint trước trận)
+    events: [{ kind: 'encounter-started', encounterId: enc.id, intent: made.battle.intent }],
+    state: { ...state, session: { ...state.session, battle: made.battle } },
+  };
+}
+
+function healAll(pets: readonly PetInstance[], data: GameData): PetInstance[] {
+  return pets.map((pet) => {
+    const max = maxHpOf(pet, data);
+    return max === undefined ? pet : { ...pet, hp: max };
+  });
+}
+
+function battleWon(state: GameState, battle: BattleState, data: GameData): { persistent: PersistentState; events: GameEvent[] } {
+  const p = state.persistent;
+  const pets = p.pets.map((pet) => {
+    const f = getOwn(battle.fighters, pet.uid);
+    return f ? { ...pet, hp: f.hp } : pet;
+  });
+  const enc = getOwn(data.encounters, battle.encounterId);
+  const tamingId = enc ? getOwn(data.species, enc.speciesId)?.tamingId : undefined;
+  const canTame =
+    !!enc && enc.tameable && tamingId !== undefined && getOwn(data.tamings, tamingId) !== undefined &&
+    !p.flags.includes(tamedFlag(enc.id));
+  const events: GameEvent[] = [{ kind: 'battle-ended', encounterId: battle.encounterId, result: 'thang' }];
+  let pendingTaming: PersistentState['pendingTaming'] = null;
+  if (enc && canTame) {
+    pendingTaming = { encounterId: enc.id, speciesId: enc.speciesId, wrongTries: 0 };
+    events.push({ kind: 'taming-pending', encounterId: enc.id, speciesId: enc.speciesId });
+  }
+  return { persistent: { ...p, pets, pendingTaming }, events };
+}
+
+function battleLost(state: GameState, battle: BattleState, data: GameData): { next: GameState; events: GameEvent[] } {
+  const p = state.persistent;
+  const spawn = getOwn(getOwn(REGIONS, START_REGION_ID)?.spawns ?? {}, START_SPAWN_ID);
+  return {
+    next: {
+      persistent: { ...p, regionId: START_REGION_ID, checkpointId: START_REGION_ID, pets: healAll(p.pets, data) },
+      session: { hero: spawn ? { x: spawn.x, z: spawn.z } : state.session.hero, battle: null },
+    },
+    events: [
+      { kind: 'battle-ended', encounterId: battle.encounterId, result: 'thua' },
+      { kind: 'party-healed' },
+      { kind: 'region-entered', regionId: START_REGION_ID, spawnId: START_SPAWN_ID },
+    ],
+  };
+}
+
+export function submitRound(state: GameState, cmd: SubmitRoundCommand, data: GameData): CommandResult {
+  const battle = state.session.battle;
+  if (!battle) return fail('Không có trận nào đang diễn ra.');
+  if (typeof cmd.plan !== 'object' || cmd.plan === null) return fail('Lệnh của vòng này không hợp lệ.');
+  const r = resolveRound(battle, cmd.plan, data);
+  if (!r.ok) return fail(r.reason);
+  const resolved: GameEvent = { kind: 'round-resolved', round: battle.round, events: r.events };
+
+  if (r.battle.phase === 'lap-lenh') {
+    return {
+      ok: true, persist: false, events: [resolved],
+      state: { ...state, session: { ...state.session, battle: r.battle } },
+    };
+  }
+  if (r.battle.phase === 'thang') {
+    const won = battleWon(state, r.battle, data);
+    return {
+      ok: true, persist: true, events: [resolved, ...won.events],
+      state: { persistent: won.persistent, session: { ...state.session, battle: null } },
+    };
+  }
+  const lost = battleLost(state, r.battle, data);
+  return { ok: true, persist: true, events: [resolved, ...lost.events], state: lost.next };
+}
+
+export function chooseTamingAction(state: GameState, cmd: ChooseTamingActionCommand, data: GameData): CommandResult {
+  const p = state.persistent;
+  const pending = p.pendingTaming;
+  if (!pending) return fail('Không có cuộc thuần hóa nào đang chờ.');
+  if (state.session.battle) return fail('Đang trong trận, hãy đánh xong trận này trước.');
+  const enc = getOwn(data.encounters, pending.encounterId);
+  const tamingId = getOwn(data.species, pending.speciesId)?.tamingId;
+  const taming = tamingId === undefined ? undefined : getOwn(data.tamings, tamingId);
+  if (!enc || !taming) return fail('Cuộc thuần hóa này thiếu dữ liệu.');
+  if (typeof cmd.actionId !== 'string') return fail('Hành động này không có trong cảnh thuần hóa.');
+  const action = taming.actions.find((a) => a.id === cmd.actionId);
+  if (!action) return fail('Hành động này không có trong cảnh thuần hóa.');
+
+  if (!action.correct) {
+    const wrongTries = pending.wrongTries + 1;
+    return {
+      ok: true, persist: true,
+      events: [{ kind: 'taming-feedback', actionId: action.id, feedback: action.feedback, wrongTries }],
+      state: { ...state, persistent: { ...p, pendingTaming: { ...pending, wrongTries } } },
+    };
+  }
+
+  const uid = `pet:${enc.id}`;
+  if (p.pets.some((pet) => pet.uid === uid) || p.flags.includes(tamedFlag(enc.id))) {
+    return fail('Bạn đã thuần hóa pet ở điểm gặp này rồi.');
+  }
+  const species = getOwn(data.species, enc.speciesId);
+  const hp = species?.hpByLevel[0];
+  if (!species || hp === undefined) return fail('Cuộc thuần hóa này thiếu dữ liệu.');
+  const pet: PetInstance = { uid, speciesId: enc.speciesId, level: 1, hp, bond: 0, isLoan: false };
+  const slot = p.party.indexOf(null);
+  const party: PersistentState['party'] = [p.party[0], p.party[1], p.party[2]];
+  if (slot >= 0) party[slot] = uid;
+  return {
+    ok: true, persist: true,
+    events: [
+      {
+        kind: 'pet-tamed', uid, speciesId: enc.speciesId, encounterId: enc.id, actionId: action.id,
+        feedback: action.feedback, successText: taming.successText, joinedParty: slot >= 0,
+      },
+    ],
+    state: {
+      ...state,
+      persistent: { ...p, pets: [...p.pets, pet], party, flags: [...p.flags, tamedFlag(enc.id)], pendingTaming: null },
+    },
+  };
+}
+
+export function leaveTaming(state: GameState): CommandResult {
+  const pending = state.persistent.pendingTaming;
+  if (!pending) return fail('Không có cuộc thuần hóa nào đang chờ.');
+  return {
+    ok: true, persist: true,
+    events: [{ kind: 'taming-left', encounterId: pending.encounterId }],
+    state: { ...state, persistent: { ...state.persistent, pendingTaming: null } },
+  };
+}

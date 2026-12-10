@@ -130,7 +130,7 @@ interface SaveV1 {
 ## 5. Lệnh và sự kiện
 
 ```ts
-applyCommand(state: GameState, cmd: GameCommand, ctx: { rng: Rng }): CommandResult
+applyCommand(state: GameState, cmd: GameCommand, ctx: { rng: Rng; data?: GameData }): CommandResult   // data mặc định GAME_DATA
 type CommandResult =
   | { ok: true; state: GameState; events: GameEvent[]; persist: boolean }
   | { ok: false; reason: string };           // lý do tiếng Việt cho UI
@@ -147,6 +147,8 @@ Chống trùng nằm trong luật, không nằm trong UI:
 - `SubmitRound` là nơi duy nhất gọi `resolveRound`. Khi thắng: ghi HP từ `fighters` về `pets[].hp`, tạo `pendingTaming` nếu `tameable`, `persist: true`. Khi thua: đưa về Trạm (`regionId` trạm, `checkpointId` trạm), hồi đầy HP cả đội, xóa `battle`, `persist: true`. Tài nguyên, pet, dấu vết giữ nguyên.
 - `ChooseTamingAction` cần `pendingTaming ≠ null`. Đúng: thêm `pet:<encounterId>`, thêm flag `tamed:<encounterId>`, xóa `pendingTaming` trong cùng kết quả. Sai: tăng `wrongTries`, trả gợi ý, `persist: true`.
 - `LeaveTaming` (lệnh mới): xóa `pendingTaming`, pet trở lại hoang; lần gặp sau bắt đầu trận lại.
+- Thực tế T-039 (`core/state/encounter.ts`): `StartEncounter` còn kiểm hero, vùng của điểm gặp, `requiresFlags` (điểm gặp và vật cùng `anchorId`), và không ghi (`persist: false`). `SubmitRound` thắng chỉ tạo `pendingTaming` khi `tameable` và loài có `TamingDef`. `ChooseTamingAction` đúng đặt pet vào **ô trống đầu tiên** của `party` (đội đầy thì chỉ vào sổ pet; sự kiện `pet-tamed.joinedParty` = false). Trong trận `UseGate`/`InspectClue`/`EnterRegion` bị từ chối; khi chờ thuần hóa `UseGate`/`InspectClue` bị từ chối (`EnterRegion` nạp lại vùng vẫn được).
+- Sự kiện mới: `encounter-started`, `round-resolved {round, events: BattleEvent[]}`, `battle-ended {result}`, `taming-pending`, `party-healed`, `taming-feedback`, `pet-tamed`, `taming-left`. Selector `tamingView(state, data?, lastActionId?)` (`core/state/taming-view.ts`) cho màn thuần hóa: không lộ `correct`, gợi ý nghề chỉ khi `cham-thu`; phản hồi sai cuối do UI truyền `lastActionId` vì bản lưu không giữ.
 - `UpgradePet` kiểm tài nguyên và cấp hiện tại; `RollTrace` trừ vé và ghi `TraceState` trong cùng kết quả. Quy ước gacha: `rng.int(100) < 70` → dấu mờ, còn lại dấu rõ.
 
 ## 6. Combat ba ô

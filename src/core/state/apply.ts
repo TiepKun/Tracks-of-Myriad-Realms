@@ -1,10 +1,12 @@
 import { CLUE_REWARDS, REWARDS } from '../data/rewards';
 import { REGIONS } from '../data/regions';
-import type { Rng } from '../rng';
+import { GAME_DATA } from '../data/game-data';
+import { busyReason, chooseTamingAction, leaveTaming, startEncounter, submitRound } from './encounter';
 import { START_REGION_ID, START_SPAWN_ID } from './initial';
 import { getOwn } from '../util/record';
 import type {
   ChooseHeroCommand,
+  CommandContext,
   CommandResult,
   EnterRegionCommand,
   GameCommand,
@@ -50,6 +52,8 @@ function chooseHero(state: GameState, cmd: ChooseHeroCommand): CommandResult {
 function enterRegion(state: GameState, cmd: EnterRegionCommand): CommandResult {
   const p = state.persistent;
   if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
+  const busy = busyReason(state, { allowPendingTaming: true });
+  if (busy) return fail(busy);
   const region = getOwn(REGIONS, cmd.regionId);
   if (!region) return fail('Vùng này không tồn tại.');
   const spawn = getOwn(region.spawns, cmd.spawnId);
@@ -69,6 +73,8 @@ function enterRegion(state: GameState, cmd: EnterRegionCommand): CommandResult {
 function useGate(state: GameState, cmd: UseGateCommand): CommandResult {
   const p = state.persistent;
   if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
+  const busy = busyReason(state);
+  if (busy) return fail(busy);
   const region = getOwn(REGIONS, p.regionId);
   const gate = region?.interactables.find((i) => i.id === cmd.gateId && i.kind === 'gate');
   const link = region?.links.find((l) => l.gateId === cmd.gateId);
@@ -93,6 +99,8 @@ function useGate(state: GameState, cmd: UseGateCommand): CommandResult {
 function inspectClue(state: GameState, cmd: InspectClueCommand): CommandResult {
   const p = state.persistent;
   if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
+  const busy = busyReason(state);
+  if (busy) return fail(busy);
   const region = getOwn(REGIONS, p.regionId);
   const clue = region?.interactables.find((i) => i.id === cmd.clueId && i.kind === 'clue');
   if (!clue) return fail('Không có dấu này ở vùng hiện tại.');
@@ -132,8 +140,9 @@ function inspectClue(state: GameState, cmd: InspectClueCommand): CommandResult {
   };
 }
 
-/** Thuần: không đột biến `state`, trả object mới. `ctx.rng` dành cho các lệnh sau (gacha, combat). */
-export function applyCommand(state: GameState, cmd: GameCommand, _ctx: { rng: Rng }): CommandResult {
+/** Thuần: không đột biến `state`, trả object mới. `ctx.rng` dành cho các lệnh sau (gacha); `ctx.data` mặc định `GAME_DATA`. */
+export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandContext): CommandResult {
+  const data = ctx.data ?? GAME_DATA;
   switch (cmd.kind) {
     case 'ChooseHero':
       return chooseHero(state, cmd);
@@ -143,5 +152,13 @@ export function applyCommand(state: GameState, cmd: GameCommand, _ctx: { rng: Rn
       return inspectClue(state, cmd);
     case 'UseGate':
       return useGate(state, cmd);
+    case 'StartEncounter':
+      return startEncounter(state, cmd, data);
+    case 'SubmitRound':
+      return submitRound(state, cmd, data);
+    case 'ChooseTamingAction':
+      return chooseTamingAction(state, cmd, data);
+    case 'LeaveTaming':
+      return leaveTaming(state);
   }
 }

@@ -1,16 +1,12 @@
 import type { EncounterId, PetUid, SpeciesId } from '../ids';
-import type { EncounterDef, IntentDef, SkillDef, Slot, SpeciesDef } from '../data/types';
+import type { GameData } from '../data/game-data';
+import type { Slot } from '../data/types';
 
 // Hợp đồng: docs/ARCHITECTURE.md mục 6. Mọi số là số nguyên; phần trăm viết dạng 50 (không phải 0.5).
 export type { Slot } from '../data/types';
 
-/** Các bảng dữ liệu tĩnh mà luật combat đọc. Truyền qua tham số để test thay được. */
-export interface GameData {
-  species: Readonly<Record<SpeciesId, SpeciesDef>>;
-  skills: Readonly<Record<string, SkillDef>>;
-  intents: Readonly<Record<string, IntentDef>>;
-  encounters: Readonly<Record<EncounterId, EncounterDef>>;
-}
+/** `GameData` sống ở `core/data/game-data.ts`; xuất lại ở đây để mã combat cũ không phải đổi import. */
+export type { GameData };
 
 /** Phần tối thiểu của một pet mà combat cần để vào trận. `PetInstance` (state/types) thỏa cấu trúc này. */
 export interface CombatPet {

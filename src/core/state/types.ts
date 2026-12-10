@@ -1,4 +1,7 @@
-import type { ItemId, PetUid, RegionId, RewardId, SpeciesId } from '../ids';
+import type { BattleEvent, BattleIntent, BattleState, RoundPlan } from '../combat/types';
+import type { GameData } from '../data/game-data';
+import type { Rng } from '../rng';
+import type { EncounterId, ItemId, PetUid, RegionId, RewardId, SpeciesId } from '../ids';
 
 // Hợp đồng: docs/ARCHITECTURE.md mục 4 và 5.
 export type HeroBody = 'nam' | 'nu';
@@ -49,10 +52,10 @@ export interface PersistentState {
   flags: string[];
 }
 
-/** Phần trong phiên, không ghi ra bản lưu. `battle` là null cho tới M2. */
+/** Phần trong phiên, không ghi ra bản lưu. `battle` chỉ có giữa `StartEncounter` và lúc trận kết thúc. */
 export interface SessionState {
   hero: { x: number; z: number } | null;
-  battle: null;
+  battle: BattleState | null;
 }
 
 export interface GameState {
@@ -81,7 +84,34 @@ export interface UseGateCommand {
   gateId: string;
 }
 
-export type GameCommand = ChooseHeroCommand | EnterRegionCommand | InspectClueCommand | UseGateCommand;
+export interface StartEncounterCommand {
+  kind: 'StartEncounter';
+  encounterId: EncounterId;
+}
+
+export interface SubmitRoundCommand {
+  kind: 'SubmitRound';
+  plan: RoundPlan;
+}
+
+export interface ChooseTamingActionCommand {
+  kind: 'ChooseTamingAction';
+  actionId: string;
+}
+
+export interface LeaveTamingCommand {
+  kind: 'LeaveTaming';
+}
+
+export type GameCommand =
+  | ChooseHeroCommand
+  | EnterRegionCommand
+  | InspectClueCommand
+  | UseGateCommand
+  | StartEncounterCommand
+  | SubmitRoundCommand
+  | ChooseTamingActionCommand
+  | LeaveTamingCommand;
 
 export interface RewardGrant {
   rewardId: RewardId;
@@ -93,7 +123,28 @@ export type GameEvent =
   | { kind: 'hero-chosen'; hero: Hero }
   | { kind: 'region-entered'; regionId: RegionId; spawnId: string; viaGate?: string }
   | { kind: 'clue-inspected'; clueId: string; rewards: RewardGrant[] }
-  | { kind: 'reward-claimed'; rewardId: RewardId; itemId: ItemId; amount: number };
+  | { kind: 'reward-claimed'; rewardId: RewardId; itemId: ItemId; amount: number }
+  | { kind: 'encounter-started'; encounterId: EncounterId; intent: BattleIntent }
+  /** Sự kiện của một vòng đã giải quyết, theo thứ tự xảy ra (để UI chạy hoạt ảnh và nhật ký). */
+  | { kind: 'round-resolved'; round: number; events: BattleEvent[] }
+  | { kind: 'battle-ended'; encounterId: EncounterId; result: 'thang' | 'thua' }
+  | { kind: 'taming-pending'; encounterId: EncounterId; speciesId: SpeciesId }
+  | { kind: 'party-healed' }
+  | { kind: 'taming-feedback'; actionId: string; feedback: string; wrongTries: number }
+  | {
+      kind: 'pet-tamed'; uid: PetUid; speciesId: SpeciesId; encounterId: EncounterId; actionId: string;
+      /** Phản hồi của hành động đúng; `successText` là câu kết cảnh. */
+      feedback: string; successText: string;
+      /** Có chỗ trống nên đã vào đội. false = đội đầy, pet nằm trong sổ chờ xếp đội (M3). */
+      joinedParty: boolean;
+    }
+  | { kind: 'taming-left'; encounterId: EncounterId };
+
+/** Ngữ cảnh chạy lệnh. `data` mặc định là `GAME_DATA`; test truyền bảng giả. */
+export interface CommandContext {
+  rng: Rng;
+  data?: GameData;
+}
 
 export type CommandResult =
   | { ok: true; state: GameState; events: GameEvent[]; persist: boolean }
