@@ -17,6 +17,15 @@ SECRET_PATTERNS = [
     (re.compile(r"(?i)([A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD|PASS)[A-Z0-9_]*\s*=\s*)(\"[^\"]*\"|'[^']*'|\S+)"), r"\1***"),
     (re.compile(r"(?i)(--?(api-?key|token|password|secret)[= ]+)\S+"), r"\1***"),
     (re.compile(r"(https?://)[^/\s:@]+:[^/\s@]+@"), r"\1***@"),
+    (re.compile(r"(?i)\b(sk|pk|rk)_(live|test)_[A-Za-z0-9]{8,}"), "***"),
+    (re.compile(r"AIza[0-9A-Za-z_\-]{20,}"), "***"),
+    (re.compile(r"xox[abeoprs]-[A-Za-z0-9\-]{8,}"), "***"),
+    (re.compile(r"npm_[A-Za-z0-9]{16,}"), "***"),
+    (re.compile(r"(?i)(x-api-key\s*[:=]\s*)[^\s\"']+"), r"\1***"),
+    (re.compile(r"(?i)(authorization\s*:\s*(?:basic|bearer|token)?\s*)[^\s\"']{6,}"), r"\1***"),
+    (re.compile(r"(?i)\b(basic\s+)[A-Za-z0-9+/=]{8,}"), r"\1***"),
+    (re.compile(r"(\s(?:-u|--user)[= ]?)(?:\"[^\"]*:[^\"]*\"|'[^']*:[^']*'|[^\s:\"']+:[^\s\"']+)"), r"\1***"),
+    (re.compile(r"(?i)(\\?[\"'](?:api[_-]?key|access[_-]?token|auth[_-]?token|token|password|passwd|secret|client[_-]?secret)\\?[\"']\s*:\s*)\\?[\"'][^\"'\\]*\\?[\"']"), r'\1"***"'),
     (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "<email>"),
 ]
 
@@ -39,9 +48,10 @@ def scrub_paths(text):
 
 
 def clean(text, limit=MAX_CMD):
-    text = scrub_paths(" ".join(str(text or "").split()))
+    text = " ".join(str(text or "").split())
     for pat, rep in SECRET_PATTERNS:
         text = pat.sub(rep, text)
+    text = scrub_paths(text)
     return text[:limit] + ("…" if len(text) > limit else "")
 
 
@@ -72,17 +82,17 @@ def main():
             if isinstance(tres, dict) and (tres.get("interrupted") or tres.get("exit_code") not in (None, 0)):
                 ok = False
         elif tool in ("Task", "Agent"):
-            rec["to"] = tin.get("subagent_type") or "general-purpose"
+            rec["to"] = clean(tin.get("subagent_type") or "general-purpose", 60)
             rec["desc"] = clean(tin.get("description"), 160)
             rec["task"] = clean(tin.get("prompt"), 300)
         elif tool in ("Write", "Edit", "MultiEdit"):
             path = tin.get("file_path", "")
             root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ""
-            if root and path.startswith(root):
+            if root and path.startswith(root.rstrip("/") + "/"):
                 path = path[len(root):].lstrip("/")
             if path.startswith("docs/dashboard/activity/"):
                 return
-            rec["file"] = path
+            rec["file"] = clean(path, 200)
         else:
             return
         rec["ok"] = ok
