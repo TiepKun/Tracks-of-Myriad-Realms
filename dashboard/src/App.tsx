@@ -34,7 +34,11 @@ const D = raw as unknown as {
   built: string; commit: string; milestone: string; sample: boolean; tasks: Task[]; agents: Agent[]; activity: Act[];
   perDay: Record<string, number | string>[]; byTier: Record<string, number>; codex: {start: string; id: string; tier: string; model: string; code: string}[];
   proposals: Proposal[]; ref: string | null; petGuide: string; images: Record<string, string>;
+  tokens: Tokens;
 };
+type Tok = {in: number; out: number; cw: number; cr: number; total: number; cost: number; priced: boolean; n: number};
+type Tokens = {has: boolean; total: Tok; byFamily: Record<string, Tok & {family: string}>; agents: (Tok & {agent: string; family: string; model: string})[];
+  tiers: (Tok & {tier: string; model: string})[]; perDay: Record<string, number | string>[]; perHour: Record<string, number | string>[]; activeDays: number};
 const IMG = (k: unknown) => (typeof k === 'string' ? D.images[k] : undefined);
 
 const fmt = (s: string) => {
@@ -43,9 +47,14 @@ const fmt = (s: string) => {
   return isNaN(+d) ? s : d.toLocaleString('vi-VN', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
 };
 const dayLabel = (s: string) => {
+  if (s.includes('T')) return `${Number(s.slice(11, 13))}h ${Number(s.slice(8, 10))}/${Number(s.slice(5, 7))}`;
   const [, m, d] = s.split('-');
   return `${Number(d)}/${Number(m)}`;
 };
+const num = (n: number) => n >= 1e9 ? (n / 1e9).toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' tỉ'
+  : n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' tr'
+  : n >= 1e3 ? (n / 1e3).toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' k' : String(n);
+const usd = (n: number) => '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const STATE_TEXT: Record<string, string> = {' ': 'Chưa làm', '~': 'Đang làm', x: 'Xong', '!': 'Bị chặn'};
 const STATE_BADGE: Record<string, 'neutral' | 'warning' | 'success' | 'error'> = {' ': 'neutral', '~': 'warning', x: 'success', '!': 'error'};
 const AXIS = {fontSize: 12, fill: 'var(--color-text-secondary)'};
@@ -76,7 +85,7 @@ function Legend() {
   );
 }
 
-function ChartTip({active, payload, label}: {active?: boolean; payload?: {name: string; value: number; color: string}[]; label?: string}) {
+function ChartTip({active, payload, label, big}: {active?: boolean; payload?: {name: string; value: number; color: string}[]; label?: string; big?: boolean}) {
   if (!active || !payload?.length) return null;
   return (
     <Card padding={3} elevation="med">
@@ -85,7 +94,7 @@ function ChartTip({active, payload, label}: {active?: boolean; payload?: {name: 
         {payload.map(p => (
           <HStack key={p.name} gap={2} vAlign="center">
             <svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill={p.color} /></svg>
-            <Text type="supporting">{p.name}: {p.value}</Text>
+            <Text type="supporting">{p.name}: {big ? num(p.value) : p.value}</Text>
           </HStack>
         ))}
       </VStack>
@@ -123,6 +132,18 @@ export default function App() {
     ...Object.entries(D.byTier).map(([k, v]) => ({name: 'codex ' + k, value: v, family: 'Codex'})),
   ], [T]);
 
+  const K = D.tokens;
+  const tokHourly = K.activeDays <= 2 && K.perHour.length > 0;
+  const tokBar = useMemo(() => [
+    ...K.agents.map(a => ({name: '@' + a.agent, value: a.total, family: a.family})),
+    ...K.tiers.map(t => ({name: 'codex ' + t.tier, value: t.total, family: 'Codex'})),
+  ], [K]);
+  const tokRows = [
+    ...K.agents.map(a => ({...a, id: a.agent, label: '@' + a.agent})),
+    ...K.tiers.map(t => ({...t, id: 'codex-' + t.tier, label: 'codex ' + t.tier, family: 'Codex'})),
+  ];
+  const cacheShare = K.total.total ? Math.round(100 * K.total.cr / K.total.total) : 0;
+
   // bộ lọc nhật ký
   const [who, setWho] = useState('all');
   const [kind, setKind] = useState('all');
@@ -147,6 +168,21 @@ export default function App() {
     {key: 'cmds', header: 'Lệnh', align: 'end', renderCell: a => <Text>{a.cmds}</Text>},
     {key: 'errors', header: 'Lỗi', align: 'end', renderCell: a => a.errors ? <Badge variant="error" label={String(a.errors)} /> : <Text color="secondary">0</Text>},
     {key: 'last', header: 'Hoạt động cuối', renderCell: a => <Text type="supporting" color="secondary">{a.last ? fmt(a.last) : 'chưa có'}</Text>},
+  ];
+
+  type TokRow = Tok & {id: string; label: string; family: string; model: string};
+  const tokCols: TableColumn<TokRow>[] = [
+    {key: 'label', header: 'Model', renderCell: r => (
+      <VStack gap={0.5}><Text weight="semibold">{r.label}</Text><Text type="supporting" color="secondary">{r.model}</Text></VStack>)},
+    {key: 'family', header: 'Họ', renderCell: r => (
+      <HStack gap={1.5} vAlign="center"><svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" fill={FAMILY_COLOR[r.family]} /></svg><Text>{r.family}</Text></HStack>)},
+    {key: 'in', header: 'Vào', align: 'end', renderCell: r => <Text>{num(r.in)}</Text>},
+    {key: 'cw', header: 'Ghi cache', align: 'end', renderCell: r => <Text>{num(r.cw)}</Text>},
+    {key: 'cr', header: 'Đọc cache', align: 'end', renderCell: r => <Text>{num(r.cr)}</Text>},
+    {key: 'out', header: 'Ra', align: 'end', renderCell: r => <Text>{num(r.out)}</Text>},
+    {key: 'total', header: 'Tổng', align: 'end', renderCell: r => <Text weight="semibold">{num(r.total)}</Text>},
+    {key: 'share', header: 'Tỉ lệ', renderCell: r => <ProgressBar label={`Tỉ lệ token của ${r.label}`} value={r.total} max={K.total.total || 1} isLabelHidden hasValueLabel formatValueLabel={(v, m) => `${Math.round(100 * v / m)}%`} />},
+    {key: 'cost', header: 'Chi phí ước tính', align: 'end', renderCell: r => r.priced ? <Text>{usd(r.cost)}</Text> : <Text color="secondary">chưa có giá</Text>},
   ];
 
   const taskCols: TableColumn<Task & {key: string}>[] = [
@@ -183,15 +219,16 @@ export default function App() {
                 <Heading level={1} accessibilityLevel={1}>Dấu Chân Vạn Giới · bảng điều hành đội</Heading>
                 <Text>{waiting.length ? `${waiting.length} thiết kế đang chờ bạn chọn.` : 'Chưa có thiết kế nào chờ duyệt.'} {cnt('~')} việc đang làm, {cnt('!')} việc bị chặn.</Text>
               </VStack>
-              <Grid columns={{minWidth: 150, max: 5, repeat: 'fit'}} gap={3}>
+              <Grid columns={{minWidth: 150, max: 6, repeat: 'fit'}} gap={3}>
                 <Stat label="Chờ duyệt" value={waiting.length} note="thiết kế" tone={waiting.length ? 'hot' : undefined} />
                 <Stat label="Đang làm" value={cnt('~')} note={`${cnt(' ')} chưa bắt đầu`} />
                 <Stat label="Đã xong" value={`${cnt('x')}/${T.length}`} note="việc trên bảng" />
                 <Stat label="Lệnh 24 giờ" value={D.sample ? '–' : cmd24} note={`${D.sample ? 'chưa có nhật ký' : totalCmds + ' tổng'}`} />
                 <Stat label="Gọi Codex" value={D.sample ? '–' : codexTotal} note="mọi tầng" />
+                <Stat label="Token" value={K.has ? num(K.total.total) : '–'} note={K.has ? `≈ ${usd(K.total.cost)} theo giá API` : 'chưa có số liệu'} />
               </Grid>
               <HStack gap={2} wrap="wrap">
-                {[['thong-ke', 'Thống kê'], ['duyet', 'Chờ duyệt'], ['viec', 'Việc'], ['lenh', 'Lệnh'], ['anh', 'Ảnh theo giai đoạn'], ['pet', 'Thiết kế pet']].map(([h, l]) => (
+                {[['thong-ke', 'Thống kê'], ['token', 'Token'], ['duyet', 'Chờ duyệt'], ['viec', 'Việc'], ['lenh', 'Lệnh'], ['anh', 'Ảnh theo giai đoạn'], ['pet', 'Thiết kế pet']].map(([h, l]) => (
                   <Button key={h} href={`#${h}`} label={l} variant="secondary" size="sm" />
                 ))}
               </HStack>
@@ -240,10 +277,67 @@ export default function App() {
                 </Card>
               </Grid>
               <Card padding={2}>
-                <section style={{overflowX: "auto"}}><section style={{minWidth: 720}}>
+                <section style={{overflowX: "auto", position: "relative"}}><section style={{minWidth: 720}}>
                 <Table data={D.agents.map(a => ({...a, id: a.agent}))} columns={modelCols} idKey="id" density="balanced" hasHover />
                 </section></section>
               </Card>
+            </Section>
+
+            <Divider />
+
+            <Section id="token" title="Token theo từng model"
+              lead="Claude: hook đọc transcript khi mỗi lượt và mỗi subagent kết thúc. Codex: số token cuối mỗi lần gọi scripts/codex/run.sh. Chi phí là ước tính theo giá API công bố, không phải hóa đơn gói thuê bao.">
+              {!K.has ? (
+                <EmptyState title="Chưa có số token" description="Số liệu xuất hiện sau khi đội ở máy kéo bản hook mới (git pull), chạy thêm một lượt, rồi PM chạy scripts/dashboard/publish.sh." />
+              ) : (
+                <>
+                  <Grid columns={{minWidth: 160, max: 4, repeat: 'fit'}} gap={3}>
+                    <Stat label="Tổng token" value={num(K.total.total)} note={`${K.total.n} lượt gọi model`} />
+                    <Stat label="Chi phí ước tính" value={usd(K.total.cost)} note={K.total.priced ? 'theo giá API' : 'chưa gồm tầng Codex chưa có giá'} tone="hot" />
+                    <Stat label="Đọc từ cache" value={`${cacheShare}%`} note={`${num(K.total.cr)} token rẻ hơn`} />
+                    <Stat label="Token ra" value={num(K.total.out)} note={`vào mới ${num(K.total.in + K.total.cw)}`} />
+                  </Grid>
+                  <Grid columns={{minWidth: 340, max: 2, repeat: 'fit'}} gap={4}>
+                    <Card padding={5}>
+                      <VStack gap={3}>
+                        <Heading level={4} accessibilityLevel={3}>{tokHourly ? 'Token mỗi giờ theo họ model' : 'Token mỗi ngày theo họ model'}</Heading>
+                        <ResponsiveContainer width="100%" height={Math.max(280, tokBar.length * 30)}>
+                          <LineChart data={tokHourly ? K.perHour : K.perDay} margin={{top: 8, right: 12, left: 0, bottom: 0}}>
+                            <CartesianGrid vertical={false} stroke="var(--color-border)" />
+                            <XAxis dataKey="day" tickFormatter={dayLabel} tick={AXIS} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={18} />
+                            <YAxis tick={AXIS} axisLine={false} tickLine={false} width={48} tickFormatter={num} />
+                            <Tooltip content={<ChartTip big />} cursor={{stroke: 'var(--color-border)'}} />
+                            {FAMILIES.map(f => <Line key={f} dataKey={f} name={f} stroke={FAMILY_COLOR[f]} strokeWidth={2} dot={false} activeDot={{r: 5}} type="linear" />)}
+                          </LineChart>
+                        </ResponsiveContainer>
+                        <Legend />
+                      </VStack>
+                    </Card>
+                    <Card padding={5}>
+                      <VStack gap={3}>
+                        <Heading level={4} accessibilityLevel={3}>Tổng token của từng model</Heading>
+                        <ResponsiveContainer width="100%" height={Math.max(280, tokBar.length * 30)}>
+                          <BarChart data={tokBar} layout="vertical" margin={{top: 0, right: 56, left: 0, bottom: 0}} barCategoryGap={6}>
+                            <XAxis type="number" hide />
+                            <YAxis type="category" dataKey="name" tick={AXIS} axisLine={false} tickLine={false} width={104} />
+                            <Tooltip content={<ChartTip big />} cursor={{fill: 'var(--color-background-muted, rgba(0,0,0,.04))'}} />
+                            <Bar dataKey="value" name="Token" radius={[0, 4, 4, 0]} maxBarSize={18}>
+                              {tokBar.map(d => <Cell key={d.name} fill={FAMILY_COLOR[d.family]} />)}
+                              <LabelList dataKey="value" position="right" formatter={(v: unknown) => num(Number(v))} style={{fontSize: 12, fill: 'var(--color-text-secondary)'}} />
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                        <Legend />
+                      </VStack>
+                    </Card>
+                  </Grid>
+                  <Card padding={2}>
+                    <section style={{overflowX: "auto", position: "relative"}}><section style={{minWidth: 820}}>
+                    <Table data={tokRows} columns={tokCols} idKey="id" density="balanced" hasHover />
+                    </section></section>
+                  </Card>
+                </>
+              )}
             </Section>
 
             <Divider />
@@ -294,7 +388,7 @@ export default function App() {
 
             <Section id="viec" title="Việc trên bảng" lead="Theo docs/TODO.md, việc đang làm và bị chặn lên đầu.">
               <Card padding={2}>
-                <section style={{overflowX: "auto"}}><section style={{minWidth: 720}}>
+                <section style={{overflowX: "auto", position: "relative"}}><section style={{minWidth: 720}}>
                 <Table data={[...T].sort((a, b) => '~! x'.indexOf(a.state) - '~! x'.indexOf(b.state)).map(t => ({...t, key: t.id}))}
                   columns={taskCols} idKey="key" density="compact" hasHover verticalAlign="top" />
                 </section></section>
@@ -312,7 +406,7 @@ export default function App() {
                 <TextInput label="Tìm" type="search" value={q} onChange={v => setQ(v)} placeholder="Tìm trong lệnh…" startIcon="search" hasClear width={280} />
               </HStack>
               <Card padding={2}>
-                <section style={{overflowX: "auto"}}><section style={{minWidth: 720}}>
+                <section style={{overflowX: "auto", position: "relative"}}><section style={{minWidth: 720}}>
                 <Table data={rows} columns={actCols} idKey="id" density="compact" hasHover verticalAlign="top"
                   emptyState={<EmptyState title="Chưa có lệnh nào" description="Nhật ký xuất hiện sau khi đội ở máy chạy với hook mới và PM đẩy lên." isCompact />} />
                 </section></section>

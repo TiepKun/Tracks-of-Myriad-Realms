@@ -1,0 +1,14 @@
+{
+  "_ghi_chu": "Giá USD cho 1 triệu token, dùng để ƯỚC TÍNH chi phí theo giá API (gói thuê bao tính tiền khác). Claude: giá công bố của Anthropic, cache ghi = 1,25 × giá vào (cache 5 phút). Codex: điền giá của từng tầng khi biết; để null thì dashboard chỉ đếm token, không tính tiền.",
+  "claude": {
+    "opus":   { "vao": 4.0, "ra": 20.0, "cache_ghi": 5.0,   "cache_doc": 0.2 },
+    "sonnet": { "vao": 2.0, "ra": 10.0, "cache_ghi": 2.5,   "cache_doc": 0.1 },
+    "haiku":  { "vao": 0.1, "ra": 0.5,  "cache_ghi": 0.125, "cache_doc": 0.01 }
+  },
+  "codex": {
+    "dot":   null,
+    "sol61": null,
+    "sol62": null,
+    "astra": null
+  }
+}

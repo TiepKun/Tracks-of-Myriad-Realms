@@ -66,13 +66,14 @@ for (const a of activity) {
   lastSeen[who] = a.t;
   if (a.tool === "Bash") cmdCount[who] = (cmdCount[who] || 0) + 1;
 }
-const allActivity = activity;
-activity = activity.filter((a) => a.ev !== "Stop").slice(-600);
+const usage = activity.filter((a) => a.ev === "usage");
+const allActivity = activity.filter((a) => a.ev !== "usage");
+activity = allActivity.filter((a) => a.ev !== "Stop").slice(-600);
 
 // ---- Codex ----
 const codex = rd("docs/dashboard/codex.tsv").split("\n").slice(1).filter(Boolean).map((l) => {
-  const [start, end, id, tier, model, task, code] = l.split("\t");
-  return { start, end, id, tier, model, task, code };
+  const [start, end, id, tier, model, task, code, tin, tcache, tout] = l.split("\t");
+  return { start, end, id, tier, model, task, code, in: +tin || 0, cached: +tcache || 0, out: +tout || 0 };
 });
 
 // ---- Đề xuất hình ảnh ----
@@ -153,6 +154,55 @@ function stats(acts, cdx) {
   return { perDay, agents: Object.values(agents).filter((r) => r.agent !== "user").sort((a, b) => ROLE_ORDER.indexOf(a.agent) - ROLE_ORDER.indexOf(b.agent)), byTier };
 }
 
+// ---- Token ----
+// Claude: dòng {ev:"usage"} do hook ghi khi Stop/SubagentStop. Codex: cột token trong codex.tsv.
+// Chi phí chỉ là ước tính theo giá API trong docs/dashboard/prices.json.
+let prices = { claude: {}, codex: {} };
+try { prices = JSON.parse(rd("docs/dashboard/prices.json") || "{}"); } catch {}
+const famOfModel = (m, who) => /opus/i.test(m) ? "Opus" : /sonnet/i.test(m) ? "Sonnet" : /haiku/i.test(m) ? "Haiku" : fam(who);
+function tokenStats(us, cdx) {
+  const T0 = () => ({ in: 0, out: 0, cw: 0, cr: 0, total: 0, cost: 0, priced: true, n: 0 });
+  const add = (r, u, cost) => { r.in += u.in; r.out += u.out; r.cw += u.cw; r.cr += u.cr; r.total += u.in + u.out + u.cw + u.cr; r.n += u.n || 1; if (cost === null) r.priced = false; else r.cost += cost; };
+  const perDay = days.map((d) => ({ day: d, Opus: 0, Sonnet: 0, Haiku: 0, Codex: 0 }));
+  const idx = Object.fromEntries(days.map((d, i) => [d, i]));
+  const byAgent = {}, byFamily = {}, byTier = {}, total = T0();
+  const hourKey = (t) => String(t || "").slice(0, 13);
+  const pts = [];
+  for (const u0 of us) {
+    const who = u0.agent || "pm", f = famOfModel(u0.model || "", who);
+    const u = { in: +u0.in || 0, out: +u0.out || 0, cw: +u0.cw || 0, cr: +u0.cr || 0, n: +u0.n || 1 };
+    const p = prices.claude?.[f.toLowerCase()];
+    const cost = p ? (u.in * p.vao + u.out * p.ra + u.cw * p.cache_ghi + u.cr * p.cache_doc) / 1e6 : null;
+    const r = (byAgent[who] ||= { agent: who, family: f, model: u0.model || "", ...T0() });
+    add(r, u, cost); add((byFamily[f] ||= { family: f, ...T0() }), u, cost); add(total, u, cost);
+    pts.push({ t: u0.t, f, v: u.in + u.out + u.cw + u.cr });
+  }
+  for (const c of cdx) {
+    if (!(c.in || c.out)) continue;
+    // OpenAI tính cached_input_tokens nằm trong input_tokens.
+    const u = { in: Math.max(0, c.in - c.cached), out: c.out, cw: 0, cr: c.cached, n: 1 };
+    const p = prices.codex?.[c.tier];
+    const cost = p ? (u.in * p.vao + u.out * p.ra + u.cr * (p.cache_doc ?? p.vao)) / 1e6 : null;
+    add((byTier[c.tier] ||= { tier: c.tier, model: c.model, ...T0() }), u, cost); add((byFamily.Codex ||= { family: "Codex", ...T0() }), u, cost); add(total, u, cost);
+    pts.push({ t: c.start, f: "Codex", v: u.in + u.out + u.cr });
+  }
+  for (const p of pts) { const k = idx[dayKey(p.t)]; if (k !== undefined) perDay[k][p.f] += p.v; }
+  const lastHour = pts.map((p) => hourKey(p.t)).filter((h) => h.length === 13).sort().pop();
+  const perHour = [];
+  if (lastHour) {
+    const end = new Date(lastHour + ":00:00Z");
+    for (let i = 23; i >= 0; i--) { const d = new Date(end); d.setUTCHours(d.getUTCHours() - i); perHour.push({ day: d.toISOString().slice(0, 13), Opus: 0, Sonnet: 0, Haiku: 0, Codex: 0 }); }
+    const hi = Object.fromEntries(perHour.map((h, i) => [h.day, i]));
+    for (const p of pts) if (hi[hourKey(p.t)] !== undefined) perHour[hi[hourKey(p.t)]][p.f] += p.v;
+    const firstHot = perHour.findIndex((h) => h.Opus + h.Sonnet + h.Haiku + h.Codex > 0);
+    if (firstHot > 0) perHour.splice(0, Math.min(firstHot - 1, perHour.length - 6));
+  }
+  const activeDays = perDay.filter((d) => d.Opus + d.Sonnet + d.Haiku + d.Codex > 0).length;
+  const agents = Object.values(byAgent).sort((a, b) => ROLE_ORDER.indexOf(a.agent) - ROLE_ORDER.indexOf(b.agent));
+  return { has: pts.length > 0, total, byFamily, agents, tiers: Object.values(byTier), perDay, perHour, activeDays };
+}
+const tokens = tokenStats(usage, codex);
+
 // Khi chưa có nhật ký thật: dữ liệu mẫu, có cờ sample để trang ghi rõ.
 let sample = false, sActs = allActivity, sCodex = codex;
 if (!allActivity.some((a) => a.tool === "Bash")) {
@@ -174,8 +224,8 @@ const st = stats(sActs, sCodex);
 const data = {
   built: new Date().toISOString(), commit, milestone, models: MODELS, roleOrder: ROLE_ORDER,
   tasks, activity, lastSeen, cmdCount, codex, proposals, chosen, ref, petGuide,
-  sample, days, perDay: st.perDay, agents: st.agents, byTier: st.byTier, images,
+  sample, days, perDay: st.perDay, agents: st.agents, byTier: st.byTier, images, tokens,
 };
 fs.mkdirSync(path.dirname(dataOut), { recursive: true });
 fs.writeFileSync(dataOut, JSON.stringify(data));
-console.log(`Dữ liệu dashboard: ${path.relative(process.cwd(), dataOut)} · ${tasks.length} việc, ${allActivity.length} dòng nhật ký${sample ? " (đang dùng số liệu mẫu cho biểu đồ)" : ""}, ${proposals.length} đề xuất, ${Object.keys(images).length} ảnh`);
+console.log(`Dữ liệu dashboard: ${path.relative(process.cwd(), dataOut)} · ${tasks.length} việc, ${allActivity.length} dòng nhật ký${sample ? " (đang dùng số liệu mẫu cho biểu đồ)" : ""}, ${usage.length} dòng token, ${proposals.length} đề xuất, ${Object.keys(images).length} ảnh`);
