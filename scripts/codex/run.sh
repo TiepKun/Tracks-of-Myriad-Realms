@@ -43,4 +43,8 @@ codex exec -C "$root" -m "$model" -s "$sandbox" ${img_args[@]+"${img_args[@]}"} 
 code=$?
 set -e
 printf '%s\t%s\t%s\t%s\t%s\texit=%s\n' "$start" "$task_id" "$tier" "$model" "$task_file" "$code" >> "$root/.codex-tasks/log.tsv"
+# Bản sao cho dashboard (được commit): docs/dashboard/codex.tsv
+mkdir -p "$root/docs/dashboard"
+[ -f "$root/docs/dashboard/codex.tsv" ] || printf 'bat_dau\tket_thuc\tviec\ttang\tmodel\tde_bai\tma_thoat\n' > "$root/docs/dashboard/codex.tsv"
+printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$start" "$(date +%Y-%m-%dT%H:%M:%S)" "$task_id" "$tier" "$model" "$task_file" "$code" >> "$root/docs/dashboard/codex.tsv"
 exit "$code"

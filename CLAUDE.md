@@ -77,6 +77,14 @@ Giao việc cho subagent bằng một đoạn mô tả tự đủ: mục tiêu, 
 - Mỗi model còn giữ một danh sách việc cá nhân trong phiên của nó (công cụ TodoWrite / checklist) và ghi kết quả về `docs/TODO.md` trước khi trả lời.
 - PM giữ `docs/PROGRESS.md` (mốc, nhật ký, lỗi còn lại) đồng bộ với TODO cuối mỗi đợt; có thể giao `@docs` ghi.
 
+## Dashboard và duyệt thiết kế
+
+Người dùng theo dõi đội và duyệt hình ảnh trên dashboard của dự án trong Claude app, đọc từ GitHub. Chi tiết: `docs/dashboard/README.md`.
+
+- Hook trong `.claude/settings.json` tự ghi mọi lệnh, việc giao subagent và file sửa vào `docs/dashboard/activity/`. Không tắt hook. Không gõ khóa hay token thẳng vào lệnh (repo public).
+- `artist` trình mỗi đề xuất kèm `proposal.json` (định dạng trong `docs/art/README.md`) và theo `docs/art/PET-GUIDE.md` với việc pet.
+- PM chạy `scripts/dashboard/publish.sh` cuối mỗi đợt và ngay sau khi có đề xuất mới. Đầu mỗi đợt, PM `git pull` để nhận lựa chọn duyệt ghi về `docs/art/CHOSEN.md` và `docs/TODO.md`.
+
 ## Đọc theo việc đang làm
 
 | Tài liệu | Dùng khi |
@@ -86,7 +94,7 @@ Giao việc cho subagent bằng một đoạn mô tả tự đủ: mục tiêu, 
 | [docs/GDD-NARRATIVE.md](docs/GDD-NARRATIVE.md) | Cốt truyện, tên, lời thoại, nhiệm vụ, mô tả màn hình. |
 | [docs/PROGRESS.md](docs/PROGRESS.md) | Mốc, nhật ký, kết quả kiểm tra, lỗi và bước tiếp theo. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Module, ranh giới engine/luật, hợp đồng dữ liệu (PM viết). |
-| [docs/art/](docs/art/) | Đề xuất hình ảnh của artist và lựa chọn của PM. |
+| [docs/art/](docs/art/) | Đề xuất hình ảnh của artist và lựa chọn của PM. [PET-GUIDE](docs/art/PET-GUIDE.md): cách thiết kế pet. |
 | [docs/ASSET-SOURCES.md](docs/ASSET-SOURCES.md) | Nguồn và giấy phép asset đã nhập. |
 | [docs/team/KICKOFF.md](docs/team/KICKOFF.md) | Cài đặt đội model và prompt khởi động. |
 
