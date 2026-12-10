@@ -22,7 +22,7 @@ class CountingRng implements Rng {
 
 function stateInLoiRe(): GameState {
   const s = createInitialState();
-  return { ...s, persistent: { ...s.persistent, hero: { body: 'nam', calling: 'do-dau' }, regionId: 'loi-re' } };
+  return { ...s, persistent: { ...s.persistent, hero: { body: 'nam', calling: 'do-dau' }, regionId: 'loi-re', flags: ['nhan-bo-den'] } };
 }
 
 const inspect: GameCommand = { kind: 'InspectClue', clueId: 'rain-trail-01' };

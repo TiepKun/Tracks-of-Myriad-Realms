@@ -1,6 +1,8 @@
 import type { PetUid, SpeciesId } from '../ids';
 import { ENCOUNTERS } from '../data/encounters';
+import { NPCS } from '../data/npcs';
 import { REGIONS } from '../data/regions';
+import { withLoan } from '../state/npc';
 import { createInitialState, START_REGION_ID } from '../state/initial';
 import type { HeroBody, HeroCalling, PetInstance, TraceState } from '../state/types';
 import { getOwn, hasKey, setOwn } from '../util/record';
@@ -308,6 +310,15 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     }
   }
 
+  // Save cũ (trước T-040) đã qua cổng Lối Rễ mà chưa có cờ nhận Bọ Đèn: bù cờ và pet mượn để không kẹt.
+  const loanDef = NPCS.diep?.loan;
+  let loanFix = { pets, party, flags };
+  if (loanDef && hero && !flags.includes(loanDef.flag) && (regionId !== START_REGION_ID || claimedRewardIds.length > 0)) {
+    const fixed = withLoan({ ...base, pets, party, flags }, loanDef);
+    loanFix = { pets: fixed.pets, party: fixed.party, flags: fixed.flags };
+    note(`Bản lưu đã qua cổng mà thiếu cờ "${loanDef.flag}", đã bù cờ và pet mượn.`);
+  }
+
   const save: SaveLatest = {
     version: 1,
     savedAt,
@@ -315,15 +326,15 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     regionId,
     checkpointId,
     inventory,
-    pets,
-    party,
+    pets: loanFix.pets,
+    party: loanFix.party,
     followerUid,
     followerVisible,
     quest,
     claimedRewardIds,
     traces,
     pendingTaming,
-    flags,
+    flags: loanFix.flags,
   };
   return { save, repaired };
 }

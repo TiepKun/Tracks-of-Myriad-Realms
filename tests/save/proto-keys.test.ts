@@ -23,7 +23,7 @@ function validRaw(): Loose {
       checkpointId: 'loi-re',
       pets: [{ uid: 'pet:gap-nam-o', speciesId: 'nam-o', level: 1, hp: 30, bond: 0, isLoan: false }],
       party: ['pet:gap-nam-o', null, null] as [string, null, null],
-      flags: ['tamed:gap-nam-o'],
+      flags: ['tamed:gap-nam-o', 'nhan-bo-den'],
       traces: [
         {
           id: 't1', speciesId: 'cu-la-ban', quality: 'mo' as const, clueIds: [], inspectedIds: [],

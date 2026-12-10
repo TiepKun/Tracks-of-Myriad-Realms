@@ -12,7 +12,7 @@ const save = (pendingTaming: unknown = null): string =>
     hero: { body: 'nam', calling: 'do-dau' }, regionId: 'loi-re', checkpointId: 'tram-giao-gioi',
     inventory: { 'hat-mua': 0, 'khau-phan': 0, 've-do-vet': 0 },
     pets: [PET], party: [PET.uid, null, null], followerUid: null, followerVisible: false,
-    quest: { completedSteps: [], openedRoutes: [] }, claimedRewardIds: [], traces: [], pendingTaming, flags: [],
+    quest: { completedSteps: [], openedRoutes: [] }, claimedRewardIds: [], traces: [], pendingTaming, flags: ['nhan-bo-den'],
   });
 
 /** Cấy bản lưu một lần (lần tải sau, kể cả reload, giữ bản lưu do game ghi). */

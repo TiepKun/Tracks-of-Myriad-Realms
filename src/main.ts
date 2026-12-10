@@ -143,6 +143,8 @@ function attach(s: Session): void {
         hud.setVisible(true);
       } else if (e.kind === 'reward-claimed') {
         showToast(uiRoot, `+${e.amount} ${ITEM_NAMES[e.itemId] ?? e.itemId}`);
+      } else if (e.kind === 'npc-talked') {
+        showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
       } else if (e.kind === 'hero-chosen') {
         closeHeroSelect();
       } else if (e.kind === 'encounter-started') {

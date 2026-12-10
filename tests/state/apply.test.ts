@@ -24,6 +24,7 @@ const hasViet = (s: string) => /[À-ỹ]/.test(s) || /\s/.test(s);
 
 function ready(): GameState {
   let s = run(createInitialState(), { kind: 'ChooseHero', body: 'nu', calling: 'do-dau' });
+  s = run(s, { kind: 'TalkToNpc', npcId: 'diep' });
   s = run(s, { kind: 'UseGate', gateId: 'cong-loi-re' }); // T-033: EnterRegion không còn dùng để đi vùng khác
   return s;
 }

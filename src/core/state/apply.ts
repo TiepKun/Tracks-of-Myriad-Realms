@@ -1,7 +1,9 @@
+import { FLAG_NHAN_BO_DEN } from '../data/npcs';
 import { CLUE_REWARDS, REWARDS } from '../data/rewards';
 import { REGIONS } from '../data/regions';
 import { GAME_DATA } from '../data/game-data';
 import { busyReason, chooseTamingAction, leaveTaming, startEncounter, submitRound } from './encounter';
+import { talkToNpc } from './npc';
 import { START_REGION_ID, START_SPAWN_ID } from './initial';
 import { getOwn } from '../util/record';
 import type {
@@ -80,6 +82,7 @@ function useGate(state: GameState, cmd: UseGateCommand): CommandResult {
   const link = region?.links.find((l) => l.gateId === cmd.gateId);
   if (!gate || !link) return fail('Không có cổng này ở vùng hiện tại.');
   const required = [...(gate.requiresFlags ?? []), ...(link.requiresFlags ?? [])];
+  if (required.includes(FLAG_NHAN_BO_DEN) && !p.flags.includes(FLAG_NHAN_BO_DEN)) return fail('Hãy gặp Diệp trước khi vào rừng.');
   if (required.some((f) => !p.flags.includes(f))) return fail('Lối này chưa mở.');
   const dest = getOwn(REGIONS, link.toRegion);
   const spawn = dest ? getOwn(dest.spawns, link.toSpawn) : undefined;
@@ -152,6 +155,8 @@ export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandCon
       return inspectClue(state, cmd);
     case 'UseGate':
       return useGate(state, cmd);
+    case 'TalkToNpc':
+      return talkToNpc(state, cmd);
     case 'StartEncounter':
       return startEncounter(state, cmd, data);
     case 'SubmitRound':

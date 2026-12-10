@@ -28,6 +28,8 @@ function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[])
     }
     case 'encounter':
       return 'E · Tiếp cận';
+    case 'npc':
+      return 'E · Nói chuyện';
     default:
       // Chưa có hành động (T-019 trở đi): chỉ hiện tên, không mời bấm E.
       return LABELS[i.id] ?? i.id;
@@ -54,5 +56,6 @@ export function findInteractable(
 export function commandFor(i: Interactable): GameCommand | null {
   if (i.kind === 'clue') return { kind: 'InspectClue', clueId: i.id };
   if (i.kind === 'gate') return { kind: 'UseGate', gateId: i.id };
+  if (i.kind === 'npc') return { kind: 'TalkToNpc', npcId: i.id };
   return null;
 }

@@ -94,7 +94,7 @@ export async function waitNearest(page: Page, id: string | null, timeoutMs = 500
 }
 
 // Tọa độ lấy từ src/core/data/regions/*.ts
-export const TRAM = { gate: { x: 15, z: 2.5 } } as const;
+export const TRAM = { gate: { x: 15, z: 2.5 }, diep: { x: 18, z: 17 } } as const;
 export const LOI_RE = {
   gateToTram: { x: 20, z: 58 },
   clue1: { x: 18, z: 47 },
@@ -106,8 +106,18 @@ export const LOI_RE = {
   clue2ToEncounter: [{ x: 29, z: 25 }, { x: 19, z: 25 }, { x: 19, z: 12 }, { x: 18, z: 9 }],
 } as const;
 
-/** Từ Trạm (spawn bat-dau) đi lên cổng rồi nhấn E; vào Lối Rễ. */
+/** T-040: đi tới Diệp, nhấn E để nhận Bọ Đèn (cổng Lối Rễ chỉ mở sau bước này). */
+export async function talkToDiep(page: Page): Promise<void> {
+  await walkTo(page, TRAM.diep, { stopWhenNearest: 'diep' });
+  await waitNearest(page, 'diep');
+  await expect(hud(page).hint).toHaveText(/Nói chuyện/);
+  await page.keyboard.press('KeyE');
+  await expect(page.locator('.dc-toast').last()).toContainText('Bọ Đèn');
+}
+
+/** Từ Trạm (spawn bat-dau) gặp Diệp, đi lên cổng rồi nhấn E; vào Lối Rễ. */
 export async function gotoLoiRe(page: Page): Promise<void> {
+  await talkToDiep(page);
   await walkTo(page, TRAM.gate, { stopWhenNearest: 'cong-loi-re' });
   await waitNearest(page, 'cong-loi-re');
   await expect(hud(page).hint).toHaveText(/Đi tới Lối Rễ/);

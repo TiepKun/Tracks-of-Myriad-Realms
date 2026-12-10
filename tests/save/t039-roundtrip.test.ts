@@ -7,7 +7,7 @@ import { SAVE_KEY } from '../../src/core/save/types';
 import { validateSave } from '../../src/core/save/validate';
 import type { GameState } from '../../src/core/state/types';
 import { MemoryStore } from '../helpers/memory-store';
-import { loan, ok, playOut, start, stateWith } from '../helpers/t039';
+import { loan, ok, playOut, start, stateWith as stateWithRaw } from '../helpers/t039';
 
 // T-039: bản lưu giữ được pendingTaming, pets, party, flags tamed:* và không ghi trận.
 const ctx = { species: speciesHpTable() };
@@ -21,6 +21,7 @@ function roundTrip(state: GameState) {
   return { json, v };
 }
 
+const stateWith = (pets: Parameters<typeof stateWithRaw>[0]) => stateWithRaw(pets, { flags: ['nhan-bo-den'] });
 const won = (): GameState => playOut(start(stateWith([loan()]), 'gap-nam-o')).state;
 
 describe('T-039 round-trip bản lưu', () => {

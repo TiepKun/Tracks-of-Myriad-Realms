@@ -39,12 +39,9 @@ test('b. đi trọn tuyến M1 bằng phím, tải lại giữ trạng thái', a
 
   await walkClue2ToEncounter(page);
   await page.keyboard.press('KeyE');
-  await expect(page.getByRole('heading', { name: 'Gặp Nấm Ô' })).toBeVisible();
+  // T-041: điểm gặp mở màn trận (không ghi bản lưu); tải lại giữa trận đứng ở Lối Rễ với bản lưu cũ.
+  await expect.poll(async () => ((await probe(page)) as unknown as { screen: string }).screen).toBe('tran');
   await page.screenshot({ path: info.outputPath('b5-tran-tam.png') });
-  const before = await page.evaluate((k) => localStorage.getItem(k), SAVE_KEY);
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('heading', { name: 'Gặp Nấm Ô' })).toHaveCount(0);
-  expect(await page.evaluate((k) => localStorage.getItem(k), SAVE_KEY)).toBe(before);
   await expect(h.seeds).toHaveText('Hạt Mưa × 2');
 
   await page.reload();

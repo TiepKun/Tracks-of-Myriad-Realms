@@ -25,7 +25,7 @@ describe('findInteractable', () => {
   it('chọn cái gần nhất', () => {
     const f = findInteractable(tram, { x: 20, z: 18 });
     expect(f?.interactable.id).toBe('diep');
-    expect(f?.hint).toBe('Diệp'); // T-033: chưa có hành động thì không hiện "E ·"
+    expect(f?.hint).toBe('E · Nói chuyện'); // T-040
   });
 });
 
@@ -35,6 +35,7 @@ describe('commandFor', () => {
     expect(commandFor(get(loi, 'rain-trail-01'))).toEqual({ kind: 'InspectClue', clueId: 'rain-trail-01' });
     expect(commandFor(get(loi, 'cong-tram'))).toEqual({ kind: 'UseGate', gateId: 'cong-tram' });
     expect(commandFor(get(loi, 'gap-nam-o'))).toBeNull();
-    expect(commandFor(get(tram, 'diep'))).toBeNull();
+    expect(commandFor(get(tram, 'diep'))).toEqual({ kind: 'TalkToNpc', npcId: 'diep' });
+    expect(commandFor(get(tram, 'ban-cham-pet'))).toBeNull();
   });
 });

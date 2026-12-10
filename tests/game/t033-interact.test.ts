@@ -18,7 +18,7 @@ describe('gợi ý tương tác', () => {
   }
   it('NPC và bàn chăm hiện tên', () => {
     const tram = REGIONS['tram-giao-gioi']!;
-    expect(findInteractable(tram, { x: 18, z: 17 })?.hint).toBe('Diệp');
+    expect(findInteractable(tram, { x: 18, z: 17 })?.hint).toBe('E · Nói chuyện'); // T-040
     expect(findInteractable(tram, { x: 8, z: 22 })?.hint).toBe('Bàn Chăm Pet');
     expect(findInteractable(tram, { x: 23, z: 21 })?.hint).toBe('Đài Dò Vết');
   });

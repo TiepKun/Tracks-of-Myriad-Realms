@@ -16,7 +16,7 @@ function run(state: GameState, cmd: GameCommand): GameState {
 function atTram(): GameState {
   let s = run(createInitialState(), { kind: 'ChooseHero', body: 'nam', calling: 'cham-thu' });
   s = run(s, { kind: 'EnterRegion', regionId: 'tram-giao-gioi', spawnId: 'bat-dau' });
-  return s;
+  return run(s, { kind: 'TalkToNpc', npcId: 'diep' }); // T-040: cổng Lối Rễ cần cờ nhan-bo-den
 }
 
 describe('UseGate', () => {
@@ -52,7 +52,7 @@ describe('UseGate', () => {
       tram.interactables = origInteractables;
     });
     const gateCmd: GameCommand = { kind: 'UseGate', gateId: 'cong-loi-re' };
-    const withFlags = (s: GameState, flags: string[]): GameState => ({ ...s, persistent: { ...s.persistent, flags } });
+    const withFlags = (s: GameState, flags: string[]): GameState => ({ ...s, persistent: { ...s.persistent, flags: [...s.persistent.flags, ...flags] } });
 
     it('link.requiresFlags: thiếu cờ bị từ chối, có cờ thì qua', () => {
       tram.links = origLinks.map((l) => (l.gateId === 'cong-loi-re' ? { ...l, requiresFlags: ['mo-cong'] } : l));

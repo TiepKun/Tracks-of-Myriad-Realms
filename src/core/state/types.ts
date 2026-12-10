@@ -84,6 +84,11 @@ export interface UseGateCommand {
   gateId: string;
 }
 
+export interface TalkToNpcCommand {
+  kind: 'TalkToNpc';
+  npcId: string;
+}
+
 export interface StartEncounterCommand {
   kind: 'StartEncounter';
   encounterId: EncounterId;
@@ -108,6 +113,7 @@ export type GameCommand =
   | EnterRegionCommand
   | InspectClueCommand
   | UseGateCommand
+  | TalkToNpcCommand
   | StartEncounterCommand
   | SubmitRoundCommand
   | ChooseTamingActionCommand
@@ -124,6 +130,8 @@ export type GameEvent =
   | { kind: 'region-entered'; regionId: RegionId; spawnId: string; viaGate?: string }
   | { kind: 'clue-inspected'; clueId: string; rewards: RewardGrant[] }
   | { kind: 'reward-claimed'; rewardId: RewardId; itemId: ItemId; amount: number }
+  /** `lines` là lời thoại (dữ liệu src/core/data/npcs.ts); `loanUid` có khi lần này giao pet mượn. */
+  | { kind: 'npc-talked'; npcId: string; lines: string[]; loanUid?: PetUid }
   | { kind: 'encounter-started'; encounterId: EncounterId; intent: BattleIntent }
   /** Sự kiện của một vòng đã giải quyết, theo thứ tự xảy ra (để UI chạy hoạt ảnh và nhật ký). */
   | { kind: 'round-resolved'; round: number; events: BattleEvent[] }

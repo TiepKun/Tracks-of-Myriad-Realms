@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { LOI_RE, TRAM, hud, probe, startGame, waitNearest, walkTo } from './helpers';
+import { LOI_RE, TRAM, hud, probe, startGame, talkToDiep, waitNearest, walkTo } from './helpers';
 
 // T-016 / T-034: qua lại cổng 5 lần, renderer.info cùng vùng không tăng giữa lần 1 và lần 5.
 test('qua lại cổng Trạm <-> Lối Rễ 5 lần: geometries/textures không tăng', async ({ page }) => {
   await startGame(page);
+  await talkToDiep(page);
   const inTram: { geometries: number; textures: number; programs: number }[] = [];
   const inLoiRe: typeof inTram = [];
 

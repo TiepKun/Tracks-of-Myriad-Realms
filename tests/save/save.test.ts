@@ -38,7 +38,7 @@ function richState(): GameState {
         },
       ],
       pendingTaming: { encounterId: 'gap-oc', speciesId: 'oc-bac-thang', wrongTries: 1 },
-      flags: ['tamed:gap-nam-o'],
+      flags: ['tamed:gap-nam-o', 'nhan-bo-den'],
     },
     session: { hero: { x: 5, z: 6 }, battle: null },
   };
@@ -163,7 +163,8 @@ describe('loadGame với file mẫu', () => {
     expect(p.inventory).toEqual({ 'hat-mua': 0, 'khau-phan': 0, 've-do-vet': 0 });
     expect(p.checkpointId).toBe('tram-giao-gioi');
     expect(p.followerVisible).toBe(false);
-    expect(p.flags).toEqual([]);
+    expect(p.flags).toEqual(['nhan-bo-den']); // T-040: save cũ ở Lối Rễ được bù cờ và Bọ Đèn mượn
+    expect(p.pets.map((x) => x.uid)).toEqual(['loan:bo-den-1']);
     expect(p.pendingTaming).toBeNull();
     for (const k of ['savedAt', 'inventory', 'checkpointId', 'followerUid', 'followerVisible', 'quest', 'traces', 'pendingTaming', 'flags']) {
       expect(r.repaired.some((m) => m.includes(`"${k}"`))).toBe(true);

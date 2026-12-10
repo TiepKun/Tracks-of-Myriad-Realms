@@ -25,7 +25,7 @@ export const TRAM_GIAO_GIOI: RegionDef = {
     { id: 'diep', kind: 'npc', x: 18, z: 17, radius: 1.5 },
     { id: 'ban-cham-pet', kind: 'care-bench', x: 8, z: 22, radius: 1.5 },
     { id: 'dai-do-vet', kind: 'trace-shrine', x: 23, z: 21, radius: 1.5 },
-    { id: 'cong-loi-re', kind: 'gate', x: 15, z: 2.5, radius: 1.5 },
+    { id: 'cong-loi-re', kind: 'gate', x: 15, z: 2.5, radius: 1.5, requiresFlags: ['nhan-bo-den'] },
   ],
   links: [{ gateId: 'cong-loi-re', toRegion: 'loi-re', toSpawn: 'tu-tram' }],
   props: [

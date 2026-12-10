@@ -21,7 +21,7 @@ function validRaw(): Loose {
       checkpointId: 'loi-re',
       pets: [{ uid: 'pet:gap-nam-o', speciesId: 'nam-o', level: 1, hp: 30, bond: 0, isLoan: false }],
       party: ['pet:gap-nam-o', null, null] as [string, null, null],
-      flags: ['tamed:gap-nam-o'],
+      flags: ['tamed:gap-nam-o', 'nhan-bo-den'],
       traces: [
         {
           id: 't1', speciesId: 'cu-la-ban', quality: 'mo' as const, clueIds: ['a'], inspectedIds: [],
@@ -73,20 +73,20 @@ describe('đối chiếu chéo thuần hóa', () => {
     const raw = validRaw();
     raw.flags = ['khac'];
     const v = validateSave(raw, ctx);
-    expect(v.save.flags).toEqual(['khac', 'tamed:gap-nam-o']);
+    expect(v.save.flags).toEqual(['khac', 'tamed:gap-nam-o', 'nhan-bo-den']);
     expect(v.repaired.some((m) => m.includes('tamed:gap-nam-o'))).toBe(true);
   });
 
   it('đã có cờ thì không bù, không note', () => {
     const v = validateSave(validRaw(), ctx);
-    expect(v.save.flags).toEqual(['tamed:gap-nam-o']);
+    expect(v.save.flags).toEqual(['tamed:gap-nam-o', 'nhan-bo-den']);
     expect(v.repaired).toEqual([]);
   });
 
   it('pet mượn (loan:) không sinh cờ', () => {
     const raw = validRaw();
     raw.pets.push({ uid: 'loan:bo-den-1', speciesId: 'bo-den', level: 1, hp: 32, bond: 0, isLoan: true });
-    expect(validateSave(raw, ctx).save.flags).toEqual(['tamed:gap-nam-o']);
+    expect(validateSave(raw, ctx).save.flags).toEqual(['tamed:gap-nam-o', 'nhan-bo-den']);
   });
 
   it('pendingTaming trỏ encounter đã có cờ tamed thì bỏ', () => {
@@ -108,11 +108,11 @@ describe('đối chiếu chéo thuần hóa', () => {
 
   it('pendingTaming có pet nhưng cờ mất: bỏ và cờ được bù', () => {
     const raw = validRaw();
-    raw.flags = [];
+    raw.flags = ['nhan-bo-den'];
     raw.pendingTaming = { encounterId: 'gap-nam-o', speciesId: 'nam-o', wrongTries: 0 };
     const v = validateSave(raw, ctx);
     expect(v.save.pendingTaming).toBeNull();
-    expect(v.save.flags).toEqual(['tamed:gap-nam-o']);
+    expect(v.save.flags).toEqual(['nhan-bo-den', 'tamed:gap-nam-o']);
   });
 
   it('pendingTaming trỏ encounterId lạ thì bỏ, có note', () => {
