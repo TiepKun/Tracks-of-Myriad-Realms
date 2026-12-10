@@ -9,7 +9,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 
 ## Hộp thư đến (việc mới, PM phân loại)
 
-- (trống)
+- [ ] T-?? · @user · M0 · Chọn phương án T-005 trên dashboard
 
 ## Đang làm và sắp làm
 
@@ -21,7 +21,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 - [x] T-002 · @pm · M0 · Viết docs/ARCHITECTURE.md: module, ranh giới luật/engine, hợp đồng dữ liệu pet và bản lưu · nghiệm thu: dev có thể scaffold mà không hỏi thêm · xong: 2026-12-11 · docs/ARCHITECTURE.md (11 mục, gồm 3 chỗ lệch GDD/BRIEF đã giải quyết)
 - [x] T-003 · @pm · M0 · Chia M1 thành việc ≤ nửa ngày, có chủ và tiêu chí nghiệm thu · nghiệm thu: mục M1 bên dưới đầy đủ · xong: 2026-12-11 · T-011…T-022
 - [~] T-004 · @dev · tier:dev · M0 · Scaffold repo (TypeScript, lệnh typecheck/test/build, CI tối thiểu) theo ARCHITECTURE · nghiệm thu: ba lệnh chạy qua trên repo rỗng
-- [~] T-005 · @artist · codex:sol61 · M0 · Đề xuất bảng màu và 3 phương án silhouette Nhà Chinh Phục nam/nữ ở góc camera của game (giao Codex) · nghiệm thu: docs/art/proposals/T-005-*/README.md có ảnh và khuyến nghị
+- [x] T-005 · @artist · codex:sol61 · M0 · Đề xuất bảng màu và 3 phương án silhouette Nhà Chinh Phục nam/nữ ở góc camera của game (giao Codex) · nghiệm thu: docs/art/proposals/T-005-*/README.md có ảnh và khuyến nghị · xong: 2026-12-11 · docs/art/proposals/T-005-nha-chinh-phuc/
 - [~] T-006 · @artist · codex:sol61 · M0 · Đề xuất concept 4 pet demo: Nấm Ô, Ốc Bậc Thang, Cú La Bàn, Bọ Đèn (giao Codex) · nghiệm thu: mỗi pet 2 phương án silhouette + bảng màu
 - [ ] T-007 · @docs · tier:docs · M0 · Viết README.md giới thiệu dự án, cách chạy, cách đội model làm việc · nghiệm thu: README khớp lệnh thật sau T-004
 - [ ] T-008 · @tester · tier:tester · M0 · Dựng khung test luật (fixture pet, runner) và một test mẫu chạy được · nghiệm thu: lệnh test qua, có fixture Nấm Ô và Bọ Đèn
@@ -39,10 +39,11 @@ Mỗi việc ≤ nửa ngày. Hợp đồng ở docs/ARCHITECTURE.md. Thứ tự
 - [ ] T-017 · @dev · tier:dev · M1 · ui: HUD tiếng Việt (tên vùng, gợi ý "E · Xem dấu", đếm Hạt Mưa), nhân vật tạm điều khiển bằng WASD · nghiệm thu: 1280×720 và 1920×1080 không tràn chữ
 - [ ] T-018 · @dev-high · tier:dev-high · M1 · core/save: SaveV1, serialize, migrate, validate + LocalStorageSaveStore; game/ ghi sau lệnh persist, lỗi ghi hiện Thử lại · nghiệm thu: test migrate dữ liệu hỏng/thiếu; tải lại giữ vùng, Hạt Mưa, dấu đã xem · lý do dev-high: bản lưu
 - [ ] T-019 · @dev · tier:dev · M1 · Điểm gặp Nấm Ô: E mở màn trận tạm (chưa có luật) và nút Rời về chỗ cũ · nghiệm thu: e2e vào và ra trận, không mất trạng thái
-- [ ] T-020 · @dev · tier:dev · M1 · Màn chọn Nhà Chinh Phục nam/nữ (khối tạm, tên tạm) ghi `hero` qua lệnh ChooseHero · nghiệm thu: chọn xong vào Trạm; tải lại không hỏi lại
+- [ ] T-020 · @dev · tier:dev · M1 · Màn chọn Nhà Chinh Phục: thân hình nam/nữ + nghề Dò dấu/Chăm thú (khối tạm), ghi `hero: {body, calling}` qua lệnh ChooseHero · nghiệm thu: chọn đủ 4 tổ hợp đều vào được Trạm; tải lại không hỏi lại
 - [ ] T-021 · @tester · tier:tester · M1 · Playtest e2e cả tuyến M1 + đo nhanh FPS bản production (ghi cấu hình máy) · nghiệm thu: báo cáo trong PROGRESS với bước tái hiện cho mỗi lỗi
 - [ ] T-022 · @reviewer · tier:reviewer · M1 · Duyệt M1 trước khi đóng mốc (ranh giới core, save, dispose) · nghiệm thu: không còn lỗi mức chặn
 
 ## Đã xong
+
 
 - (trống)

@@ -50,6 +50,8 @@ Nhiều năm mất mùa khiến Hội Điều Cổng lắp **Neo Đồng** để
 
 ### Dàn nhân vật
 
+> **Cập nhật 2026-12-11:** người chơi là Nhà Chinh Phục, chọn thân hình nam/nữ và nghề độc lập. Lam (dò dấu) và Vũ (chăm thú) bên dưới giờ là hai **nghề**, không còn là hai nhân vật cố định. Xem GAME-BRIEF mục "Quyết định đã chốt".
+
 | Nhân vật | Mục tiêu và vai trò |
 |---|---|
 | **Lam** | Học việc theo nghề dò dấu. Thấy các dấu vết ở xa hơn. Qua hành trình, Lam học đọc tập tính của pet từ môi trường. |
