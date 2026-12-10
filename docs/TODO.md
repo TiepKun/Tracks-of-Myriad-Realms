@@ -56,6 +56,20 @@ Mỗi việc ≤ nửa ngày. Hợp đồng ở docs/ARCHITECTURE.md. Thứ tự
 - [ ] T-034 · @tester · tier:tester · M1 · Ổn định e2e: helper giữ phím tới khi đến vị trí (đọc đầu dò T-033) thay vì theo ms; ca focus so vị trí thay vì pixel; thêm ca HUD 1920×1080 không tràn chữ; e2e T-016 qua lại 5 lần đọc renderer.info · nghiệm thu: `npm run e2e` qua 3 lần liên tiếp · sau: T-033
 - [~] T-035 · @dev · tier:dev · M1 · Test bổ sung: unit test OcclusionFader (clone, restore, dispose khi về 1 và khi reset) bằng three trong Node; sửa tests/state/gate.test.ts (không sửa REGIONS dùng chung, phủ gate.requiresFlags, đặt tên đúng); boundary chặn import tuyệt đối '/src/…' · nghiệm thu: npm run check qua, test âm đỏ đúng chỗ
 
+### M2 · Combat ba ô và thuần hóa Nấm Ô
+
+Hợp đồng ở docs/ARCHITECTURE.md mục 5–7. Thứ tự: (T-037, T-038, T-045 song song) → T-039 → (T-040, T-041, T-042 song song) → T-043 → T-044.
+
+- [~] T-037 · @dev · tier:dev · M2 · core/data: `TamingDef` (tín hiệu, 3 hành động, 1 đúng, phản hồi khi sai, gợi ý thêm cho nghề Chăm thú) cho Nấm Ô, Ốc, Cú theo GDD mục 06; nối `SpeciesDef.tamingId`; validate-data kiểm tham chiếu · nghiệm thu: npm run check qua, test dữ liệu khớp GDD
+- [~] T-038 · @dev-high · tier:dev-high · M2 · core/combat: kiểu `BattleState`/`RoundPlan`, công bố ý định, `resolveRound` thuần theo ARCHITECTURE mục 6 · nghiệm thu: đủ 6 ca bắt buộc cuối mục 6 (Gió Quặt đổi chỗ, Phòng thủ trước Húc Vỏ 12→6 rồi 6→9, cân bằng Cú 36 HP, gửi lặp chỉ xử lý một lần, phản đòn Vỏ Xoắn hạ địch là thắng, pet gục bỏ lệnh) + test tất định · lý do dev-high: luật combat
+- [ ] T-039 · @dev-high · tier:dev-high · M2 · Lệnh `StartEncounter`, `SubmitRound`, `ChooseTamingAction`, `LeaveTaming` trong applyCommand; thắng ghi HP + `pendingTaming` (persist), thua về Trạm hồi đầy HP; tải lại giữa trận bắt đầu lại cuộc gặp, tải lại ở pendingTaming tiếp tục thuần hóa; đánh lại điểm gặp đã thuần hóa bị từ chối · nghiệm thu: test luật + test bản lưu round-trip · sau: T-037, T-038 · lý do dev-high: combat + bản lưu
+- [ ] T-040 · @dev · tier:dev · M2 · Diệp cho mượn Bọ Đèn (`loan:bo-den-1` vào ô trái, cờ `nhan-bo-den`) qua E ở Diệp; cổng Lối Rễ cần cờ này; lời thoại ngắn tiếng Việt theo GDD D01; save cũ ở Lối Rễ không có pet thì StartEncounter báo đi gặp Diệp · nghiệm thu: test luật, e2e tuyến M1 cập nhật vẫn qua · sau: T-033
+- [ ] T-041 · @dev · tier:dev · M2 · UI trận ba ô thay BattleStub: 3 ô, HP, Tập trung, ý định địch + ô bị khóa, chọn lệnh bằng chuột và phím 1–4, đổi chỗ chọn ô đích, nút gửi khóa tới khi có kết quả, nhật ký sự kiện tiếng Việt; khối tạm · nghiệm thu: 1280×720 và 1920×1080 không tràn chữ; e2e đánh hết một trận · sau: T-039
+- [ ] T-042 · @dev · tier:dev · M2 · UI thuần hóa: tín hiệu, gợi ý, ba hành động; sai giữ màn và thêm phản hồi; đúng hiện Cho đi theo / Tiếp tục; Rời → pet về hoang · nghiệm thu: e2e sai rồi đúng, tải lại giữa chừng vẫn ở màn thuần hóa · sau: T-039
+- [ ] T-043 · @tester · tier:tester · M2 · Playtest e2e M2 trên production: nhận Bọ Đèn → hai dấu → thắng Nấm Ô → thuần hóa; thua về Trạm; tải lại giữa trận và ở màn thuần hóa; đánh lại bị từ chối; đo FPS trong trận · nghiệm thu: báo cáo trong PROGRESS · sau: T-040, T-041, T-042
+- [ ] T-044 · @reviewer · tier:reviewer · M2 · Duyệt combat + bản lưu trước khi đóng M2 · nghiệm thu: không còn lỗi mức chặn · sau: T-043
+- [~] T-045 · @artist · codex:sol61 · M2 · Mockup HUD trận ba ô + màn thuần hóa, 2–3 phương án theo bảng màu T-005, tránh xanh dương chủ đạo · nghiệm thu: docs/art/proposals/T-045-hud-tran/ có proposal.json; người dùng duyệt trên dashboard
+
 ## Đã xong
 
 
