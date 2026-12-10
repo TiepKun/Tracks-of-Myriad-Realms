@@ -15,20 +15,33 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 
 ### M0 · Khởi động
 
-- [ ] T-001 · @user · M0 · Chốt engine (Three.js hay Godot 4) và camera (2.5D 3/4 hay sau vai) · nghiệm thu: PM ghi quyết định vào GAME-BRIEF
-- [ ] T-009 · @user · M0 · Chạy scripts/codex/check.sh, sửa tên model sai và thêm model GPT còn thiếu vào scripts/codex/tiers.conf · nghiệm thu: mọi tầng báo "chạy được"
+- [x] T-001 · @user · M0 · Chốt engine (Three.js hay Godot 4) và camera (2.5D 3/4 hay sau vai) · nghiệm thu: PM ghi quyết định vào GAME-BRIEF · xong: 2026-12-11 · Three.js + TS, camera 2.5D 3/4; GAME-BRIEF mục "Quyết định đã chốt"
+- [~] T-009 · @user · M0 · Chạy scripts/codex/check.sh, sửa tên model sai và thêm model GPT còn thiếu vào scripts/codex/tiers.conf · nghiệm thu: mọi tầng báo "chạy được" · 2026-12-11 PM đã sửa sol61=gpt-6.1-sol, sol62=gpt-6.2-sol, astra=gpt-6.2-astra (kiểm bằng codex exec). Còn: tên model tầng dot (mở `codex`, gõ /model)
 - [ ] T-010 · @user · M0 · Kéo bản mới, mở lại `claude` để nạp hook, chạy một lệnh bất kỳ rồi `scripts/dashboard/publish.sh` · nghiệm thu: dashboard trong Claude app hiện lệnh đầu tiên và đúng tên model
-- [ ] T-002 · @pm · M0 · Viết docs/ARCHITECTURE.md: module, ranh giới luật/engine, hợp đồng dữ liệu pet và bản lưu · nghiệm thu: dev có thể scaffold mà không hỏi thêm
-- [ ] T-003 · @pm · M0 · Chia M1 thành việc ≤ nửa ngày, có chủ và tiêu chí nghiệm thu · nghiệm thu: mục M1 bên dưới đầy đủ
-- [ ] T-004 · @dev · tier:dev · M0 · Scaffold repo (TypeScript, lệnh typecheck/test/build, CI tối thiểu) theo ARCHITECTURE · nghiệm thu: ba lệnh chạy qua trên repo rỗng
-- [ ] T-005 · @artist · codex:sol61 · M0 · Đề xuất bảng màu và 3 phương án silhouette Nhà Chinh Phục nam/nữ ở góc camera của game (giao Codex) · nghiệm thu: docs/art/proposals/T-005-*/README.md có ảnh và khuyến nghị
-- [ ] T-006 · @artist · codex:sol61 · M0 · Đề xuất concept 4 pet demo: Nấm Ô, Ốc Bậc Thang, Cú La Bàn, Bọ Đèn (giao Codex) · nghiệm thu: mỗi pet 2 phương án silhouette + bảng màu
+- [x] T-002 · @pm · M0 · Viết docs/ARCHITECTURE.md: module, ranh giới luật/engine, hợp đồng dữ liệu pet và bản lưu · nghiệm thu: dev có thể scaffold mà không hỏi thêm · xong: 2026-12-11 · docs/ARCHITECTURE.md (11 mục, gồm 3 chỗ lệch GDD/BRIEF đã giải quyết)
+- [x] T-003 · @pm · M0 · Chia M1 thành việc ≤ nửa ngày, có chủ và tiêu chí nghiệm thu · nghiệm thu: mục M1 bên dưới đầy đủ · xong: 2026-12-11 · T-011…T-022
+- [~] T-004 · @dev · tier:dev · M0 · Scaffold repo (TypeScript, lệnh typecheck/test/build, CI tối thiểu) theo ARCHITECTURE · nghiệm thu: ba lệnh chạy qua trên repo rỗng
+- [~] T-005 · @artist · codex:sol61 · M0 · Đề xuất bảng màu và 3 phương án silhouette Nhà Chinh Phục nam/nữ ở góc camera của game (giao Codex) · nghiệm thu: docs/art/proposals/T-005-*/README.md có ảnh và khuyến nghị
+- [~] T-006 · @artist · codex:sol61 · M0 · Đề xuất concept 4 pet demo: Nấm Ô, Ốc Bậc Thang, Cú La Bàn, Bọ Đèn (giao Codex) · nghiệm thu: mỗi pet 2 phương án silhouette + bảng màu
 - [ ] T-007 · @docs · tier:docs · M0 · Viết README.md giới thiệu dự án, cách chạy, cách đội model làm việc · nghiệm thu: README khớp lệnh thật sau T-004
 - [ ] T-008 · @tester · tier:tester · M0 · Dựng khung test luật (fixture pet, runner) và một test mẫu chạy được · nghiệm thu: lệnh test qua, có fixture Nấm Ô và Bọ Đèn
 
 ### M1 · Đi từ trạm sang Lối Rễ
 
-- [ ] (PM chia ở T-003)
+Mỗi việc ≤ nửa ngày. Hợp đồng ở docs/ARCHITECTURE.md. Thứ tự gợi ý: T-011 → (T-012, T-014, T-018 song song) → T-013, T-015, T-016 → T-017, T-019, T-020 → T-021 → T-022.
+
+- [ ] T-011 · @dev · tier:dev · M1 · core/world: kiểu RegionDef + dữ liệu khối tạm Trạm Giao Giới và Lối Rễ (cổng nối, 2 dấu Nấm Ô, điểm gặp, bàn chăm, NPC Diệp) · nghiệm thu: test kiểm mọi link trỏ tới vùng/spawn có thật, ID không trùng
+- [ ] T-012 · @dev · tier:dev · M1 · render: Renderer + vòng lặp + RegionScene dựng khối từ RegionDef + AssetCache đếm tham chiếu + 2 mức chất lượng (DPR) · nghiệm thu: `npm run dev` hiện Trạm bằng khối, build qua
+- [ ] T-013 · @dev · tier:dev · M1 · render/CameraRig 3/4 (FOV 32°, nhìn xuống 50°, bám mượt, zoom 14–22 m) + làm mờ vật che · nghiệm thu: e2e chụp ảnh khi nhân vật đứng sau cây ở Lối Rễ, vật che mờ, nhân vật thấy được
+- [ ] T-014 · @dev · tier:dev · M1 · core/world: di chuyển theo hướng màn hình + va chạm tròn với hộp/tròn, trượt dọc vách · nghiệm thu: test không xuyên vách ở góc, đi chéo vào tường thì trượt
+- [ ] T-015 · @dev · tier:dev · M1 · core/state: GameState, applyCommand, lệnh InspectClue cấp Hạt Mưa theo RewardId một lần · nghiệm thu: test hai dấu cho đúng 2 Hạt Mưa, nhấn E 10 lần vẫn 2
+- [ ] T-016 · @dev · tier:dev · M1 · Qua cổng Trạm ↔ Lối Rễ: nạp/giải phóng vùng, đặt nhân vật ở spawn đích · nghiệm thu: e2e qua lại 5 lần, `renderer.info.memory` geometries/textures không tăng
+- [ ] T-017 · @dev · tier:dev · M1 · ui: HUD tiếng Việt (tên vùng, gợi ý "E · Xem dấu", đếm Hạt Mưa), nhân vật tạm điều khiển bằng WASD · nghiệm thu: 1280×720 và 1920×1080 không tràn chữ
+- [ ] T-018 · @dev-high · tier:dev-high · M1 · core/save: SaveV1, serialize, migrate, validate + LocalStorageSaveStore; game/ ghi sau lệnh persist, lỗi ghi hiện Thử lại · nghiệm thu: test migrate dữ liệu hỏng/thiếu; tải lại giữ vùng, Hạt Mưa, dấu đã xem · lý do dev-high: bản lưu
+- [ ] T-019 · @dev · tier:dev · M1 · Điểm gặp Nấm Ô: E mở màn trận tạm (chưa có luật) và nút Rời về chỗ cũ · nghiệm thu: e2e vào và ra trận, không mất trạng thái
+- [ ] T-020 · @dev · tier:dev · M1 · Màn chọn Nhà Chinh Phục nam/nữ (khối tạm, tên tạm) ghi `hero` qua lệnh ChooseHero · nghiệm thu: chọn xong vào Trạm; tải lại không hỏi lại
+- [ ] T-021 · @tester · tier:tester · M1 · Playtest e2e cả tuyến M1 + đo nhanh FPS bản production (ghi cấu hình máy) · nghiệm thu: báo cáo trong PROGRESS với bước tái hiện cho mỗi lỗi
+- [ ] T-022 · @reviewer · tier:reviewer · M1 · Duyệt M1 trước khi đóng mốc (ranh giới core, save, dispose) · nghiệm thu: không còn lỗi mức chặn
 
 ## Đã xong
 

@@ -2,12 +2,16 @@
 
 Game chơi đơn, thế giới mở, khám phá nhiều lục địa cùng pet nguyên bản. Người chơi là **Nhà Chinh Phục** (chọn nam hoặc nữ). Lời thoại, HUD và tài liệu viết bằng tiếng Việt. Dùng nhân vật, pet, môi trường, âm thanh và UI nguyên bản của dự án.
 
+## Quyết định đã chốt
+
+- **Engine:** Three.js + TypeScript + Vite (T-001, 2026-12-11).
+- **Camera:** 2.5D góc 3/4 cố định, vật che làm mờ (T-001, 2026-12-11).
+- **Màu:** tươi sáng, rực rỡ, anime fantasy, tránh xanh dương làm chủ đạo (2026-12-11, `docs/art/PET-GUIDE.md` mục 3).
+
 ## Quyết định đang mở (PM hỏi người dùng trước khi khóa)
 
 | Câu hỏi | Hiện trạng | Hệ quả |
 |---|---|---|
-| Engine | Bản kit dùng Three.js + TypeScript + Vite. Đề xuất mới giữ Three.js cho MVP, Godot 4 là phương án khác. | Trước khi chốt, chỉ viết code không phụ thuộc engine: luật combat, dữ liệu pet, bản lưu (TypeScript thuần). |
-| Camera | Kit: góc thứ ba sau vai. Đề xuất mới: 2.5D, camera cố định 3/4. | Khi chốt, PM sửa GAME-BRIEF và mốc M1. |
 | Thế giới | Đề xuất mới: 6 lục địa, bản đồ vẽ tay, Cờ Dấu Chân. Demo vẫn chỉ dựng Trạm Giao Giới và Rừng Mưa Ngược. | Không dựng lục địa thứ hai trước khi xong M5. |
 
 Tài liệu đề xuất: https://claude.ai/artifact/3aa6Wygs7eWDiuZWzMbnbb
@@ -65,7 +69,7 @@ Giao việc cho subagent bằng một đoạn mô tả tự đủ: mục tiêu, 
 `docs/TODO.md` là bảng việc chung. Mỗi việc là một dòng:
 
 ```
-- [ ] T-012 · @dev · tier:dev-high · M1 · Camera 3/4 có va chạm vách · nghiệm thu: không xuyên tường ở Lối Rễ
+- [ ] T-012 · @dev · tier:dev · M1 · Camera 3/4 làm mờ vật che · nghiệm thu: nhân vật luôn thấy được ở Lối Rễ
 - [ ] T-015 · @artist · codex:sol61 · M0 · Concept Nấm Ô 3 phương án · nghiệm thu: docs/art/proposals/T-015-nam-o/README.md
 ```
 
@@ -103,7 +107,7 @@ Người dùng theo dõi đội và duyệt hình ảnh trên dashboard của d�
 1. Đọc TODO, PROGRESS và phần đặc tả liên quan. Xem các lệnh của repo trước khi chạy. Giữ các thay đổi đang có của người dùng.
 2. Làm trọn một luồng có thể kiểm chứng. Với lỗi, tái hiện, sửa nguồn gây lỗi, rồi chạy lại phép kiểm tra.
 3. Chạy typecheck, test và build theo lệnh thực của repo. Dùng trình duyệt cho thay đổi ảnh hưởng tới input, HUD, save, chuyển vùng hoặc luồng chính. Ghi ca đã chạy, kết quả và phần chưa kiểm chứng.
-4. Cập nhật TODO và PROGRESS. Commit nhỏ, thông điệp ghi ID việc (ví dụ `T-012: camera va chạm vách`).
+4. Cập nhật TODO và PROGRESS. Commit nhỏ, thông điệp ghi ID việc (ví dụ `T-012: camera làm mờ vật che`).
 
 ## Compact Instructions
 

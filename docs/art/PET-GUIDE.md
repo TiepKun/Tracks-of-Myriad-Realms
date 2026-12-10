@@ -1,6 +1,6 @@
 # Hướng dẫn thiết kế pet
 
-Đề bài chung cho `@artist` và Codex khi thiết kế pet, và tiêu chí PM dùng để duyệt. Dashboard hiển thị file này. Góc camera chưa chốt (T-001): mọi phương án phải đọc được ở **góc 3/4 nhìn từ trên** (đề xuất mới) và vẫn ổn ở góc sau vai.
+Đề bài chung cho `@artist` và Codex khi thiết kế pet, và tiêu chí PM dùng để duyệt. Dashboard hiển thị file này. Camera đã chốt (T-001, 2026-12-11): **2.5D góc 3/4 nhìn từ trên, cố định**. Mọi phương án phải đọc được ở góc này; mặt bên chỉ để tham khảo.
 
 ## 1. Đọc được từ xa
 
@@ -21,16 +21,17 @@ Mỗi pet có một đặc điểm chiếm 30–40% khối hình, nhìn thấy r
 
 ## 3. Màu
 
+**Định hướng chung (người dùng chốt 2026-12-11):** màu tươi sáng, rực rỡ, phong cách anime fantasy thế giới mở. Chỉ lấy tinh thần của dòng game anime thế giới mở nổi tiếng (trời trong, màu bão hòa vừa, viền sạch, đổ bóng cel 2–3 tông), không sao chép nhân vật, trang phục, biểu tượng hay bảng màu nhận diện của game nào. **Tránh tông xanh dương làm chủ đạo**: xanh dương chỉ được làm màu phụ hoặc nhấn, không quá 20% diện tích một thiết kế hay một cảnh. Ưu tiên lục non, vàng nắng, cam đào, hồng san hô, tím hoa cà, kem.
+
 - Tỉ lệ 60/30/10: màu chủ đạo, màu phụ, màu nhấn. Màu nhấn dành cho đặc điểm chính.
 - Bốn pet demo có màu chủ đạo cách xa nhau trên vòng màu.
-- Hướng màu của game: **tươi, sáng, ấm**, kiểu phiêu lưu anime thế giới mở (vàng nắng, san hô, hồng, tím hoa, xanh lá non). Không để xanh lam hay xanh rêu làm màu chủ đạo của pet hay cảnh. Chỉ lấy cảm giác, không chép tài sản của game nào.
-- Pet phải khác nền về độ sáng: kiểm bằng ảnh thang xám trên nền cảnh của vùng.
+- Rừng Mưa Ngược có nền lục non và lục rêu sáng, ánh nắng vàng xuyên tán, sương trắng ấm, mưa ngược ánh bạc. Pet phải khác nền về độ sáng: kiểm bằng ảnh thang xám trên nền cảnh của vùng.
 - Chỉ phần có ý nghĩa gameplay mới phát sáng (đèn Bọ Đèn, kim Cú, giọt mưa của Nấm Ô).
 - Chừa vùng màu tách riêng để đổi màu cá thể (Bọ Đèn mượn dùng chung mô hình, khác màu).
 
 ## 4. Vật liệu và mô hình
 
-- 3D cách điệu, bề mặt mờ, khối lớn. Không bóng kiểu PBR kim loại.
+- 3D cách điệu kiểu anime: bề mặt mờ, đổ bóng cel 2–3 tông, viền ngoài sạch, khối lớn. Không bóng kiểu PBR kim loại.
 - Viền sáng nhẹ (rim light) để tách khỏi nền cảnh.
 - Mục tiêu đề xuất: 3–5 nghìn tam giác mỗi pet, một vật liệu chính, texture tối đa 1024 px. PM chốt sau khi đo hiệu năng.
 

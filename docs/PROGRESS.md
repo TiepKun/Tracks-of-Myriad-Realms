@@ -1,12 +1,12 @@
 # Tiến độ Dấu Chân Vạn Giới
 
-**Mốc hiện tại** · M0 (khởi động đội, chốt engine/camera)  
+**Mốc hiện tại** · M0 (khởi động đội; engine và camera đã chốt 2026-12-11)  
 **Bước tiếp theo** · Người dùng chốt T-001 trong docs/TODO.md. PM viết ARCHITECTURE (T-002) rồi chia M1.
 
 ## Checklist
 
 - [ ] M0 · Chốt engine và camera, viết ARCHITECTURE, scaffold repo, đề xuất hình ảnh đầu tiên.
-- [ ] M1 · Đi từ trạm sang Lối Rễ, camera tránh vách, mỗi dấu Nấm Ô chỉ cấp một Hạt Mưa.
+- [ ] M1 · Đi từ trạm sang Lối Rễ, camera 3/4 làm mờ vật che, mỗi dấu Nấm Ô chỉ cấp một Hạt Mưa.
 - [ ] M2 · Giải quyết vòng theo ba ô, kiểm thử đổi chỗ, thắng và thuần hóa Nấm Ô.
 - [ ] M3 · Gọi một pet theo chân, cho ăn/nâng Lv. 2, dùng Che Mưa và thử đủ ba pet ra sân.
 - [ ] M4 · Hai dạng dấu vết dẫn tới cùng cuộc gặp Cú La Bàn. Dấu vết giữ qua tải lại và thua trận.
