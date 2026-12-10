@@ -24,18 +24,24 @@ Tài liệu đề xuất: https://claude.ai/artifact/3aa6Wygs7eWDiuZWzMbnbb
 
 Phiên chính chạy **Opus 5.5 ở effort high** và giữ vai **PM + thiết kế trưởng + kiến trúc sư**. Phiên chính không tự viết phần lớn code. Nó lập kế hoạch, chia việc, chọn tầng model, giao cho subagent trong `.claude/agents/`, duyệt kết quả và quyết định.
 
-### Subagent Claude
+### Subagent Claude (xếp từ rẻ đến đắt)
 
 | Agent | Model | Làm gì |
 |---|---|---|
 | `scout` | Haiku 5.5, chỉ đọc | Tìm file, tra code, đọc log và tài liệu, tóm tắt. |
 | `docs` | Haiku 5.5 | PROGRESS, TODO, README, ASSET-SOURCES, changelog. |
 | `dev` | Sonnet 5.5 · medium | **Mặc định cho code**: tính năng, sửa lỗi thường, UI, nối dữ liệu. |
-| `dev-high` | Sonnet 5.5 · high | Việc code khó: bộ giải quyết vòng combat, bản lưu và di trú, camera va chạm, hiệu năng, lỗi khó tái hiện. |
 | `tester` | Sonnet 5.5 · medium | Viết và chạy test, playtest trình duyệt, báo lỗi có bước tái hiện. Không sửa code tính năng. |
 | `artist` | Sonnet 5.5 · medium | Viết đề bài, gọi Codex theo tầng, kiểm kết quả, trình 2–3 phương án. Không đưa asset vào game khi PM chưa chọn. |
+| `dev-high` | Sonnet 5.5 · high | Code khó: bộ giải quyết vòng combat, bản lưu và di trú, camera va chạm, hiệu năng, lỗi khó tái hiện. |
+| `dev-opus` | Opus 5.5 · high | Code khó nhất: khi `dev-high` đã thất bại với cùng việc, hoặc lỗi xuyên nhiều module. |
+| `reviewer` | Opus 5.5 · high, chỉ đọc | Ý kiến thứ hai độc lập trước khi đóng mốc, hoặc sau thay đổi chạm luật combat, bản lưu, kiến trúc. |
+
+PM vẫn là phiên chính Opus 5.5 high. `dev-opus` và `reviewer` là người giúp việc, không quyết định thiết kế.
 
 ### Tầng Codex (qua `artist`, script `scripts/codex/run.sh`)
+
+Danh sách tầng nằm ở một file duy nhất: `scripts/codex/tiers.conf`, xếp từ rẻ đến đắt. Xem bằng `scripts/codex/run.sh --list`, kiểm tên model bằng `scripts/codex/check.sh`. Thêm model GPT mới bằng cách thêm một dòng vào file đó.
 
 | Tầng | Model | Dùng khi |
 |---|---|---|
@@ -44,15 +50,13 @@ Phiên chính chạy **Opus 5.5 ở effort high** và giữ vai **PM + thiết k
 | `sol62` | GPT Sol 6.2 | Shader, mô hình thủ tục phức tạp, nhiều màn hình, vòng sửa sau góp ý. |
 | `astra` | GPT Sol 6.2 Astra | **Chỉ khi thật sự cần** đề xuất hoạt ảnh, ngoại hình nhân vật/pet, hoặc thiết kế map đẹp. PM phải ghi `codex:astra` vào dòng việc; script từ chối nếu thiếu. |
 
-Tên model Codex nằm ở một chỗ duy nhất: `scripts/codex/models.env`. Kiểm tra bằng `scripts/codex/check.sh`.
-
 ### Luật chọn tầng (PM áp dụng)
 
-1. **Mặc định rẻ trước.** Tra cứu → `scout`. Code → `dev`. Hình ảnh → `artist` với `sol61`. Tài liệu → `docs`.
-2. **Lên tầng có lý do.** Dùng `dev-high` khi việc chạm luật combat, bản lưu, va chạm camera, hiệu năng, hoặc khi `dev` đã thất bại một lần với cùng việc. Dùng `sol62` khi `sol61` đã thất bại một lần hoặc việc là shader/mô hình thủ tục.
-3. **Astra là ngoại lệ.** Chỉ cho đề xuất định hướng cuối về hoạt ảnh, ngoại hình nhân vật/pet hoặc map đẹp, sau khi đã có phương án `sol61`/`sol62` làm nền. Ghi lý do vào dòng việc. Mỗi đối tượng một lần gọi astra, các vòng sửa sau quay về `sol62`.
-4. Ghi tầng vào dòng việc (`· tier:` cho Claude, `· codex:` cho Codex) để ai cũng thấy và để kiểm lại chi phí.
-5. Không có việc lớn nào giao thẳng cho tầng cao nhất mà bỏ qua bước tra cứu của `scout` nếu PM chưa nắm rõ code liên quan.
+1. **Rẻ trước.** Tra cứu → `scout`. Code → `dev`. Test → `tester`. Hình ảnh → `artist` với `sol61` (hoặc `dot` cho việc nhỏ). Tài liệu → `docs`.
+2. **Lên từng bậc, có lý do.** Code: `dev` → `dev-high` → `dev-opus`. Lên `dev-high` khi việc chạm luật combat, bản lưu, va chạm camera, hiệu năng, hoặc `dev` đã thất bại một lần. Lên `dev-opus` chỉ khi `dev-high` đã thất bại với cùng việc. Hình ảnh: `dot` → `sol61` → `sol62` → `astra`. Lên `sol62` khi tầng dưới thất bại một lần hoặc việc là shader/mô hình thủ tục.
+3. **Tầng có dấu duyệt là ngoại lệ.** `astra` (và mọi tầng Codex ghi `co` trong `tiers.conf`) chỉ dùng sau khi đã có phương án tầng thấp làm nền. Mỗi đối tượng một lần gọi; vòng sửa sau quay về `sol62`.
+4. **`reviewer` chỉ ở điểm chốt:** trước khi đóng mốc, hoặc sau thay đổi chạm luật combat, bản lưu, kiến trúc. Không review mọi commit.
+5. Ghi tầng vào dòng việc (`· tier:` cho Claude, `· codex:` cho Codex) và lý do khi lên bậc, để kiểm lại chi phí.
 
 Giao việc cho subagent bằng một đoạn mô tả tự đủ: mục tiêu, file liên quan, tiêu chí nghiệm thu, ID việc trong `docs/TODO.md`. Các việc độc lập có thể giao song song. Subagent báo lại cho PM, không tự giao việc cho nhau.
 
@@ -66,8 +70,8 @@ Giao việc cho subagent bằng một đoạn mô tả tự đủ: mục tiêu, 
 ```
 
 - Trạng thái: `[ ]` chưa làm, `[~]` đang làm, `[x]` xong, `[!]` bị chặn (ghi lý do sau `· chặn:`).
-- Chủ việc: `@pm`, `@scout`, `@dev`, `@dev-high`, `@tester`, `@artist`, `@docs`, `@user` (việc người dùng phải quyết).
-- Tầng: `tier:` cho subagent Claude, `codex:dot|sol61|sol62|astra` cho việc hình ảnh. Chỉ PM ghi `codex:astra`.
+- Chủ việc: `@pm`, `@scout`, `@docs`, `@dev`, `@dev-high`, `@dev-opus`, `@tester`, `@reviewer`, `@artist`, `@user` (việc người dùng phải quyết).
+- Tầng: `tier:` cho subagent Claude, `codex:<tầng trong tiers.conf>` cho việc hình ảnh. Chỉ PM ghi tầng cần duyệt như `codex:astra`.
 - **Khi nhận việc**: đổi sang `[~]`. **Khi xong**: đổi sang `[x]`, thêm `· xong: <ngày> · <file/commit/lệnh kiểm tra>`. Chỉ đánh `[x]` khi tiêu chí nghiệm thu đã đạt và đã kiểm chứng.
 - Phát hiện việc mới thì thêm dòng mới vào mục **Hộp thư đến**, chủ `@pm`. Chỉ PM chia lại ID và chủ việc.
 - Mỗi model còn giữ một danh sách việc cá nhân trong phiên của nó (công cụ TodoWrite / checklist) và ghi kết quả về `docs/TODO.md` trước khi trả lời.

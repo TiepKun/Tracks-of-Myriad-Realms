@@ -2,8 +2,8 @@
 
 Quy ước: xem mục **Quy ước TODO** trong `CLAUDE.md`.
 Trạng thái `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[!]` bị chặn.
-Chủ việc `@pm` (Opus 5.5 high) · `@scout` (Haiku) · `@dev` (Sonnet 5.5 medium) · `@dev-high` (Sonnet 5.5 high) · `@tester` (Sonnet 5.5 medium) · `@artist` (Sonnet + Codex) · `@docs` (Haiku) · `@user` (người dùng quyết).
-Tầng Codex: `codex:dot` · `codex:sol61` (mặc định) · `codex:sol62` · `codex:astra` (chỉ PM ghi). Luật chọn tầng: mục **Đội model** trong `CLAUDE.md`.
+Chủ việc `@pm` (Opus 5.5 high, phiên chính) · `@scout` `@docs` (Haiku 5.5) · `@dev` `@tester` `@artist` (Sonnet 5.5 medium) · `@dev-high` (Sonnet 5.5 high) · `@dev-opus` `@reviewer` (Opus 5.5 high) · `@user` (người dùng quyết).
+Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, chỉ PM ghi `codex:astra`. Luật chọn tầng: mục **Đội model** trong `CLAUDE.md`.
 
 **Mốc hiện tại** · M0 · Khởi động đội và chốt nền tảng
 
@@ -16,7 +16,7 @@ Tầng Codex: `codex:dot` · `codex:sol61` (mặc định) · `codex:sol62` · `
 ### M0 · Khởi động
 
 - [ ] T-001 · @user · M0 · Chốt engine (Three.js hay Godot 4) và camera (2.5D 3/4 hay sau vai) · nghiệm thu: PM ghi quyết định vào GAME-BRIEF
-- [ ] T-009 · @user · M0 · Chạy scripts/codex/check.sh, sửa tên model sai trong scripts/codex/models.env · nghiệm thu: bốn tầng báo "chạy được"
+- [ ] T-009 · @user · M0 · Chạy scripts/codex/check.sh, sửa tên model sai và thêm model GPT còn thiếu vào scripts/codex/tiers.conf · nghiệm thu: mọi tầng báo "chạy được"
 - [ ] T-002 · @pm · M0 · Viết docs/ARCHITECTURE.md: module, ranh giới luật/engine, hợp đồng dữ liệu pet và bản lưu · nghiệm thu: dev có thể scaffold mà không hỏi thêm
 - [ ] T-003 · @pm · M0 · Chia M1 thành việc ≤ nửa ngày, có chủ và tiêu chí nghiệm thu · nghiệm thu: mục M1 bên dưới đầy đủ
 - [ ] T-004 · @dev · tier:dev · M0 · Scaffold repo (TypeScript, lệnh typecheck/test/build, CI tối thiểu) theo ARCHITECTURE · nghiệm thu: ba lệnh chạy qua trên repo rỗng
