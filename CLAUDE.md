@@ -88,6 +88,7 @@ Người dùng theo dõi đội và duyệt hình ảnh trên dashboard của d�
 - Hook trong `.claude/settings.json` tự ghi mọi lệnh, việc giao subagent và file sửa vào `docs/dashboard/activity/`. Không tắt hook. Không gõ khóa hay token thẳng vào lệnh (repo public).
 - `artist` trình mỗi đề xuất kèm `proposal.json` (định dạng trong `docs/art/README.md`) và theo `docs/art/PET-GUIDE.md` với việc pet.
 - PM chạy `scripts/dashboard/publish.sh` cuối mỗi đợt và ngay sau khi có đề xuất mới. Đầu mỗi đợt, PM `git pull` để nhận lựa chọn duyệt ghi về `docs/art/CHOSEN.md` và `docs/TODO.md`.
+- **Một nguồn sự thật, ba nơi khớp nhau** (máy, GitHub, dashboard/Claude web). Trước **mỗi** báo cáo cho người dùng, PM chạy `scripts/dashboard/sync-status.sh` và chỉ báo "đang chờ bạn" những gì script liệt kê. Câu trả lời trên dashboard chưa ghi về `CHOSEN.md` thì ghi ngay. Sau mỗi thay đổi TODO/PROGRESS hay đề xuất mới thì đẩy lên (publish) trong cùng đợt, không để máy lệch GitHub. Có nhiều phiên PM (máy, Desktop, Remote Control) thì việc phiên khác đang giữ ghi rõ trong dòng TODO, phiên này không giao trùng.
 
 ### Hỏi người dùng và chờ trả lời (bắt buộc)
 
