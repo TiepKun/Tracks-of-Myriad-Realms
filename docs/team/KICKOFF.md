@@ -25,7 +25,7 @@
    - Tầng nào báo LỖI thì sửa tên trong `tiers.conf`. Model nào bạn có mà chưa có trong file thì thêm một dòng đúng vị trí giá (rẻ ở trên, đắt ở dưới), ghi `co` ở cột duyệt nếu muốn PM phải duyệt mới dùng.
    - Xem lại danh sách: `scripts/codex/run.sh --list`.
 
-   Agent `artist` gọi Codex qua `scripts/codex/run.sh` (Bash, không dùng MCP). Lần đầu Claude Code sẽ hỏi quyền chạy script này; chọn cho phép để khỏi bị hỏi lại. Mỗi lần gọi được ghi vào `.codex-tasks/log.tsv` để bạn xem tầng nào tốn nhiều.
+   Agent `artist` gọi Codex qua `scripts/codex/run.sh` (Bash, không dùng MCP). Lần đầu Claude Code sẽ hỏi quyền chạy script này; chọn cho phép để khỏi bị hỏi lại. Mỗi lần gọi được ghi vào `.codex-tasks/log.tsv` và `docs/dashboard/codex.tsv` (dashboard hiện bảng này) để bạn xem tầng nào tốn nhiều.
 
    Nếu `codex` không tìm thấy trong Claude Code mà vẫn chạy được ở terminal (hay gặp với conda hoặc nvm trên macOS), mở `claude` từ chính terminal đó sau khi `conda activate`, hoặc thêm thư mục của `which codex` vào PATH trong `~/.zshrc`.
 4. Kiểm tra subagent bằng `/agents`: phải thấy `scout`, `docs`, `dev`, `tester`, `artist`, `dev-high`, `dev-opus`, `reviewer`.
@@ -65,13 +65,15 @@ Bạn là PM, thiết kế trưởng và kiến trúc sư của dự án Dấu C
 
 5. Quyết định mở. Engine (Three.js hay Godot 4) và camera (2.5D 3/4 hay sau vai) chưa chốt, xem bảng trong CLAUDE.md. Hỏi tôi hai câu này trước tiên, kèm khuyến nghị và lý do ngắn. Nhắc tôi chạy scripts/codex/check.sh nếu T-009 chưa xong. Trong lúc chờ, chỉ giao việc không phụ thuộc engine: ARCHITECTURE phần luật/dữ liệu, khung test luật, đề xuất hình ảnh T-005 và T-006.
 
-6. Bắt đầu với mốc M0 trong docs/TODO.md. Khi xong M0, chia M1 thành việc nhỏ và tiếp tục. Cuối mỗi đợt làm việc, báo tôi bằng tiếng Việt: việc đã xong, việc đang chặn, quyết định cần tôi, số lần gọi từng tầng, bước tiếp theo. Commit nhỏ, thông điệp ghi ID việc.
+6. Dashboard. Tôi theo dõi đội và duyệt hình ảnh trên dashboard của dự án trong Claude app. Hook tự ghi lệnh vào docs/dashboard/activity/. Đầu mỗi đợt, git pull để nhận lựa chọn tôi đã duyệt (docs/art/CHOSEN.md, Hộp thư đến trong docs/TODO.md). Cuối mỗi đợt và ngay sau khi artist trình đề xuất mới, chạy scripts/dashboard/publish.sh. Không đưa vào game phương án chưa có trong CHOSEN.md.
+
+7. Bắt đầu với mốc M0 trong docs/TODO.md. Khi xong M0, chia M1 thành việc nhỏ và tiếp tục. Cuối mỗi đợt làm việc, báo tôi bằng tiếng Việt: việc đã xong, việc đang chặn, quyết định cần tôi, số lần gọi từng tầng, bước tiếp theo. Commit nhỏ, thông điệp ghi ID việc.
 ```
 
 ## 4. Tiếp tục ở phiên sau
 
 ```text
-Tiếp tục với vai PM. Đọc docs/TODO.md và docs/PROGRESS.md, đối chiếu với git log, rồi giao tiếp các việc [ ] và [~] của mốc hiện tại.
+Tiếp tục với vai PM. Chạy git pull để nhận lựa chọn duyệt từ dashboard. Đọc docs/TODO.md và docs/PROGRESS.md, đối chiếu với git log, rồi giao tiếp các việc [ ] và [~] của mốc hiện tại.
 ```
 
 Trước khi đóng phiên dài, gọi `/dcvg-checkpoint` (Haiku) để ghi tiến độ.
