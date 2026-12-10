@@ -11,7 +11,7 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {SelectableCardGroup} from '@astryxdesign/core/SelectableCardGroup';
 import {SelectableCard} from '@astryxdesign/core/SelectableCard';
 
-export const TRIGGER_ID = 'trig_01451cZmnr2aDSBhh6wbx8zB';
+export const TRIGGER_ID = 'trig_01PHbaF35oaPYvmPjYxPmHuA';
 const SERVER = 'Claude Code Remote';
 export const OTHER = 'khac';
 
@@ -85,7 +85,7 @@ export function AnswerBox({k, title, round = 1, options, recommended, answered}:
     const mcp = await getMcp();
     if (!mcp) { text = 'Đã lưu. Lượt cập nhật mỗi giờ sẽ chuyển cho đội.'; tone = 'warn'; }
     else {
-      try { await mcp.callTool(SERVER, 'fire_trigger', {trigger_id: TRIGGER_ID, text: `Câu trả lời mới từ dashboard: ${k}`}); }
+      try { await mcp.callTool(SERVER, 'fire_trigger', {trigger_id: TRIGGER_ID}); }
       catch (e) { const c = (e as {code?: string}).code ?? ''; text = ERR[c] ?? 'Đã lưu. Chưa gọi được lượt cập nhật ngay; lượt mỗi giờ sẽ chuyển cho đội.'; tone = 'warn'; }
     }
     setBusy(false); setMsg({tone, text}); setSent(rec);
