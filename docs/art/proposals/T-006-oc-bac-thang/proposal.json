@@ -1,0 +1,33 @@
+{
+  "id": "T-006",
+  "title": "Concept Ốc Bậc Thang",
+  "stage": "M0",
+  "kind": "pet",
+  "tier": "codex:sol61",
+  "summary": "Hai phương án Ốc Bậc Thang: tháp ba bậc xếp chồng và vỏ vuông xoắn. Ảnh so sánh silhouette 48 px của cả 4 pet: compare-48px.svg.",
+  "options": [
+    {
+      "key": "A",
+      "name": "Tháp Mật",
+      "images": [
+        "a-silhouette.svg",
+        "a-sheet.svg",
+        "compare-48px.svg"
+      ],
+      "pros": "Bậc rõ, vững; đọc ngay chức năng 'Dựng Bậc' ở cả góc trên lẫn mặt bên; hình đơn giản, mặt trên sáng.",
+      "cons": "Các bậc là hộp thẳng nên hơi cứng; cần thêm nét tròn ở viền để bớt khô."
+    },
+    {
+      "key": "B",
+      "name": "Vuông Xoắn",
+      "images": [
+        "b-silhouette.svg",
+        "b-sheet.svg"
+      ],
+      "pros": "Gợi xoắn ốc ốc sên rõ hơn; lõm bậc cho cảm giác khám phá.",
+      "cons": "Ở 48-64 px lõm bên trong mất nét, dễ thành hộp vuông; silhouette khó đọc hơn A."
+    }
+  ],
+  "recommended": "A",
+  "round": 1
+}
