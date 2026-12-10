@@ -1,0 +1,15 @@
+{
+  "id": "T-005",
+  "title": "Nhà Chinh Phục nam/nữ - vòng 2 (ba hướng phong cách mới)",
+  "stage": "M1",
+  "kind": "nhan-vat",
+  "tier": "codex:sol61",
+  "summary": "Vòng 2: ba hướng khác vòng 1 (áo đuôi én, giáp vai lá, mũ trùm tai lá), vẽ kỹ hơn, màu ấm không dựa vào xanh, kèm ảnh góc camera 3/4 và bản 64/48 px.",
+  "options": [
+    { "key": "A", "name": "Đuôi Én Nắng", "images": ["a-full.svg", "a-game.svg"], "pros": "Hai đuôi áo xẻ nhọn vàng-san hô nhận ra từ trên cao và khi chạy; vàng ấm tách khỏi nền lục", "cons": "Đuôi áo cần xương phụ hoặc shader gió; vàng gần độ sáng nền lục non nên cần viền dày" },
+    { "key": "B", "name": "Giáp Vai Lá Mưa", "images": ["b-full.svg", "b-game.svg"], "pros": "Giáp lá bất đối xứng là khối lớn nhất từ trên, silhouette độc nhất, hợp chủ đề mưa ngược; chi phí mô hình thấp", "cons": "Bất đối xứng cần hoạt ảnh hai phía; giáp vai lớn có thể xuyên tay khi đánh; san hô dễ chói nếu quá bão hòa" },
+    { "key": "C", "name": "Mũ Trùm Tai Lá", "images": ["c-full.svg", "c-game.svg"], "pros": "Tím hoa cà nổi nhất trên nền rừng, đọc rõ ở 64 px; trẻ trung, thân thiện", "cons": "Hai tai nhọn gần mũ mèo, dễ lẫn pet; cần hai trạng thái mũ; mũ lên che tóc" }
+  ],
+  "recommended": "B",
+  "round": 2
+}
