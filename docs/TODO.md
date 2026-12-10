@@ -26,7 +26,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 - [x] T-005 · @artist · codex:sol61 · M0 · Đề xuất bảng màu và 3 phương án silhouette Nhà Chinh Phục nam/nữ ở góc camera của game (giao Codex) · nghiệm thu: docs/art/proposals/T-005-*/README.md có ảnh và khuyến nghị · xong: 2026-12-11 · docs/art/proposals/T-005-nha-chinh-phuc/
 - [x] T-006 · @artist · codex:sol61 · M0 · Đề xuất concept 4 pet demo: Nấm Ô, Ốc Bậc Thang, Cú La Bàn, Bọ Đèn (giao Codex) · nghiệm thu: mỗi pet 2 phương án silhouette + bảng màu · xong: 2026-12-11 · docs/art/proposals/T-006-*
 - [~] T-007 · @docs · tier:docs · M0 · Viết README.md giới thiệu dự án, cách chạy, cách đội model làm việc · nghiệm thu: README khớp lệnh thật sau T-004
-- [ ] T-008 · @tester · tier:tester · M0 · Dựng khung test luật (fixture pet, runner) và một test mẫu chạy được · nghiệm thu: lệnh test qua, có fixture Nấm Ô và Bọ Đèn
+- [x] T-008 · @tester · tier:tester · M0 · Dựng khung test luật (fixture pet, runner) và một test mẫu chạy được · nghiệm thu: lệnh test qua, có fixture Nấm Ô và Bọ Đèn · xong: 2026-12-11 · npm run check qua, 16 test (3 file); đổi tay HP Nấm Ô Lv.2 36→37 thì 2 test fail, đã trả lại
 
 ### M1 · Đi từ trạm sang Lối Rễ
 
