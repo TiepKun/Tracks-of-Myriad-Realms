@@ -37,7 +37,7 @@ tests/                  # *.test.ts cho core và game (Vitest); e2e/ cho Playwri
 
 Ranh giới được kiểm tự động:
 
-- `tsconfig.core.json` chỉ gồm `src/core`, `lib: ["ES2022"]`, `types: []`. Dùng DOM hay `three` trong core sẽ lỗi typecheck.
+- `tsconfig.core.json` chỉ gồm `src/core`, `lib: ["ES2022"]`, `types: []`. Dùng DOM trong core sẽ lỗi typecheck. (`three` vẫn resolve được qua `node_modules`, nên chặn `three` là việc của boundary test.)
 - `tests/boundary.test.ts` quét import của `src/core` và `src/game`, thất bại nếu thấy `three`, `../render`, `../ui`, `../platform`.
 
 ## 3. Lệnh của repo
@@ -51,7 +51,7 @@ Ranh giới được kiểm tự động:
 | `npm run check` | typecheck + test + build; CI chạy lệnh này |
 | `npm run e2e` | Playwright trên bản `vite preview` (thêm từ M1) |
 
-Node ≥ 20, npm. TypeScript `strict`, `noUncheckedIndexedAccess`. Không thêm thư viện runtime ngoài `three` khi chưa có việc `@pm` duyệt.
+Node ≥ 20, npm. TypeScript `strict`, `noUncheckedIndexedAccess`. Không thêm thư viện runtime ngoài `three` khi chưa có việc `@pm` duyệt. Dev dependency đã duyệt: typescript, vite, vitest, @types/three, @types/node (2026-12-11).
 
 ## 4. Hợp đồng dữ liệu
 
