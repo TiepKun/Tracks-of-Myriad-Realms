@@ -14,7 +14,9 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 - [x] T-026 · @dev · tier:dev · M0 · Hook log_activity: che path của Write/Edit, đảo thứ tự (che bí mật trước, path sau), thêm mẫu x-api-key, -u user:pass, sk_live_, AIza, xoxb-, npm_, JSON "api_key", test tự động cho hook · nghiệm thu: test hook qua, không chuỗi nào ở danh sách lọt · xong: 2026-12-11 · npm run check qua, 21 test hook
 - [x] T-027 · @dev · tier:dev · M0 · Boundary test cấm core→game, Math.random/Date/performance/setTimeout, test âm cho hàm quét; rng.int kiểm n nguyên dương, FixedRng kiểm 0≤v<1; CI Node 22 + permissions read; engines >=22.12 · nghiệm thu: npm run check qua, test âm thất bại đúng · xong: 2026-12-11 · npm run check qua, 35 test
 - [ ] T-036 · @pm · M2 · Hiệu năng vòng khung: raycast chỉ danh sách vật che lập sẵn khi dựng vùng, bớt cấp phát mỗi khung (Set, chuỗi gợi ý); tách three thành chunk riêng · nguồn: duyệt T-022 mục 11 · ưu tiên thấp
+- [ ] T-046 · @user · M2 · Chọn phương án T-045 (HUD trận + thuần hóa) trên dashboard · ghi chú PM: A rẻ dựng nhất và khớp thứ tự trái→giữa→phải; B đẹp nhưng tốn công chiếu 3D→2D; T-041/T-042 dựng khối tạm theo A cho tới khi bạn chọn
 - [ ] T-024 · @user · M0 · Chọn phương án T-006 (4 pet) trên dashboard · ghi chú PM: Bọ Đèn cả hai phương án giống rùa hơn bọ, nên chọn "Làm lại" kèm góp ý nếu bạn thấy vậy
+- [~] T-046 · @artist · codex:sol61 · M1 · T-005 vòng 2: Nhà Chinh Phục nam/nữ, 3 hướng phong cách khác hẳn vòng 1 (ngoại hình, trang phục, phụ kiện, màu), theo PET-GUIDE mục 3: tươi sáng, ấm, không lấy xanh làm chủ đạo · nghiệm thu: docs/art/proposals/T-005-nha-chinh-phuc-v2/ có README, ảnh từng hướng và proposal.json `round: 2`
 - [ ] T-023 · @user · M0 · Chọn phương án T-005 (Nhà Chinh Phục + bảng màu) trên dashboard · ghi chú PM: vòng 1 để chọn hình khối và màu; nét còn thô, vòng 2 sẽ làm đẹp
 
 ## Đang làm và sắp làm
@@ -68,7 +70,7 @@ Hợp đồng ở docs/ARCHITECTURE.md mục 5–7. Thứ tự: (T-037, T-038, T
 - [ ] T-042 · @dev · tier:dev · M2 · UI thuần hóa: tín hiệu, gợi ý, ba hành động; sai giữ màn và thêm phản hồi; đúng hiện Cho đi theo / Tiếp tục; Rời → pet về hoang · nghiệm thu: e2e sai rồi đúng, tải lại giữa chừng vẫn ở màn thuần hóa · sau: T-039
 - [ ] T-043 · @tester · tier:tester · M2 · Playtest e2e M2 trên production: nhận Bọ Đèn → hai dấu → thắng Nấm Ô → thuần hóa; thua về Trạm; tải lại giữa trận và ở màn thuần hóa; đánh lại bị từ chối; đo FPS trong trận · nghiệm thu: báo cáo trong PROGRESS · sau: T-040, T-041, T-042
 - [ ] T-044 · @reviewer · tier:reviewer · M2 · Duyệt combat + bản lưu trước khi đóng M2 · nghiệm thu: không còn lỗi mức chặn · sau: T-043
-- [~] T-045 · @artist · codex:sol61 · M2 · Mockup HUD trận ba ô + màn thuần hóa, 2–3 phương án theo bảng màu T-005, tránh xanh dương chủ đạo · nghiệm thu: docs/art/proposals/T-045-hud-tran/ có proposal.json; người dùng duyệt trên dashboard
+- [x] T-045 · @artist · codex:sol61 · M2 · Mockup HUD trận ba ô + màn thuần hóa, 2–3 phương án theo bảng màu T-005, tránh xanh dương chủ đạo · nghiệm thu: docs/art/proposals/T-045-hud-tran/ có proposal.json; người dùng duyệt trên dashboard · xong: 2026-12-11 · da95722 · 3 phương án (A thanh đáy, B thẻ nổi, C bảng phải), 3 lần gọi sol61; artist khuyên A
 
 ## Đã xong
 
