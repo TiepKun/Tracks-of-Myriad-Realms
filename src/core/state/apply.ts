@@ -1,6 +1,7 @@
 import { CLUE_REWARDS, REWARDS } from '../data/rewards';
 import { REGIONS } from '../data/regions';
 import type { Rng } from '../rng';
+import { getOwn } from '../util/record';
 import type {
   ChooseHeroCommand,
   CommandResult,
@@ -27,9 +28,9 @@ function chooseHero(state: GameState, cmd: ChooseHeroCommand): CommandResult {
 }
 
 function enterRegion(state: GameState, cmd: EnterRegionCommand): CommandResult {
-  const region = REGIONS[cmd.regionId];
+  const region = getOwn(REGIONS, cmd.regionId);
   if (!region) return fail('Vùng này không tồn tại.');
-  const spawn = region.spawns[cmd.spawnId];
+  const spawn = getOwn(region.spawns, cmd.spawnId);
   if (!spawn) return fail('Điểm xuất hiện này không tồn tại trong vùng.');
   return {
     ok: true,
@@ -45,14 +46,14 @@ function enterRegion(state: GameState, cmd: EnterRegionCommand): CommandResult {
 function useGate(state: GameState, cmd: UseGateCommand): CommandResult {
   const p = state.persistent;
   if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
-  const region = REGIONS[p.regionId];
+  const region = getOwn(REGIONS, p.regionId);
   const gate = region?.interactables.find((i) => i.id === cmd.gateId && i.kind === 'gate');
   const link = region?.links.find((l) => l.gateId === cmd.gateId);
   if (!gate || !link) return fail('Không có cổng này ở vùng hiện tại.');
   const required = [...(gate.requiresFlags ?? []), ...(link.requiresFlags ?? [])];
   if (required.some((f) => !p.flags.includes(f))) return fail('Lối này chưa mở.');
-  const dest = REGIONS[link.toRegion];
-  const spawn = dest?.spawns[link.toSpawn];
+  const dest = getOwn(REGIONS, link.toRegion);
+  const spawn = dest ? getOwn(dest.spawns, link.toSpawn) : undefined;
   if (!dest || !spawn) return fail('Lối này chưa mở.');
   return {
     ok: true,
@@ -69,11 +70,11 @@ function useGate(state: GameState, cmd: UseGateCommand): CommandResult {
 function inspectClue(state: GameState, cmd: InspectClueCommand): CommandResult {
   const p = state.persistent;
   if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
-  const region = REGIONS[p.regionId];
+  const region = getOwn(REGIONS, p.regionId);
   const clue = region?.interactables.find((i) => i.id === cmd.clueId && i.kind === 'clue');
   if (!clue) return fail('Không có dấu này ở vùng hiện tại.');
-  const rewardId = CLUE_REWARDS[cmd.clueId];
-  const reward = rewardId === undefined ? undefined : REWARDS[rewardId];
+  const rewardId = getOwn(CLUE_REWARDS, cmd.clueId);
+  const reward = rewardId === undefined ? undefined : getOwn(REWARDS, rewardId);
   if (rewardId === undefined || !reward) return fail('Dấu này chưa có dữ liệu phần thưởng.');
 
   if (p.claimedRewardIds.includes(rewardId)) {

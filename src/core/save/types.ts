@@ -4,6 +4,8 @@ import type { PersistentState } from '../state/types';
 export const LATEST_VERSION = 1;
 export const SAVE_KEY = 'dcvg.save';
 export const BACKUP_KEY = 'dcvg.save.bak';
+/** Bản dự phòng đời trước: khi `.bak` bị thay bằng nội dung khác, bản cũ được chép sang đây. */
+export const BACKUP2_KEY = 'dcvg.save.bak.2';
 
 export type SaveV1 = { version: 1; savedAt: string } & PersistentState;
 export type SaveLatest = SaveV1;

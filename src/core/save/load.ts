@@ -1,8 +1,9 @@
+import { speciesHpTable } from '../data/species';
 import type { GameState } from '../state/types';
 import { createInitialState } from '../state/initial';
 import { migrate } from './migrate';
 import { fromSave } from './serialize';
-import { BACKUP_KEY, SAVE_KEY, type SaveStore } from './types';
+import { BACKUP2_KEY, BACKUP_KEY, SAVE_KEY, type SaveStore } from './types';
 import { validateSave, type ValidateContext } from './validate';
 
 export type LoadResult =
@@ -11,11 +12,40 @@ export type LoadResult =
   | { kind: 'loi'; reason: string; canStartNew: boolean };
 
 /**
- * Nạp bản lưu. Không bao giờ ghi vào khóa chính. Khi phải bỏ hoặc sửa gì (hay bản lưu hỏng),
- * chép chuỗi thô gốc sang `dcvg.save.bak` TRƯỚC khi trả về. Chép thất bại thì không đi tiếp
- * (canStartNew = false) để không mất dữ liệu gốc ở lần ghi kế tiếp.
+ * Ngữ cảnh mặc định: bảng loài thật, để chỗ gọi không phải truyền. Tạo khi cần (không giữ ở mức module)
+ * để không phụ thuộc thứ tự nạp module.
  */
-export function loadGame(store: SaveStore, ctx: ValidateContext = {}): LoadResult {
+export function defaultValidateContext(): ValidateContext {
+  return { species: speciesHpTable() };
+}
+
+/**
+ * Chép `rawText` sang bản dự phòng, xoay vòng hai bản: `.bak` chưa có hoặc trùng nội dung thì giữ/ghi `.bak`;
+ * khác nội dung thì chép `.bak` cũ sang `.bak.2` (đè) rồi mới ghi `.bak` mới. Trả null nếu xong, ngược lại lý do lỗi.
+ * Thứ tự ghi (`.bak.2` trước) bảo đảm bản cũ không bao giờ mất khi bước sau lỗi.
+ */
+function backup(store: SaveStore, rawText: string): string | null {
+  let existing: string | null;
+  try {
+    existing = store.read(BACKUP_KEY);
+  } catch (e) {
+    return `Không đọc được bản dự phòng hiện có: ${errText(e)}`;
+  }
+  if (existing === rawText) return null;
+  if (existing !== null) {
+    const w2 = store.write(BACKUP2_KEY, existing);
+    if (!w2.ok) return w2.reason;
+  }
+  const w = store.write(BACKUP_KEY, rawText);
+  return w.ok ? null : w.reason;
+}
+
+/**
+ * Nạp bản lưu. Không bao giờ ghi vào khóa chính. Khi phải bỏ hoặc sửa gì (hay bản lưu hỏng),
+ * chép chuỗi thô gốc sang `dcvg.save.bak` (xoay vòng với `.bak.2`) TRƯỚC khi trả về. Chép thất bại thì
+ * không đi tiếp (canStartNew = false) để không mất dữ liệu gốc ở lần ghi kế tiếp.
+ */
+export function loadGame(store: SaveStore, ctx: ValidateContext = defaultValidateContext()): LoadResult {
   let rawText: string | null;
   try {
     rawText = store.read(SAVE_KEY);
@@ -23,13 +53,10 @@ export function loadGame(store: SaveStore, ctx: ValidateContext = {}): LoadResul
     return { kind: 'loi', canStartNew: false, reason: `Không đọc được bộ nhớ lưu: ${errText(e)}` };
   }
   if (rawText === null) return { kind: 'moi' };
+  const text = rawText;
 
-  const backup = (): string | null => {
-    const w = store.write(BACKUP_KEY, rawText);
-    return w.ok ? null : w.reason;
-  };
   const corrupt = (why: string): LoadResult => {
-    const bad = backup();
+    const bad = backup(store, text);
     return {
       kind: 'loi',
       canStartNew: bad === null,
@@ -39,7 +66,7 @@ export function loadGame(store: SaveStore, ctx: ValidateContext = {}): LoadResul
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(rawText);
+    parsed = JSON.parse(text);
   } catch {
     return corrupt('Bản lưu bị hỏng (không đọc được JSON). Bản gốc được chép sang bản dự phòng.');
   }
@@ -50,9 +77,16 @@ export function loadGame(store: SaveStore, ctx: ValidateContext = {}): LoadResul
     return corrupt(`${m.reason} Bản gốc được chép sang bản dự phòng.`);
   }
 
-  const { save, repaired } = validateSave(m.save, ctx);
+  let validated: ReturnType<typeof validateSave>;
+  try {
+    validated = validateSave(m.save, ctx);
+  } catch {
+    // Dữ liệu xấu làm validate ném lỗi: coi như bản hỏng, không để lọt ra ngoài mà không chép .bak.
+    return corrupt('Bản lưu có dữ liệu không đọc được. Bản gốc được chép sang bản dự phòng.');
+  }
+  const { save, repaired } = validated;
   if (repaired.length > 0) {
-    const bad = backup();
+    const bad = backup(store, text);
     if (bad !== null) {
       return { kind: 'loi', canStartNew: false, reason: `Bản lưu cần sửa nhưng không chép được bản dự phòng: ${bad}` };
     }

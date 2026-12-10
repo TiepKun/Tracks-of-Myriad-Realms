@@ -37,8 +37,8 @@ function richState(): GameState {
           encounterId: 'cu-la-ban-thu', status: 'mo-diem-gap',
         },
       ],
-      pendingTaming: { encounterId: 'gap-nam-o', speciesId: 'nam-o', wrongTries: 1 },
-      flags: ['tamed:x'],
+      pendingTaming: { encounterId: 'gap-oc', speciesId: 'oc-bac-thang', wrongTries: 1 },
+      flags: ['tamed:gap-nam-o'],
     },
     session: { hero: { x: 5, z: 6 }, battle: null },
   };
@@ -143,6 +143,9 @@ describe('loadGame với file mẫu', () => {
     expect(r.state.persistent.inventory['hat-mua']).toBe(1);
     expect(r.state.persistent.pets).toHaveLength(2);
     expect(r.state.persistent.traces[0]?.inspectedIds).toEqual(['rain-trail-01']);
+    // So khớp toàn bộ với JSON gốc (trừ version, savedAt), không chỉ vài trường.
+    const { version: _v, savedAt: _s, ...expected } = JSON.parse(fixture('v1-hop-le.json')) as Record<string, unknown>;
+    expect(r.state.persistent).toEqual(expected);
     expect(r.state.session.hero).toBeNull();
     expect(store.writes).toEqual([]);
   });

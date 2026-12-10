@@ -215,6 +215,7 @@ Quyết định khi làm T-018 (PM duyệt 2026-12-11):
 - `SaveStore.read` trả `null` chỉ khi chưa có khóa; đọc lỗi thật thì ném lỗi, `loadGame` trả `loi` với `canStartNew: false` để không ghi đè bản cũ.
 - `migrate` chỉ xử lý phiên bản; nội dung luôn phải qua `validateSave(unknown, { species })`. Không truyền `species` thì chỉ kẹp HP ≥ 0.
 - `loadGame` không bao giờ ghi khóa chính; bản đã sửa chỉ nằm trong bộ nhớ tới lệnh `persist` kế tiếp. Không chép được `.bak` khi cần sửa thì không nạp.
+- Bản dự phòng xoay vòng hai bản: `.bak` chưa có hoặc trùng nội dung thì ghi `.bak`; khác thì chép `.bak` cũ sang `dcvg.save.bak.2` (đè) rồi mới ghi `.bak` mới. Không chép được thì không nạp.
 - `session.dispatch` trả `Promise`; lệnh gửi từ trong listener xếp cuối hàng. Đang chờ Thử lại thì mọi lệnh khác bị từ chối. `retrySave` ghi lại đúng kết quả cũ, chỉ `savedAt` lấy giờ mới.
 - `claimedRewardIds` lạ được giữ, không lọc.
 - Chưa xử lý hai tab cùng ghi (để sau M5).

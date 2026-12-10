@@ -50,8 +50,16 @@ export function createSession(opts: SessionOptions): Session {
   let pending: { command: GameCommand; result: PersistedOk; reason: string } | null = null;
   const listeners = new Set<(n: SessionNotice) => void>();
 
+  // Mỗi listener chạy trong try/catch riêng: một listener lỗi không chặn listener khác, và không làm
+  // dispatch reject khi lệnh đã ghi + áp thành công (state đã đổi, báo lỗi sai sẽ khiến UI Thử lại nhầm).
   const emit = (n: SessionNotice): void => {
-    for (const l of [...listeners]) l(n);
+    for (const l of [...listeners]) {
+      try {
+        l(n);
+      } catch (e) {
+        console.error('[session] listener ném lỗi khi nhận thông báo', n.type, e);
+      }
+    }
   };
 
   // Hàng đợi tuần tự: một việc xong hẳn (kể cả phát sự kiện) mới tới việc sau.
