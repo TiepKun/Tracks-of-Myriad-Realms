@@ -32,7 +32,7 @@ type Proposal = {dir: string; id: string; title: string; stage: string; kind: st
   round: number; options: Opt[]; status: 'waiting' | 'chosen' | 'redo'; pick: null | {option: string; date: string; why: string}};
 const D = raw as unknown as {
   built: string; commit: string; milestone: string; sample: boolean; tasks: Task[]; agents: Agent[]; activity: Act[];
-  perDay: Record<string, number | string>[]; byTier: Record<string, number>; codex: {start: string; id: string; tier: string; model: string; code: string}[];
+  perDay: Record<string, number | string>[]; perHour: Record<string, number | string>[]; activeDays: number; byTier: Record<string, number>; codex: {start: string; id: string; tier: string; model: string; code: string}[];
   proposals: Proposal[]; ref: string | null; petGuide: string; images: Record<string, string>;
 };
 const IMG = (k: unknown) => (typeof k === 'string' ? D.images[k] : undefined);
@@ -43,6 +43,7 @@ const fmt = (s: string) => {
   return isNaN(+d) ? s : d.toLocaleString('vi-VN', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
 };
 const dayLabel = (s: string) => {
+  if (s.includes('T')) return `${Number(s.slice(11, 13))}h ${Number(s.slice(8, 10))}/${Number(s.slice(5, 7))}`;
   const [, m, d] = s.split('-');
   return `${Number(d)}/${Number(m)}`;
 };
@@ -115,6 +116,8 @@ export default function App() {
   const now = Date.now();
   const cmd24 = D.activity.filter(a => a.tool === 'Bash' && now - +new Date(a.t) < 864e5).length;
   const totalCmds = D.agents.reduce((s, a) => s + a.cmds, 0);
+  const hourly = D.activeDays <= 2 && D.perHour.length > 0;
+  const series = hourly ? D.perHour : D.perDay;
   const codexTotal = Object.values(D.byTier).reduce((s, v) => s + v, 0);
   const [box, setBox] = useState<{media: {src: string; alt: string}[]; index: number} | null>(null);
 
@@ -204,18 +207,18 @@ export default function App() {
                 description="Đội ở máy chưa đẩy nhật ký lên. Khi PM chạy scripts/dashboard/publish.sh, số liệu thật sẽ thay vào ở lượt cập nhật kế tiếp." collapsible={false} />
             ) : null}
 
-            <Section id="thong-ke" title="Lệnh theo từng model" lead="14 ngày gần nhất. Mỗi màu là một họ model: Opus, Sonnet, Codex, Haiku.">
+            <Section id="thong-ke" title="Lệnh theo từng model" lead="Mỗi màu là một họ model: Opus, Sonnet, Codex, Haiku. Khi dữ liệu mới có một hai ngày, biểu đồ đường chia theo giờ.">
               <Grid columns={{minWidth: 340, max: 2, repeat: 'fit'}} gap={4}>
                 <Card padding={5}>
                   <VStack gap={3}>
-                    <Heading level={4} accessibilityLevel={3}>Lệnh mỗi ngày theo họ model</Heading>
+                    <Heading level={4} accessibilityLevel={3}>{hourly ? 'Lệnh mỗi giờ theo họ model (24 giờ có hoạt động gần nhất)' : 'Lệnh mỗi ngày theo họ model'}</Heading>
                     <ResponsiveContainer width="100%" height={Math.max(280, barData.length * 30)}>
-                      <LineChart data={D.perDay} margin={{top: 8, right: 12, left: 0, bottom: 0}}>
+                      <LineChart data={series} margin={{top: 8, right: 12, left: 0, bottom: 0}}>
                         <CartesianGrid vertical={false} stroke="var(--color-border)" />
                         <XAxis dataKey="day" tickFormatter={dayLabel} tick={AXIS} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={18} />
                         <YAxis tick={AXIS} axisLine={false} tickLine={false} width={32} allowDecimals={false} />
                         <Tooltip content={<ChartTip />} cursor={{stroke: 'var(--color-border)'}} />
-                        {FAMILIES.map(f => <Line key={f} dataKey={f} name={f} stroke={FAMILY_COLOR[f]} strokeWidth={2} dot={false} activeDot={{r: 5}} type="monotone" />)}
+                        {FAMILIES.map(f => <Line key={f} dataKey={f} name={f} stroke={FAMILY_COLOR[f]} strokeWidth={2} dot={false} activeDot={{r: 5}} type="linear" />)}
                       </LineChart>
                     </ResponsiveContainer>
                     <Legend />

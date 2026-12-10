@@ -92,7 +92,7 @@ function embed(abs) {
 const chosen = {};
 for (const l of rd("docs/art/CHOSEN.md").split("\n")) {
   const c = l.split("|").map((s) => s.trim());
-  if (c.length >= 5 && /^T-\d+/.test(c[1])) chosen[c[1]] = { option: c[2], date: c[3], why: c[4] };
+  if (c.length >= 5 && /^T-\d+/.test(c[1])) chosen[c[1].replace(/`/g, "")] = { option: c[2], date: c[3], why: c[4] };
 }
 const proposals = [];
 const propDir = path.join(root, "docs/art/proposals");
@@ -109,7 +109,9 @@ if (fs.existsSync(propDir)) {
       options = files.map((f, i) => ({ key: String.fromCharCode(65 + i), name: f, images: [f] }));
     }
     options = options.map((o) => ({ ...o, imgs: (o.images || []).map((f) => embed(path.join(dir, f))).filter(Boolean) }));
-    const pick = chosen[id];
+    // Nhiều thư mục có thể chung một ID (T-006 cho bốn pet): ưu tiên dòng CHOSEN ghi theo tên thư mục.
+    const sameId = fs.readdirSync(propDir).filter((x) => x === id || x.startsWith(id + "-")).length;
+    const pick = chosen[d] || (sameId <= 1 ? chosen[id] : undefined);
     proposals.push({
       dir: d, id, title: meta.title || d, stage: meta.stage || (tasks.find((t) => t.id === id) || {}).ms || "M0",
       kind: meta.kind || "khac", tier: meta.tier || "", summary: meta.summary || "", recommended: meta.recommended || "",
@@ -127,9 +129,12 @@ try { commit = execSync("git log -1 --format=%h·%cI·%s", { cwd: root }).toStri
 const FAMILY = { pm: "Opus", "dev-opus": "Opus", reviewer: "Opus", dev: "Sonnet", tester: "Sonnet", artist: "Sonnet", "dev-high": "Sonnet", scout: "Haiku", docs: "Haiku" };
 const fam = (a) => FAMILY[a] || "Opus";
 const dayKey = (t) => String(t || "").slice(0, 10);
-const today = new Date();
+// Ngày lấy theo giờ máy ghi log (chuỗi t đã là giờ địa phương), nên mốc cuối là ngày mới nhất giữa hôm nay và log.
+const lastLogDay = [...allActivity.map((a) => dayKey(a.t)), ...codex.map((c) => dayKey(c.start))].filter(Boolean).sort().pop() || "";
+const todayKey = new Date().toISOString().slice(0, 10);
+const endDay = lastLogDay > todayKey ? lastLogDay : todayKey;
 const days = [];
-for (let i = 13; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); days.push(d.toISOString().slice(0, 10)); }
+for (let i = 13; i >= 0; i--) { const d = new Date(endDay + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - i); days.push(d.toISOString().slice(0, 10)); }
 
 function stats(acts, cdx) {
   const perDay = days.map((d) => ({ day: d, Opus: 0, Sonnet: 0, Haiku: 0, Codex: 0 }));
@@ -143,6 +148,21 @@ function stats(acts, cdx) {
     else if (a.tool === "Agent" || a.tool === "Task") { A(a.to || "general-purpose").delegated++; }
     else if (a.file !== undefined) r.files++;
   }
+  // Theo giờ trong 24 giờ cuối có log (dùng khi dữ liệu chưa đủ vài ngày).
+  const hourKey = (t) => String(t || "").slice(0, 13);
+  const lastHour = [...acts.map((a) => hourKey(a.t)), ...cdx.map((c) => hourKey(c.start))].filter((h) => h.length === 13).sort().pop();
+  const perHour = [];
+  if (lastHour) {
+    const end = new Date(lastHour + ":00:00Z");
+    for (let i = 23; i >= 0; i--) { const d = new Date(end); d.setUTCHours(d.getUTCHours() - i); perHour.push({ day: d.toISOString().slice(0, 13), Opus: 0, Sonnet: 0, Haiku: 0, Codex: 0 }); }
+    const hi = Object.fromEntries(perHour.map((h, i) => [h.day, i]));
+    for (const a of acts) if (a.tool === "Bash" && hi[hourKey(a.t)] !== undefined) perHour[hi[hourKey(a.t)]][fam(a.agent || "pm")]++;
+    for (const c of cdx) if (hi[hourKey(c.start)] !== undefined) perHour[hi[hourKey(c.start)]].Codex++;
+  }
+  // Bỏ các giờ trống ở đầu, giữ một giờ trước giờ đầu tiên có hoạt động, tối thiểu 6 cột.
+  const firstHot = perHour.findIndex((h) => h.Opus + h.Sonnet + h.Haiku + h.Codex > 0);
+  if (firstHot > 0) perHour.splice(0, Math.min(firstHot - 1, perHour.length - 6));
+  const activeDays = perDay.filter((d) => d.Opus + d.Sonnet + d.Haiku + d.Codex > 0).length;
   const byTier = {};
   for (const c of cdx) { const k = idx[dayKey(c.start)]; if (k !== undefined) perDay[k].Codex++; byTier[c.tier] = (byTier[c.tier] || 0) + 1; }
   for (const t of tasks) { const r = A(t.owner); r.tasks = r.tasks || { todo: 0, doing: 0, done: 0, blocked: 0 }; }
@@ -150,7 +170,7 @@ function stats(acts, cdx) {
     r.tasks = { todo: 0, doing: 0, done: 0, blocked: 0 };
     for (const t of tasks.filter((t) => t.owner === r.agent)) r.tasks[{ " ": "todo", "~": "doing", x: "done", "!": "blocked" }[t.state]]++;
   }
-  return { perDay, agents: Object.values(agents).filter((r) => r.agent !== "user").sort((a, b) => ROLE_ORDER.indexOf(a.agent) - ROLE_ORDER.indexOf(b.agent)), byTier };
+  return { perDay, perHour, activeDays, agents: Object.values(agents).filter((r) => r.agent !== "user" && (r.agent !== "subagent" || r.cmds > 0)).sort((a, b) => ROLE_ORDER.indexOf(a.agent) - ROLE_ORDER.indexOf(b.agent)), byTier };
 }
 
 // Khi chưa có nhật ký thật: dữ liệu mẫu, có cờ sample để trang ghi rõ.
@@ -174,7 +194,7 @@ const st = stats(sActs, sCodex);
 const data = {
   built: new Date().toISOString(), commit, milestone, models: MODELS, roleOrder: ROLE_ORDER,
   tasks, activity, lastSeen, cmdCount, codex, proposals, chosen, ref, petGuide,
-  sample, days, perDay: st.perDay, agents: st.agents, byTier: st.byTier, images,
+  sample, days, perDay: st.perDay, perHour: st.perHour, activeDays: st.activeDays, agents: st.agents, byTier: st.byTier, images,
 };
 fs.mkdirSync(path.dirname(dataOut), { recursive: true });
 fs.writeFileSync(dataOut, JSON.stringify(data));
