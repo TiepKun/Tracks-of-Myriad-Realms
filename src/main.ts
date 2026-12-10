@@ -1,54 +1,44 @@
-import {
-  AmbientLight,
-  BoxGeometry,
-  Color,
-  DirectionalLight,
-  Mesh,
-  MeshStandardMaterial,
-  PerspectiveCamera,
-  PlaneGeometry,
-  Scene,
-  WebGLRenderer,
-} from 'three';
+import { Color, PerspectiveCamera, Scene } from 'three';
+import { REGIONS } from './core/data/regions';
+import { AssetCache } from './render/AssetCache';
+import { Renderer } from './render/Renderer';
+import { RegionScene } from './render/RegionScene';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
-const renderer = new WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-
+const renderer = new Renderer(canvas);
+const cache = new AssetCache();
 const scene = new Scene();
 scene.background = new Color(0x1b2a1f);
 
-const ground = new Mesh(
-  new PlaneGeometry(40, 40),
-  new MeshStandardMaterial({ color: 0x8fd16a }),
-);
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
+// Camera tạm (CameraRig thật là T-013): FOV 32°, nhìn xuống 50°, cố định tại spawn.
+const camera = new PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 200);
+renderer.scene = scene;
+renderer.camera = camera;
 
-const block = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0xe8b04a }));
-block.position.y = 0.5;
-scene.add(block);
-
-scene.add(new AmbientLight(0xffffff, 0.8));
-const sun = new DirectionalLight(0xffffff, 1.6);
-sun.position.set(6, 10, 4);
-scene.add(sun);
-
-// Camera 3/4: FOV 32°, nhìn xuống 50°, hướng cố định.
-const camera = new PerspectiveCamera(32, 1, 0.1, 200);
-const dist = 18;
-const pitch = (50 * Math.PI) / 180;
-camera.position.set(0, Math.sin(pitch) * dist, Math.cos(pitch) * dist);
-camera.lookAt(0, 0, 0);
-
-function resize(): void {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
+let current: RegionScene | null = null;
+function loadRegion(id: string, spawn = 'bat-dau'): void {
+  const def = REGIONS[id];
+  if (!def) return;
+  current?.dispose();
+  current = new RegionScene(def, cache);
+  scene.add(current.group);
+  const sp = def.spawns[spawn] ?? Object.values(def.spawns)[0];
+  if (sp) {
+    const dist = 18;
+    const pitch = (50 * Math.PI) / 180;
+    camera.position.set(sp.x, Math.sin(pitch) * dist, sp.z + Math.cos(pitch) * dist);
+    camera.lookAt(sp.x, 0, sp.z);
+  }
 }
-window.addEventListener('resize', resize);
-resize();
+loadRegion('tram-giao-gioi');
 
-renderer.setAnimationLoop(() => renderer.render(scene, camera));
+// Phím tạm 1/2 đổi vùng. TODO T-016: thay bằng cổng.
+window.addEventListener('keydown', (e) => {
+  if (e.key === '1') loadRegion('tram-giao-gioi');
+  else if (e.key === '2') loadRegion('loi-re', Object.keys(REGIONS['loi-re']?.spawns ?? {})[0]);
+});
+
+if (import.meta.env.DEV) {
+  (window as unknown as { __dcvg: unknown }).__dcvg = { renderer, cache, loadRegion };
+}
+renderer.start();
