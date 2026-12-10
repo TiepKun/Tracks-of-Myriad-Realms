@@ -5,7 +5,7 @@ Tài liệu này là hợp đồng giữa các agent. Muốn đổi điều gì 
 
 ## 1. Nguyên tắc
 
-1. **Luật là TypeScript thuần.** `src/core/` không import `three`, không dùng DOM, không đọc đồng hồ hay `Math.random`. Mọi ngẫu nhiên đi qua `Rng` truyền vào. Test chạy bằng Node, không cần trình duyệt.
+1. **Luật là TypeScript thuần.** `src/core/` không import `three`, không dùng DOM, không đọc đồng hồ hay `Math.random` (cấm `Math.random`, `Date`, `performance`, `setTimeout`/`setInterval` trong core). Mọi ngẫu nhiên đi qua `Rng` truyền vào. Test chạy bằng Node, không cần trình duyệt.
 2. **Một chiều phụ thuộc.** `core` ← `game` ← `render`, `ui` ← `main`. `platform` hiện thực các cổng (port) do `core`/`game` khai báo.
 3. **Hiển thị chỉ phản ánh.** `render` và `ui` đọc trạng thái, nhận sự kiện đã tính, gửi lệnh. Không sửa trạng thái trực tiếp. Hoạt ảnh lỗi hoặc thiếu clip vẫn phải kết thúc (có timeout).
 4. **Lệnh là đơn vị thay đổi.** Mọi thay đổi trạng thái đi qua `applyCommand`. Lệnh tự kiểm điều kiện và chống ghi nhận trùng; UI khóa nút chỉ là lớp bảo vệ thứ hai.
@@ -38,7 +38,7 @@ tests/                  # *.test.ts cho core và game (Vitest); e2e/ cho Playwri
 Ranh giới được kiểm tự động:
 
 - `tsconfig.core.json` chỉ gồm `src/core`, `lib: ["ES2022"]`, `types: []`. Dùng DOM trong core sẽ lỗi typecheck. (`three` vẫn resolve được qua `node_modules`, nên chặn `three` là việc của boundary test.)
-- `tests/boundary.test.ts` quét import của `src/core` và `src/game`, thất bại nếu thấy `three`, `../render`, `../ui`, `../platform`.
+- `tests/boundary.test.ts` quét `src/core` và `src/game`: thất bại nếu thấy import `three`, `render`, `ui`, `platform`; `src/core` còn không được import `game`, không dùng `Math.random`, `Date`, `performance`, `setTimeout`, `setInterval`. Có test âm cho chính hàm quét.
 
 ## 3. Lệnh của repo
 
@@ -51,7 +51,7 @@ Ranh giới được kiểm tự động:
 | `npm run check` | typecheck + test + build; CI chạy lệnh này |
 | `npm run e2e` | Playwright trên bản `vite preview` (thêm từ M1) |
 
-Node ≥ 20, npm. TypeScript `strict`, `noUncheckedIndexedAccess`. Không thêm thư viện runtime ngoài `three` khi chưa có việc `@pm` duyệt. Dev dependency đã duyệt: typescript, vite, vitest, @types/three, @types/node (2026-12-11).
+Node ≥ 22.12 (vitest 5 yêu cầu), npm. CI dùng Node 22. TypeScript `strict`, `noUncheckedIndexedAccess`. Không thêm thư viện runtime ngoài `three` khi chưa có việc `@pm` duyệt. Dev dependency đã duyệt: typescript, vite, vitest, @types/three, @types/node (2026-12-11).
 
 ## 4. Hợp đồng dữ liệu
 
@@ -82,7 +82,7 @@ interface SpeciesDef {
 interface IntentDef {
   id: string; name: string;
   power: number;                             // 0 = không gây sát thương
-  preferSlot: Slot | null;                   // null = không nhắm ô
+  preferSlot: Slot | null;                   // null = không nhắm ô: targetSlot null, không tính trượt, hiệu ứng vẫn áp
   effect?: 'player-damage-50-next-round';    // Xòe Tán của Nấm Ô
   exposesOnBlocked?: number;                 // Húc Vỏ: 150 = đòn kế nhân 1,5 nếu bị chặn
 }
@@ -95,6 +95,10 @@ interface EncounterDef {
 }
 
 interface PetInstance { uid: PetUid; speciesId: SpeciesId; level: number; hp: number; bond: number; isLoan: boolean }
+// PetUid tất định, không dựa vào pets.length:
+//   pet thuần hóa:  `pet:<encounterId>`        (mỗi điểm gặp sinh tối đa một cá thể)
+//   pet mượn:       `loan:<speciesId>-<n>`      (n cố định trong data, ví dụ loan:bo-den-1, loan:bo-den-2)
+// Khi sau này một điểm gặp cho bắt nhiều lần: thêm `nextPetSeq` vào bản lưu bằng migrate v1 → v2.
 
 interface TraceState {
   id: string; speciesId: SpeciesId;
@@ -112,12 +116,12 @@ interface SaveV1 {
   inventory: Record<ItemId, number>;         // hat-mua, khau-phan, ve-do-vet
   pets: PetInstance[];                       // sổ pet (cả pet mượn, isLoan)
   party: [PetUid | null, PetUid | null, PetUid | null];
-  followerUid: PetUid | null; followerVisible: boolean;
+  followerUid: PetUid | null; followerVisible: boolean;   // follower phải là pet sở hữu (isLoan = false)
   quest: QuestState;
   claimedRewardIds: RewardId[];
   traces: TraceState[];
   pendingTaming: { encounterId: string; speciesId: SpeciesId; wrongTries: number } | null;
-  flags: string[];
+  flags: string[];                           // gồm `tamed:<encounterId>` khi đã thuần hóa
 }
 ```
 
@@ -132,9 +136,16 @@ type CommandResult =
   | { ok: false; reason: string };           // lý do tiếng Việt cho UI
 ```
 
-Lệnh: `ChooseHero`, `InspectClue`, `EnterRegion`, `StartEncounter`, `SubmitRound`, `ChooseTamingAction`, `SetParty`, `SetFollower`, `ToggleFollower`, `UseFieldAbility`, `FeedPet`, `UpgradePet`, `HealParty`, `RollTrace`, `ReturnToStation`.
+Lệnh: `ChooseHero`, `InspectClue`, `EnterRegion`, `StartEncounter`, `SubmitRound`, `ChooseTamingAction`, `LeaveTaming`, `SetParty`, `SetFollower`, `ToggleFollower`, `UseFieldAbility`, `FeedPet`, `UpgradePet`, `HealParty`, `RollTrace`, `ReturnToStation`.
 
-Chống trùng nằm trong luật, không nằm trong UI: `InspectClue` kiểm `claimedRewardIds`; `ChooseTamingAction` cần `pendingTaming` khác null và xóa nó trong cùng kết quả; `UpgradePet` kiểm tài nguyên và cấp hiện tại; `RollTrace` trừ vé và ghi `TraceState` trong cùng kết quả; `SubmitRound` kiểm `round` khớp.
+Chống trùng nằm trong luật, không nằm trong UI:
+
+- `InspectClue` kiểm `claimedRewardIds`.
+- `StartEncounter` từ chối khi: có flag `tamed:<encounterId>`, `pendingTaming ≠ null`, hoặc đội không còn pet sống. Nó công bố ý định vòng 1.
+- `SubmitRound` là nơi duy nhất gọi `resolveRound`. Khi thắng: ghi HP từ `fighters` về `pets[].hp`, tạo `pendingTaming` nếu `tameable`, `persist: true`. Khi thua: đưa về Trạm (`regionId` trạm, `checkpointId` trạm), hồi đầy HP cả đội, xóa `battle`, `persist: true`. Tài nguyên, pet, dấu vết giữ nguyên.
+- `ChooseTamingAction` cần `pendingTaming ≠ null`. Đúng: thêm `pet:<encounterId>`, thêm flag `tamed:<encounterId>`, xóa `pendingTaming` trong cùng kết quả. Sai: tăng `wrongTries`, trả gợi ý, `persist: true`.
+- `LeaveTaming` (lệnh mới): xóa `pendingTaming`, pet trở lại hoang; lần gặp sau bắt đầu trận lại.
+- `UpgradePet` kiểm tài nguyên và cấp hiện tại; `RollTrace` trừ vé và ghi `TraceState` trong cùng kết quả. Quy ước gacha: `rng.int(100) < 70` → dấu mờ, còn lại dấu rõ.
 
 ## 6. Combat ba ô
 
@@ -158,15 +169,24 @@ resolveRound(battle: BattleState, plan: RoundPlan, data: GameData):
 
 `resolveRound` là hàm thuần. Cùng đầu vào cho cùng đầu ra. Thứ tự một vòng:
 
-1. **Kiểm.** `plan.round === battle.round` (gửi lặp bị từ chối). Mỗi pet còn HP có đúng một lệnh. Tối đa một `doi-cho`, ô đích có pet còn HP và khác ô mình. `ky-nang` cần Tập trung ≥ 1.
+1. **Kiểm.** `battle.phase === 'lap-lenh'` và `plan.round === battle.round` (gửi lặp hoặc gửi sau khi trận đã kết thúc bị từ chối). Mỗi pet còn HP có đúng một lệnh. Tối đa một `doi-cho`, ô đích có pet còn HP và khác ô mình. `ky-nang` cần Tập trung ≥ 1.
 2. **Đổi chỗ trước.** Hoán đổi hai pet. Pet khởi xướng mất lượt. Pet kia giữ lệnh của nó.
-3. **Lệnh còn lại** theo ô trái → giữa → phải sau hoán đổi. Lệnh gắn với `PetUid`. Sau mỗi hành động kiểm HP; địch về 0 thì dừng, `phase = 'thang'`, tạo `pendingTaming` nếu `tameable`.
-4. **Địch thi triển ý định** vào `intent.targetSlot` đã khóa, đánh pet đang đứng ở ô đó sau hoán đổi. Ô không có pet còn HP thì đòn trượt (sự kiện `truot`).
-5. **Kết vòng.** Cả đội gục → `phase = 'thua'`. Còn không: `round + 1`, tăng `loopIndex`, công bố ý định mới.
+3. **Lệnh còn lại** theo ô trái → giữa → phải sau hoán đổi. Lệnh gắn với `PetUid`. Sau mỗi hành động kiểm HP; địch về 0 thì dừng cả vòng, `phase = 'thang'` (`resolveRound` không tạo `pendingTaming`; `applyCommand(SubmitRound)` làm việc đó).
+4. **Địch thi triển ý định** vào `intent.targetSlot` đã khóa, đánh pet đang đứng ở ô đó sau hoán đổi. Ô không có pet còn HP thì đòn trượt (sự kiện `truot`); về lý thuyết không xảy ra vì pet chỉ gục ở bước này và đổi chỗ luôn giữa hai pet còn sống. `targetSlot` null thì không đánh ai, chỉ áp `effect`. Vỏ Xoắn phản đòn sau khi nhận đòn nếu pet còn HP và `power > 0`.
+5. **Kết vòng.** Kiểm thắng trước (phản đòn có thể hạ địch) → `phase = 'thang'`. Rồi kiểm thua: cả đội gục → `phase = 'thua'`. Còn không: hết hạn các hiệu ứng của vòng này, `round + 1`, `loopIndex = (loopIndex + 1) % intentLoop.length`, công bố ý định mới.
 
-**Công bố ý định:** lấy `IntentDef` kế tiếp. Nếu `preferSlot` có pet còn HP thì nhắm ô đó, nếu không nhắm ô còn HP đầu tiên từ trái. Ô khóa không đổi trong vòng.
+**Công bố ý định:** lấy `IntentDef` tại `loopIndex`. `preferSlot` null → `targetSlot` null. Nếu ô `preferSlot` có pet còn HP thì nhắm ô đó, nếu không nhắm ô còn HP đầu tiên từ trái. Ô khóa không đổi trong vòng.
 
-**Sát thương:** `max(1, floor(power × exposedPct × (100 − giảm) / 10000))` khi `power > 0`. Giảm lấy mức cao nhất trong vòng: Phòng thủ 50, Tán Che theo cấp, Vỏ Xoắn 50. Đòn người chơi vào địch nhân thêm `playerDamagePct`. HP kẹp trong `[0, maxHp]`.
+**Sát thương** (chỉ khi `power > 0`, số nguyên):
+
+- Địch đánh pet: `max(1, floor(power × (100 − giảm) / 100))`. `giảm` chỉ tính của **chính pet đứng ở ô bị đánh** trong vòng này, lấy mức cao nhất: Phòng thủ 50, Tán Che theo cấp, Vỏ Xoắn 50.
+- Pet đánh địch: `max(1, floor(power × exposedPct × playerDamagePct / 10000))`.
+- Phản đòn Vỏ Xoắn: số cố định theo cấp, không nhân hệ số nào.
+
+**Hiệu ứng theo vòng:**
+
+- Xòe Tán (`effect`): đặt `playerDamagePct = 50` cho **vòng kế tiếp**, về 100 khi vòng đó kết thúc. Xòe Tán có `power 0`, nên Phòng thủ ở vòng đó không có tác dụng gì.
+- Húc Vỏ "bị chặn" = đòn trúng pet, `power > 0` và `giảm > 0`. Khi đó `exposedPct = exposesOnBlocked` (150) cho **mọi đòn của người chơi ở vòng kế tiếp**, về 100 khi vòng đó kết thúc.
 
 **Tập trung** riêng từng pet, 0–2, bắt đầu 0. Đánh thường +1 (kẹp 2). Kỹ năng −1. Pet gục bỏ lệnh chưa chạy.
 
@@ -178,14 +198,16 @@ resolveRound(battle: BattleState, plan: RoundPlan, data: GameData):
 | Đổi pet | Đổi với pet dự bị | **Đổi chỗ giữa hai ô trên sân**. Đội tối đa 3 nên không có dự bị trong trận. |
 | HP Cú khi là đối thủ | 36 (bài cân bằng một mình) | `EncounterDef.enemyHp`: trận demo đủ 3 pet dùng **72**. Bài cân bằng "Nấm Ô Lv. 2 thắng Cú một mình, còn 18 HP" giữ làm test với encounter thử `cu-la-ban-thu` có `enemyHp: 36`. |
 
-Ca nghiệm thu bắt buộc phải có test: ví dụ Gió Quặt đổi chỗ trong GAME-BRIEF; Phòng thủ trước Húc Vỏ (12 → 6, đòn kế 6 → 9); bài cân bằng Cú 36 HP; gửi cùng `RoundPlan` hai lần chỉ xử lý một lần.
+Ca nghiệm thu bắt buộc phải có test: ví dụ Gió Quặt đổi chỗ trong GAME-BRIEF; Phòng thủ trước Húc Vỏ (12 → 6, đòn kế 6 → 9); bài cân bằng Cú 36 HP; gửi cùng `RoundPlan` hai lần chỉ xử lý một lần, kể cả ở vòng thắng; Vỏ Xoắn phản đòn hạ địch ở bước 4 cho thắng chứ không thua; đánh lại điểm gặp đã thuần hóa bị từ chối.
 
 ## 7. Bản lưu
 
 - Một khóa `localStorage`: `dcvg.save`. Ghi toàn bộ snapshot `SaveV1` dạng JSON sau mỗi lệnh có `persist: true`.
-- `game/` chỉ phát sự kiện thành công **sau** khi `SaveStore.write` thành công. Ghi lỗi: giữ trạng thái cũ, hiện **Thử lại**. Thử lại `RollTrace` dùng lại kết quả đã tính trong phiên.
+- `SaveStore.write(json): { ok: true } | { ok: false; reason }` chạy **đồng bộ** (localStorage). `game/` vẫn xử lý lệnh tuần tự (hàng đợi) để sau này đổi sang ghi async không phải sửa luật.
+- Lệnh `persist: true`: `game/` chỉ áp trạng thái mới và phát sự kiện **sau** khi ghi thành công. Ghi lỗi: giữ trạng thái cũ, giữ nguyên `CommandResult` đã tính, hiện **Thử lại**; Thử lại ghi lại đúng kết quả đó (áp cho mọi lệnh, không riêng `RollTrace`). Lệnh `persist: false` áp và phát sự kiện ngay.
 - `migrate(raw: unknown): { ok: true; save: SaveLatest } | { ok: false; reason }`. Mỗi phiên bản mới thêm một bước `vN → vN+1` và test với file mẫu cũ trong `tests/fixtures/saves/`.
-- `validate` sửa nhẹ: HP kẹp về khoảng hợp lệ, ID tham chiếu không tồn tại thì bỏ, `party`/`followerUid` phải thuộc `pets`.
+- `validate` sửa nhẹ: HP kẹp về khoảng hợp lệ, ID tham chiếu không tồn tại thì bỏ, `party`/`followerUid` phải thuộc `pets`, follower không được là pet mượn. **Trước khi** bỏ bất cứ gì, chép bản thô sang khóa `dcvg.save.bak`.
+- `version` lớn hơn bản mới nhất mà code biết: từ chối nạp, không ghi đè, báo người chơi cập nhật game.
 - Tải lại giữa trận: không lưu trận; về `checkpointId` trước trận với HP đã lưu. Tải lại sau chiến thắng: `pendingTaming` mở lại màn thuần hóa.
 
 ## 8. Thế giới
