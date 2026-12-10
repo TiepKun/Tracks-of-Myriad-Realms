@@ -17,7 +17,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 - [ ] T-046 · @user · M2 · Chọn phương án T-045 (HUD trận + thuần hóa) trên dashboard · ghi chú PM: A rẻ dựng nhất và khớp thứ tự trái→giữa→phải; B đẹp nhưng tốn công chiếu 3D→2D; T-041/T-042 dựng khối tạm theo A cho tới khi bạn chọn
 - [ ] T-024 · @user · M0 · Chọn phương án T-006 (4 pet) trên dashboard · ghi chú PM: Bọ Đèn cả hai phương án giống rùa hơn bọ, nên chọn "Làm lại" kèm góp ý nếu bạn thấy vậy
 - [~] T-047 · @artist · codex:sol61 · M1 · T-005 vòng 2: Nhà Chinh Phục nam/nữ, 3 hướng phong cách khác hẳn vòng 1 (ngoại hình, trang phục, phụ kiện, màu), theo PET-GUIDE mục 3: tươi sáng, ấm, không lấy xanh làm chủ đạo · nghiệm thu: docs/art/proposals/T-005-nha-chinh-phuc-v2/ có README, ảnh từng hướng và proposal.json `round: 2`
-- [ ] T-023 · @user · M0 · Chọn phương án T-005 (Nhà Chinh Phục + bảng màu) trên dashboard · ghi chú PM: vòng 1 để chọn hình khối và màu; nét còn thô, vòng 2 sẽ làm đẹp
+- [x] T-023 · @user · M0 · Chọn phương án T-005 (Nhà Chinh Phục + bảng màu) trên dashboard · ghi chú PM: vòng 1 để chọn hình khối và màu; nét còn thô, vòng 2 sẽ làm đẹp · xong: 2026-12-11 · chọn "Làm lại" (docs/art/CHOSEN.md); vòng 2 ở T-047
 
 ## Đang làm và sắp làm
 
