@@ -12,3 +12,4 @@
 | T-084-dai-do-vet | A · Bàn đá cổ có đĩa xoay | 2026-12-11 | Người dùng chọn trên dashboard (màn Đài Dò Vết + bản đồ M) |
 | T-091-huong-render | Làm lại (vòng 1): "2.5D, camera 3/4 (isometric) cố định, cảnh đảo nhiều tầng khớp bản đồ T-092 C"; trả lời mới hơn trên dashboard: "pixel dạng 2.5D đi" → vòng 2 chỉ so các cách dựng pixel 2.5D | 2026-12-11 | Người dùng chọn trên dashboard |
 | T-092-ban-do-van-gioi | C · Các tầng chồng theo độ cao | 2026-12-11 | Người dùng chọn trên dashboard; sửa nhãn đè (hàng Địa Giới sát mép, chữ HUB chồng thân đảo) khi làm bản đồ M thật |
+| T-091-huong-render-v2 | A · 3D lọc pixel (isometric 2:1, lưới 4×4 px) | 2026-12-12 | Người dùng chọn trên dashboard; dựng trong Three.js: camera trực giao 3/4 cố định + hậu kỳ pixel, giữ luật/save/va chạm |
