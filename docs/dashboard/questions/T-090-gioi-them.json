@@ -1,0 +1,23 @@
+{
+  "key": "T-090-gioi-them",
+  "question": "Ngoài 5 giới bạn nêu (Bản, Tiên, Linh, Dị, Địa Giới), thêm giới nào cho phần hậu truyện?",
+  "options": [
+    {
+      "key": "A",
+      "label": "Hoa Giới + Thú Giới",
+      "detail": "Hoa Giới: biển hoa theo mùa, hồng phấn, cam đào, nhiều pet nhỏ dễ thương. Thú Giới: thảo nguyên vàng, pet cỡ lớn để cưỡi và chở."
+    },
+    {
+      "key": "B",
+      "label": "Hỏa Giới + Mộng Giới",
+      "detail": "Hỏa Giới: núi lửa hoàng hôn, cam đỏ rực. Mộng Giới: mây kẹo bông pastel."
+    },
+    {
+      "key": "C",
+      "label": "Chưa thêm",
+      "detail": "Giữ 5 giới, quyết sau khi chơi thử Hang Gai đầu tiên."
+    }
+  ],
+  "recommended": "A",
+  "asked": "2026-12-12T00:11:29+09:00"
+}
