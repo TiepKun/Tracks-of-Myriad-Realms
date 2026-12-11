@@ -1,9 +1,20 @@
 # Đặc tả hiện hành · Dấu Chân Vạn Giới
 
+## Hướng V2: Vạn Giới và Hang Gai (T-090)
+
+Trạng thái: đã duyệt hướng (người dùng, 2026-12-12). Bản PM đầy đủ: [docs/design/T-090-thiet-ke-lai.md](design/T-090-thiet-ke-lai.md). Các mục V1 bên dưới vẫn đúng cho M1–M4, đã đóng.
+
+- **Hai nửa game.** *Giới sáng* là thế giới mở: pet hoang đi lại ngoài trời, người chơi bám dấu, chọn cách vào trận (lén, bị phát hiện hoặc dùng mồi), đánh thắng rồi thuần hóa. *Hang Gai* là dungeon tím than, đen, magenta độc: đội ba pet đi qua chuỗi 4–7 phòng (quái, bẫy, Đài Lửa Tinh, Lõi Gai, Chúa Gai). HP không tự hồi giữa các phòng. Thua thì về Đài Lửa Tinh gần nhất, không mất pet.
+- **Luật giữ nguyên.** Một pet đi theo, trận ba ô, đổi chỗ xử lý trước, ý định khóa vào ô đã báo, thắng mới thuần hóa, vé gacha chỉ sinh dấu vết, luật độc lập engine, toàn bộ M0–M4.
+- **Luật mở rộng của Hang Gai, dành cho M6.** Chưa dựng trong M5. Gồm: nhiều địch trong một trận (ba ô bên địch, địch còn HP hành động sau lệnh của pet ta); Ô Gai (gai trên một ô ta trong 2 vòng, pet đứng đó mất HP đầu vòng); giáp Gai của boss (đánh đúng hệ khắc làm vỡ, boss bỏ ý định kế tiếp); boss nhiều giai đoạn; hệ Mầm › Đá › Hồn › Dị Tinh › Gió › Mầm, Gai chỉ có ở địch.
+- **Hình ảnh.** Pixel 2.5D với camera 3/4 isometric cố định. Bản đồ Vạn Giới dùng các tầng chồng theo độ cao (T-092 C). Cách dựng cụ thể (3D lọc pixel, lai sprite hay pixel 2D thuần) **chờ T-091 v2**. Chưa chốt số liệu hiệu năng của cách dựng mới.
+- **Bản đồ.** Tên hiển thị là Vạn Giới → Giới → Vùng. Mỗi giới là một cụm đảo nổi. Năm giới chính: Bản Giới (hub, Trạm Giao Giới), Tiên Giới, Linh Giới, Dị Giới, Địa Giới. Hai giới thêm chỉ là ý hậu truyện, chưa thêm vào game.
+
 ## Quyết định đã chốt (T-001, 2026-12-11)
 
 - **Engine:** Three.js + TypeScript + Vite, chạy trên trình duyệt máy tính.
 - **Camera khám phá:** 2.5D, góc 3/4 cố định. `PerspectiveCamera` FOV hẹp (khoảng 30–35°), nhìn xuống khoảng 50°, hướng cố định, bám nhân vật có làm mượt, zoom trong khoảng hẹp. Vật cản che nhân vật thì làm mờ dần, không đẩy camera. Xoay 90° là tùy chọn sau M5.
+- **Ghi chú V2 (camera):** V2 chuyển sang chiếu trực giao 3/4 cố định trong M5, chờ T-091 v2. Mục `PerspectiveCamera` ở trên là bản V1, giữ để đối chiếu M1–M4.
 - **Màu:** xem mục Bản sắc hình ảnh.
 - **Nhà Chinh Phục (2026-12-11):** chọn thân hình **nam/nữ** và nghề **Dò dấu/Chăm thú** độc lập, thành 4 tổ hợp. Nghề giữ lợi thế trong GDD: Dò dấu thấy dấu xa hơn, Chăm thú có thêm một gợi ý thuần hóa mỗi loài. "Lam" và "Vũ" trong GDD giờ là tên gọi của hai nghề trong lời thoại cũ; lời thoại mới gọi người chơi là Nhà Chinh Phục. Bản lưu: `hero: { body, calling }`.
 
@@ -19,7 +30,7 @@ Dùng [GDD nền](GDD-NARRATIVE.md) cho cốt truyện, nhân vật và lời th
 - **Màu (chốt 2026-12-11):** tươi sáng, rực rỡ, anime fantasy thế giới mở, chỉ lấy tinh thần, không sao chép. Tránh xanh dương làm chủ đạo. Chi tiết ở `docs/art/PET-GUIDE.md` mục 3.
 - Định hướng là 3D cách điệu với khối lớn, bề mặt mờ, cây và đá có silhouette rõ. **Nấm Ô** là nhím có tán nấm giữ giọt mưa bên dưới, **Ốc Bậc Thang** có vỏ tách thành từng bậc, **Cú La Bàn** có kim nổi xoay trước ngực. Sương mỏng và các vệt mưa đi lên tạo bản sắc của khu rừng.
 - **Cốt truyện.** Hội Điều Cổng dùng Neo Đồng giữ đường vận chuyển mở quanh năm, làm thời tiết và đường di cư trộn lẫn giữa các thế giới. Nhạn mất liên lạc khi đi khảo sát. Lam hoặc Vũ lần dấu tìm Nhạn, thuần hóa các loài có khả năng mở đường và học lại chu kỳ cổng. Tuyến dài đi qua Rừng Mưa Ngược, Biển Treo, Sa Mạc Gương rồi trở về trạm mở đường sơ tán cuối cùng.
-- **Cấu trúc bản đồ.** `World → Continent → Region`. Mỗi thế giới có thể có nhiều lục địa và mỗi lục địa có các vùng có thể nối liền khi đi bộ. Đường bộ nối vùng cùng lục địa, bến vận chuyển nối lục địa trong cùng thế giới, cổng nối hai thế giới. Mỗi đường nối ghi vùng đích, điểm xuất hiện và điều kiện mở.
+- **Cấu trúc bản đồ.** `World → Continent → Region`. Mỗi thế giới có thể có nhiều lục địa và mỗi lục địa có các vùng có thể nối liền khi đi bộ. Đường bộ nối vùng cùng lục địa, bến vận chuyển nối lục địa trong cùng thế giới, cổng nối hai thế giới. Mỗi đường nối ghi vùng đích, điểm xuất hiện và điều kiện mở. (Hướng V2: thay bằng Vạn Giới → Giới → Vùng, xem mục Hướng V2 ở đầu file.)
 - **Phạm vi đầu tiên.** Trạm Giao Giới là nơi chăm pet và nhận nhiệm vụ. Rừng Mưa Ngược là một vùng mở nhỏ có lối chính, nhánh tùy chọn và một lối tắt dùng kỹ năng pet. Các đất liền khác có thể hiện trên bản đồ với trạng thái chưa mở. Vùng Rừng cần cho người chơi tự quan sát, đi vòng và chọn lúc tương tác.
 
 ## Tuyến demo có thể chơi
@@ -84,7 +95,11 @@ Ghi nguồn, tác giả, giấy phép và file tương ứng cho mỗi asset nh�
 2. **M2 · Combat và thuần hóa.** Xây bộ giải quyết vòng cho tối đa ba ô, thử bằng dữ liệu tạm. Nối trận Nấm Ô với UI và bước thuần hóa. Kiểm thử đổi chỗ, bỏ qua pet đã gục, thắng mới mở thuần hóa và khôi phục sau tải lại.
 3. **M3 · Đội hình và nuôi pet.** Hoàn thiện pet đi theo, chăm sóc, tăng cấp, Che Mưa và Bọ Đèn mượn. Xác nhận đội 3 pet xuất hiện đúng, đổi được vị trí và sổ pet sở hữu tách khỏi đội tạm.
 4. **M4 · Săn hiếm.** Đài Dò Vết, hai nhánh dẫn tới Cú, trận ba pet, thuần hóa và cảnh mở bản đồ dẫn tới Biển Treo. Thử nhấn quay liên tục, thua và reload để kiểm tra dấu vết tồn tại.
-5. **M5 · Hoàn thiện demo.** Thêm Ốc và lối tắt, thay tài nguyên tạm theo khả năng, tinh chỉnh camera/HUD, chạy đo hiệu năng và chơi từ đầu đến hết.
+5. **M5 · Hoàn thiện demo theo pixel 2.5D.** Chốt cách dựng (chờ T-091 v2). Chuyển camera sang chiếu trực giao 3/4 cố định. Thay hình tạm của nhân vật, pet, quái, Trạm và Rừng Mưa Ngược. Thêm khung hình chiêu và chuyển động. Thêm Ốc và lối tắt. Đo hiệu năng, rồi chơi từ đầu đến hết.
+6. **M6 · Hang Rễ Gai.** Luật nhiều địch, Ô Gai, 5 phòng dựng tay, boss Mẹ Rễ Ngược, cứu Nhạn, bản lưu V2 (di trú SaveV1 → V2). Lần đầu vào hang dựng tay; vào lại thì xếp ngẫu nhiên từ bộ phòng.
+7. **M7 · Tiên Giới.** Giới thứ hai. Chỉ dựng sau khi demo (M5) xong.
+
+**Hậu truyện (chưa lên lịch).** Hoa, Thú, Hỏa, Mộng Giới (chỉ là ý, chưa thêm vào game). Pet làm việc ở trạm nhỏ, sau demo. Hang vào lại xếp ngẫu nhiên.
 
 Tạo hoặc cập nhật `docs/PROGRESS.md` với checklist mốc, ca kiểm tra đã chạy, lỗi còn lại và bước tiếp theo. Dùng tài liệu này để tiếp tục sau khi rút gọn ngữ cảnh. Ở mỗi mốc, chạy các lệnh typecheck, kiểm thử phù hợp và build. Khi có trình duyệt, kiểm tra luồng chính và ghi kết quả thực tế. Nếu môi trường thiếu một công cụ, xử lý các bước kiểm tra còn làm được rồi ghi rõ giới hạn. Khởi đầu bằng mô hình tạm để game chạy được sớm.
 

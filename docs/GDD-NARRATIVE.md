@@ -1,6 +1,6 @@
 # Dấu Chân Vạn Giới · GDD nền
 
-> Tài liệu dùng cho cốt truyện, nhiệm vụ, nội dung pet và bố cục UI. Đặc tả gameplay hiện hành nằm trong [GAME-BRIEF.md](GAME-BRIEF.md), gồm thế giới đa lục địa, đội hình ba vị trí và thông số Cú La Bàn.
+> Tài liệu dùng cho cốt truyện, nhiệm vụ, nội dung pet và bố cục UI. Đặc tả gameplay hiện hành nằm trong [GAME-BRIEF.md](GAME-BRIEF.md), gồm thế giới đa lục địa (thay bằng V2: Vạn Giới, năm giới chính, giới thêm là hậu truyện), đội hình ba vị trí và thông số Cú La Bàn.
 
 **Tài liệu thiết kế game · 01**  
 **Demo: Rừng Mưa Ngược · 3D trên trình duyệt**
@@ -37,6 +37,41 @@ Bạn là một nhà huấn luyện ở Trạm Giao Giới. Khi người hướn
 12. Dữ liệu và hợp đồng hệ thống
 13. Thứ tự phát triển và nghiệm thu
 14. GitHub và tài liệu kỹ thuật
+
+## Vạn Giới và Gai Hư (V2)
+
+> Mục này thuộc hướng V2 (T-090). Nguồn: [docs/design/T-090-thiet-ke-lai.md](../design/T-090-thiet-ke-lai.md), mục 1 và 2. Ô chưa chốt được ghi rõ, chưa tự điền.
+
+### Bối cảnh các giới
+
+Các giới nổi nối nhau bằng cổng. Hội Điều Cổng lắp **Neo Đồng** để cổng mở quanh năm. Neo Đồng làm khe giữa các giới rách, và từ khe mọc **Gai Hư**. Pet lạc vào khe thì hóa quái. Mỗi giới là một cụm đảo nổi, có Khe Gai tím thấy được từ xa.
+
+Hạ **Chúa Gai** thì giới đó "nở": mở vùng mới, xuất hiện loài mới, và cắm Cờ Dấu Chân.
+
+**Hang Gai** là dungeon tím than, đen, magenta độc, gai tinh thể (xem Hướng V2 trong GAME-BRIEF). Chuỗi phòng của hang có Chúa Gai. **Nhạn** mất tích trong **Hang Rễ Gai** dưới Rừng Mưa Ngược. **Kha** muốn giữ Neo Đồng để cộng đồng quanh trạm có lương thực.
+
+### Năm giới chính
+
+| Giới | Không khí | Bảng màu | Kỹ năng mở đường |
+|---|---|---|---|
+| Bản Giới (hub, Trạm Giao Giới) | Chưa chốt | Sáng, riêng cho giới, không xanh dương làm chủ đạo. Giá trị màu theo dải đã duyệt ở T-092, chưa chép vào đặc tả. | Chưa chốt |
+| Tiên Giới | Chưa chốt | Như trên | Chưa chốt |
+| Linh Giới | Chưa chốt | Như trên | Chưa chốt |
+| Dị Giới | Chưa chốt | Như trên | Chưa chốt |
+| Địa Giới | Chưa chốt | Như trên | Chưa chốt |
+
+Biển Treo chuyển vào Tiên Giới. Sa Mạc Gương chuyển vào Dị Giới.
+
+### Bảng hồi: hang và boss theo giới
+
+| Giới | Hang | Boss |
+|---|---|---|
+| Bản Giới | Hang Rễ Gai | Mẹ Rễ Ngược |
+| Tiên Giới | Tháp Mây Vỡ | Hạc Mây Đen |
+| Dị Giới | Vực Gương Gãy | Cua Gương Gai |
+| Linh Giới | Đền Đèn Tắt | Hồ Ly Tro |
+| Địa Giới | Lò Gai Đáy | Rùa Núi Nứt |
+| Kết | Gốc Gai | Neo Gai |
 
 <!-- pagebreak -->
 
