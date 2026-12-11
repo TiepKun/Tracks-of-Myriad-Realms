@@ -1,0 +1,23 @@
+{
+  "key": "T-090-thu-phuc",
+  "question": "Thu phục pet ở thế giới mở (kiểu Palworld) nên làm thế nào?",
+  "options": [
+    {
+      "key": "A",
+      "label": "Bám dấu, lén, thắng rồi thuần hóa",
+      "detail": "Pet hoang đi lại theo tập tính. Lén từ sau được đánh trước, bị phát hiện thì địch đánh trước, hoặc dùng mồi. Thắng trận ba ô rồi thuần hóa như hiện nay. Thêm phần nhỏ: pet không ra trận ở lại Trạm làm việc (tưới vườn, xây, thắp đèn), làm sau demo."
+    },
+    {
+      "key": "B",
+      "label": "Như A, không có pet làm việc ở trạm",
+      "detail": "Giữ game tập trung vào khám phá và đánh hang, không thêm phần căn cứ."
+    },
+    {
+      "key": "C",
+      "label": "Thêm vật phẩm bắt",
+      "detail": "Khi pet hoang yếu thì ném vật phẩm để bắt, không cần thắng hẳn. Gần Palworld hơn nhưng đổi luật 'thắng mới thuần hóa' đã chốt."
+    }
+  ],
+  "recommended": "A",
+  "asked": "2026-12-12T00:11:27+09:00"
+}
