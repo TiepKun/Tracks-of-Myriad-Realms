@@ -1,0 +1,23 @@
+{
+  "key": "T-090-hang-gai",
+  "question": "Hang Gai (dungeon tím đen) dựng thế nào?",
+  "options": [
+    {
+      "key": "A",
+      "label": "Dựng tay cố định",
+      "detail": "Mỗi hang là chuỗi phòng cố định theo cốt truyện. Vào lại để săn Tinh Gai vẫn là các phòng đó."
+    },
+    {
+      "key": "B",
+      "label": "Sinh ngẫu nhiên mỗi lần vào",
+      "detail": "Kiểu roguelite, mỗi lần một sơ đồ khác. Chơi lại nhiều nhưng khó kể chuyện và tốn công cân bằng."
+    },
+    {
+      "key": "C",
+      "label": "Lần đầu dựng tay, vào lại thì xếp ngẫu nhiên",
+      "detail": "Lần đầu theo cốt truyện (cứu Nhạn, boss). Vào lại để săn nguyên liệu thì xếp ngẫu nhiên từ bộ phòng có sẵn. Hang đầu tiên chỉ làm bản dựng tay, phần ngẫu nhiên làm sau."
+    }
+  ],
+  "recommended": "C",
+  "asked": "2026-12-12T00:11:32+09:00"
+}
