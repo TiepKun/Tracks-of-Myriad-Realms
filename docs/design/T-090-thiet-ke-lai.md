@@ -1,6 +1,6 @@
 # T-090 · Thiết kế lại: Vạn Giới và Hang Gai
 
-Trạng thái: **đề xuất, chờ người dùng duyệt** (2026-12-12). Bản đầy đủ có hình và bảng: https://claude.ai/artifact/X69wgSpGaZzm9Dn9jV8jNY. Đề bài gốc: [docs/team/inbox/T-090-thiet-ke-lai-van-gioi.md](../team/inbox/T-090-thiet-ke-lai-van-gioi.md).
+Trạng thái: **đã duyệt hướng** (người dùng trả lời trên dashboard 2026-12-11/12; còn chờ chọn ảnh T-091 vòng 2). Bản đầy đủ có hình và bảng: https://claude.ai/artifact/X69wgSpGaZzm9Dn9jV8jNY. Đề bài gốc: [docs/team/inbox/T-090-thiet-ke-lai-van-gioi.md](../team/inbox/T-090-thiet-ke-lai-van-gioi.md).
 
 PM đã đọc bản nháp và dùng nó làm nền. File này ghi phần PM chốt, các điểm còn chờ người dùng chọn và ảnh hưởng tới code. Khi người dùng chọn xong, PM chuyển nội dung vào GAME-BRIEF, GDD-NARRATIVE và CLAUDE.md.
 
@@ -34,22 +34,20 @@ Một pet đi theo, trận ba ô, đổi chỗ xử lý trước, ý định kh�
 
 Các link người dùng gửi chỉ dùng làm tham khảo phong cách. Repo public. Pack pixelart-leaf cấm phân phối lại. The Border World chưa rõ điều khoản. Vì vậy **không nhập file nào từ các pack đó**. Mọi hình đều tự vẽ (Codex qua artist) hoặc lấy từ nguồn có giấy phép rõ, ghi vào ASSET-SOURCES.
 
-## 6. Điểm chờ người dùng chọn
+## 6. Quyết định của người dùng (dashboard)
 
-| Khóa | Cách hỏi | PM đề xuất |
-|---|---|---|
-| T-091-huong-render | Đề xuất hình (artist): cùng một cảnh đảo vẽ ba kiểu: A giữ 3D cách điệu, B 3D lọc pixel, C pixel 2D isometric thuần | B. Giữ code M0–M4, lại có cảm giác pixel 2.5D. Cần đổi camera sang trực giao; vẫn góc 3/4 cố định. |
-| T-092-ban-do-van-gioi | Đề xuất hình (artist): bố cục bản đồ Vạn Giới và bảng màu năm giới | theo ảnh |
-| T-090-lo-trinh | ask.sh | B: sau M4 làm ngay Hang Rễ Gai bằng mô hình tạm, rồi hoàn thiện demo một lần cho cả hai nửa |
-| T-090-thu-phuc | ask.sh | A: pet hoang đi lại + lén/bị phát hiện/mồi, thắng mới thuần hóa; pet làm việc ở trạm nhỏ, sau demo |
-| T-090-gioi-them | ask.sh | A: Hoa Giới + Thú Giới |
-| T-090-hang-gai | ask.sh | C: lần đầu dựng tay theo cốt truyện, vào lại thì xếp ngẫu nhiên từ bộ phòng |
+| Khóa | Trả lời |
+|---|---|
+| T-091-huong-render | **Pixel 2.5D**, camera 3/4 (isometric) cố định, cảnh đảo nhiều tầng khớp bản đồ T-092 C. Vòng 2 so ba cách dựng pixel 2.5D (3D lọc pixel / lai sprite / pixel 2D thuần) → T-091 v2 |
+| T-092-ban-do-van-gioi | C · Các tầng chồng theo độ cao |
+| T-090-lo-trinh | A · Hoàn thiện demo (M5) rồi mới làm Hang Gai |
+| T-090-thu-phuc | A · Bám dấu, lén / bị phát hiện / mồi, thắng rồi thuần hóa; pet làm việc ở trạm nhỏ, sau demo |
+| T-090-gioi-them | Khác: lấy cả Hoa, Thú, Hỏa, Mộng Giới nhưng **chưa thêm**, chỉ là ý hậu truyện. Ưu tiên trước: code hiện tại, cốt truyện chính, thiết kế pet, quái, nhân vật, map chính, khung hình, khung chiêu và chuyển động |
+| T-090-hang-gai | C · Lần đầu dựng tay, vào lại thì xếp ngẫu nhiên từ bộ phòng |
 
-## 7. Lộ trình dự kiến (sau khi duyệt)
+## 7. Lộ trình (theo T-090-lo-trinh A)
 
-1. Xong M4 (T-080 … T-083) như kế hoạch.
-2. **M5 mới · Hang Rễ Gai** bằng mô hình tạm: luật nhiều địch, Ô Gai, 5 phòng, boss Mẹ Rễ Ngược, cứu Nhạn, bản lưu V2.
-3. **M6 · Hoàn thiện demo** theo hướng render đã chọn, gồm cả Ốc, lối tắt và đo hiệu năng.
-4. **M7 · Tiên Giới.** Đây là giới thứ hai, chỉ dựng sau khi demo xong.
-
-Nếu người dùng chọn A ở T-090-lo-trinh thì đổi M5 và M6 cho nhau.
+1. **M5 · Hoàn thiện demo theo pixel 2.5D.** Chốt cách dựng (T-091 v2). Chuyển camera sang trực giao 3/4 cố định. Thay hình tạm của nhân vật, pet, quái, Trạm và Rừng Mưa Ngược theo hướng mới. Thêm khung hình chiêu và chuyển động. Thêm Ốc và lối tắt. Đo hiệu năng và chơi từ đầu tới cuối.
+2. **M6 · Hang Rễ Gai.** Luật nhiều địch, Ô Gai, 5 phòng dựng tay, boss Mẹ Rễ Ngược, cứu Nhạn, bản lưu V2.
+3. **M7 · Tiên Giới.** Giới thứ hai, chỉ dựng sau khi demo xong.
+4. Hậu truyện (chưa lên lịch): Hoa, Thú, Hỏa, Mộng Giới. Pet làm việc ở trạm. Hang vào lại xếp ngẫu nhiên.
