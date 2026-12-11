@@ -22,7 +22,7 @@
 .dc-banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); max-width: min(760px, calc(100% - 24px)); display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
   background: #5a2a24f2; color: #fbe9e3; border: 1px solid #e0907f; border-radius: 10px; padding: 10px 16px; font-size: 15px; z-index: 20; }
 .dc-banner .dc-btn { padding: 6px 14px; font-size: 14px; }
-.dc-toast { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: #223427f2; border: 1px solid #7fa468; color: #eef3e4; padding: 8px 16px; border-radius: 8px; font-size: 14px; z-index: 20; }
+.dc-toast { position: absolute; top: 72px; max-width: min(720px, calc(100vw - 32px)); left: 50%; transform: translateX(-50%); background: #223427f2; border: 1px solid #7fa468; color: #eef3e4; padding: 8px 16px; border-radius: 8px; font-size: 14px; z-index: 20; }
 .dc-banner[hidden] { display: none; }
 .dc-hud { position: absolute; inset: 0; pointer-events: none; color: #eef3e4; font-size: 16px; z-index: 5; }
 #ui > .dc-hud { pointer-events: none; } /* thắng luật #ui > * của index.html: HUD không được chặn cảnh bên dưới */
