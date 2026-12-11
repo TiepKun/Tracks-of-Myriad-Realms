@@ -6,7 +6,7 @@ import type { CommandContext, GameState, TraceState } from '../../src/core/state
 import { loan, stateWith } from './t039';
 
 /**
- * Dữ liệu cho test T-078, vì Bãi Đá Chỉ Phương chưa có (T-079): điểm gặp Cú mượn vật neo `gap-nam-o` của Lối Rễ,
+ * Dữ liệu cho test T-078, vì tests cần Cú 10 HP và vùng Lối Rễ: điểm gặp Cú mượn vật neo `gap-nam-o` của Lối Rễ,
  * hai manh mối mượn hai vật `clue` rain-trail-01/02 của Lối Rễ. Cú 10 HP để thắng nhanh.
  */
 export const CLUE_1 = 'cu-manh-moi-1';
@@ -17,7 +17,7 @@ export const HUNT: HuntDef = {
 };
 export const dataWith = (enemyHp: number): GameData => ({
   ...GAME_DATA,
-  encounters: { ...GAME_DATA.encounters, 'gap-cu-la-ban': { ...ENCOUNTERS['gap-cu-la-ban']!, anchorId: 'gap-nam-o', enemyHp } },
+  encounters: { ...GAME_DATA.encounters, 'gap-cu-la-ban': { ...ENCOUNTERS['gap-cu-la-ban']!, regionId: 'loi-re', anchorId: 'gap-nam-o', enemyHp } },
   hunts: { [HUNT.id]: HUNT },
 });
 export const EASY = dataWith(10);

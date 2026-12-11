@@ -7,7 +7,7 @@ export type Collider =
   | { kind: 'circle'; x: number; z: number; r: number; openWhenFlag?: string };
 // `openWhenFlag` (T-058): vật cản có điều kiện, chặn khi thiếu cờ này và không chặn khi đã có (hai chiều).
 
-export type InteractableKind = 'clue' | 'encounter' | 'gate' | 'npc' | 'care-bench' | 'trace-shrine' | 'field-obstacle';
+export type InteractableKind = 'clue' | 'encounter' | 'gate' | 'npc' | 'care-bench' | 'trace-shrine' | 'field-obstacle' | 'observatory';
 
 export interface Interactable {
   id: string;

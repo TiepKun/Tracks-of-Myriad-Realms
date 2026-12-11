@@ -7,9 +7,9 @@ export const ENCOUNTERS: Record<string, EncounterDef> = {
     id: 'gap-nam-o', speciesId: 'nam-o', regionId: 'loi-re', anchorId: 'gap-nam-o',
     enemyHp: 30, intentLoop: ['xoe-tan', 'hat-bao-tu'], tameable: true, requiresFlags: [],
   },
-  // TODO M4: chuyển sang vùng Đài Quan Sát thật; regionId và anchorId hiện là tạm.
+  // T-079: điểm gặp ở Bãi Đá Chỉ Phương, cùng điểm cho dấu mờ và dấu rõ.
   'gap-cu-la-ban': {
-    id: 'gap-cu-la-ban', speciesId: 'cu-la-ban', regionId: 'loi-re', anchorId: 'dai-quan-sat',
+    id: 'gap-cu-la-ban', speciesId: 'cu-la-ban', regionId: 'bai-da-chi-phuong', anchorId: 'gap-cu-la-ban',
     enemyHp: 72, intentLoop: CU_LOOP, tameable: true, requiresFlags: [],
   },
   // TODO M5: chuyển sang vùng của Ốc Bậc Thang; regionId và anchorId hiện là tạm.

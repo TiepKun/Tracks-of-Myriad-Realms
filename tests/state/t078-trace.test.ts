@@ -181,9 +181,9 @@ describe('T-078 StartEncounter Cú cần dấu vết mo-diem-gap', () => {
     expect(ok(s, start, cx(EASY)).state.session.battle?.encounterId).toBe('gap-cu-la-ban');
   });
 
-  it('vẫn giữ các điều kiện cũ: vật neo thật phải có (dữ liệu thật chưa có Bãi Đá Chỉ Phương)', () => {
+  it('vẫn giữ các điều kiện cũ: vật neo thật phải có (dữ liệu thật đặt Cú ở Bãi Đá Chỉ Phương)', () => {
     const s = toForest(ok(atStation(1), roll, cx(EASY, RO_RNG)).state);
-    expect(run(s, start, { rng: rngFor(0) }).ok).toBe(false); // GAME_DATA: anchor dai-quan-sat chưa có
+    expect(run(s, start, { rng: rngFor(0) }).ok).toBe(false); // GAME_DATA: Cú ở Bãi Đá, state đang ở Lối Rễ
     const flagged = { ...s, persistent: { ...s.persistent, flags: [...s.persistent.flags, 'tamed:gap-cu-la-ban'] } };
     expect(run(flagged, start, cx(EASY)).ok).toBe(false);
   });

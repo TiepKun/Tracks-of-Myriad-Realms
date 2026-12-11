@@ -1,4 +1,6 @@
 import { ENCOUNTERS } from './encounters';
+import { REGIONS } from './regions';
+import type { RegionDef } from '../world/region';
 import { INTENTS } from './intents';
 import { SKILLS } from './skills';
 import { SPECIES } from './species';
@@ -42,6 +44,7 @@ export function validateHunts(
   hunts: Readonly<Record<string, HuntDef>>,
   species: Readonly<Record<string, SpeciesDef>>,
   encounters: Readonly<Record<string, EncounterDef>>,
+  regions: Readonly<Record<string, RegionDef>> = REGIONS,
 ): string[] {
   const errors: string[] = [];
   const usedEncounters = new Set<string>();
@@ -53,6 +56,15 @@ export function validateHunts(
     else {
       if (enc.speciesId !== h.speciesId) errors.push(`hunt "${key}": điểm gặp "${h.encounterId}" thuộc loài "${enc.speciesId}", lệch "${h.speciesId}"`);
       if (!enc.tameable) errors.push(`hunt "${key}": điểm gặp "${h.encounterId}" không thuần hóa được nên dấu vết không hoàn thành được`);
+      const region = getOwn(regions, enc.regionId);
+      if (!region) errors.push(`hunt "${key}": điểm gặp "${h.encounterId}" ở vùng "${enc.regionId}" không tồn tại`);
+      else {
+        if (!region.interactables.some((i) => i.id === enc.anchorId && i.kind === 'encounter'))
+          errors.push(`hunt "${key}": vùng "${enc.regionId}" thiếu vật neo điểm gặp "${enc.anchorId}"`);
+        for (const c of h.clues)
+          if (!region.interactables.some((i) => i.id === c.anchorId && i.kind === 'clue'))
+            errors.push(`hunt "${key}": vùng "${enc.regionId}" thiếu vật neo manh mối "${c.anchorId}"`);
+      }
     }
     if (usedEncounters.has(h.encounterId)) errors.push(`hunt "${key}": điểm gặp "${h.encounterId}" đã có cuộc săn khác`);
     usedEncounters.add(h.encounterId);

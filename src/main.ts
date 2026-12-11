@@ -84,6 +84,7 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   current?.dispose();
   current = new RegionScene(def, cache);
   current.setFlags(session?.getState().persistent.flags ?? []);
+  current.setTraces(session?.getState().persistent.traces ?? []);
   scene.add(current.group);
   hud.setRegion(def.name);
   const sp = def.spawns[spawn] ?? Object.values(def.spawns)[0];
@@ -174,6 +175,7 @@ function attach(s: Session): void {
     if (n.type !== 'applied') return;
     hud.setSeeds(n.state.persistent.inventory['hat-mua'] ?? 0);
     current?.setFlags(n.state.persistent.flags);
+    current?.setTraces(n.state.persistent.traces);
     for (const e of n.events) {
       if (e.kind === 'region-entered') {
         loadRegion(e.regionId, e.spawnId);

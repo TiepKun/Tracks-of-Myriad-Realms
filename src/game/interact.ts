@@ -3,7 +3,8 @@ import { REGIONS } from '../core/data/regions';
 import { SPECIES } from '../core/data/species';
 import { FLAG_D03 } from '../core/data/npcs';
 import { ABILITY_FLAGS } from '../core/state/field';
-import type { GameCommand, PersistentState, PetInstance } from '../core/state/types';
+import type { GameCommand, PersistentState, PetInstance, TraceState } from '../core/state/types';
+import { clueView, huntClueByAnchor } from '../core/state/trace-clues';
 import { getOwn } from '../core/util/record';
 import type { Interactable, RegionDef } from '../core/world/region';
 
@@ -18,6 +19,7 @@ const LABELS: Record<string, string> = {
   'ban-cham-pet': 'Bàn Chăm Pet',
   'dai-do-vet': 'Đài Dò Vết',
   'ria-luong-mua': 'Rìa luồng mưa',
+  'dai-quan-sat': 'Đài Quan Sát',
 };
 const ABILITY_VERB: Record<string, string> = { 'che-mua': 'Che Mưa' };
 
@@ -27,6 +29,8 @@ export interface FieldCtx {
   pets: readonly PetInstance[];
   followerUid: PersistentState['followerUid'];
   followerVisible: boolean;
+  /** Dấu vết (T-079): quyết định manh mối của cuộc săn hiện hay ẩn. */
+  traces?: readonly TraceState[];
 }
 
 type FieldAction = { kind: 'use'; verb: string } | { kind: 'call'; uid: string; name: string };
@@ -52,6 +56,7 @@ function fieldAction(i: Interactable, ctx: FieldCtx | undefined): FieldAction | 
 function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[], ctx?: FieldCtx): string {
   switch (i.kind) {
     case 'clue': {
+      if (huntClueByAnchor(i.id)) return clueView(ctx?.traces ?? [], i.id) === 'da-xem' ? 'E · Xem lại manh mối' : 'E · Xem manh mối';
       const rid = CLUE_REWARDS[i.id];
       return rid !== undefined && claimed.includes(rid) ? 'E · Xem lại dấu' : 'E · Xem dấu';
     }
@@ -87,6 +92,8 @@ export function findInteractable(
 ): Found | null {
   let best: Found | null = null;
   for (const i of region.interactables) {
+    // Manh mối của dấu vết chỉ hiện khi đang theo dấu mờ chứa nó (T-079).
+    if (i.kind === 'clue' && huntClueByAnchor(i.id) && clueView(ctx?.traces ?? [], i.id) === 'an') continue;
     const dist = Math.hypot(i.x - pos.x, i.z - pos.z);
     if (dist > i.radius + reach) continue;
     if (!best || dist < best.dist) best = { interactable: i, hint: hintFor(region, i, claimedRewardIds, ctx), dist };
@@ -96,6 +103,10 @@ export function findInteractable(
 
 /** Lệnh cho interactable; null với loại chưa có hành động (T-019 trở đi). */
 export function commandFor(i: Interactable, ctx?: FieldCtx): GameCommand | null {
+  if (i.kind === 'clue') {
+    const ref = huntClueByAnchor(i.id);
+    if (ref) return { kind: 'InspectTraceClue', clueId: ref.clueId };
+  }
   if (i.kind === 'clue') return { kind: 'InspectClue', clueId: i.id };
   if (i.kind === 'gate') return { kind: 'UseGate', gateId: i.id };
   if (i.kind === 'npc') return { kind: 'TalkToNpc', npcId: i.id };

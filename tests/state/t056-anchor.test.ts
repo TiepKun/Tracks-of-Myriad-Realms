@@ -18,7 +18,7 @@ describe('T-056 StartEncounter kiểm vật neo của vùng', () => {
     expect(ok(s, startCmd('gap-nam-o')).state.session.battle?.encounterId).toBe('gap-nam-o');
   });
 
-  it.each(['gap-cu-la-ban', 'gap-oc'])('%s: vùng không có vật neo tương ứng → từ chối bằng tiếng Việt', (id) => {
+  it.each(['gap-oc'])('%s: vùng không có vật neo tương ứng → từ chối bằng tiếng Việt', (id) => {
     expect(ENCOUNTERS[id]!.regionId).toBe('loi-re');
     expect(REGIONS['loi-re']!.interactables.some((i) => i.id === ENCOUNTERS[id]!.anchorId)).toBe(false);
     const why = reason(s, startCmd(id));

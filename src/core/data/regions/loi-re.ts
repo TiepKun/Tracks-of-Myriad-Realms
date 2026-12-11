@@ -13,8 +13,10 @@ export const LOI_RE: RegionDef = {
   size: { w: 60, d: 60 },
   spawns: {
     'tu-tram': { x: 20, z: 52, facing: Math.PI },
-    // Khoảng trống tạm phía sau vách mưa; M4 đặt khu săn Cú La Bàn ở đây (mở rộng sang x 40..60).
+    // Khoảng trống sau vách mưa (x 8..60, z 0..5): đi dọc tới cổng Bãi Đá Chỉ Phương ở x 56.
     'sau-luong-mua': { x: 24, z: 2.5, facing: 0 },
+    // T-079: về từ Bãi Đá Chỉ Phương, cách cổng 8 m.
+    'tu-bai-da': { x: 48, z: 2.5, facing: -Math.PI / 2 },
   },
   colliders: [
     { kind: 'box', x: 4, z: 30, w: 8, d: 60 }, // vách tây
@@ -34,8 +36,13 @@ export const LOI_RE: RegionDef = {
     { id: 'rain-trail-02', kind: 'clue', x: 30, z: 21, radius: 1.5 },
     { id: 'gap-nam-o', kind: 'encounter', x: 18, z: 9, radius: 2.5 },
     { id: 'ria-luong-mua', kind: 'field-obstacle', x: 22, z: 7, radius: 1.5, abilityId: 'che-mua' },
+    // T-079: cổng sang Bãi Đá Chỉ Phương, ở khoảng trống sau vách mưa (chỉ tới được khi đã Che Mưa).
+    { id: 'cong-bai-da', kind: 'gate', x: 56, z: 2.5, radius: 1.5, requiresFlags: ['mo-luong-mua'] },
   ],
-  links: [{ gateId: 'cong-tram', toRegion: 'tram-giao-gioi', toSpawn: 'tu-loi-re' }],
+  links: [
+    { gateId: 'cong-tram', toRegion: 'tram-giao-gioi', toSpawn: 'tu-loi-re' },
+    { gateId: 'cong-bai-da', toRegion: 'bai-da-chi-phuong', toSpawn: 'tu-loi-re', requiresFlags: ['mo-luong-mua'] },
+  ],
   props: [
     { modelId: 'khoi-cay', x: 10, z: 50, scale: 1.4 },
     { modelId: 'khoi-cay', x: 30, z: 36, scale: 1.2 },
