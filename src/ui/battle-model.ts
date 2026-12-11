@@ -3,7 +3,6 @@ import { SKILLS } from '../core/data/skills';
 import { SPECIES } from '../core/data/species';
 import type { BattleEvent, BattleState, Fighter, PetCommand, RoundPlan, Slot } from '../core/combat/types';
 import type { PetUid } from '../core/ids';
-import { SLOT_NAMES } from '../game/encounter-preview';
 
 // Phần thuần của màn trận (T-041): dựng RoundPlan từ lựa chọn và đổi BattleEvent thành câu tiếng Việt.
 // Không đụng DOM nên test được bằng vitest.
@@ -13,6 +12,7 @@ export type DraftResult = { ok: true; draft: Draft } | { ok: false; reason: stri
 export type PlanResult = { ok: true; plan: RoundPlan } | { ok: false; reason: string };
 
 export const COMMAND_KINDS = ['danh-thuong', 'ky-nang', 'phong-thu', 'doi-cho'] as const;
+export const SLOT_NAMES = ['Trái', 'Giữa', 'Phải'] as const;
 export const slotName = (s: number): string => SLOT_NAMES[s] ?? `${s}`;
 
 export function petName(battle: BattleState, uid: PetUid): string {
