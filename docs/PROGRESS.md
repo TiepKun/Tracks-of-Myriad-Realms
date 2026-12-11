@@ -1,7 +1,7 @@
 # Tiến độ Dấu Chân Vạn Giới
 
-**Mốc hiện tại** · M4 đóng 2026-12-12 (M0–M4 đóng). Đang chờ người dùng duyệt thiết kế lại V2 (T-090) trước khi chọn mốc kế.
-**Bước tiếp theo** · Chờ trả lời dashboard: T-090-lo-trinh, T-090-thu-phuc, T-090-gioi-them, T-090-hang-gai, T-091-huong-render-2. Sau đó T-095 cập nhật GAME-BRIEF/GDD và mở mốc mới theo docs/design/T-090-thiet-ke-lai.md.
+**Mốc hiện tại** · M5 · Hoàn thiện demo theo pixel 2.5D (M0–M4 đóng). **Tạm dừng 2026-12-12** theo yêu cầu người dùng (giới hạn mức dùng).
+**Bước tiếp theo** · Khi làm tiếp: (1) `git pull`, chạy scripts/dashboard/sync-status.sh; (2) giao lại T-101 cho dev-high (đề bài trong dòng TODO: camera trực giao 3/4 + hậu kỳ pixel lưới 4 px + khóa pixel theo camera + viền, nghiệm thu e2e toàn bộ và FPS Metal 60); (3) sau T-101 giao T-102 artist sol61 (bảng màu pixel). Quyết định V2: docs/design/T-090-thiet-ke-lai.md §6–7. T-075/T-076 do phiên Remote Control giữ.
 
 ## Checklist
 
@@ -41,6 +41,7 @@
 | M3 | **Đóng 2026-12-11** | Nuôi pet, đội hình, D03, Che Mưa, pet đi theo, menu Đội + bàn chăm | Bản chạy được + playtest (T-061) + reviewer (T-062) |
 | T-082 | Xong 2026-12-12 (tester) | Playtest e2e M4 trên production: tests/e2e/m4-flow.e2e.ts (6 ca): nhánh dấu mờ và rõ (ép rng bằng cách cố định Date.now trước khi tải: seed 1 → 62 mờ, seed 2 → 73 rõ), bấm Dò vết liên tục, thua trước Cú rồi tải lại, ba pet đấu Cú 72 HP + tải lại giữa chờ thuần hóa + Dời mảnh quặng + Chỉ Cổng + bản đồ + kết demo + tải lại, FPS trận Cú | `npx playwright test m4-flow`: 6/6 qua (1,2 phút). `npm run e2e` toàn bộ: 55/55 qua (13,1 phút; load trung bình 8–11 khi chạy, không có ca hết hạn). Không tìm thấy lỗi game. FPS trận Cú 3 pet 1280×720 10 s: Apple M4 Metal (DCVG_GPU=1) 60,0 FPS, median 16,7 ms, p95 16,7 ms, max 16,8 ms; SwiftShader mặc định 43,8 FPS, median 16,7 ms, p95 33,4 ms, max 100 ms (máy: Apple M4 ×10, 16 GB, darwin 25.2.0) |
 | T-083, T-096…T-099, M4 đóng | Xong 2026-12-12 | Reviewer: ĐẠT, không lỗi chặn. Sửa trước khi đóng: validate dấu vết theo HUNTS (id lạ, manh mối đổi tên, clueIds rỗng không còn kẹt); kết demo trả pet mượn (sự kiện loans-returned, Diệp không cho mượn lại); lý do hết vé, ghim Điểm gặp ở Bãi Đá; ARCHITECTURE | worktree HEAD 68095b7 sạch: 615 test, build qua (PM kiểm); e2e m4-flow + t080 + t081 11/11. Để sau: T-100 e2e ép nhánh bằng cấy bản lưu; discardPending khi ghi lỗi cho quay lại (rủi ro thấp) |
+| Đợt 2026-12-12 (T-090…T-095, T-055, T-053, T-100) | Xong / tạm dừng | Thiết kế lại V2 được duyệt: pixel 2.5D dạng 3D lọc pixel (T-091 v2 A), bản đồ các tầng (T-092 C), lộ trình M5 demo → M6 Hang Rễ Gai → M7 Tiên Giới, thu phục A, Hang Gai C, giới thêm để hậu truyện. GAME-BRIEF/GDD/CLAUDE.md cập nhật. Dọn toast Diệp, encounter-preview, seed e2e. T-101 mở rồi tạm dừng | worktree HEAD sạch 612 test; npm run e2e 57/57 (13,9 phút). Codex: sol61 6, sol62 4 |
 
 ## Đo hiệu năng M1
 
