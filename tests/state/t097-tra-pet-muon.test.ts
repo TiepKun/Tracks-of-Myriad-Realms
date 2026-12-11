@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import { speciesHpTable } from '../../src/core/data/species';
+import { migrate } from '../../src/core/save/migrate';
+import { fromSave, serialize, toSave } from '../../src/core/save/serialize';
+import { validateSave } from '../../src/core/save/validate';
+import { returnLoans } from '../../src/core/state/field';
+import type { GameState, PetInstance } from '../../src/core/state/types';
+import { loan, ok, run, stateWith } from '../helpers/t039';
+
+// T-097: Chỉ Cổng là kết demo, trả mọi pet mượn trong cùng kết quả (GAME-BRIEF dòng 43).
+
+const cu = (over: Partial<PetInstance> = {}): PetInstance => ({
+  uid: 'pet:gap-cu-la-ban', speciesId: 'cu-la-ban', level: 1, hp: 36, bond: 0, isLoan: false, ...over,
+});
+const nam = (): PetInstance => ({ uid: 'pet:gap-nam-o', speciesId: 'nam-o', level: 2, hp: 36, bond: 1, isLoan: false });
+const FLAGS = ['nhan-bo-den', 'tamed:gap-nam-o', 'tamed:gap-cu-la-ban', 'd03-ve-tram', 'mo-luong-mua', 'muon-doi-san'];
+const cmd = { kind: 'UseFieldAbility', obstacleId: 'dai-quan-sat' } as const;
+const at = (pets: PetInstance[], over: Partial<GameState['persistent']> = {}): GameState =>
+  stateWith(pets, { regionId: 'bai-da-chi-phuong', flags: FLAGS, followerUid: 'pet:gap-cu-la-ban', followerVisible: true, ...over });
+
+describe('T-097 kết demo trả pet mượn', () => {
+  it('bỏ mọi pet mượn khỏi sổ và đội, giữ Cú đang đi theo, phát sự kiện', () => {
+    const s = at([nam(), loan(1), loan(2), cu()], { party: ['loan:bo-den-1', 'pet:gap-nam-o', 'loan:bo-den-2'] });
+    const r = ok(s, cmd);
+    const p = r.state.persistent;
+    expect(p.pets.map((x) => x.uid)).toEqual(['pet:gap-nam-o', 'pet:gap-cu-la-ban']);
+    expect(p.pets.some((x) => x.isLoan)).toBe(false);
+    expect(p.party).toEqual([null, 'pet:gap-nam-o', null]);
+    expect(p.followerUid).toBe('pet:gap-cu-la-ban');
+    expect(p.flags).toContain('chi-cong-xong');
+    expect(r.persist).toBe(true);
+    expect(r.events).toEqual([
+      { kind: 'field-ability-used', obstacleId: 'dai-quan-sat', abilityId: 'chi-cong', flag: 'chi-cong-xong' },
+      { kind: 'loans-returned', uids: ['loan:bo-den-1', 'loan:bo-den-2'], speciesIds: ['bo-den', 'bo-den'] },
+    ]);
+  });
+  it('đội chỉ có pet mượn: không để rỗng, đặt pet đi theo vào ô trái', () => {
+    const r = ok(at([loan(1), loan(2), cu()], { party: ['loan:bo-den-1', 'loan:bo-den-2', null] }), cmd);
+    expect(r.state.persistent.party).toEqual(['pet:gap-cu-la-ban', null, null]);
+  });
+  it('đội chỉ có pet mượn và còn nhiều pet sở hữu: đội không rỗng, không giữ uid đã bỏ', () => {
+    const r = ok(at([nam(), loan(1), cu()], { party: ['loan:bo-den-1', null, null] }), cmd);
+    const p = r.state.persistent;
+    expect(p.party.every((u) => u === null)).toBe(false);
+    expect(p.party.every((u) => u === null || p.pets.some((x) => x.uid === u))).toBe(true);
+  });
+  it("đi theo là Cú (điều kiện của lệnh): giữ nguyên đi theo và hiển thị", () => {
+    const r = ok(at([loan(1), cu()], { party: ['loan:bo-den-1', null, null] }), cmd);
+    expect(r.state.persistent.followerUid).toBe('pet:gap-cu-la-ban');
+    expect(r.state.persistent.followerVisible).toBe(true);
+  });
+  it('returnLoans: đi theo là pet mượn thì chuyển sang pet sở hữu đầu tiên; hết pet sở hữu thì bỏ đi theo', () => {
+    const base = at([loan(1), nam(), cu()], { party: ['loan:bo-den-1', null, null], followerUid: 'loan:bo-den-1', followerVisible: true }).persistent;
+    const a = returnLoans(base).persistent;
+    expect(a.followerUid).toBe('pet:gap-nam-o');
+    expect(a.followerVisible).toBe(true);
+    expect(a.party).toEqual(['pet:gap-nam-o', null, null]);
+    const only = at([loan(1)], { party: ['loan:bo-den-1', null, null], followerUid: 'loan:bo-den-1', followerVisible: true }).persistent;
+    const b = returnLoans(only).persistent;
+    expect(b.followerUid).toBeNull();
+    expect(b.followerVisible).toBe(false);
+    expect(b.pets).toEqual([]);
+    expect(returnLoans(b).persistent).toBe(b);
+  });
+  it('không có pet mượn: chỉ đặt cờ, một sự kiện', () => {
+    const r = ok(at([cu(), nam()], { party: ['pet:gap-cu-la-ban', 'pet:gap-nam-o', null] }), cmd);
+    expect(r.events).toHaveLength(1);
+    expect(r.state.persistent.party).toEqual(['pet:gap-cu-la-ban', 'pet:gap-nam-o', null]);
+  });
+  it('chạy lặp khi đã có cờ: không đổi gì, không persist, không sự kiện', () => {
+    const s1 = ok(at([nam(), loan(1), cu()], { party: ['loan:bo-den-1', 'pet:gap-nam-o', null] }), cmd).state;
+    const r2 = ok(s1, cmd);
+    expect(r2.persist).toBe(false);
+    expect(r2.events).toEqual([]);
+    expect(r2.state).toEqual(s1);
+  });
+  it('tất định và không đột biến đầu vào', () => {
+    const s = at([nam(), loan(1), loan(2), cu()], { party: ['loan:bo-den-1', 'pet:gap-nam-o', 'loan:bo-den-2'] });
+    expect(run(s, cmd)).toEqual(run(s, cmd));
+  });
+  it('sau kết demo Diệp không mượn thêm Bọ Đèn (bản chưa nhận đợt mượn đội săn)', () => {
+    const flags = FLAGS.filter((f) => f !== 'muon-doi-san');
+    const s = ok(at([nam(), loan(1), cu()], { party: ['loan:bo-den-1', 'pet:gap-nam-o', null], flags }), cmd).state;
+    const talk = ok({ ...s, persistent: { ...s.persistent, regionId: 'tram-giao-gioi' } }, { kind: 'TalkToNpc', npcId: 'diep' });
+    expect(talk.state.persistent.pets.some((x) => x.isLoan)).toBe(false);
+  });
+  it('round-trip save sau kết demo: validate không sửa gì và không bù lại pet mượn', () => {
+    const s = ok(at([nam(), loan(1), loan(2), cu()], { party: ['loan:bo-den-1', 'pet:gap-nam-o', 'loan:bo-den-2'] }), cmd).state;
+    const m = migrate(JSON.parse(serialize(toSave(s, '2026-12-12T00:00:00.000Z'))));
+    if (!m.ok) throw new Error(m.reason);
+    const v = validateSave(m.save, { species: speciesHpTable() });
+    expect(v.repaired).toEqual([]);
+    expect(fromSave(v.save).pets.some((x) => x.isLoan)).toBe(false);
+  });
+});

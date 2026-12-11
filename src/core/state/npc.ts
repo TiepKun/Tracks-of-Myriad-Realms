@@ -3,6 +3,7 @@ import {
   D03_ENCOUNTER_ID, D03_LINES, D03_PET_UID, D03_REWARD_ID, EXTRA_LOANS, FLAG_D03, FLAG_MUON_DOI,
   FLAG_NANG_CAP_DAU, LEND_FULL_LINES, LEND_LINES, NPCS, REPEAT_D03_LINES, TICKET_REWARD_ID, WAIT_UPGRADE_LINES,
 } from '../data/npcs';
+import { FLAG_CHI_CONG_XONG } from '../data/flags';
 import { REWARDS } from '../data/rewards';
 import type { NpcLoanDef } from '../data/npcs';
 import { REGIONS } from '../data/regions';
@@ -101,6 +102,8 @@ function diepAfterFirstLoan(state: GameState, npcId: string, data: GameData): Co
     if (!p.flags.includes(tamedFlag(D03_ENCOUNTER_ID))) return null;
     return homecoming(state, npcId, data);
   }
+  // Kết demo đã trả pet mượn: không mượn thêm.
+  if (p.flags.includes(FLAG_CHI_CONG_XONG)) return { ok: true, persist: false, state, events: [talked(npcId, REPEAT_D03_LINES)] };
   const nam = p.pets.find((x) => x.uid === D03_PET_UID && !x.isLoan);
   if (!nam || nam.level < 2) return { ok: true, persist: false, state, events: [talked(npcId, WAIT_UPGRADE_LINES)] };
   if (p.flags.includes(FLAG_MUON_DOI)) {

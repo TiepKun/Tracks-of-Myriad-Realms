@@ -27,6 +27,8 @@ import { SaveErrorBanner } from './ui/SaveErrorBanner';
 import { showToast } from './ui/Toast';
 import type { GameCommand, GameState, HeroBody, HeroCalling } from './core/state/types';
 import { REGIONS } from './core/data/regions';
+import { SPECIES } from './core/data/species';
+import { getOwn } from './core/util/record';
 import type { Interactable } from './core/world/region';
 import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
@@ -198,6 +200,9 @@ function attach(s: Session): void {
         openBattle(n.state);
       } else if (e.kind === 'field-ability-used' && e.abilityId === 'chi-cong') {
         openChiCongScene(n.state);
+      } else if (e.kind === 'loans-returned') {
+        const names = [...new Set(e.speciesIds.map((id) => getOwn(SPECIES, id)?.name ?? id))];
+        showToast(uiRoot, `Đã trả ${names.join(', ')} cho Diệp.`);
       } else if (e.kind === 'pet-upgraded' && e.lines) {
         showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
       }

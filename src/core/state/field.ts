@@ -4,7 +4,7 @@ import type { GameData } from '../data/game-data';
 import { REGIONS } from '../data/regions';
 import { getOwn } from '../util/record';
 import { busyReason } from './encounter';
-import type { CommandResult, GameState, UseFieldAbilityCommand } from './types';
+import type { CommandResult, GameEvent, GameState, PersistentState, PetInstance, UseFieldAbilityCommand } from './types';
 
 // Khả năng ngoài trận (T-058). Luật thuần. Khoảng cách tới chướng ngại do tầng game kiểm trước khi gửi lệnh.
 
@@ -40,10 +40,43 @@ export function useFieldAbility(state: GameState, cmd: UseFieldAbilityCommand, d
   if (!follower || !species || species.fieldAbilityId !== obstacle.abilityId) {
     return fail(getOwn(NEED_FOLLOWER, obstacle.abilityId) ?? 'Cần pet phù hợp đi theo để mở lối này.');
   }
+  const opened: PersistentState = { ...p, flags: [...p.flags, flag] };
+  const events: GameEvent[] = [{ kind: 'field-ability-used', obstacleId: obstacle.id, abilityId: obstacle.abilityId, flag }];
+  // Chỉ Cổng là kết demo (GAME-BRIEF): trả mọi pet mượn trong cùng kết quả.
+  if (obstacle.abilityId === 'chi-cong') {
+    const returned = returnLoans(opened);
+    if (returned.uids.length > 0) {
+      events.push({ kind: 'loans-returned', uids: returned.uids, speciesIds: returned.speciesIds });
+      return { ok: true, persist: true, events, state: { ...state, persistent: returned.persistent } };
+    }
+  }
+  return { ok: true, persist: true, events, state: { ...state, persistent: opened } };
+}
+
+/**
+ * Bỏ mọi pet mượn khỏi sổ và đội. Ô đội giữ nguyên vị trí (ô của pet mượn thành trống); đội không được rỗng:
+ * nếu hết pet thì đặt pet đi theo (hoặc pet sở hữu đầu tiên) vào ô trái. Pet đi theo là pet mượn thì chuyển sang pet
+ * sở hữu đầu tiên còn lại, không còn thì bỏ đi theo. Không có pet mượn thì trả đúng `p`.
+ */
+export function returnLoans(p: PersistentState): { persistent: PersistentState; uids: string[]; speciesIds: string[] } {
+  const loans = p.pets.filter((x) => x.isLoan);
+  if (loans.length === 0) return { persistent: p, uids: [], speciesIds: [] };
+  const gone = new Set(loans.map((x) => x.uid));
+  const pets: PetInstance[] = p.pets.filter((x) => !x.isLoan);
+  const party = p.party.map((u) => (u !== null && gone.has(u) ? null : u)) as PersistentState['party'];
+  let followerUid = p.followerUid;
+  let followerVisible = p.followerVisible;
+  if (followerUid !== null && gone.has(followerUid)) {
+    followerUid = pets[0]?.uid ?? null;
+    if (followerUid === null) followerVisible = false;
+  }
+  if (party.every((u) => u === null)) {
+    const first = pets.find((x) => x.uid === followerUid) ?? pets[0];
+    if (first) party[0] = first.uid;
+  }
   return {
-    ok: true,
-    persist: true,
-    events: [{ kind: 'field-ability-used', obstacleId: obstacle.id, abilityId: obstacle.abilityId, flag }],
-    state: { ...state, persistent: { ...p, flags: [...p.flags, flag] } },
+    persistent: { ...p, pets, party, followerUid, followerVisible },
+    uids: loans.map((x) => x.uid),
+    speciesIds: loans.map((x) => x.speciesId),
   };
 }

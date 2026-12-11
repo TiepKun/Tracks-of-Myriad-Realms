@@ -199,6 +199,8 @@ export type GameEvent =
   | { kind: 'party-set'; slots: [PetUid | null, PetUid | null, PetUid | null] }
   | { kind: 'follower-set'; uid: PetUid | null; visible: boolean }
   | { kind: 'field-ability-used'; obstacleId: string; abilityId: string; flag: string }
+  /** Kết demo (Chỉ Cổng) trả các pet mượn: đã bỏ khỏi sổ và đội. `speciesIds` song song `uids`, để UI báo tên. */
+  | { kind: 'loans-returned'; uids: PetUid[]; speciesIds: SpeciesId[] }
   | { kind: 'taming-feedback'; actionId: string; feedback: string; wrongTries: number }
   | {
       kind: 'pet-tamed'; uid: PetUid; speciesId: SpeciesId; encounterId: EncounterId; actionId: string;
