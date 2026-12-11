@@ -43,3 +43,27 @@ done
 echo
 echo "== Việc @user còn mở trong docs/TODO.md"
 grep -E '^- \[( |~|!)\] T-[0-9]+ · @user' docs/TODO.md | sed -E 's/^- \[(.)\] (T-[0-9]+) · @user · [^·]* · ([^·]*).*/  - \2 [\1] \3/' || echo "  (không có)"
+
+echo
+echo "== Câu hỏi ask.sh chưa có trả lời trên dashboard"
+waiting=0
+for q in docs/dashboard/questions/*.json; do
+  [ -f "$q" ] || continue
+  key="$(basename "$q" .json)"
+  if ! git cat-file -e "origin/claude/approvals:approvals/$key.json" 2>/dev/null; then
+    echo "  - $key"
+    waiting=1
+  fi
+done
+[ "$waiting" = "0" ] && echo "  (không có)"
+
+echo
+echo "== Hộp thư đến: việc chưa xong trong mục 'Hộp thư đến' của TODO và đề bài ở docs/team/inbox/"
+awk '/^## Hộp thư đến/{on=1; next} /^## /{on=0} on && /^- \[( |~|!)\] T-[0-9]+/' docs/TODO.md \
+  | sed -E 's/^- \[(.)\] (T-[0-9]+) · (@[a-z-]+) · [^·]* · [^·]* · ([^·]{0,90}).*/  - \2 [\1] \3 \4/' || true
+for f in docs/team/inbox/*.md; do
+  [ -f "$f" ] || continue
+  id="$(basename "$f" | grep -oE '^T-[0-9]+' || true)"
+  if [ -n "$id" ] && grep -qE "^- \[x\] $id " docs/TODO.md; then continue; fi
+  echo "  đề bài: $f"
+done
