@@ -5,7 +5,7 @@ Trạng thái `[ ]` chưa làm · `[~]` đang làm · `[x]` xong · `[!]` bị c
 Chủ việc `@pm` (Opus 5.5 high, phiên chính) · `@scout` `@docs` (Haiku 5.5) · `@dev` `@tester` `@artist` (Sonnet 5.5 medium) · `@dev-high` (Sonnet 5.5 high) · `@dev-opus` `@reviewer` (Opus 5.5 high) · `@user` (người dùng quyết).
 Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, chỉ PM ghi `codex:astra`. Luật chọn tầng: mục **Đội model** trong `CLAUDE.md`.
 
-**Mốc hiện tại** · M4 · Săn hiếm: Đài Dò Vết và Cú La Bàn (M0–M3 đóng 2026-12-11)
+**Mốc hiện tại** · M0–M4 đóng (M4 đóng 2026-12-12). Chờ duyệt thiết kế lại V2 (T-090, T-094) để mở mốc kế
 
 ## Hộp thư đến (việc mới, PM phân loại)
 
