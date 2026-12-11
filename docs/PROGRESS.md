@@ -1,14 +1,14 @@
 # Tiến độ Dấu Chân Vạn Giới
 
-**Mốc hiện tại** · M3 (M0, M1, M2 đóng 2026-12-11)  
-**Bước tiếp theo** · M3: T-062 reviewer → đóng M3 → chia M4 (Đài Dò Vết, dấu Cú, trận 3 pet). Người dùng duyệt T-023/T-024/T-046.
+**Mốc hiện tại** · M4 (M0–M3 đóng 2026-12-11)  
+**Bước tiếp theo** · M4: T-078 gacha + dấu vết (dev-high) → T-079 vùng Bãi Đá → T-080 UI Đài Dò Vết (chờ người dùng chọn T-084) + T-081 Đài Quan Sát → T-082 playtest → T-083 reviewer. Người dùng duyệt T-023/T-024/T-046.
 
 ## Checklist
 
 - [x] M0 · Chốt engine và camera, viết ARCHITECTURE, scaffold repo, đề xuất hình ảnh đầu tiên.
 - [x] M1 · Đi từ trạm sang Lối Rễ, camera 3/4 làm mờ vật che, mỗi dấu Nấm Ô chỉ cấp một Hạt Mưa.
 - [x] M2 · Giải quyết vòng theo ba ô, kiểm thử đổi chỗ, thắng và thuần hóa Nấm Ô.
-- [ ] M3 · Gọi một pet theo chân, cho ăn/nâng Lv. 2, dùng Che Mưa và thử đủ ba pet ra sân.
+- [x] M3 · Gọi một pet theo chân, cho ăn/nâng Lv. 2, dùng Che Mưa và thử đủ ba pet ra sân.
 - [ ] M4 · Hai dạng dấu vết dẫn tới cùng cuộc gặp Cú La Bàn. Dấu vết giữ qua tải lại và thua trận.
 - [ ] M5 · Mở lối tắt của Ốc, hoàn tất demo, kiểm tra trình duyệt và đo hiệu năng.
 
@@ -37,6 +37,8 @@
 | T-044, T-056 | Đạt / Xong 2026-12-11 | Reviewer duyệt M2: không lỗi chặn. Sửa: StartEncounter cần vật neo ở vùng hiện tại (chặn thuần hóa Cú không qua dấu vết), encounter thử cân bằng ra khỏi dữ liệu thật, Esc thuần hóa hỏi xác nhận | `npm run check` 437 test (HEAD sạch); `npm run e2e` 23/23 |
 | M2 | **Đóng 2026-12-11** | Combat ba ô, thuần hóa Nấm Ô, Diệp cho mượn Bọ Đèn | Bản chạy được + playtest (T-043) + reviewer (T-044) |
 | T-057…T-061 | Xong (M3) | Luật chăm pet/đội/D03 (care.ts); luồng mưa + UseFieldAbility; pet đi theo (FollowTrail, FollowerView); menu Đội (P) + bàn chăm; playtest M3 | `npm run check` 488 test (HEAD sạch); `npm run e2e` 38/38 qua 2 lần; tuyến liền mạch không cấy save tới qua vách mưa; FPS đi bộ có pet M4 Metal 60 FPS p95 16,7 ms, SwiftShader 30 FPS. Sự cố: commit T-060 stage hunk sai làm main.ts hỏng ở HEAD máy (chưa push), sửa ở T-059 |
+| T-062, T-077, T-052 | Đạt / Xong 2026-12-11 | Reviewer M3 không lỗi chặn; sửa lời Diệp, Thu về giữ follower, mượn bù, kiểm cờ vùng, walkTo theo tiến độ; màn trận theo T-045 A | `npm run check` 499 test (HEAD sạch); `npm run e2e` 39/39 qua (11,1 phút, máy rảnh) |
+| M3 | **Đóng 2026-12-11** | Nuôi pet, đội hình, D03, Che Mưa, pet đi theo, menu Đội + bàn chăm | Bản chạy được + playtest (T-061) + reviewer (T-062) |
 
 ## Đo hiệu năng M1
 
