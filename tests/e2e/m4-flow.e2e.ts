@@ -5,8 +5,8 @@ import { expectScreen, fightAll, hud, petSave, probe, readSave, seedSave, waitNe
 import type { SavedPet } from './helpers';
 
 // T-082: playtest e2e M4 trên bản production (Săn hiếm: Đài Dò Vết, hai nhánh dấu, trận Cú, thuần hóa, Chỉ Cổng).
-// Ép rng của lần dò vết bằng cách cố định Date.now trước khi tải trang: main.ts khởi tạo SeededRng(Date.now() >>> 0)
-// và lệnh dò vết là lần gọi rng đầu tiên của phiên. Seed 1 -> 62 (dấu mờ), seed 2 -> 73 (dấu rõ). Không sửa mã game.
+// T-100: ép rng của lần dò vết bằng `?e2e=1&seed=N` (chỉ có tác dụng khi có e2e=1). Lệnh dò vết là lần gọi rng đầu của phiên.
+// Seed 1 -> 62 (dấu mờ), seed 2 -> 73 (dấu rõ). Ca assert quality nên đổi nhánh âm thầm sẽ làm ca đỏ.
 
 const SEED_MO = 1;
 const SEED_RO = 2;
@@ -24,10 +24,6 @@ function trackErrors(page: Page): string[] {
   page.on('pageerror', (e) => errors.push(`pageerror: ${e}`));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
   return errors;
-}
-
-async function fixSeed(page: Page, seed: number): Promise<void> {
-  await page.addInitScript((s) => { Date.now = () => s; }, seed);
 }
 
 function saveAt(regionId: string, pets: SavedPet[], tickets: number, traces: unknown[], extraFlags: string[] = []): string {
@@ -64,8 +60,7 @@ for (const [name, seedN, quality] of [['dấu mờ', SEED_MO, 'mo'], ['dấu rõ
   test(`1. nhánh ${name}: dò vết ép rng, ghi đúng nhánh, bản đồ đúng nhánh, tải lại giữ`, async ({ page }) => {
     test.setTimeout(150_000);
     const errors = trackErrors(page);
-    await fixSeed(page, seedN);
-    await seedSave(page, saveAt('tram-giao-gioi', [NAM], 1, []), 'Trạm Giao Giới');
+    await seedSave(page, saveAt('tram-giao-gioi', [NAM], 1, []), 'Trạm Giao Giới', seedN);
     await openDai(page);
     await page.locator('.dct-dai .dct-act').click();
     await expect.poll(async () => (await tracesOf(page)).length).toBe(1);
@@ -101,8 +96,7 @@ for (const [name, seedN, quality] of [['dấu mờ', SEED_MO, 'mo'], ['dấu rõ
 
 test('2. bấm Dò vết liên tục (chuột x8 cùng lúc, Enter/E x6, bấm lại sau kết quả): chỉ trừ đúng 1 vé, một dấu vết', async ({ page }) => {
   test.setTimeout(150_000);
-  await fixSeed(page, SEED_MO);
-  await seedSave(page, saveAt('tram-giao-gioi', [NAM], 3, []), 'Trạm Giao Giới');
+  await seedSave(page, saveAt('tram-giao-gioi', [NAM], 3, []), 'Trạm Giao Giới', SEED_MO);
   await openDai(page);
   await page.evaluate(() => {
     const b = document.querySelector('.dct-act') as HTMLButtonElement;

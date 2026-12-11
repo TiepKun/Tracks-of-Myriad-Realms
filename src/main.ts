@@ -147,7 +147,13 @@ const banner = new SaveErrorBanner({
 });
 uiRoot.append(hud.el, banner.el);
 const store = new LocalStorageSaveStore();
-const newRng = (): SeededRng => new SeededRng(Date.now() >>> 0); // main được dùng đồng hồ
+// Chỉ khi `?e2e=1&seed=<số nguyên>`: ép seed để e2e tất định. Bản thường luôn dùng đồng hồ.
+const e2eSeed = ((): number | null => {
+  const q = new URLSearchParams(window.location.search);
+  const raw = q.get('seed');
+  return q.get('e2e') === '1' && raw !== null && /^\d+$/.test(raw) ? Number(raw) >>> 0 : null;
+})();
+const newRng = (): SeededRng => new SeededRng(e2eSeed ?? (Date.now() >>> 0)); // main được dùng đồng hồ
 const nowIso = (): string => new Date().toISOString();
 
 function closeHeroSelect(): void {

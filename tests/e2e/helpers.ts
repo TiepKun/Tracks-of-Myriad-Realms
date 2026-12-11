@@ -167,11 +167,11 @@ export const followerOf = async (page: Page): Promise<FollowerView | null> =>
   ((await probe(page)) as unknown as { follower: FollowerView | null }).follower;
 
 /** Cấy bản lưu một lần (lần tải sau giữ bản lưu do game ghi) rồi mở trang. */
-export async function seedSave(page: Page, json: string, regionName: string): Promise<void> {
+export async function seedSave(page: Page, json: string, regionName: string, seed?: number): Promise<void> {
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, json]);
-  await page.goto('/?e2e=1');
+  await page.goto(seed === undefined ? '/?e2e=1' : `/?e2e=1&seed=${seed}`);
   await expect(hud(page).region).toHaveText(regionName);
 }
 
