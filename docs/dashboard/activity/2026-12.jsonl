@@ -1403,3 +1403,114 @@
 {"t": "2026-12-11T04:22:29+09:00", "ev": "SubagentStop", "agent": "artist", "session": "74be0beb"}
 {"t": "2026-12-11T04:22:29+09:00", "ev": "usage", "agent": "artist", "session": "74be0beb", "model": "claude-sonnet-5-5", "in": 4, "out": 203, "cw": 1325, "cr": 76825, "n": 1}
 {"t": "2026-12-11T04:23:14+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "pgrep -fl \"pw-t077.config\" | head -3; ls test-results-t077 2>/dev/null | head", "ok": true}
+{"t": "2026-12-11T04:23:52+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 359, "cw": 1050, "cr": 462836, "n": 2}
+{"t": "2026-12-11T04:24:31+09:00", "ev": "PostToolUse", "agent": "pm", "session": "74be0beb", "tool": "Bash", "cmd": "cd \"$(git rev-parse --show-toplevel)\" && git log --oneline -1 e73e5f8 && grep -ohi 'fill=\"#[0-9a-f]\\{6\\}\"' docs/art/proposals/T-084-dai-do-vet/*.svg | sort | uniq -c | sort -rn | head -6 && python3 - <<'EOF' import re p='docs/TODO.md' s=open(p,encoding='utf-8').read() s=re.sub(r\"^- \\[~\\] T-084 (.*)$\", lambda m:\"- [x] T-084 \"+m.group(1)+\" · xong: 2026-12-11 · e73e5f8 · 3 phương án (A bàn đá đĩa xoa…", "desc": "Record T-084, add approval task, publish, sync check", "ok": true}
+{"t": "2026-12-11T04:25:24+09:00", "ev": "usage", "agent": "pm", "session": "74be0beb", "model": "claude-opus-5-5", "in": 10, "out": 2059, "cw": 5829, "cr": 1247647, "n": 4}
+{"t": "2026-12-11T04:25:32+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "until [ -s <tmp> ]; do sleep 5; done; echo ok", "ok": true}
+{"t": "2026-12-11T04:26:26+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "while pgrep -f \"playwright test -c pw-t077\" >/dev/null; do sleep 5; done; ls test-results-t077 | wc -l", "ok": true}
+{"t": "2026-12-11T04:26:32+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "ls test-results-t077; cat test-results-t077/*hero-select*Nam-Chăm*/error-context.md 2>/dev/null | head -30", "ok": true}
+{"t": "2026-12-11T04:26:35+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "while pgrep -f \"playwright test -c pw-t077\" >/dev/null; do sleep 5; done; echo done", "ok": true}
+{"t": "2026-12-11T04:26:40+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "sleep 1; echo waiting", "ok": true}
+{"t": "2026-12-11T04:28:35+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "until [ -s <tmp> ]; do sleep 5; done; echo ok", "ok": true}
+{"t": "2026-12-11T04:28:39+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "date; ls -la <tmp> grep -E \"✓|✘|passed|failed\" <tmp> | tail -5", "ok": true}
+{"t": "2026-12-11T04:28:42+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "until [ -s <tmp> ]; do sleep 5; done; echo ok", "ok": true}
+{"t": "2026-12-11T04:29:49+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "while pgrep -f \"playwright test -c pw-t077\" >/dev/null; do sleep 10; done; tail -c 3000 <tmp>", "ok": true}
+{"t": "2026-12-11T04:30:55+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "pkill -f \"playwright test -c pw-t077\"; sleep 2; pkill -f \"dist-t077\"; npx playwright test -c pw-t077.config.ts hero-select --max-failures=1 > /tmp/t077-hero.log 2>&1; grep -v WebServer /tmp/t077-hero.log | head -40", "ok": true}
+{"t": "2026-12-11T04:30:59+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "rm -rf test-results-t077; (time npx playwright test -c pw-t077.config.ts --reporter=list > /tmp/t077-full.log 2>&1) > /tmp/t077-time.log 2>&1; grep -v WebServer /tmp/t077-full.log | grep -E \"✘|passed|failed|flaky\" | head -30; cat /tmp/t077-time.log | tail -4", "ok": true}
+{"t": "2026-12-11T04:31:46+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "until [ -s <tmp> ]; do sleep 5; done; echo ok", "ok": true}
+{"t": "2026-12-11T04:34:02+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "while pgrep -f \"playwright test -c pw-t077\" >/dev/null; do sleep 10; done; echo finished", "ok": true}
+{"t": "2026-12-11T04:34:05+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "grep -v WebServer /tmp/t077-full.log | grep -E \"^\\s+(✓|✘)\" | tail -50", "ok": true}
+{"t": "2026-12-11T04:34:48+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "until [ -s <tmp> ]; do sleep 5; done; echo ok", "ok": true}
+{"t": "2026-12-11T04:37:08+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "while pgrep -f \"playwright test -c pw-t077\" >/dev/null; do sleep 10; done; echo finished", "ok": true}
+{"t": "2026-12-11T04:37:11+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "grep -v WebServer /tmp/t077-full.log | grep -E \"^\\s+(✓|✘)\" | tail -50 | cut -c1-150", "ok": true}
+{"t": "2026-12-11T04:37:51+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "until [ -s <tmp> ]; do sleep 5; done; echo ok", "ok": true}
+{"t": "2026-12-11T04:40:17+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "while pgrep -f \"playwright test -c pw-t077\" >/dev/null; do sleep 10; done; echo finished", "ok": true}
+{"t": "2026-12-11T04:40:20+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "uptime; grep -v WebServer /tmp/t077-full.log | grep -E \"^\\s+(✓|✘)\" | tail -n +14 | cut -c1-140", "ok": true}
+{"t": "2026-12-11T04:40:54+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "until [ -s <tmp> ]; do sleep 5; done; echo ok", "ok": true}
+{"t": "2026-12-11T04:47:43+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 10, "out": 1167, "cw": 1547, "cr": 697739, "n": 3}
+{"t": "2026-12-11T05:17:39+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 378, "cw": 1173, "cr": 468212, "n": 2}
+{"t": "2026-12-11T05:47:42+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 274, "cw": 709, "cr": 470165, "n": 2}
+{"t": "2026-12-11T06:17:46+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 273, "cw": 673, "cr": 471550, "n": 2}
+{"t": "2026-12-11T06:47:50+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 294, "cw": 714, "cr": 472892, "n": 2}
+{"t": "2026-12-11T07:17:56+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 276, "cw": 689, "cr": 474339, "n": 2}
+{"t": "2026-12-11T07:17:58+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T07:47:57+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 267, "cw": 557, "cr": 475821, "n": 2}
+{"t": "2026-12-11T07:47:59+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T08:18:01+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 259, "cw": 556, "cr": 477157, "n": 2}
+{"t": "2026-12-11T08:18:02+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T08:48:04+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 278, "cw": 578, "cr": 478470, "n": 2}
+{"t": "2026-12-11T08:48:06+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T09:18:07+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 260, "cw": 559, "cr": 479827, "n": 2}
+{"t": "2026-12-11T09:18:08+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T09:48:11+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 256, "cw": 558, "cr": 481151, "n": 2}
+{"t": "2026-12-11T09:48:12+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T10:18:15+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 292, "cw": 589, "cr": 482464, "n": 2}
+{"t": "2026-12-11T10:18:16+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T10:48:18+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 261, "cw": 558, "cr": 483848, "n": 2}
+{"t": "2026-12-11T10:48:20+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T11:18:32+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 261, "cw": 558, "cr": 485173, "n": 2}
+{"t": "2026-12-11T11:18:34+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T11:48:37+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 276, "cw": 558, "cr": 486496, "n": 2}
+{"t": "2026-12-11T11:48:39+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T12:18:42+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 261, "cw": 559, "cr": 487851, "n": 2}
+{"t": "2026-12-11T12:18:45+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T12:48:52+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 257, "cw": 559, "cr": 489177, "n": 2}
+{"t": "2026-12-11T12:48:59+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T13:18:57+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 259, "cw": 559, "cr": 490495, "n": 2}
+{"t": "2026-12-11T13:19:00+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T13:49:05+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 261, "cw": 557, "cr": 491817, "n": 2}
+{"t": "2026-12-11T13:49:08+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T14:19:10+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 259, "cw": 556, "cr": 493137, "n": 2}
+{"t": "2026-12-11T14:19:13+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T14:49:19+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 268, "cw": 557, "cr": 494454, "n": 2}
+{"t": "2026-12-11T14:49:23+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T15:19:26+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 259, "cw": 556, "cr": 495790, "n": 2}
+{"t": "2026-12-11T15:19:29+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T15:49:31+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 269, "cw": 556, "cr": 497105, "n": 2}
+{"t": "2026-12-11T15:49:34+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T16:19:37+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 259, "cw": 557, "cr": 498442, "n": 2}
+{"t": "2026-12-11T16:19:40+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T16:49:51+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 264, "cw": 556, "cr": 499760, "n": 2}
+{"t": "2026-12-11T16:49:54+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T17:19:56+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 266, "cw": 557, "cr": 501085, "n": 2}
+{"t": "2026-12-11T17:19:59+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T17:50:00+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 258, "cw": 558, "cr": 502419, "n": 2}
+{"t": "2026-12-11T17:50:03+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T18:20:06+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 266, "cw": 557, "cr": 503736, "n": 2}
+{"t": "2026-12-11T18:20:10+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T18:50:10+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 260, "cw": 556, "cr": 505068, "n": 2}
+{"t": "2026-12-11T18:50:13+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T19:20:15+09:00", "ev": "usage", "agent": "pm", "session": "6466835d", "model": "claude-opus-5-5", "in": 6, "out": 267, "cw": 556, "cr": 506385, "n": 2}
+{"t": "2026-12-11T19:20:18+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "6466835d"}
+{"t": "2026-12-11T23:18:19+09:00", "ev": "PostToolUse", "agent": "pm", "session": "74be0beb", "tool": "Bash", "cmd": "cd \"$(git rev-parse --show-toplevel)\" && git status --short && git log --oneline -3; lsof -nP -iTCP:4180 -sTCP:LISTEN | tail -2", "desc": "Check partial work and leftover preview server", "ok": true}
+{"t": "2026-12-11T23:18:25+09:00", "ev": "SubagentStart", "agent": "dev", "session": "74be0beb"}
+{"t": "2026-12-11T23:18:25+09:00", "ev": "SubagentStart", "agent": "dev", "session": "74be0beb"}
+{"t": "2026-12-11T23:18:28+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "pgrep -f \"playwright test -c pw-t077\" | head -2; grep -v WebServer /tmp/t077-full.log | grep -E \"^\\s+(✓|✘)\" | tail -n +14 | cut -c1-140", "ok": true}
+{"t": "2026-12-11T23:18:31+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "ps aux | grep -E \"[p]laywright test|[v]ite preview\" | wc -l; lsof -i :4180 | head -3; git status --short | grep -v dashboard; git diff --stat src/ui/ui.css", "ok": true}
+{"t": "2026-12-11T23:18:31+09:00", "ev": "usage", "agent": "pm", "session": "74be0beb", "model": "claude-opus-5-5", "in": 8, "out": 1506, "cw": 302202, "cr": 652895, "n": 3}
+{"t": "2026-12-11T23:18:32+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "grep -v WebServer /tmp/t077-full.log | grep -n -A25 \"1) tests/e2e/t060\\|) tests/e2e/t060\" | head -50", "ok": true}
+{"t": "2026-12-11T23:18:33+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "74be0beb"}
+{"t": "2026-12-11T23:18:33+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "cd <tmp> && grep -E \"✘|passed|failed|flaky\" e2e.log | tail; cat e2e.time; ps aux | grep -E \"[p]laywright test|[v]ite preview\" | wc -l", "ok": true}
+{"t": "2026-12-11T23:18:36+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "sed -n 40,70p tests/e2e/t060-d03.e2e.ts; git diff HEAD --stat -- tests/e2e/t060-d03.e2e.ts", "ok": true}
+{"t": "2026-12-11T23:18:36+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "cd <tmp> && grep -n -B2 -A14 \"m2-flow.e2e.ts:179:1 › 4\" e2e.log | grep -vE \"^\\S*\\s*$\" | head -50; grep -n -A12 \"1) tests/e2e/battle\" e2e.log | head -30", "ok": true}
+{"t": "2026-12-11T23:18:39+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "grep -n \"Đổi chỗ\" tests/e2e/m2-flow.e2e.ts", "ok": true}
+{"t": "2026-12-11T23:18:54+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "sed -n 190p tests/e2e/m2-flow.e2e.ts; lsof -i :4180 | head; ps aux | grep -E \"[p]laywright test|[v]ite preview\" | cut -c1-200", "ok": true}
+{"t": "2026-12-11T23:19:40+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "pgrep -f \"playwright test -c pw-t077\" | head -1; npx playwright test -c pw-t077.config.ts t060 --reporter=list 2>&1 | grep -v WebServer | grep -E \"✓|✘|passed|failed\" | cut -c1-120", "ok": true}
+{"t": "2026-12-11T23:19:43+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "grep -v WebServer /tmp/t077-full.log | grep -E -A12 \"^\\s+[12]\\) tests\" | cut -c1-160 | head -45", "ok": true}
+{"t": "2026-12-11T23:21:25+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "sed -i '' \"190s/'Đổi chỗ'/'Mất lượt · đổi với'/\" tests/e2e/m2-flow.e2e.ts && sed -n 190p tests/e2e/m2-flow.e2e.ts && npx playwright test -g \"T-052|đổi chỗ bằng phím 4|giữ D rồi|qua lại cổng|Gọi Nấm Ô\" > <tmp> 2>&1; grep -E \"✓|✘|passed|failed\" <tmp>", "ok": true}
+{"t": "2026-12-11T23:21:27+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "grep -A12 \"1) tests/e2e/m2\" <tmp> | head -20; sed -n 183,200p tests/e2e/m2-flow.e2e.ts", "ok": true}
+{"t": "2026-12-11T23:21:56+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "npx playwright test -c pw-t077.config.ts battle.e2e -g \"(a)\" --reporter=list 2>&1 | grep -v WebServer | grep -E \"✓|✘|passed|failed|Error|at \" | head -12 | cut -c1-160; uptime", "ok": true}
+{"t": "2026-12-11T23:22:08+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "pkill -f \"dist-t077\"; rm -rf dist-t077 pw-t077.config.ts test-results-t077 git add src/core/data/flags.ts src/core/data/npcs.ts src/core/state/npc.ts src/core/world/validate.ts src/ui/PartyScreen.ts tests/e2e/helpers.ts tests/e2e/t060-d03.e2e.ts tests/state/t057-care.test.ts tests/world/regions.test.ts tests/state/t077-diep.test.ts tests/state/t077-follower.test.ts git commit -q -m \"T-077: sửa duy…", "ok": true}
+{"t": "2026-12-11T23:22:20+09:00", "ev": "SubagentStop", "agent": "dev", "session": "74be0beb"}
+{"t": "2026-12-11T23:22:20+09:00", "ev": "usage", "agent": "dev", "session": "74be0beb", "model": "claude-sonnet-5-5", "in": 106, "out": 18684, "cw": 207438, "cr": 4314387, "n": 53}
+{"t": "2026-12-11T23:22:31+09:00", "ev": "usage", "agent": "pm", "session": "74be0beb", "model": "claude-opus-5-5", "in": 6, "out": 979, "cw": 3306, "cr": 641616, "n": 2}
+{"t": "2026-12-11T23:22:32+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "74be0beb"}
+{"t": "2026-12-11T23:23:39+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "python3 - <<'EOF' p='tests/e2e/m2-flow.e2e.ts' s=open(p).read() a=\" await expect(page.locator('.dcb-log')).toContainText('đổi chỗ với');\\n\" assert s.count(a)==1 s=s.replace(a,\" await page.keyboard.press('KeyL'); // nhật ký thu gọn chỉ 4 dòng (T-052): mở rộng để thấy cả vòng\\n\"+a+\" await page.keyboard.press('KeyL');\\n\") open(p,'w').write(s) EOF grep -n \"dcb-log\" tests/e2e/*.ts | grep -v battle.e2e;…", "ok": true}
+{"t": "2026-12-11T23:23:45+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "git ls-files .playwright-mcp | head -2; git status --short | grep -v dashboard; git add src/ui/BattleScreen.ts src/ui/battle-model.ts src/ui/battle.css src/ui/ui.css tests/e2e/battle.e2e.ts tests/e2e/m2-flow.e2e.ts tests/ui/battle-model.test.ts && git commit -q -m \"T-052: màn trận theo mockup A (thanh lệnh đáy, giữa trống cho cảnh 3D, nhật ký 4 dòng, xem trước đổi chỗ, nhãn Xòe Tán/Húc Vỏ) Co-Auth…", "ok": true}
+{"t": "2026-12-11T23:23:51+09:00", "ev": "PostToolUse", "agent": "dev", "session": "74be0beb", "tool": "Bash", "cmd": "W=<tmp> && git worktree add -q $W HEAD && ln -s \"$PWD/node_modules\" $W/node_modules && (cd $W && npm run check 2>&1 | grep -E \"Tests|Test Files|rror|built\"); git worktree remove --force $W; git worktree list", "ok": true}
+{"t": "2026-12-11T23:24:02+09:00", "ev": "SubagentStop", "agent": "dev", "session": "74be0beb"}
+{"t": "2026-12-11T23:24:02+09:00", "ev": "usage", "agent": "dev", "session": "74be0beb", "model": "claude-sonnet-5-5", "in": 148, "out": 27678, "cw": 261793, "cr": 7474348, "n": 72}
+{"t": "2026-12-11T23:24:14+09:00", "ev": "PostToolUse", "agent": "pm", "session": "74be0beb", "tool": "Bash", "cmd": "uptime; cd \"$(git rev-parse --show-toplevel)\" && git status --short | grep -v activity; git log --oneline -3; lsof -nP -iTCP:4180 -sTCP:LISTEN | tail -1", "desc": "Check machine load and repo state", "ok": true}
+{"t": "2026-12-11T23:24:19+09:00", "ev": "PostToolUse", "agent": "pm", "session": "74be0beb", "tool": "Bash", "cmd": "cd \"$(git rev-parse --show-toplevel)\" && npm run e2e 2>&1 | tail -25", "desc": "Run full e2e suite on production build", "ok": true}
+{"t": "2026-12-11T23:24:26+09:00", "ev": "usage", "agent": "pm", "session": "74be0beb", "model": "claude-opus-5-5", "in": 8, "out": 1031, "cw": 5013, "cr": 977163, "n": 3}
+{"t": "2026-12-11T23:24:29+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "74be0beb"}
