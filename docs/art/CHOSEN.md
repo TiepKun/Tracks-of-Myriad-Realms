@@ -9,3 +9,4 @@
 | T-045-hud-tran | A · Thanh lệnh dưới đáy theo ô | 2026-12-11 | Người dùng chọn trên dashboard |
 | T-005-nha-chinh-phuc-v2 | Làm lại | 2026-12-11 | Khác: "Màu sắc hơi bê đê và nữ tính. Nam sẽ là 1 nhân vật, nữ là 1 nhân vật riêng" → T-075 |
 | T-006-oc-bac-thang | Làm lại | 2026-12-11 | Khác: "trông hơi đơn giản." → T-076 |
+| T-084-dai-do-vet | A · Bàn đá cổ có đĩa xoay | 2026-12-11 | Người dùng chọn trên dashboard (màn Đài Dò Vết + bản đồ M) |
