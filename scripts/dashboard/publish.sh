@@ -14,6 +14,16 @@ paths=(docs/dashboard docs/TODO.md docs/PROGRESS.md docs/art)
 existing=()
 for p in "${paths[@]}"; do [ -e "$p" ] && existing+=("$p"); done
 
+# Thư mục đề xuất chưa có proposal.json là việc artist đang làm dở: không đẩy lên,
+# để dashboard không hiện thẻ chọn thiếu mô tả.
+excludes=()
+for d in docs/art/proposals/*/; do
+  [ -d "$d" ] || continue
+  [ -f "$d/proposal.json" ] || excludes+=(":(exclude)${d%/}")
+done
+excludes+=(":(exclude)docs/art/proposals/*/.codex-tasks")
+existing+=("${excludes[@]}")
+
 changes="$(git status --porcelain -- "${existing[@]}")"
 if [ -z "$changes" ]; then echo "Dashboard: không có gì mới."; exit 0; fi
 

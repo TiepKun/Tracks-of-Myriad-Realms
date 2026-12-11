@@ -7,13 +7,12 @@ Game chơi đơn, thế giới mở, khám phá nhiều lục địa cùng pet n
 - **Engine:** Three.js + TypeScript + Vite (T-001, 2026-12-11).
 - **Camera:** 2.5D góc 3/4 cố định, vật che làm mờ (T-001, 2026-12-11).
 - **Màu:** tươi sáng, rực rỡ, anime fantasy, tránh xanh dương làm chủ đạo (2026-12-11, `docs/art/PET-GUIDE.md` mục 3).
-- **Hướng V2 (T-090, 2026-12-12):** giới sáng thế giới mở (bám dấu, lén, thắng rồi thuần hóa) + dungeon Hang Gai tím đen (lần đầu dựng tay, vào lại xếp ngẫu nhiên). Hình ảnh **pixel 2.5D**, camera 3/4 isometric cố định; cách dựng chốt ở T-091 v2. Bản đồ Vạn Giới: các tầng chồng theo độ cao (T-092 C). Lộ trình: M5 hoàn thiện demo theo pixel 2.5D → M6 Hang Rễ Gai → M7 Tiên Giới. Giới thêm (Hoa, Thú, Hỏa, Mộng) chỉ là ý hậu truyện. Chi tiết: `docs/design/T-090-thiet-ke-lai.md`.
+- **Hướng V2 (T-090, 2026-12-12):** giới sáng thế giới mở (bám dấu, lén, thắng rồi thuần hóa) + dungeon Hang Gai tím đen (lần đầu dựng tay, vào lại xếp ngẫu nhiên). Hình ảnh **pixel 2.5D dạng 3D lọc pixel** (T-091 v2 A): Three.js, camera trực giao 3/4 isometric cố định, hậu kỳ pixel lưới khoảng 4 px. Bản đồ Vạn Giới: các tầng chồng theo độ cao (T-092 C). Lộ trình: M5 hoàn thiện demo theo pixel 2.5D → M6 Hang Rễ Gai → M7 Tiên Giới. Giới thêm (Hoa, Thú, Hỏa, Mộng) chỉ là ý hậu truyện. Chi tiết: `docs/design/T-090-thiet-ke-lai.md`.
 
 ## Quyết định đang mở (PM hỏi người dùng trước khi khóa)
 
 | Câu hỏi | Hiện trạng | Hệ quả |
 |---|---|---|
-| Cách dựng pixel 2.5D | T-091 v2 đang trình: 3D lọc pixel / lai (nền 3D pixel + sprite vẽ tay) / pixel 2D thuần. | Quyết định phạm vi viết lại render và va chạm trong M5. |
 | Thế giới | Vạn Giới: Bản Giới (hub) + Tiên, Linh, Dị, Địa Giới; demo chỉ dựng Trạm Giao Giới và Rừng Mưa Ngược. | Không dựng giới thứ hai trước khi xong M5 (demo). |
 
 Tài liệu đề xuất: https://claude.ai/artifact/3aa6Wygs7eWDiuZWzMbnbb

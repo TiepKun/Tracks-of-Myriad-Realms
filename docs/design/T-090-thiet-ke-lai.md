@@ -1,6 +1,6 @@
 # T-090 · Thiết kế lại: Vạn Giới và Hang Gai
 
-Trạng thái: **đã duyệt hướng** (người dùng trả lời trên dashboard 2026-12-11/12; còn chờ chọn ảnh T-091 vòng 2). Bản đầy đủ có hình và bảng: https://claude.ai/artifact/X69wgSpGaZzm9Dn9jV8jNY. Đề bài gốc: [docs/team/inbox/T-090-thiet-ke-lai-van-gioi.md](../team/inbox/T-090-thiet-ke-lai-van-gioi.md).
+Trạng thái: **đã duyệt hướng** (người dùng trả lời trên dashboard 2026-12-11/12; T-091 v2 chọn A · 3D lọc pixel). Bản đầy đủ có hình và bảng: https://claude.ai/artifact/X69wgSpGaZzm9Dn9jV8jNY. Đề bài gốc: [docs/team/inbox/T-090-thiet-ke-lai-van-gioi.md](../team/inbox/T-090-thiet-ke-lai-van-gioi.md).
 
 PM đã đọc bản nháp và dùng nó làm nền. File này ghi phần PM chốt, các điểm còn chờ người dùng chọn và ảnh hưởng tới code. Khi người dùng chọn xong, PM chuyển nội dung vào GAME-BRIEF, GDD-NARRATIVE và CLAUDE.md.
 
@@ -39,6 +39,7 @@ Các link người dùng gửi chỉ dùng làm tham khảo phong cách. Repo pu
 | Khóa | Trả lời |
 |---|---|
 | T-091-huong-render | **Pixel 2.5D**, camera 3/4 (isometric) cố định, cảnh đảo nhiều tầng khớp bản đồ T-092 C. Vòng 2 so ba cách dựng pixel 2.5D (3D lọc pixel / lai sprite / pixel 2D thuần) → T-091 v2 |
+| T-091-huong-render-v2 | **A · 3D lọc pixel**: dựng 3D trong Three.js, camera trực giao 3/4 cố định, hậu kỳ pixel lưới 4 px. Giữ luật, save, va chạm. Cần khóa pixel theo camera để không rung |
 | T-092-ban-do-van-gioi | C · Các tầng chồng theo độ cao |
 | T-090-lo-trinh | A · Hoàn thiện demo (M5) rồi mới làm Hang Gai |
 | T-090-thu-phuc | A · Bám dấu, lén / bị phát hiện / mồi, thắng rồi thuần hóa; pet làm việc ở trạm nhỏ, sau demo |
