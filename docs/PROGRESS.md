@@ -1,7 +1,7 @@
 # Tiến độ Dấu Chân Vạn Giới
 
-**Mốc hiện tại** · M4 (M0–M3 đóng 2026-12-11)  
-**Bước tiếp theo** · M4: T-078 gacha + dấu vết (dev-high) → T-079 vùng Bãi Đá → T-080 UI Đài Dò Vết (chờ người dùng chọn T-084) + T-081 Đài Quan Sát → T-082 playtest → T-083 reviewer. Người dùng duyệt T-023/T-024/T-046.
+**Mốc hiện tại** · M4 đóng 2026-12-12 (M0–M4 đóng). Đang chờ người dùng duyệt thiết kế lại V2 (T-090) trước khi chọn mốc kế.
+**Bước tiếp theo** · Chờ trả lời dashboard: T-090-lo-trinh, T-090-thu-phuc, T-090-gioi-them, T-090-hang-gai, T-091-huong-render-2. Sau đó T-095 cập nhật GAME-BRIEF/GDD và mở mốc mới theo docs/design/T-090-thiet-ke-lai.md.
 
 ## Checklist
 
@@ -9,7 +9,7 @@
 - [x] M1 · Đi từ trạm sang Lối Rễ, camera 3/4 làm mờ vật che, mỗi dấu Nấm Ô chỉ cấp một Hạt Mưa.
 - [x] M2 · Giải quyết vòng theo ba ô, kiểm thử đổi chỗ, thắng và thuần hóa Nấm Ô.
 - [x] M3 · Gọi một pet theo chân, cho ăn/nâng Lv. 2, dùng Che Mưa và thử đủ ba pet ra sân.
-- [ ] M4 · Hai dạng dấu vết dẫn tới cùng cuộc gặp Cú La Bàn. Dấu vết giữ qua tải lại và thua trận.
+- [x] M4 · Hai dạng dấu vết dẫn tới cùng cuộc gặp Cú La Bàn. Dấu vết giữ qua tải lại và thua trận.
 - [ ] M5 · Mở lối tắt của Ốc, hoàn tất demo, kiểm tra trình duyệt và đo hiệu năng.
 
 ## Nhật ký
@@ -40,6 +40,7 @@
 | T-062, T-077, T-052 | Đạt / Xong 2026-12-11 | Reviewer M3 không lỗi chặn; sửa lời Diệp, Thu về giữ follower, mượn bù, kiểm cờ vùng, walkTo theo tiến độ; màn trận theo T-045 A | `npm run check` 499 test (HEAD sạch); `npm run e2e` 39/39 qua (11,1 phút, máy rảnh) |
 | M3 | **Đóng 2026-12-11** | Nuôi pet, đội hình, D03, Che Mưa, pet đi theo, menu Đội + bàn chăm | Bản chạy được + playtest (T-061) + reviewer (T-062) |
 | T-082 | Xong 2026-12-12 (tester) | Playtest e2e M4 trên production: tests/e2e/m4-flow.e2e.ts (6 ca): nhánh dấu mờ và rõ (ép rng bằng cách cố định Date.now trước khi tải: seed 1 → 62 mờ, seed 2 → 73 rõ), bấm Dò vết liên tục, thua trước Cú rồi tải lại, ba pet đấu Cú 72 HP + tải lại giữa chờ thuần hóa + Dời mảnh quặng + Chỉ Cổng + bản đồ + kết demo + tải lại, FPS trận Cú | `npx playwright test m4-flow`: 6/6 qua (1,2 phút). `npm run e2e` toàn bộ: 55/55 qua (13,1 phút; load trung bình 8–11 khi chạy, không có ca hết hạn). Không tìm thấy lỗi game. FPS trận Cú 3 pet 1280×720 10 s: Apple M4 Metal (DCVG_GPU=1) 60,0 FPS, median 16,7 ms, p95 16,7 ms, max 16,8 ms; SwiftShader mặc định 43,8 FPS, median 16,7 ms, p95 33,4 ms, max 100 ms (máy: Apple M4 ×10, 16 GB, darwin 25.2.0) |
+| T-083, T-096…T-099, M4 đóng | Xong 2026-12-12 | Reviewer: ĐẠT, không lỗi chặn. Sửa trước khi đóng: validate dấu vết theo HUNTS (id lạ, manh mối đổi tên, clueIds rỗng không còn kẹt); kết demo trả pet mượn (sự kiện loans-returned, Diệp không cho mượn lại); lý do hết vé, ghim Điểm gặp ở Bãi Đá; ARCHITECTURE | worktree HEAD 68095b7 sạch: 615 test, build qua (PM kiểm); e2e m4-flow + t080 + t081 11/11. Để sau: T-100 e2e ép nhánh bằng cấy bản lưu; discardPending khi ghi lỗi cho quay lại (rủi ro thấp) |
 
 ## Đo hiệu năng M1
 
