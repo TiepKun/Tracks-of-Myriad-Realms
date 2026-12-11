@@ -48,7 +48,11 @@ export async function walkTo(
   opts: { tolerance?: number; timeoutMs?: number; stopWhenNearest?: string } = {},
 ): Promise<Probe> {
   const tol = opts.tolerance ?? 0.4;
-  const timeoutMs = opts.timeoutMs ?? 15000;
+  const timeoutMs = opts.timeoutMs ?? 60000;
+  const STALL_READS = 60;
+  const MIN_GAIN = 0.05;
+  let best = Infinity;
+  let stall = 0;
   const held = new Set<string>();
   const t0 = Date.now();
   let p = await probe(page);
@@ -58,6 +62,8 @@ export async function walkTo(
       if (opts.stopWhenNearest && p.nearest === opts.stopWhenNearest) return p;
       const dx = target.x - p.hero.x;
       const dz = target.z - p.hero.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < best - MIN_GAIN) { best = dist; stall = 0; } else if (++stall >= STALL_READS) break;
       if (Math.abs(dx) <= tol && Math.abs(dz) <= tol) return p;
       const want = new Set<string>();
       if (dz < -tol) want.add('KeyW');

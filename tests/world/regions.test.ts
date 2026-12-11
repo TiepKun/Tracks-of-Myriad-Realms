@@ -64,3 +64,22 @@ describe('spawn đích không nằm trong tầm gợi ý cổng', () => {
     }
   });
 });
+
+describe('T-077 validateRegions kiểm cờ', () => {
+  it('requiresFlags lạ của đối tượng và liên kết bị bắt; cờ tamed:* được chấp nhận', () => {
+    const r = clone();
+    r['tram-giao-gioi']!.interactables[0]!.requiresFlags = ['co-la'];
+    r['tram-giao-gioi']!.links[0]!.requiresFlags = ['co-la-2'];
+    const msg = validateRegions(r).join('\n');
+    expect(msg).toContain('co-la');
+    expect(msg).toContain('co-la-2');
+    const ok = clone();
+    ok['tram-giao-gioi']!.interactables[0]!.requiresFlags = ['tamed:gap-nam-o'];
+    expect(validateRegions(ok)).toEqual([]);
+  });
+  it('collider tròn có openWhenFlag bị cấm', () => {
+    const r = clone();
+    r['loi-re']!.colliders.push({ kind: 'circle', x: 40, z: 40, r: 1, openWhenFlag: 'mo-luong-mua' });
+    expect(validateRegions(r).join('\n')).toContain('tròn');
+  });
+});

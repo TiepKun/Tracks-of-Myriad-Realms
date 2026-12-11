@@ -103,6 +103,12 @@ test('D03: trả Bọ Đèn, cho ăn, nâng cấp, đi theo, P và R, mượn đ
   await expect.poll(async () => (await readSave(page)).followerVisible).toBe(true);
   expect((await readSave(page)).followerUid).toBe(NAM);
   await expect(btn(page, 'Thu về')).toBeVisible();
+  // T-077: Thu về chỉ ẩn, vẫn giữ lựa chọn pet đi theo; Gọi ra hiện lại.
+  await btn(page, 'Thu về').click();
+  await expect.poll(async () => (await readSave(page)).followerVisible).toBe(false);
+  expect((await readSave(page)).followerUid).toBe(NAM);
+  await btn(page, 'Gọi ra').click();
+  await expect.poll(async () => (await readSave(page)).followerVisible).toBe(true);
   await page.keyboard.press('Escape');
   await expectScreen(page, 'kham-pha');
 
@@ -155,8 +161,10 @@ test('P không mở khi đang thuần hóa', async ({ page }) => {
   await page.goto('/?e2e=1');
   await expectScreen(page, 'thuan-hoa');
   await page.keyboard.press('KeyP');
-  await page.waitForTimeout(200);
+  // Chờ hai khung hình để phím P được xử lý, rồi kiểm màn hình không đổi.
+  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
   expect(await screenOf(page)).toBe('thuan-hoa');
+  expect((await probe(page)).uiBlocking).toBe(true);
 });
 
 // Không tràn chữ: mọi phần tử trong menu vừa khung, chữ ≥ 14 px, khung nằm trong cửa sổ.

@@ -134,7 +134,8 @@ describe('T-057 D03 qua Diệp', () => {
     s = ok(s, { kind: 'FeedPet', uid: 'pet:gap-nam-o' }).state;
     s = ok(s, { kind: 'UpgradePet', uid: 'pet:gap-nam-o' }).state;
     const extra = nam({ uid: 'pet:khac', speciesId: 'oc-bac-thang', hp: 38 });
-    const full = { ...s, persistent: { ...s.persistent, pets: [...s.persistent.pets, extra], party: ['pet:khac', 'pet:gap-nam-o', 'pet:khac'] as GameState['persistent']['party'] } };
+    const extra2 = nam({ uid: 'pet:khac-2', speciesId: 'oc-bac-thang', hp: 38 });
+    const full = { ...s, persistent: { ...s.persistent, pets: [...s.persistent.pets, extra, extra2], party: ['pet:khac', 'pet:gap-nam-o', 'pet:khac-2'] as GameState['persistent']['party'] } };
     // ba ô đều có pet -> không còn chỗ
     const r = talk(full);
     expect(r.persist).toBe(false);

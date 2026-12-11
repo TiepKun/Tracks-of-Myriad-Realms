@@ -1,7 +1,7 @@
 import type { GameData } from '../data/game-data';
 import {
   D03_ENCOUNTER_ID, D03_LINES, D03_PET_UID, D03_REWARD_ID, EXTRA_LOANS, FLAG_D03, FLAG_MUON_DOI,
-  LEND_FULL_LINES, LEND_LINES, NPCS, REPEAT_D03_LINES,
+  LEND_FULL_LINES, LEND_LINES, NPCS, REPEAT_D03_LINES, WAIT_UPGRADE_LINES,
 } from '../data/npcs';
 import { REWARDS } from '../data/rewards';
 import type { NpcLoanDef } from '../data/npcs';
@@ -74,19 +74,23 @@ function diepAfterFirstLoan(state: GameState, npcId: string, data: GameData): Co
     return homecoming(state, npcId, data);
   }
   const nam = p.pets.find((x) => x.uid === D03_PET_UID && !x.isLoan);
-  if (!nam || nam.level < 2) return null;
+  if (!nam || nam.level < 2) return { ok: true, persist: false, state, events: [talked(npcId, WAIT_UPGRADE_LINES)] };
   if (p.flags.includes(FLAG_MUON_DOI)) {
     return { ok: true, persist: false, state, events: [talked(npcId, REPEAT_D03_LINES)] };
   }
+  const missing = EXTRA_LOANS.filter((d) => !p.pets.some((x) => x.uid === d.uid));
   const empty = p.party.filter((u) => u === null).length;
-  const n = Math.min(EXTRA_LOANS.length, empty);
-  if (n === 0) return { ok: true, persist: false, state, events: [talked(npcId, LEND_FULL_LINES)] };
+  const n = Math.min(missing.length, empty);
+  if (missing.length > 0 && n === 0) return { ok: true, persist: false, state, events: [talked(npcId, LEND_FULL_LINES)] };
   let q = p;
   const loanUids: string[] = [];
-  for (const def of EXTRA_LOANS.slice(0, n)) {
+  for (const def of missing.slice(0, n)) {
     q = withLoan(q, def);
     loanUids.push(def.uid);
   }
+  // Chỉ đặt cờ khi đã đủ suất; còn thiếu thì lần sau có ô trống mượn bù.
+  if (missing.length > n) q = { ...q, flags: q.flags.filter((f) => f !== FLAG_MUON_DOI) };
+  else if (!q.flags.includes(FLAG_MUON_DOI)) q = { ...q, flags: [...q.flags, FLAG_MUON_DOI] };
   return {
     ok: true, persist: true,
     state: { ...state, persistent: q },

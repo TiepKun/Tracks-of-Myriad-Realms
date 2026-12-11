@@ -65,4 +65,8 @@ export const LEND_LINES: string[] = [
   'Xếp đội cho khéo rồi hãy đi.',
 ];
 export const LEND_FULL_LINES: string[] = ['Đội của cháu đã đầy. Để trống một ô rồi quay lại, ta sẽ cho mượn Bọ Đèn.'];
+/** Sau D03, trước khi Nấm Ô lên Lv. 2: nhắc chăm và nâng cấp ở bàn chăm. */
+export const WAIT_UPGRADE_LINES: string[] = [
+  'Cho Nấm Ô ăn rồi nâng nó lên ở bàn chăm nhé. Xong xuôi thì quay lại, ta còn việc cho cháu.',
+];
 export const REPEAT_D03_LINES: string[] = ['Nấm Ô đang khỏe. Cháu cứ cho nó đi theo và lên đường.'];

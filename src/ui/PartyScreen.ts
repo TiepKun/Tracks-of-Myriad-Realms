@@ -149,15 +149,22 @@ export class PartyScreen {
       box.append(h('h3', '', 'Đi theo'));
       const row = h('div', 'dcp-btnrow');
       row.append(r.followerVisible
-        ? this.act('Thu về', '', () => this.send({ kind: 'SetFollower', uid: null }))
-        : this.act('Cho đi theo', '', () => this.send({ kind: 'SetFollower', uid: r.uid })));
+        ? this.act('Thu về', '', () => this.send({ kind: 'ToggleFollower' }))
+        : this.isSelectedFollower(r.uid)
+          ? this.act('Gọi ra', '', () => this.send({ kind: 'ToggleFollower' }))
+          : this.act('Cho đi theo', '', () => this.send({ kind: 'SetFollower', uid: r.uid })));
+      if (this.isSelectedFollower(r.uid)) row.append(this.act('Bỏ đi theo', '', () => this.send({ kind: 'SetFollower', uid: null })));
       box.append(row);
     } else {
-      box.append(h('p', 'dcp-note', 'Pet mượn của Diệp: không đi theo, không chăm sóc, sẽ trả khi về Trạm.'));
+      box.append(h('p', 'dcp-note', 'Pet mượn của Diệp: không đi theo, không chăm sóc, trả khi kết thúc chuyến.'));
     }
 
     if (this.deps.mode === 'cham') box.append(this.renderCare(r));
     return box;
+  }
+
+  private isSelectedFollower(uid: string): boolean {
+    return this.state.persistent.followerUid === uid;
   }
 
   private renderCare(r: PetRow): HTMLElement {

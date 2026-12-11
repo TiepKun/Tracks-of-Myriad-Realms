@@ -1,5 +1,5 @@
 import type { RegionId } from '../ids';
-import { KNOWN_FLAGS } from '../data/flags';
+import { isKnownFlag } from '../data/flags';
 import type { Collider, RegionDef } from './region';
 
 function inCollider(c: Collider, x: number, z: number): boolean {
@@ -35,9 +35,18 @@ export function validateRegions(regions: Record<RegionId, RegionDef>): string[] 
         errors.push(`${tag}: ${what} nằm trong vật cản (${x}, ${z})`);
     };
 
-    for (const c of r.colliders)
-      if (c.openWhenFlag !== undefined && !KNOWN_FLAGS.includes(c.openWhenFlag))
+    for (const c of r.colliders) {
+      if (c.openWhenFlag !== undefined && !isKnownFlag(c.openWhenFlag))
         errors.push(`${tag}: vật cản đọc cờ "${c.openWhenFlag}" không có trong danh sách cờ`);
+      if (c.openWhenFlag !== undefined && c.kind === 'circle')
+        errors.push(`${tag}: vật cản tròn không được có openWhenFlag (chỉ vật cản hộp mới được vẽ)`);
+    }
+    for (const i of r.interactables)
+      for (const f of i.requiresFlags ?? [])
+        if (!isKnownFlag(f)) errors.push(`${tag}: đối tượng "${i.id}" đọc cờ "${f}" không có trong danh sách cờ`);
+    for (const l of r.links)
+      for (const f of l.requiresFlags ?? [])
+        if (!isKnownFlag(f)) errors.push(`${tag}: liên kết "${l.gateId}" đọc cờ "${f}" không có trong danh sách cờ`);
     for (const i of r.interactables)
       if (i.kind === 'field-obstacle' && (typeof i.abilityId !== 'string' || i.abilityId === ''))
         errors.push(`${tag}: chướng ngại "${i.id}" thiếu abilityId`);
