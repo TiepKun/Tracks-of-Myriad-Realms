@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">Vạn Giới — B · Chuỗi đảo theo đường cổng</title><desc id="desc">Bản đồ giấy da gồm Bản Giới ở trung tâm và bốn chuỗi đảo nổi dẫn tới Tiên Giới, Linh Giới, Dị Giới, Địa Giới. Mỗi nhánh có cờ dấu chân, khe gai và khe gai lớn ở đảo xa nhất. Bảng màu năm giới ở mép dưới.</desc>
+<defs>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+ <pattern id="grain" width="83" height="71" patternUnits="userSpaceOnUse"><path d="M9 17h2m38 29h3m-22 19h1M70 8h2" stroke="#A8693B" opacity=".12" stroke-width="1.5"/></pattern>
+ <g id="rift"><path d="M-21 3-10-6-4-3 2-17 6-4 21-9 12 2 23 7 5 8-1 19-5 7-20 13-11 3Z" fill="#E040FB" opacity=".45" filter="url(#glow)"/><path d="M-20 3-9-4-3-2 2-14 5-2 19-7 9 3 18 6 3 6-1 16-4 5-17 10-8 2Z" fill="#2A1038" stroke="#6A1B9A" stroke-width="2"/><path d="m-11 3 9-2 4-6-1 9 9-2M-2 1l1 9" fill="none" stroke="#E040FB" stroke-width="1.7"/></g>
+ <g id="flag"><path d="M0 12V-25" stroke="#3A2A3F" stroke-width="3" stroke-linecap="round"/><path d="M1-24Q14-30 28-23L25-7Q12-13 1-8Z" fill="currentColor" stroke="#3A2A3F" stroke-width="1.7"/><ellipse cx="13" cy="-17" rx="4" ry="3" fill="#FFF3D6"/><circle cx="8" cy="-22" r="1.5" fill="#FFF3D6"/><circle cx="13" cy="-24" r="1.5" fill="#FFF3D6"/><circle cx="18" cy="-22" r="1.5" fill="#FFF3D6"/><path d="m-8 14 8-3 9 3" fill="none" stroke="#3A2A3F" stroke-width="2"/></g>
+ <g id="tree"><path d="M0 16V-8m0 14-9-7m9 2 9-7" fill="none" stroke="#A8693B" stroke-width="4"/><path d="M-17-6Q-23-19-9-22Q-6-37 6-29Q23-30 20-14Q28-2 12 1Q0 8-9 0Q-17 4-17-6Z" fill="currentColor" stroke="#3A2A3F" stroke-width="1.5"/></g>
+ <g id="mountain"><path d="m-28 15 24-49 34 49Z" fill="currentColor" stroke="#3A2A3F" stroke-width="2"/><path d="m-14-13 10-21 14 20-10-5-6 10Z" fill="#FFF3D6"/><path d="M-4-8 5 12" stroke="#3A2A3F" opacity=".4" fill="none"/></g>
+</defs>
+<g font-family="sans-serif" fill="#3A2A3F" stroke-linejoin="round" stroke-linecap="round">
+<rect width="1600" height="1000" fill="#E6C992"/>
+<path d="M63 36Q340 19 800 39Q1250 20 1537 37L1537 954Q1220 978 800 958Q335 981 63 956Z" fill="#F3E3BE" stroke="#3A2A3F" stroke-width="3"/>
+<path d="M63 36C12 20 12 100 64 86L64 913C9 902 9 978 64 956L84 944V50Z M1537 37C1587 20 1588 100 1536 87L1536 913C1590 899 1590 979 1537 954L1517 943V50Z" fill="#EBCB8B" stroke="#3A2A3F" stroke-width="3"/>
+<path d="M35 55q-10 19 21 17M1564 55q11 19-21 17M35 939q-10 19 21 17M1564 939q11 19-21 17" fill="none" stroke="#A8693B" stroke-width="2"/>
+<rect x="86" y="46" width="1428" height="903" fill="url(#grain)"/>
+<g fill="#A8693B" opacity=".07"><ellipse cx="203" cy="126" rx="100" ry="39"/><ellipse cx="1410" cy="704" rx="87" ry="33"/><ellipse cx="407" cy="943" rx="140" ry="16"/><ellipse cx="1140" cy="94" rx="60" ry="20"/></g>
+<g fill="none" stroke="#C69A6B" opacity=".25"><path d="M115 395q100-35 180 0t180 0M1100 410q100-35 180 0t180 0M100 730q150-30 260 0M1080 752q150-30 360 0"/><path d="M142 410q80-22 160 0M1280 427q65-22 140 0"/></g>
+<text x="800" y="98" text-anchor="middle" font-size="54" font-weight="800" letter-spacing="5">Vạn Giới</text>
+<text x="800" y="133" text-anchor="middle" font-size="21" letter-spacing="2">B · Chuỗi đảo theo đường cổng</text>
+<path d="M640 149h320" stroke="#A8693B"/><text x="800" y="174" text-anchor="middle" font-size="13" letter-spacing="2">THEO DẤU CHÂN · MỞ VẠN CÕI</text>
+
+<polyline points="800,423 654,377 500,306 278,244" fill="none" stroke="#FFF3D6" stroke-width="10"/><polyline points="800,423 654,377 500,306 278,244" fill="none" stroke="#93617C" stroke-width="3" stroke-dasharray="7 10"/>
+<polyline points="800,423 946,377 1100,306 1322,244" fill="none" stroke="#FFF3D6" stroke-width="10"/><polyline points="800,423 946,377 1100,306 1322,244" fill="none" stroke="#93617C" stroke-width="3" stroke-dasharray="7 10"/>
+<polyline points="800,463 648,506 490,574 278,653" fill="none" stroke="#FFF3D6" stroke-width="10"/><polyline points="800,463 648,506 490,574 278,653" fill="none" stroke="#93617C" stroke-width="3" stroke-dasharray="7 10"/>
+<polyline points="800,463 952,506 1110,574 1322,653" fill="none" stroke="#FFF3D6" stroke-width="10"/><polyline points="800,463 952,506 1110,574 1322,653" fill="none" stroke="#93617C" stroke-width="3" stroke-dasharray="7 10"/>
+<path transform="translate(661 426) scale(0.4942528735632184)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M610 378Q620.75 421 638 453L663 430 683 439Q687.4 405 696 378Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m627.2 391.3 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M610 378C604 364.7 633.65 350 653 359S706 364.7 696 378S670.2 397 653 397S616.45 393.2 610 378Z" fill="#F5C842" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M622.9 380.85Q643 393.2 683.1 378" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#flag" transform="translate(643 376) scale(0.65)" style="color:#A8E6CF"/>
+<path transform="translate(508 361) scale(0.632183908045977)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M445 308Q458.75 356 485 388L510 365 530 374Q544.0 340 555 308Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m467.0 324.8 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M445 308C439 291.2 475.25 275 500 284S565 291.2 555 308S522.0 332 500 332S453.25 327.2 445 308Z" fill="#FFB3A0" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M461.5 311.6Q490 327.2 538.5 308" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#rift" transform="translate(515 306) scale(0.65)" style="color:#8FD14F"/>
+<use href="#tree" transform="translate(480 304) scale(0.58)" style="color:#A8E6CF"/>
+<path transform="translate(403 312) scale(0.4942528735632184)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M352 264Q362.75 307 380 339L405 316 425 325Q429.4 291 438 264Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m369.2 277.3 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M352 264C346 250.7 375.65 236 395 245S448 250.7 438 264S412.2 283 395 283S358.45 279.2 352 264Z" fill="#F5C842" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M364.9 266.85Q385 279.2 425.1 264" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#mountain" transform="translate(395 263) scale(0.53)" style="color:#A8E6CF"/>
+<path transform="translate(286 324) scale(1.471264367816092)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M150 244Q182.0 319 263 351L288 328 308 337Q380.4 303 406 244Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m201.2 279.7 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M150 244C144 208.3 220.4 184 278 193S416 208.3 406 244S329.2 295 278 295S169.2 284.8 150 244Z" fill="#F5C842" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M188.4 251.65Q268 284.8 367.6 244" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<g transform="translate(252 229)"><path d="M-30 14V-18H30V14M-21-18V-39H21V-18" fill="#FFF3D6" stroke="#3A2A3F" stroke-width="2"/><path d="m-45-17 45-18 45 18Zm17-22 28-17 28 17Z" fill="#FFB3A0" stroke="#3A2A3F" stroke-width="2"/><path d="M-8 14V-4Q0-14 8-4V14" fill="#A8E6CF" stroke="#3A2A3F" stroke-width="2"/></g>
+<use href="#tree" transform="translate(197 249) scale(0.7)" style="color:#A8E6CF"/>
+<use href="#rift" transform="translate(350 249) scale(1.4)" style="color:#8FD14F"/>
+<use href="#rift" transform="translate(208 268) scale(0.68)" style="color:#8FD14F"/>
+<use href="#flag" transform="translate(307 264) scale(0.9)" style="color:#A8E6CF"/>
+<text x="278" y="157" text-anchor="middle" font-size="30" font-weight="800">Tiên Giới</text>
+<text x="278" y="178" text-anchor="middle" font-size="12" letter-spacing="1.5">VÂN ĐIỆN · MÂY LÀNH</text>
+<path transform="translate(955 426) scale(0.4942528735632184)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M904 378Q914.75 421 932 453L957 430 977 439Q981.4 405 990 378Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m921.2 391.3 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M904 378C898 364.7 927.65 350 947 359S1000 364.7 990 378S964.2 397 947 397S910.45 393.2 904 378Z" fill="#2FBF8F" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M916.9 380.85Q937 393.2 977.1 378" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#flag" transform="translate(937 376) scale(0.65)" style="color:#FF9140"/>
+<path transform="translate(1108 361) scale(0.632183908045977)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M1045 308Q1058.75 356 1085 388L1110 365 1130 374Q1144.0 340 1155 308Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m1067.0 324.8 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M1045 308C1039 291.2 1075.25 275 1100 284S1165 291.2 1155 308S1122.0 332 1100 332S1053.25 327.2 1045 308Z" fill="#FF8FB1" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M1061.5 311.6Q1090 327.2 1138.5 308" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#rift" transform="translate(1115 306) scale(0.65)" style="color:#8FD14F"/>
+<use href="#tree" transform="translate(1080 304) scale(0.58)" style="color:#FF9140"/>
+<path transform="translate(1213 312) scale(0.4942528735632184)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M1162 264Q1172.75 307 1190 339L1215 316 1235 325Q1239.4 291 1248 264Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m1179.2 277.3 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M1162 264C1156 250.7 1185.65 236 1205 245S1258 250.7 1248 264S1222.2 283 1205 283S1168.45 279.2 1162 264Z" fill="#2FBF8F" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M1174.9 266.85Q1195 279.2 1235.1 264" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#mountain" transform="translate(1205 263) scale(0.53)" style="color:#FF9140"/>
+<path transform="translate(1330 324) scale(1.471264367816092)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M1194 244Q1226.0 319 1307 351L1332 328 1352 337Q1424.4 303 1450 244Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m1245.2 279.7 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M1194 244C1188 208.3 1264.4 184 1322 193S1460 208.3 1450 244S1373.2 295 1322 295S1213.2 284.8 1194 244Z" fill="#2FBF8F" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M1232.4 251.65Q1312 284.8 1411.6 244" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#tree" transform="translate(1257 243) scale(0.8)" style="color:#FF8FB1"/>
+<use href="#tree" transform="translate(1302 228) scale(1)" style="color:#FF8FB1"/>
+<use href="#tree" transform="translate(1347 247) scale(0.8)" style="color:#FF8FB1"/>
+<path d="M1282 205q55-13 80 9" fill="none" stroke="#3A2A3F"/><g fill="#FF9140" stroke="#3A2A3F"><rect x="1315" y="197" width="13" height="18" rx="5"/><rect x="1346" y="202" width="13" height="18" rx="5"/></g>
+<use href="#rift" transform="translate(1394 249) scale(1.4)" style="color:#8FD14F"/>
+<use href="#rift" transform="translate(1252 268) scale(0.68)" style="color:#8FD14F"/>
+<use href="#flag" transform="translate(1351 264) scale(0.9)" style="color:#FF9140"/>
+<text x="1322" y="157" text-anchor="middle" font-size="30" font-weight="800">Linh Giới</text>
+<text x="1322" y="178" text-anchor="middle" font-size="12" letter-spacing="1.5">ANH ĐÀO · LINH MỘC</text>
+<path transform="translate(661 556) scale(0.4942528735632184)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M610 508Q620.75 551 638 583L663 560 683 569Q687.4 535 696 508Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m627.2 521.3 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M610 508C604 494.7 633.65 480 653 489S706 494.7 696 508S670.2 527 653 527S616.45 523.2 610 508Z" fill="#FF7F7F" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M622.9 510.85Q643 523.2 683.1 508" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#flag" transform="translate(643 506) scale(0.65)" style="color:#E0409A"/>
+<path transform="translate(508 631) scale(0.632183908045977)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M445 578Q458.75 626 485 658L510 635 530 644Q544.0 610 555 578Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m467.0 594.8 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M445 578C439 561.2 475.25 545 500 554S565 561.2 555 578S522.0 602 500 602S453.25 597.2 445 578Z" fill="#D7F26B" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M461.5 581.6Q490 597.2 538.5 578" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#rift" transform="translate(515 576) scale(0.65)" style="color:#8FD14F"/>
+<use href="#tree" transform="translate(480 574) scale(0.58)" style="color:#E0409A"/>
+<path transform="translate(403 670) scale(0.4942528735632184)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M352 622Q362.75 665 380 697L405 674 425 683Q429.4 649 438 622Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m369.2 635.3 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M352 622C346 608.7 375.65 594 395 603S448 608.7 438 622S412.2 641 395 641S358.45 637.2 352 622Z" fill="#FF7F7F" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M364.9 624.85Q385 637.2 425.1 622" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#mountain" transform="translate(395 621) scale(0.53)" style="color:#E0409A"/>
+<path transform="translate(286 733) scale(1.471264367816092)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M150 653Q182.0 728 263 760L288 737 308 746Q380.4 712 406 653Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m201.2 688.7 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M150 653C144 617.3 220.4 593 278 602S416 617.3 406 653S329.2 704 278 704S169.2 693.8 150 653Z" fill="#FF7F7F" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M188.4 660.65Q268 693.8 367.6 653" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<g transform="translate(217 649) scale(0.85)"><path d="M-7 14V-13H7V14" fill="#FFC9A0" stroke="#3A2A3F" stroke-width="2"/><path d="M-28-10Q-26-44 0-41Q26-40 28-10Z" fill="#E0409A" stroke="#3A2A3F" stroke-width="2"/><circle cx="-10" cy="-22" r="4" fill="#FFF3D6"/><circle cx="9" cy="-28" r="5" fill="#FFF3D6"/></g>
+<g transform="translate(266 641) scale(1.15)"><path d="M-7 14V-13H7V14" fill="#FFC9A0" stroke="#3A2A3F" stroke-width="2"/><path d="M-28-10Q-26-44 0-41Q26-40 28-10Z" fill="#D7F26B" stroke="#3A2A3F" stroke-width="2"/><circle cx="-10" cy="-22" r="4" fill="#FFF3D6"/><circle cx="9" cy="-28" r="5" fill="#FFF3D6"/></g>
+<g transform="translate(309 657) scale(0.65)"><path d="M-7 14V-13H7V14" fill="#FFC9A0" stroke="#3A2A3F" stroke-width="2"/><path d="M-28-10Q-26-44 0-41Q26-40 28-10Z" fill="#E0409A" stroke="#3A2A3F" stroke-width="2"/><circle cx="-10" cy="-22" r="4" fill="#FFF3D6"/><circle cx="9" cy="-28" r="5" fill="#FFF3D6"/></g>
+<use href="#rift" transform="translate(350 658) scale(1.4)" style="color:#8FD14F"/>
+<use href="#rift" transform="translate(208 677) scale(0.68)" style="color:#8FD14F"/>
+<use href="#flag" transform="translate(307 673) scale(0.9)" style="color:#E0409A"/>
+<text x="278" y="751" text-anchor="middle" font-size="30" font-weight="800">Dị Giới</text>
+<text x="278" y="772" text-anchor="middle" font-size="12" letter-spacing="1.5">NẤM NGỌC · KỲ HOA</text>
+<path transform="translate(955 556) scale(0.4942528735632184)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M904 508Q914.75 551 932 583L957 560 977 569Q981.4 535 990 508Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m921.2 521.3 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M904 508C898 494.7 927.65 480 947 489S1000 494.7 990 508S964.2 527 947 527S910.45 523.2 904 508Z" fill="#C8643C" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M916.9 510.85Q937 523.2 977.1 508" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#flag" transform="translate(937 506) scale(0.65)" style="color:#D63A2F"/>
+<path transform="translate(1108 631) scale(0.632183908045977)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M1045 578Q1058.75 626 1085 658L1110 635 1130 644Q1144.0 610 1155 578Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m1067.0 594.8 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M1045 578C1039 561.2 1075.25 545 1100 554S1165 561.2 1155 578S1122.0 602 1100 602S1053.25 597.2 1045 578Z" fill="#E8A33D" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M1061.5 581.6Q1090 597.2 1138.5 578" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#rift" transform="translate(1115 576) scale(0.65)" style="color:#8FD14F"/>
+<use href="#tree" transform="translate(1080 574) scale(0.58)" style="color:#D63A2F"/>
+<path transform="translate(1213 670) scale(0.4942528735632184)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M1162 622Q1172.75 665 1190 697L1215 674 1235 683Q1239.4 649 1248 622Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m1179.2 635.3 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M1162 622C1156 608.7 1185.65 594 1205 603S1258 608.7 1248 622S1222.2 641 1205 641S1168.45 637.2 1162 622Z" fill="#C8643C" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M1174.9 624.85Q1195 637.2 1235.1 622" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#mountain" transform="translate(1205 621) scale(0.53)" style="color:#D63A2F"/>
+<path transform="translate(1330 733) scale(1.471264367816092)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M1194 653Q1226.0 728 1307 760L1332 737 1352 746Q1424.4 712 1450 653Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m1245.2 688.7 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M1194 653C1188 617.3 1264.4 593 1322 602S1460 617.3 1450 653S1373.2 704 1322 704S1213.2 693.8 1194 653Z" fill="#C8643C" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M1232.4 660.65Q1312 693.8 1411.6 653" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<use href="#mountain" transform="translate(1288 645) scale(1.35)" style="color:#D63A2F"/>
+<use href="#mountain" transform="translate(1335 654) scale(0.85)" style="color:#E8A33D"/>
+<path d="m1288 605 10 34-8 11 13 20" fill="none" stroke="#F5C842" stroke-width="5"/>
+<use href="#rift" transform="translate(1394 658) scale(1.4)" style="color:#8FD14F"/>
+<use href="#rift" transform="translate(1252 677) scale(0.68)" style="color:#8FD14F"/>
+<use href="#flag" transform="translate(1351 673) scale(0.9)" style="color:#D63A2F"/>
+<text x="1322" y="751" text-anchor="middle" font-size="30" font-weight="800">Địa Giới</text>
+<text x="1322" y="772" text-anchor="middle" font-size="12" letter-spacing="1.5">HỎA SƠN · HỔ PHÁCH</text>
+<path transform="translate(808 528) scale(1.4367816091954022)" d="M-64 9Q-85-8-60-17Q-56-37-32-28Q-12-51 8-28Q35-41 42-18Q73-19 66 1Q82 18 49 20H-46Q-69 24-64 9Z" fill="#FFF3D6" stroke="#E3C797" stroke-width="1.5"/>
+<path d="M675 443Q706.25 523 785 555L810 532 830 541Q900.0 507 925 443Z" fill="#A8693B" stroke="#3A2A3F" stroke-width="2"/>
+<path d="m725.0 482.2 17 24m25-7 9 24m28-28-1 29m30-43-8 25" stroke="#6F4A42" stroke-width="2" fill="none"/>
+<path d="M675 443C669 403.8 743.75 378 800 387S935 403.8 925 443S850.0 499 800 499S693.75 487.8 675 443Z" fill="#8FD14F" stroke="#3A2A3F" stroke-width="2.5"/>
+<path d="M712.5 451.4Q790 487.8 887.5 443" fill="none" stroke="#FFF3D6" opacity=".65" stroke-width="3"/>
+<path d="M707 451q25-35 55 0t54 0" fill="none" stroke="#F2C94C" stroke-width="13"/><g fill="#F2C94C" stroke="#3A2A3F" stroke-width="2"><path d="M725 442v-27h31v27Z"/><path d="m719 416 22-19 22 19Z" fill="#A8693B"/><path d="M775 454v-24h28v24Z"/><path d="m769 431 20-16 20 16Z" fill="#A8693B"/></g>
+<g transform="translate(842 424)"><ellipse cy="11" rx="27" ry="8" fill="#F2C94C" stroke="#3A2A3F" stroke-width="2"/><path d="M-20 11V-18Q0-46 20-18V11H11V-16Q0-33-11-16V11Z" fill="#F2C94C" stroke="#3A2A3F" stroke-width="2"/><path d="M-10 9V-15Q0-30 10-15V9Z" fill="#A8E6CF"/><path d="m-4-12 9 8-11 6" fill="none" stroke="#FFF3D6" stroke-width="3"/></g>
+<use href="#tree" transform="translate(716 462) scale(0.6)" style="color:#2FBF8F"/>
+<use href="#flag" transform="translate(872 458) scale(0.8)" style="color:#F2C94C"/>
+<use href="#rift" transform="translate(774 470) scale(0.6)" style="color:#8FD14F"/>
+<use href="#rift" transform="translate(888 428) scale(0.6)" style="color:#8FD14F"/>
+<text x="800" y="356" text-anchor="middle" font-size="33" font-weight="800">Bản Giới</text><rect x="773" y="366" width="54" height="23" rx="11" fill="#3A2A3F"/><text x="800" y="382" text-anchor="middle" fill="#FFF3D6" font-size="13" font-weight="700">HUB</text><path d="M687 510q113-12 226 0l-7 34q-106-11-212 0Z" fill="#FFF3D6" stroke="#3A2A3F" stroke-width="1.5"/><text x="800" y="532" text-anchor="middle" font-size="23" font-weight="700">Trạm Giao Giới</text>
+<g transform="translate(157 450)"><circle r="33" fill="none" stroke="#A8693B"/><path d="M0-47 11-10 0 0-11 10Z" fill="#3A2A3F"/><path d="m0 47-11-37L0 0l11-10Z" fill="#EBCB8B" stroke="#3A2A3F"/><path d="m-42 0 32-9L0 0l10 9 32-9" fill="none" stroke="#3A2A3F"/><text y="-58" text-anchor="middle" font-size="15" font-weight="700">B</text><circle r="4" fill="#F5C842" stroke="#3A2A3F"/></g>
+<g transform="translate(1325 418)"><rect width="164" height="127" rx="12" fill="#FFF3D6" fill-opacity=".8" stroke="#BA9066"/><text x="15" y="25" font-size="17" font-weight="700">DẤU TRÊN BẢN ĐỒ</text><use href="#rift" transform="translate(24 50) scale(.65)"/><text x="47" y="55" font-size="14">Khe Gai</text><use href="#flag" transform="translate(23 85) scale(.65)" style="color:#8FD14F"/><text x="47" y="84" font-size="14">Cờ Dấu Chân</text><path d="M15 108h25" stroke="#93617C" stroke-width="2" stroke-dasharray="4 5"/><text x="47" y="113" font-size="14">Đường cổng</text></g>
+<text x="800" y="707" text-anchor="middle" font-size="15" font-style="italic">Càng xa trạm · thử thách càng lớn</text><path d="M669 723h262" stroke="#BA9066"/><text x="800" y="745" text-anchor="middle" font-size="12" letter-spacing="1">KHE GAI LỚN CANH GIỮ CUỐI MỖI NHÁNH</text>
+<rect x="440" y="773" width="720" height="168" rx="14" fill="#FFF3D6" fill-opacity=".65" stroke="#BA9066"/><text x="800" y="793" text-anchor="middle" font-size="12" letter-spacing="2">SẮC MÀU VẠN GIỚI</text>
+<text x="460" y="817" font-size="15" font-weight="700">Bản Giới</text>
+<rect x="576" y="801" width="20" height="20" rx="2" fill="#8FD14F" stroke="#3A2A3F" stroke-width="1"/><text x="603" y="816" font-size="13">#8FD14F</text>
+<rect x="716" y="801" width="20" height="20" rx="2" fill="#F2C94C" stroke="#3A2A3F" stroke-width="1"/><text x="743" y="816" font-size="13">#F2C94C</text>
+<rect x="856" y="801" width="20" height="20" rx="2" fill="#A8693B" stroke="#3A2A3F" stroke-width="1"/><text x="883" y="816" font-size="13">#A8693B</text>
+<rect x="996" y="801" width="20" height="20" rx="2" fill="#3A2A3F" stroke="#3A2A3F" stroke-width="1"/><text x="1023" y="816" font-size="13">#3A2A3F</text>
+<text x="460" y="844" font-size="15" font-weight="700">Tiên Giới</text>
+<rect x="576" y="828" width="20" height="20" rx="2" fill="#F5C842" stroke="#3A2A3F" stroke-width="1"/><text x="603" y="843" font-size="13">#F5C842</text>
+<rect x="716" y="828" width="20" height="20" rx="2" fill="#FFB3A0" stroke="#3A2A3F" stroke-width="1"/><text x="743" y="843" font-size="13">#FFB3A0</text>
+<rect x="856" y="828" width="20" height="20" rx="2" fill="#FFF3D6" stroke="#3A2A3F" stroke-width="1"/><text x="883" y="843" font-size="13">#FFF3D6</text>
+<rect x="996" y="828" width="20" height="20" rx="2" fill="#A8E6CF" stroke="#3A2A3F" stroke-width="1"/><text x="1023" y="843" font-size="13">#A8E6CF</text>
+<text x="460" y="871" font-size="15" font-weight="700">Linh Giới</text>
+<rect x="576" y="855" width="20" height="20" rx="2" fill="#2FBF8F" stroke="#3A2A3F" stroke-width="1"/><text x="603" y="870" font-size="13">#2FBF8F</text>
+<rect x="716" y="855" width="20" height="20" rx="2" fill="#FF8FB1" stroke="#3A2A3F" stroke-width="1"/><text x="743" y="870" font-size="13">#FF8FB1</text>
+<rect x="856" y="855" width="20" height="20" rx="2" fill="#FF9140" stroke="#3A2A3F" stroke-width="1"/><text x="883" y="870" font-size="13">#FF9140</text>
+<rect x="996" y="855" width="20" height="20" rx="2" fill="#3A2A3F" stroke="#3A2A3F" stroke-width="1"/><text x="1023" y="870" font-size="13">#3A2A3F</text>
+<text x="460" y="898" font-size="15" font-weight="700">Dị Giới</text>
+<rect x="576" y="882" width="20" height="20" rx="2" fill="#FF7F7F" stroke="#3A2A3F" stroke-width="1"/><text x="603" y="897" font-size="13">#FF7F7F</text>
+<rect x="716" y="882" width="20" height="20" rx="2" fill="#D7F26B" stroke="#3A2A3F" stroke-width="1"/><text x="743" y="897" font-size="13">#D7F26B</text>
+<rect x="856" y="882" width="20" height="20" rx="2" fill="#E0409A" stroke="#3A2A3F" stroke-width="1"/><text x="883" y="897" font-size="13">#E0409A</text>
+<rect x="996" y="882" width="20" height="20" rx="2" fill="#FFC9A0" stroke="#3A2A3F" stroke-width="1"/><text x="1023" y="897" font-size="13">#FFC9A0</text>
+<text x="460" y="925" font-size="15" font-weight="700">Địa Giới</text>
+<rect x="576" y="909" width="20" height="20" rx="2" fill="#C8643C" stroke="#3A2A3F" stroke-width="1"/><text x="603" y="924" font-size="13">#C8643C</text>
+<rect x="716" y="909" width="20" height="20" rx="2" fill="#E8A33D" stroke="#3A2A3F" stroke-width="1"/><text x="743" y="924" font-size="13">#E8A33D</text>
+<rect x="856" y="909" width="20" height="20" rx="2" fill="#D63A2F" stroke="#3A2A3F" stroke-width="1"/><text x="883" y="924" font-size="13">#D63A2F</text>
+<rect x="996" y="909" width="20" height="20" rx="2" fill="#EBCB8B" stroke="#3A2A3F" stroke-width="1"/><text x="1023" y="924" font-size="13">#EBCB8B</text>
+</g></svg>

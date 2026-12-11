@@ -1,0 +1,15 @@
+{
+  "id": "T-092",
+  "title": "Bản đồ Vạn Giới: ba bố cục giấy da",
+  "stage": "M5",
+  "kind": "ban-do",
+  "tier": "codex:sol61",
+  "summary": "Ba bố cục bản đồ thế giới vẽ tay kiểu giấy da cuộn: Bản Giới ở giữa (Trạm Giao Giới), quanh đó Tiên Giới, Linh Giới, Dị Giới, Địa Giới, mỗi giới có Khe Gai tím và chỗ đặt Cờ Dấu Chân, kèm dải bảng màu 4-5 ô từng giới.",
+  "options": [
+    { "key": "A", "name": "Vòng đảo quanh hub", "images": ["a-vong-dao.svg"], "pros": "Dễ hiểu nhất: hub ở giữa, bốn giới đối xứng; dễ làm menu chọn giới và bản đồ M.", "cons": "Ít cảm giác hành trình; Dị Giới lệch xuống làm vòng không cân. Nhãn Bản Giới sát nhãn hub." },
+    { "key": "B", "name": "Chuỗi đảo theo đường cổng", "images": ["b-chuoi-dao.svg"], "pros": "Mỗi giới là một nhánh 3-4 đảo từ gần ra xa, gợi độ khó tăng và tuyến khám phá; Khe Gai lớn cuối nhánh làm đích rõ. Đảo to, dễ đọc nhất.", "cons": "Nhãn Dị Giới và Địa Giới đè lên thân đảo; trung tâm hơi chật quanh hub." },
+    { "key": "C", "name": "Các tầng chồng theo độ cao", "images": ["c-cac-tang.svg"], "pros": "Độc đáo, nói được chuyện Tiên Giới ở trên, Địa Giới ở dưới; trục độ cao gợi mở theo tầng.", "cons": "Khó thành bản đồ phẳng để bấm chọn; dòng bảng màu cuối bị cắt sát mép; ít hợp với bản đồ giấy cuộn đã chọn ở T-084 A." }
+  ],
+  "recommended": "B",
+  "round": 1
+}
