@@ -20,7 +20,7 @@ describe('gợi ý tương tác', () => {
         const ctx = { ...EMPTY_CTX, traces: [MO_TRACE] };
         const f = findInteractable(region, { x: i.x, z: i.z }, [], undefined, ctx);
         expect(f).not.toBeNull();
-        const hasAction = commandFor(i, ctx) !== null || i.kind === 'encounter' || i.kind === 'care-bench';
+        const hasAction = commandFor(i, ctx) !== null || i.kind === 'encounter' || i.kind === 'care-bench' || i.kind === 'trace-shrine';
         expect(f!.interactable.id).toBe(i.id);
         expect(f!.hint.startsWith('E ·')).toBe(hasAction);
         expect(f!.hint.length).toBeGreaterThan(0);
@@ -31,6 +31,29 @@ describe('gợi ý tương tác', () => {
     const tram = REGIONS['tram-giao-gioi']!;
     expect(findInteractable(tram, { x: 18, z: 17 })?.hint).toBe('E · Nói chuyện'); // T-040
     expect(findInteractable(tram, { x: 8, z: 22 })?.hint).toBe('E · Bàn chăm pet');
-    expect(findInteractable(tram, { x: 23, z: 21 })?.hint).toBe('Đài Dò Vết');
+    expect(findInteractable(tram, { x: 23, z: 21 })?.hint).toBe('E · Dò vết');
+  });
+});
+
+// T-081: Đài Quan Sát chỉ mời E khi Cú La Bàn đã có trong sổ (gọi đi theo) hoặc đang đi theo (Chỉ Cổng).
+describe('Đài Quan Sát (T-081)', () => {
+  const bai = REGIONS['bai-da-chi-phuong']!;
+  const dai = bai.interactables.find((i) => i.id === 'dai-quan-sat')!;
+  const cu = { uid: 'pet:gap-cu-la-ban', speciesId: 'cu-la-ban', level: 1, hp: 36, bond: 0, isLoan: false };
+  const ctx = { flags: ['d03-ve-tram'], pets: [cu], followerUid: null, followerVisible: false };
+  it('chưa có Cú: chỉ hiện tên, không lệnh', () => {
+    const c = { ...ctx, pets: [] };
+    expect(findInteractable(bai, { x: dai.x, z: dai.z }, [], undefined, c)?.hint).toBe('Đài Quan Sát');
+    expect(commandFor(dai, c)).toBeNull();
+  });
+  it('Cú trong sổ chưa đi theo: Gọi Cú La Bàn (SetFollower)', () => {
+    expect(findInteractable(bai, { x: dai.x, z: dai.z }, [], undefined, ctx)?.hint).toBe('E · Gọi Cú La Bàn');
+    expect(commandFor(dai, ctx)).toEqual({ kind: 'SetFollower', uid: cu.uid });
+  });
+  it('Cú đang đi theo: Chỉ Cổng; có cờ rồi: chỉ hiện tên', () => {
+    const c = { ...ctx, followerUid: cu.uid, followerVisible: true };
+    expect(findInteractable(bai, { x: dai.x, z: dai.z }, [], undefined, c)?.hint).toBe('E · Chỉ Cổng');
+    expect(commandFor(dai, c)).toEqual({ kind: 'UseFieldAbility', obstacleId: 'dai-quan-sat' });
+    expect(findInteractable(bai, { x: dai.x, z: dai.z }, [], undefined, { ...c, flags: [...c.flags, 'chi-cong-xong'] })?.hint).toBe('Đài Quan Sát');
   });
 });

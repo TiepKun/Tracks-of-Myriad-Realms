@@ -21,7 +21,7 @@ const LABELS: Record<string, string> = {
   'ria-luong-mua': 'Rìa luồng mưa',
   'dai-quan-sat': 'Đài Quan Sát',
 };
-const ABILITY_VERB: Record<string, string> = { 'che-mua': 'Che Mưa' };
+const ABILITY_VERB: Record<string, string> = { 'che-mua': 'Che Mưa', 'chi-cong': 'Chỉ Cổng' };
 
 /** Phần trạng thái bền mà gợi ý và lệnh chướng ngại cần đọc. */
 export interface FieldCtx {
@@ -71,7 +71,10 @@ function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[],
       return 'E · Nói chuyện';
     case 'care-bench':
       return 'E · Bàn chăm pet';
-    case 'field-obstacle': {
+    case 'trace-shrine':
+      return 'E · Dò vết';
+    case 'field-obstacle':
+    case 'observatory': {
       const a = fieldAction(i, ctx);
       if (a) return a.kind === 'use' ? `E · ${a.verb}` : `E · Gọi ${a.name}`;
       return LABELS[i.id] ?? i.id;
@@ -110,7 +113,7 @@ export function commandFor(i: Interactable, ctx?: FieldCtx): GameCommand | null 
   if (i.kind === 'clue') return { kind: 'InspectClue', clueId: i.id };
   if (i.kind === 'gate') return { kind: 'UseGate', gateId: i.id };
   if (i.kind === 'npc') return { kind: 'TalkToNpc', npcId: i.id };
-  if (i.kind === 'field-obstacle') {
+  if (i.kind === 'field-obstacle' || i.kind === 'observatory') {
     const a = fieldAction(i, ctx);
     if (!a) return null;
     return a.kind === 'use' ? { kind: 'UseFieldAbility', obstacleId: i.id } : { kind: 'SetFollower', uid: a.uid };

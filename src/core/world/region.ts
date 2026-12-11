@@ -16,7 +16,7 @@ export interface Interactable {
   z: number;
   radius: number;
   requiresFlags?: string[];
-  /** Với `field-obstacle`: khả năng ngoài trận mở được chướng ngại (khớp `SpeciesDef.fieldAbilityId`). */
+  /** Với `field-obstacle` và `observatory`: khả năng ngoài trận mở được chướng ngại (khớp `SpeciesDef.fieldAbilityId`). */
   abilityId?: string;
 }
 

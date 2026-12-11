@@ -25,7 +25,7 @@ export const BAI_DA_CHI_PHUONG: RegionDef = {
     { id: 'cu-manh-moi-1', kind: 'clue', x: 14, z: 29, radius: 1.5 },
     { id: 'cu-manh-moi-2', kind: 'clue', x: 31, z: 27, radius: 1.5 },
     { id: 'gap-cu-la-ban', kind: 'encounter', x: 22, z: 16, radius: 2.5 },
-    { id: 'dai-quan-sat', kind: 'observatory', x: 32, z: 8.5, radius: 1.5 },
+    { id: 'dai-quan-sat', kind: 'observatory', x: 32, z: 8.5, radius: 1.5, abilityId: 'chi-cong' },
   ],
   links: [{ gateId: 'cong-loi-re-bac', toRegion: 'loi-re', toSpawn: 'tu-bai-da' }],
   props: [

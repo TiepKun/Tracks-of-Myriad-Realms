@@ -48,7 +48,7 @@ export function validateRegions(regions: Record<RegionId, RegionDef>): string[] 
       for (const f of l.requiresFlags ?? [])
         if (!isKnownFlag(f)) errors.push(`${tag}: liên kết "${l.gateId}" đọc cờ "${f}" không có trong danh sách cờ`);
     for (const i of r.interactables)
-      if (i.kind === 'field-obstacle' && (typeof i.abilityId !== 'string' || i.abilityId === ''))
+      if ((i.kind === 'field-obstacle' || i.kind === 'observatory') && (typeof i.abilityId !== 'string' || i.abilityId === ''))
         errors.push(`${tag}: chướng ngại "${i.id}" thiếu abilityId`);
 
     for (const [id, s] of Object.entries(r.spawns)) check(`điểm xuất hiện "${id}"`, s.x, s.z);
