@@ -2,6 +2,7 @@ import { Color, Scene } from 'three';
 import './ui/ui.css';
 import './ui/battle.css';
 import './ui/party.css';
+import './ui/trace.css';
 import { loadGame } from './core/save/load';
 import { SeededRng } from './core/rng';
 import { planBoot } from './game/boot';
@@ -13,6 +14,9 @@ import { Hud } from './ui/Hud';
 import { BattleScreen } from './ui/BattleScreen';
 import { TamingScreen } from './ui/TamingScreen';
 import { PartyScreen } from './ui/PartyScreen';
+import { DaiDoVetScreen } from './ui/DaiDoVetScreen';
+import { MapScreen } from './ui/MapScreen';
+import { KetDemoScreen } from './ui/KetDemoScreen';
 import { installProbe } from './game/probe';
 import { FollowTrail } from './game/follow';
 import { planRecovery } from './game/recovery';
@@ -130,6 +134,9 @@ let session: Session | null = null;
 let battleScreen: BattleScreen | null = null;
 let tamingScreen: TamingScreen | null = null;
 let partyScreen: PartyScreen | null = null;
+let daiScreen: DaiDoVetScreen | null = null;
+let mapScreen: MapScreen | null = null;
+let ketDemo: KetDemoScreen | null = null;
 let heroSelect: HeroSelect | null = null;
 let loadError: LoadErrorScreen | null = null;
 const banner = new SaveErrorBanner({
@@ -189,6 +196,8 @@ function attach(s: Session): void {
         closeHeroSelect();
       } else if (e.kind === 'encounter-started') {
         openBattle(n.state);
+      } else if (e.kind === 'field-ability-used' && e.abilityId === 'chi-cong') {
+        openChiCongScene(n.state);
       } else if (e.kind === 'pet-upgraded' && e.lines) {
         showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
       }
@@ -196,7 +205,8 @@ function attach(s: Session): void {
     battleScreen?.update(n.state, n.events);
     tamingScreen?.update(n.state, n.events);
     partyScreen?.update(n.state, n.events);
-    if (battleScreen || tamingScreen || partyScreen) {
+    daiScreen?.update(n.state, n.events);
+    if (battleScreen || tamingScreen || partyScreen || daiScreen || mapScreen || ketDemo) {
       uiBlocking = true; // region-entered (thua về Trạm) vừa mở khóa: màn trận vẫn đang chờ người chơi
       hud.setHint(null);
     }
@@ -307,10 +317,75 @@ function openParty(mode: 'doi' | 'cham'): void {
   uiRoot.append(screen.el);
 }
 
+/** Màn Đài Dò Vết (E ở `dai-do-vet`). */
+function openDai(): void {
+  if (!session || daiScreen || mapScreen || ketDemo || battleScreen || tamingScreen || partyScreen || !session.getState().persistent.hero) return;
+  uiBlocking = true;
+  hud.setHint(null);
+  const screen = new DaiDoVetScreen(session.getState(), {
+    dispatch: dispatchCmd,
+    onOpenMap: () => {
+      daiScreen = null;
+      uiBlocking = false;
+      openMap();
+    },
+    onClose: () => {
+      daiScreen = null;
+      uiBlocking = false;
+    },
+  });
+  daiScreen = screen;
+  uiRoot.append(screen.el);
+}
+
+/** Bản đồ M, ngoài trận và ngoài các màn khác. */
+function openMap(): void {
+  if (!session || daiScreen || mapScreen || ketDemo || uiBlocking || battleScreen || tamingScreen || partyScreen || !session.getState().persistent.hero) return;
+  uiBlocking = true;
+  hud.setHint(null);
+  const screen = new MapScreen(session.getState(), {
+    onClose: () => {
+      mapScreen = null;
+      uiBlocking = false;
+    },
+  });
+  mapScreen = screen;
+  uiRoot.append(screen.el);
+}
+
+/** Chỉ Cổng vừa dùng (T-081): cảnh mở bản đồ tạm, rồi màn kết demo. Tải lại không phát lại (chỉ chạy theo sự kiện). */
+function openChiCongScene(state: GameState): void {
+  if (mapScreen || ketDemo) return;
+  uiBlocking = true;
+  hud.setHint(null);
+  const screen = new MapScreen(state, {
+    onClose: () => undefined,
+    reveal: {
+      onContinue: () => {
+        mapScreen = null;
+        const k = new KetDemoScreen(session?.getState() ?? state, {
+          onContinue: () => {
+            ketDemo = null;
+            uiBlocking = false;
+          },
+        });
+        ketDemo = k;
+        uiRoot.append(k.el);
+      },
+    },
+  });
+  mapScreen = screen;
+  uiRoot.append(screen.el);
+}
+
 // Phím P mở/đóng menu Đội, R gọi/thu pet đi theo (chỉ ngoài menu, không khi đang trận/thuần hóa).
 window.addEventListener('keydown', (e) => {
   if (e.repeat || !session) return;
-  if (e.code === 'KeyP') {
+  if (e.code === 'KeyM') {
+    if (mapScreen && !mapScreen.isScene) mapScreen.close();
+    else if (daiScreen) daiScreen.openMap();
+    else if (!uiBlocking && !busy) openMap();
+  } else if (e.code === 'KeyP') {
     if (partyScreen) partyScreen.close();
     else if (!uiBlocking && !busy) openParty('doi');
   } else if (e.code === 'KeyR' && !uiBlocking && !busy) {
@@ -328,6 +403,10 @@ window.addEventListener('keydown', (e) => {
     openParty('cham');
     return;
   }
+  if (nearest.kind === 'trace-shrine') {
+    openDai();
+    return;
+  }
   const cmd: GameCommand | null =
     nearest.kind === 'encounter' ? { kind: 'StartEncounter', encounterId: nearest.id } : commandFor(nearest, session.getState().persistent);
   if (!cmd) return;
@@ -343,7 +422,7 @@ installProbe(window, window.location.search, {
   nearest: () => nearest?.id ?? null,
   uiBlocking: () => uiBlocking,
   follower: () => (followerView ? { x: trail.position.x, z: trail.position.z, visible: followerView.group.visible } : null),
-  screen: () => (partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
+  screen: () => (ketDemo ? 'ket-demo' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,
     textures: renderer.gl.info.memory.textures,
