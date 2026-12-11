@@ -6,6 +6,7 @@ import { busyReason, chooseTamingAction, leaveTaming, startEncounter, submitRoun
 import { feedPet, healParty, setFollower, setParty, toggleFollower, upgradePet } from './care';
 import { useFieldAbility } from './field';
 import { talkToNpc } from './npc';
+import { inspectTraceClue, rollTrace } from './trace';
 import { START_REGION_ID, START_SPAWN_ID } from './initial';
 import { getOwn } from '../util/record';
 import type {
@@ -181,5 +182,9 @@ export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandCon
       return toggleFollower(state);
     case 'UseFieldAbility':
       return useFieldAbility(state, cmd, data);
+    case 'RollTrace':
+      return rollTrace(state, ctx.rng, data);
+    case 'InspectTraceClue':
+      return inspectTraceClue(state, cmd, data);
   }
 }

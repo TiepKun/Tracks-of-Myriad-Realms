@@ -141,6 +141,15 @@ export interface UseFieldAbilityCommand {
   obstacleId: string;
 }
 
+export interface RollTraceCommand {
+  kind: 'RollTrace';
+}
+
+export interface InspectTraceClueCommand {
+  kind: 'InspectTraceClue';
+  clueId: string;
+}
+
 export type GameCommand =
   | ChooseHeroCommand
   | EnterRegionCommand
@@ -157,7 +166,9 @@ export type GameCommand =
   | SetPartyCommand
   | SetFollowerCommand
   | ToggleFollowerCommand
-  | UseFieldAbilityCommand;
+  | UseFieldAbilityCommand
+  | RollTraceCommand
+  | InspectTraceClueCommand;
 
 export interface RewardGrant {
   rewardId: RewardId;
@@ -196,7 +207,16 @@ export type GameEvent =
       /** Có chỗ trống nên đã vào đội. false = đội đầy, pet nằm trong sổ chờ xếp đội (M3). */
       joinedParty: boolean;
     }
-  | { kind: 'taming-left'; encounterId: EncounterId };
+  | { kind: 'taming-left'; encounterId: EncounterId }
+  /** Quay xong: vé đã trừ và dấu vết đã ghi trong cùng kết quả. `ticketsLeft` là số vé còn lại. */
+  | { kind: 'trace-rolled'; trace: TraceState; ticketsLeft: number }
+  /** `fresh` false = manh mối đã xem từ trước (không đổi gì). `status` là trạng thái dấu vết sau lệnh. */
+  | {
+      kind: 'trace-clue-inspected'; traceId: string; clueId: string; fresh: boolean;
+      inspected: number; total: number; status: TraceState['status'];
+    }
+  /** Thuần hóa xong loài của dấu vết: dấu vết chuyển `xong`. */
+  | { kind: 'trace-completed'; traceId: string };
 
 /** Ngữ cảnh chạy lệnh. `data` mặc định là `GAME_DATA`; test truyền bảng giả. */
 export interface CommandContext {

@@ -3,7 +3,8 @@ import { INTENTS } from './intents';
 import { SKILLS } from './skills';
 import { SPECIES } from './species';
 import { TAMINGS } from './taming';
-import type { SpeciesDef, TamingDef } from './types';
+import { HUNTS, type HuntDef } from './traces';
+import type { EncounterDef, SpeciesDef, TamingDef } from './types';
 import { getOwn, hasKey } from '../util/record';
 
 /** Kiểm dữ liệu thuần hóa so với bảng loài. Tách hàm để test âm với dữ liệu giả. */
@@ -28,6 +29,40 @@ export function validateTamings(
   for (const [key, sp] of Object.entries(species)) {
     if (sp.tamingId !== undefined && !hasKey(tamings, sp.tamingId)) {
       errors.push(`species "${key}": tamingId "${sp.tamingId}" không tồn tại`);
+    }
+  }
+  return errors;
+}
+
+/**
+ * Kiểm cuộc săn của Đài Dò Vết (T-078). Không kiểm vật neo của manh mối có trong vùng: T-079 thêm vật vào vùng
+ * rồi mới bật kiểm tra đó.
+ */
+export function validateHunts(
+  hunts: Readonly<Record<string, HuntDef>>,
+  species: Readonly<Record<string, SpeciesDef>>,
+  encounters: Readonly<Record<string, EncounterDef>>,
+): string[] {
+  const errors: string[] = [];
+  const usedEncounters = new Set<string>();
+  for (const [key, h] of Object.entries(hunts)) {
+    if (h.id !== key) errors.push(`hunt "${key}": id lệch "${h.id}"`);
+    if (!hasKey(species, h.speciesId)) errors.push(`hunt "${key}": speciesId "${h.speciesId}" không tồn tại`);
+    const enc = getOwn(encounters, h.encounterId);
+    if (!enc) errors.push(`hunt "${key}": encounterId "${h.encounterId}" không tồn tại`);
+    else {
+      if (enc.speciesId !== h.speciesId) errors.push(`hunt "${key}": điểm gặp "${h.encounterId}" thuộc loài "${enc.speciesId}", lệch "${h.speciesId}"`);
+      if (!enc.tameable) errors.push(`hunt "${key}": điểm gặp "${h.encounterId}" không thuần hóa được nên dấu vết không hoàn thành được`);
+    }
+    if (usedEncounters.has(h.encounterId)) errors.push(`hunt "${key}": điểm gặp "${h.encounterId}" đã có cuộc săn khác`);
+    usedEncounters.add(h.encounterId);
+    if (h.clues.length === 0) errors.push(`hunt "${key}": phải có ít nhất một manh mối`);
+    const ids = new Set<string>();
+    for (const c of h.clues) {
+      if (typeof c.id !== 'string' || c.id === '') errors.push(`hunt "${key}": manh mối thiếu id`);
+      else if (ids.has(c.id)) errors.push(`hunt "${key}": manh mối "${c.id}" trùng`);
+      ids.add(c.id);
+      if (typeof c.anchorId !== 'string' || c.anchorId === '') errors.push(`hunt "${key}": manh mối "${c.id}" thiếu anchorId`);
     }
   }
   return errors;
@@ -60,5 +95,6 @@ export function validateData(): string[] {
     }
   }
   errors.push(...validateTamings(TAMINGS, SPECIES));
+  errors.push(...validateHunts(HUNTS, SPECIES, ENCOUNTERS));
   return errors;
 }

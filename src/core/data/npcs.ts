@@ -46,6 +46,8 @@ export const FLAG_MUON_DOI = 'muon-doi-san';
 /** Đặt khi nâng cấp pet thành công lần đầu (để phát lời thoại sau nâng cấp một lần). */
 export const FLAG_NANG_CAP_DAU = 'da-nang-cap-dau';
 export const D03_REWARD_ID = 'd03-khau-phan';
+/** Vé Dò Vết trao cùng kết quả với lần nâng cấp đầu (lời Diệp: "Ta để một vé trên Đài Dò Vết"). */
+export const TICKET_REWARD_ID = 'nang-cap-dau-ve-do-vet';
 /** Tối đa hai Bọ Đèn mượn thêm trước khi vào rừng xa. */
 export const EXTRA_LOANS: readonly NpcLoanDef[] = [
   { uid: 'loan:bo-den-1', speciesId: 'bo-den', flag: FLAG_MUON_DOI },

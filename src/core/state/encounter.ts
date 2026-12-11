@@ -58,6 +58,14 @@ export function startEncounter(state: GameState, cmd: StartEncounterCommand, dat
   if (!anchor) return fail('Không có điểm gặp này ở đây.');
   const needed = [...enc.requiresFlags, ...(anchor.requiresFlags ?? [])];
   if (needed.some((f) => !p.flags.includes(f))) return fail('Điểm gặp này chưa mở.');
+  // Điểm gặp của một cuộc săn (T-078) chỉ mở khi dấu vết của nó đã ở `mo-diem-gap`.
+  const hunt = Object.values(data.hunts).find((h) => h.encounterId === enc.id);
+  if (hunt) {
+    const trace = p.traces.find((t) => t.id === hunt.id);
+    if (!trace) return fail('Chưa có dấu vết dẫn tới đây. Hãy dò vết ở Đài Dò Vết trước.');
+    if (trace.status === 'dang-theo') return fail('Hãy tìm đủ manh mối để mở điểm gặp này.');
+    if (trace.status !== 'mo-diem-gap') return fail('Điểm gặp này chưa mở.');
+  }
 
   const byUid = new Map<PetUid, PetInstance>(p.pets.map((pet) => [pet.uid, pet]));
   const [a, b, c] = p.party.map((uid) => (uid === null ? null : (byUid.get(uid) ?? null)));
@@ -178,6 +186,9 @@ export function chooseTamingAction(state: GameState, cmd: ChooseTamingActionComm
   const slot = p.party.indexOf(null);
   const party: PersistentState['party'] = [p.party[0], p.party[1], p.party[2]];
   if (slot >= 0) party[slot] = uid;
+  // Thuần hóa xong loài của dấu vết thì dấu vết hoàn thành, cùng kết quả (T-078).
+  const completing = p.traces.filter((t) => t.encounterId === enc.id && t.status !== 'xong');
+  const traces = p.traces.map((t) => (completing.includes(t) ? { ...t, status: 'xong' as const } : t));
   return {
     ok: true, persist: true,
     events: [
@@ -185,10 +196,11 @@ export function chooseTamingAction(state: GameState, cmd: ChooseTamingActionComm
         kind: 'pet-tamed', uid, speciesId: enc.speciesId, encounterId: enc.id, actionId: action.id,
         feedback: action.feedback, successText: taming.successText, joinedParty: slot >= 0,
       },
+      ...completing.map((t): GameEvent => ({ kind: 'trace-completed', traceId: t.id })),
     ],
     state: {
       ...state,
-      persistent: { ...p, pets: [...p.pets, pet], party, flags: [...p.flags, tamedFlag(enc.id)], pendingTaming: null },
+      persistent: { ...p, pets: [...p.pets, pet], party, traces, flags: [...p.flags, tamedFlag(enc.id)], pendingTaming: null },
     },
   };
 }

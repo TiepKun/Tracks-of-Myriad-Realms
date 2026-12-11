@@ -1,7 +1,7 @@
 import type { GameData } from '../data/game-data';
 import {
   D03_ENCOUNTER_ID, D03_LINES, D03_PET_UID, D03_REWARD_ID, EXTRA_LOANS, FLAG_D03, FLAG_MUON_DOI,
-  LEND_FULL_LINES, LEND_LINES, NPCS, REPEAT_D03_LINES, WAIT_UPGRADE_LINES,
+  FLAG_NANG_CAP_DAU, LEND_FULL_LINES, LEND_LINES, NPCS, REPEAT_D03_LINES, TICKET_REWARD_ID, WAIT_UPGRADE_LINES,
 } from '../data/npcs';
 import { REWARDS } from '../data/rewards';
 import type { NpcLoanDef } from '../data/npcs';
@@ -32,6 +32,34 @@ export function withLoan(p: PersistentState, loan: NpcLoanDef): PersistentState 
 }
 
 export function talkToNpc(state: GameState, cmd: TalkToNpcCommand, data: GameData): CommandResult {
+  const r = talkToNpcCore(state, cmd, data);
+  return r.ok && cmd.npcId === 'diep' ? backfillTicket(r) : r;
+}
+
+/**
+ * Bản lưu cũ (trước T-078) đã nâng cấp lần đầu mà chưa nhận Vé Dò Vết: lần gặp Diệp kế tiếp bù vé một lần,
+ * theo RewardId. Với bản lưu mới việc này không bao giờ chạy vì vé đã trao cùng `UpgradePet`.
+ */
+function backfillTicket(r: Extract<CommandResult, { ok: true }>): CommandResult {
+  const p = r.state.persistent;
+  const reward = getOwn(REWARDS, TICKET_REWARD_ID);
+  if (!reward || !p.flags.includes(FLAG_NANG_CAP_DAU) || p.claimedRewardIds.includes(TICKET_REWARD_ID)) return r;
+  return {
+    ok: true,
+    persist: true,
+    events: [...r.events, { kind: 'reward-claimed', rewardId: TICKET_REWARD_ID, itemId: reward.itemId, amount: reward.amount }],
+    state: {
+      ...r.state,
+      persistent: {
+        ...p,
+        inventory: { ...p.inventory, [reward.itemId]: (getOwn(p.inventory, reward.itemId) ?? 0) + reward.amount },
+        claimedRewardIds: [...p.claimedRewardIds, TICKET_REWARD_ID],
+      },
+    },
+  };
+}
+
+function talkToNpcCore(state: GameState, cmd: TalkToNpcCommand, data: GameData): CommandResult {
   const p = state.persistent;
   if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
   const busy = busyReason(state);

@@ -314,6 +314,33 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     }
   }
 
+  // Đối chiếu dấu vết (T-078). Một lượt, không lặp: mỗi dấu vết được chuẩn hóa độc lập rồi xong.
+  // Quy tắc: điểm gặp phải có và đúng loài; inspectedIds ⊆ clueIds; thuần hóa rồi thì `xong`;
+  // chưa thuần hóa thì status suy ra từ chất lượng và số manh mối đã xem (dấu rõ luôn `mo-diem-gap`).
+  const traceEncounters = ctx.encounters ?? ENCOUNTERS;
+  const fixedTraces: TraceState[] = [];
+  for (const t of traces) {
+    const enc = getOwn(traceEncounters, t.encounterId);
+    if (!enc) {
+      note(`Bỏ dấu vết "${t.id}": điểm gặp "${t.encounterId}" không tồn tại.`);
+      continue;
+    }
+    if (enc.speciesId !== t.speciesId) {
+      note(`Bỏ dấu vết "${t.id}": loài "${t.speciesId}" lệch với điểm gặp "${t.encounterId}".`);
+      continue;
+    }
+    let inspectedIds = t.inspectedIds;
+    if (!inspectedIds.every((c) => t.clueIds.includes(c))) {
+      inspectedIds = inspectedIds.filter((c) => t.clueIds.includes(c));
+      note(`Dấu vết "${t.id}" có manh mối đã xem không thuộc dấu vết, đã bỏ.`);
+    }
+    const tamed = flags.includes(`tamed:${t.encounterId}`) || petByUid.has(`pet:${t.encounterId}`);
+    const allSeen = t.clueIds.every((c) => inspectedIds.includes(c));
+    const status: TraceState['status'] = tamed ? 'xong' : t.quality === 'ro' || allSeen ? 'mo-diem-gap' : 'dang-theo';
+    if (status !== t.status) note(`Trạng thái dấu vết "${t.id}" ("${t.status}") lệch với dữ liệu, sửa về "${status}".`);
+    fixedTraces.push({ ...t, inspectedIds, status });
+  }
+
   // Save cũ (trước T-040) đã qua cổng Lối Rễ mà chưa có cờ nhận Bọ Đèn: bù cờ và pet mượn để không kẹt.
   const loanDef = NPCS.diep?.loan;
   let loanFix = { pets, party, flags };
@@ -336,7 +363,7 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     followerVisible,
     quest,
     claimedRewardIds,
-    traces,
+    traces: fixedTraces,
     pendingTaming,
     flags: loanFix.flags,
   };

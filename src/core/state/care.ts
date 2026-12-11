@@ -1,4 +1,5 @@
-import { AFTER_UPGRADE_LINES, FLAG_NANG_CAP_DAU } from '../data/npcs';
+import { AFTER_UPGRADE_LINES, FLAG_NANG_CAP_DAU, TICKET_REWARD_ID } from '../data/npcs';
+import { REWARDS } from '../data/rewards';
 import type { GameData } from '../data/game-data';
 import type { PetUid } from '../ids';
 import { getOwn } from '../util/record';
@@ -7,6 +8,7 @@ import { START_REGION_ID } from './initial';
 import type {
   CommandResult,
   FeedPetCommand,
+  GameEvent,
   GameState,
   HealPartyCommand,
   PersistentState,
@@ -151,19 +153,28 @@ export function upgradePet(state: GameState, cmd: UpgradePetCommand, data: GameD
   if (!pv || !pv.canUpgrade) return fail(pv?.reason ?? 'Không nâng cấp được pet này.');
   const upgraded: PetInstance = { ...pet, level: pv.nextLevel, hp: pv.hp.after };
   const first = !p.flags.includes(FLAG_NANG_CAP_DAU);
+  // Lần nâng cấp đầu: Diệp để một Vé Dò Vết trên Đài (T-078), một lần theo RewardId, cùng kết quả với việc nâng cấp.
+  const reward = first && !p.claimedRewardIds.includes(TICKET_REWARD_ID) ? getOwn(REWARDS, TICKET_REWARD_ID) : undefined;
+  const events: GameEvent[] = [{
+    kind: 'pet-upgraded', uid: pet.uid, level: upgraded.level, hp: upgraded.hp, maxHp: pv.hp.maxAfter,
+    cost: UPGRADE_COST, ...(first ? { lines: AFTER_UPGRADE_LINES } : {}),
+  }];
+  const inventory: Record<string, number> = { ...p.inventory, 'hat-mua': pv.cost.have - UPGRADE_COST };
+  if (reward) {
+    inventory[reward.itemId] = itemCount(p, reward.itemId) + reward.amount;
+    events.push({ kind: 'reward-claimed', rewardId: TICKET_REWARD_ID, itemId: reward.itemId, amount: reward.amount });
+  }
   return {
     ok: true,
     persist: true,
-    events: [{
-      kind: 'pet-upgraded', uid: pet.uid, level: upgraded.level, hp: upgraded.hp, maxHp: pv.hp.maxAfter,
-      cost: UPGRADE_COST, ...(first ? { lines: AFTER_UPGRADE_LINES } : {}),
-    }],
+    events,
     state: {
       ...state,
       persistent: {
         ...p,
         pets: withPets(p, upgraded),
-        inventory: { ...p.inventory, 'hat-mua': pv.cost.have - UPGRADE_COST },
+        inventory,
+        claimedRewardIds: reward ? [...p.claimedRewardIds, TICKET_REWARD_ID] : p.claimedRewardIds,
         flags: first ? [...p.flags, FLAG_NANG_CAP_DAU] : p.flags,
       },
     },

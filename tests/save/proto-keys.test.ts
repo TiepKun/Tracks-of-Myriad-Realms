@@ -26,7 +26,7 @@ function validRaw(): Loose {
       flags: ['tamed:gap-nam-o', 'nhan-bo-den'],
       traces: [
         {
-          id: 't1', speciesId: 'cu-la-ban', quality: 'mo' as const, clueIds: [], inspectedIds: [],
+          id: 't1', speciesId: 'cu-la-ban', quality: 'mo' as const, clueIds: ['a'], inspectedIds: [],
           encounterId: 'gap-cu-la-ban', status: 'dang-theo' as const,
         },
       ],

@@ -4,6 +4,7 @@ import { INTENTS } from './intents';
 import { SKILLS } from './skills';
 import { SPECIES } from './species';
 import { TAMINGS } from './taming';
+import { HUNTS, type HuntDef } from './traces';
 import type { EncounterDef, IntentDef, SkillDef, SpeciesDef, TamingDef } from './types';
 
 /** Các bảng dữ liệu tĩnh mà luật combat và thuần hóa đọc. Truyền qua tham số để test thay được. */
@@ -13,6 +14,8 @@ export interface GameData {
   intents: Readonly<Record<string, IntentDef>>;
   encounters: Readonly<Record<EncounterId, EncounterDef>>;
   tamings: Readonly<Record<string, TamingDef>>;
+  /** Cuộc săn của Đài Dò Vết (T-078). */
+  hunts: Readonly<Record<string, HuntDef>>;
 }
 
 /** Bảng dữ liệu thật của game. */
@@ -22,4 +25,5 @@ export const GAME_DATA: GameData = {
   intents: INTENTS,
   encounters: ENCOUNTERS,
   tamings: TAMINGS,
+  hunts: HUNTS,
 };
