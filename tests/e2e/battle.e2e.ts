@@ -6,20 +6,25 @@ import { SAVE_KEY, hud, probe, walkClue1ToClue2, walkClue2ToEncounter, walkToClu
 // vì người chơi chưa nhận Bọ Đèn ở Diệp (T-040): đã chọn hero, đang ở Lối Rễ, ô trái là Bọ Đèn mượn.
 
 const PET = { uid: 'loan:bo-den-1', speciesId: 'bo-den', level: 1, hp: 32, bond: 0, isLoan: true };
-const save = (pendingTaming: unknown = null): string =>
+const TRIO = [
+  PET,
+  { uid: 'pet:nam-o-1', speciesId: 'nam-o', level: 1, hp: 30, bond: 0, isLoan: false },
+  { uid: 'pet:oc-1', speciesId: 'oc-bac-thang', level: 1, hp: 30, bond: 0, isLoan: false },
+];
+const save = (pendingTaming: unknown = null, pets: typeof TRIO = [PET]): string =>
   JSON.stringify({
     version: 1, savedAt: '2026-12-11T00:00:00.000Z',
     hero: { body: 'nam', calling: 'do-dau' }, regionId: 'loi-re', checkpointId: 'tram-giao-gioi',
     inventory: { 'hat-mua': 0, 'khau-phan': 0, 've-do-vet': 0 },
-    pets: [PET], party: [PET.uid, null, null], followerUid: null, followerVisible: false,
+    pets, party: [pets[0]!.uid, pets[1]?.uid ?? null, pets[2]?.uid ?? null], followerUid: null, followerVisible: false,
     quest: { completedSteps: [], openedRoutes: [] }, claimedRewardIds: [], traces: [], pendingTaming, flags: ['nhan-bo-den'],
   });
 
 /** Cấy bản lưu một lần (lần tải sau, kể cả reload, giữ bản lưu do game ghi). */
-async function seed(page: Page, pendingTaming: unknown = null): Promise<void> {
+async function seed(page: Page, pendingTaming: unknown = null, pets: typeof TRIO = [PET]): Promise<void> {
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
-  }, [SAVE_KEY, save(pendingTaming)]);
+  }, [SAVE_KEY, save(pendingTaming, pets)]);
   await page.goto('/?e2e=1');
   await expect(hud(page).region).toHaveText('Lối Rễ');
 }
@@ -185,4 +190,36 @@ test('(d) màn trận và thuần hóa không tràn chữ ở 1280x720 và 1920x
     await page.setViewportSize({ width: w, height: h });
     expect(await bad('.dc-taming'), `thuần hóa ${w}x${h}`).toEqual([]);
   }
+});
+
+test('(e) T-052: giữa màn trống cho cảnh 3D, xem trước đổi chỗ, nhãn Xòe Tán, nhật ký thu gọn', async ({ page }) => {
+  await seed(page, null, TRIO);
+  await startBattle(page);
+  await expect(page.locator('.dcb-effect')).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Digit3'); // cả đội phòng thủ
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.dcb-round')).toHaveText('Vòng 2');
+  await expect(page.locator('.dcb-effect')).toHaveText('Sát thương của bạn ×0,5 vòng này');
+  await expect(page.locator('.dcb-log-line, .dcb-log-round')).toHaveCount(4);
+
+  // Chọn Đổi chỗ rồi ô đích: thẻ khởi xướng mất lượt, hiện vị trí cuối, chưa chốt.
+  await page.keyboard.press('Digit4');
+  await page.keyboard.press('Digit2');
+  await expect(page.locator('.dcb-preview')).toHaveText('Sau đổi: Trái Nấm Ô · Giữa Bọ Đèn · Phải Ốc Bậc Thang');
+  await expect(page.locator('.dcb-card.is-swap .dcb-card-cmd').first()).toContainText('Mất lượt · đổi với Nấm Ô');
+  await expect(page.locator('.dcb-card.is-target .dcb-card-mark')).toHaveText('Bị nhắm');
+
+  for (const [w, h, shot] of [[1280, 720, 't052-tran-1280'], [1920, 1080, 't052-tran-1920']] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    const tag = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x!, y!); return e ? `${e.tagName}.${e.className}` : null; }, [w / 2, h * 0.42]);
+    expect(tag, `${w}x${h}`).toBe('CANVAS.');
+    await page.screenshot({ path: `.playwright-mcp/${shot}.png` });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // L mở rộng nhật ký, Esc/Tab vẫn hoạt động.
+  await page.keyboard.press('KeyL');
+  await expect(page.locator('.dcb-log.is-open')).toBeVisible();
+  await page.keyboard.press('KeyL');
+  await expect(page.locator('.dcb-log.is-open')).toHaveCount(0);
 });

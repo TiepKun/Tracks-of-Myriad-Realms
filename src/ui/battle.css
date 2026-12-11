@@ -5,38 +5,51 @@
   --dcb-danger: #ff6f7d; --dcb-danger-bg: #5a2630; --dcb-active: #ffd54a; --dcb-good: #b9e27a;
   background: var(--dcb-bg); color: var(--dcb-text); z-index: 10; padding: 16px;
 }
-.dc-battle { align-items: stretch; overflow: hidden; }
-.dcb-panel { width: min(1100px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; font-size: 16px; }
-.dcb-foe { background: var(--dcb-panel); border: 1px solid var(--dcb-line); border-radius: 12px; padding: 10px 16px; }
+/* Màn trận (T-052, phương án A của T-045): thanh địch trên, dải ba thẻ dưới đáy, giữa màn trống cho cảnh 3D. */
+#ui > .dc-battle { pointer-events: none; }
+.dc-battle { background: transparent; padding: 0; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; font-size: 16px; }
+#ui > .dc-battle > * { pointer-events: auto; }
+.dcb-top { width: min(520px, calc(100% - 32px)); margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.dcb-foe { background: var(--dcb-panel); border: 1px solid var(--dcb-line); border-radius: 16px; padding: 8px 16px; }
 .dcb-foe-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 6px; }
-.dcb-foe-name { font-size: 24px; }
-.dcb-foe-hp { font-size: 18px; color: var(--dcb-sub); }
+.dcb-foe-name { font-size: 22px; }
+.dcb-foe-hp { font-size: 16px; color: var(--dcb-sub); }
 .dcb-round { margin-left: auto; font-size: 18px; font-weight: 700; color: var(--dcb-accent); }
 .dcb-bar { height: 12px; border-radius: 6px; background: #1a120e; overflow: hidden; }
 .dcb-fill { height: 100%; background: var(--dcb-hp); transition: width .25s; }
 .dcb-fill.is-low { background: var(--dcb-hp-low); }
-.dcb-intent { background: var(--dcb-danger-bg); border: 2px solid var(--dcb-danger); border-radius: 12px; padding: 10px 16px; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+.dcb-intent { background: var(--dcb-danger-bg); border: 3px solid var(--dcb-danger); border-radius: 16px; padding: 8px 16px; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; text-align: center; }
 .dcb-intent.is-over { background: var(--dcb-panel); border-color: var(--dcb-line); color: var(--dcb-sub); }
-.dcb-log { flex: 1 1 0; min-height: 72px; overflow-y: auto; background: #170f0bcc; border: 1px solid var(--dcb-line); border-radius: 10px; padding: 8px 14px; font-size: 15px; line-height: 1.45; }
-.dcb-log-round { color: var(--dcb-accent); font-weight: 700; margin-top: 4px; }
+.dcb-effects { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.dcb-effects[hidden], .dcb-preview[hidden], .dcb-card-mark[hidden] { display: none; }
+.dcb-effect { background: var(--dcb-accent); color: #2b1d0e; border-radius: 12px; padding: 4px 12px; font-size: 15px; font-weight: 700; }
+.dcb-logbox { position: absolute; left: 16px; top: 64px; width: 340px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.dcb-log { width: 100%; box-sizing: border-box; max-height: 112px; overflow: hidden; background: #170f0b99; border-radius: 10px; padding: 6px 12px; font-size: 14px; line-height: 1.35; }
+.dcb-log.is-open { max-height: 42vh; overflow-y: auto; background: #170f0bdd; border: 1px solid var(--dcb-line); }
+.dcb-log-round { color: var(--dcb-accent); font-weight: 700; }
 .dcb-log-line { color: var(--dcb-text); overflow-wrap: anywhere; }
+.dcb-log-toggle { background: #170f0b99; color: var(--dcb-sub); border: 1px solid var(--dcb-line); border-radius: 8px; font-size: 14px; padding: 2px 10px; cursor: pointer; }
+.dcb-dock { width: 100%; box-sizing: border-box; padding: 10px 24px 12px; background: linear-gradient(to bottom, #1f171400, #1f1714e6 22px); display: flex; flex-direction: column; gap: 8px; }
+.dcb-preview { align-self: center; background: var(--dcb-panel); border: 2px dashed var(--dcb-accent); border-radius: 12px; padding: 4px 16px; font-size: 16px; font-weight: 700; color: var(--dcb-accent); }
 .dcb-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.dcb-card { position: relative; background: var(--dcb-card); border: 2px solid var(--dcb-line); border-radius: 12px; padding: 10px 14px; cursor: pointer; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dcb-card { position: relative; background: var(--dcb-card); border: 2px solid var(--dcb-line); border-radius: 14px; padding: 8px 14px; cursor: pointer; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .dcb-card.is-active { border-color: var(--dcb-active); box-shadow: 0 0 0 2px var(--dcb-active) inset; }
-.dcb-card.is-target { border-color: var(--dcb-danger); background: var(--dcb-danger-bg); }
-.dcb-card.is-target.is-active { border-color: var(--dcb-active); }
+.dcb-card.is-target { border: 4px solid var(--dcb-danger); background: var(--dcb-danger-bg); padding: 6px 12px; }
+.dcb-card.is-target.is-active { box-shadow: 0 0 0 2px var(--dcb-active) inset; }
+.dcb-card.is-swap { border-style: dashed; }
 .dcb-card.is-down { opacity: .55; cursor: default; }
-.dcb-card-mark { min-height: 18px; font-size: 14px; font-weight: 700; color: var(--dcb-danger); text-transform: uppercase; letter-spacing: .04em; }
+.dcb-card-mark { position: absolute; top: -14px; right: 12px; background: var(--dcb-danger); color: #2b1018; border-radius: 10px; padding: 1px 10px; font-size: 14px; font-weight: 700; }
 .dcb-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .dcb-card-slot { font-size: 14px; color: var(--dcb-sub); }
 .dcb-card-name { font-size: 20px; overflow-wrap: anywhere; }
 .dcb-card-hp, .dcb-card-focus, .dcb-card-cmd { font-size: 15px; overflow-wrap: anywhere; }
 .dcb-card-focus { color: var(--dcb-accent); }
 .dcb-card-cmd { color: var(--dcb-sub); }
+.dcb-card.is-swap .dcb-card-cmd { color: var(--dcb-accent); font-weight: 700; }
 .dcb-bottom { display: flex; flex-direction: column; gap: 8px; }
 .dcb-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .dcb-actions[hidden], .dcb-result[hidden], .dcb-submit[hidden] { display: none; }
-.dcb-act { padding: 8px 10px; font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 48px; overflow-wrap: anywhere; }
+.dcb-act { padding: 6px 10px; font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 44px; overflow-wrap: anywhere; }
 .dcb-act.is-chosen { border-color: var(--dcb-active); background: #6b4a1e; }
 .dcb-act.is-dim { opacity: .5; }
 .dcb-act-why { font-size: 14px; color: var(--dcb-sub); }

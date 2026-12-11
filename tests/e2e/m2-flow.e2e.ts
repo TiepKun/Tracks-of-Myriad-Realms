@@ -187,12 +187,14 @@ test('4. đội ba pet: đổi chỗ bằng phím 4 + ô đích, rồi Kỹ năn
   await page.keyboard.press('Digit4');
   await expect(page.locator('.dcb-act').first()).toContainText('Ô');
   await page.keyboard.press('Digit2');
-  await expect(page.locator('.dcb-card-cmd').first()).toContainText('Đổi chỗ');
+  await expect(page.locator('.dcb-card-cmd').first()).toContainText('Mất lượt · đổi với');
   await page.keyboard.press('Digit1');
   await page.keyboard.press('Digit1');
   await expect(page.locator('.dcb-submit')).toBeEnabled();
   await page.keyboard.press('Enter');
+  await page.keyboard.press('KeyL'); // nhật ký thu gọn chỉ 4 dòng (T-052): mở rộng để thấy cả vòng
   await expect(page.locator('.dcb-log')).toContainText('đổi chỗ với');
+  await page.keyboard.press('KeyL');
   await expect(names).toHaveText(['Ốc Bậc Thang', 'Bọ Đèn', 'Cú La Bàn']);
   await page.screenshot({ path: '.playwright-mcp/t043-tran-3-pet.png' });
 

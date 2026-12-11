@@ -25,6 +25,7 @@
 .dc-toast { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: #223427f2; border: 1px solid #7fa468; color: #eef3e4; padding: 8px 16px; border-radius: 8px; font-size: 14px; z-index: 20; }
 .dc-banner[hidden] { display: none; }
 .dc-hud { position: absolute; inset: 0; pointer-events: none; color: #eef3e4; font-size: 16px; z-index: 5; }
+#ui > .dc-hud { pointer-events: none; } /* thắng luật #ui > * của index.html: HUD không được chặn cảnh bên dưới */
 .dc-hud[hidden], .dc-hud-hint[hidden] { display: none; }
 .dc-hud-region, .dc-hud-seeds, .dc-hud-hint { position: absolute; background: #1b2a1fcc; border: 1px solid #5d7a52; border-radius: 8px; padding: 6px 14px; white-space: nowrap; }
 .dc-hud-region { top: 14px; left: 14px; font-weight: 600; color: #c8e68a; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }

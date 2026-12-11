@@ -3,8 +3,8 @@ import type { PetUid } from '../core/ids';
 import type { GameCommand, GameEvent, GameState } from '../core/state/types';
 import type { DispatchOutcome } from '../game/session';
 import {
-  aliveUids, buildPlan, canUseSkill, commandLabel, cycleUid, describeEvents, enemyName, foldEvents, intentBanner,
-  nextUnassigned, petName, setCommand, skillNameOf, slotName, SKILL_BLOCKED_REASON, type Draft,
+  aliveUids, buildPlan, canUseSkill, commandLabel, cycleUid, describeEvents, effectLabels, enemyName, foldEvents, intentBanner,
+  nextUnassigned, petName, setCommand, skillNameOf, slotName, swapPreview, SKILL_BLOCKED_REASON, type Draft,
 } from './battle-model';
 import { button, h } from './dom';
 
@@ -45,6 +45,10 @@ export class BattleScreen {
   private readonly round = h('span', 'dcb-round');
   private readonly intent = h('div', 'dcb-intent');
   private readonly log = h('div', 'dcb-log');
+  private readonly logToggle: HTMLButtonElement;
+  private logOpen = false;
+  private readonly effects = h('div', 'dcb-effects');
+  private readonly preview = h('div', 'dcb-preview');
   private readonly cards: CardRefs[] = [];
   private readonly actionBar = h('div', 'dcb-actions');
   private readonly note = h('div', 'dcb-note');
@@ -97,15 +101,20 @@ export class BattleScreen {
     const bottom = h('div', 'dcb-bottom');
     const submitRow = h('div', 'dcb-submit-row');
     submitRow.append(this.note, this.submit);
-    bottom.append(this.actionBar, submitRow);
+    bottom.append(submitRow);
 
     this.resultBtn = button('Tiếp tục (Enter)', 'dc-btn primary', () => this.finish());
     this.result.append(this.resultText, this.resultBtn);
     this.result.hidden = true;
 
-    const panel = h('div', 'dcb-panel');
-    panel.append(foe, this.intent, this.log, slots, bottom, this.result);
-    this.el.append(panel);
+    this.logToggle = button('Nhật ký (L)', 'dcb-log-toggle', () => this.toggleLog());
+    const top = h('div', 'dcb-top');
+    top.append(foe, this.intent, this.effects);
+    const logBox = h('div', 'dcb-logbox');
+    logBox.append(this.log, this.logToggle);
+    const dock = h('div', 'dcb-dock');
+    dock.append(this.preview, this.actionBar, slots, bottom, this.result);
+    this.el.append(top, logBox, dock);
     window.addEventListener('keydown', this.onKey);
     this.render();
   }
@@ -135,6 +144,11 @@ export class BattleScreen {
   dispose(): void {
     window.removeEventListener('keydown', this.onKey);
     this.el.remove();
+  }
+
+  private toggleLog(): void {
+    this.logOpen = !this.logOpen;
+    this.render();
   }
 
   private finish(): void {
@@ -200,6 +214,11 @@ export class BattleScreen {
       }
       return;
     }
+    if (e.code === 'KeyL') {
+      e.preventDefault();
+      if (!e.repeat) this.toggleLog();
+      return;
+    }
     const digit = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
     if (digit) {
       e.preventDefault();
@@ -237,8 +256,17 @@ export class BattleScreen {
     this.intent.textContent = this.ended ? 'Trận đã kết thúc.' : `Ý định địch: ${banner.text}`;
     this.intent.classList.toggle('is-over', this.ended !== null);
 
-    this.log.replaceChildren(...this.logLines.slice(-40).map((t) => h('div', t.startsWith('Vòng ') ? 'dcb-log-round' : 'dcb-log-line', t)));
+    this.log.replaceChildren(...this.logLines.slice(this.logOpen ? -40 : -4).map((t) => h('div', t.startsWith('Vòng ') ? 'dcb-log-round' : 'dcb-log-line', t)));
+    this.log.classList.toggle('is-open', this.logOpen);
     this.log.scrollTop = this.log.scrollHeight;
+    this.logToggle.textContent = this.logOpen ? 'Thu gọn (L)' : 'Nhật ký (L)';
+
+    const fx = this.ended ? [] : effectLabels(b);
+    this.effects.replaceChildren(...fx.map((t) => h('span', 'dcb-effect', t)));
+    this.effects.hidden = fx.length === 0;
+    const swap = this.ended ? null : swapPreview(b, this.draft);
+    this.preview.textContent = swap?.text ?? '';
+    this.preview.hidden = !swap;
 
     this.cards.forEach((c, i) => {
       const uid = b.slots[i] ?? null;
@@ -247,7 +275,9 @@ export class BattleScreen {
       c.root.classList.toggle('is-target', targeted);
       c.root.classList.toggle('is-active', !this.ended && uid !== null && uid === this.active);
       c.root.classList.toggle('is-down', !f || f.hp <= 0);
+      c.root.classList.toggle('is-swap', !!uid && !!swap && (uid === swap.initiatorUid || uid === swap.partnerUid));
       c.mark.textContent = targeted ? 'Bị nhắm' : '';
+      c.mark.hidden = !targeted;
       if (!uid || !f) {
         c.name.textContent = 'Ô trống';
         c.hpText.textContent = '';
@@ -261,7 +291,8 @@ export class BattleScreen {
       c.hpFill.style.width = `${pct(f.hp, f.maxHp)}%`;
       c.hpFill.classList.toggle('is-low', f.hp > 0 && f.hp * 4 <= f.maxHp);
       c.focus.textContent = `${'●'.repeat(f.focus)}${'○'.repeat(2 - f.focus)} Tập trung ${f.focus}/2`;
-      c.cmd.textContent = f.hp <= 0 ? 'Đã gục' : `Lệnh: ${commandLabel(this.draft[uid])}`;
+      c.cmd.textContent = f.hp <= 0 ? 'Đã gục'
+        : swap && uid === swap.initiatorUid ? swap.initiatorNote : `Lệnh: ${commandLabel(this.draft[uid])}`;
     });
 
     this.renderActions();

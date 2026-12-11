@@ -99,7 +99,47 @@ export function intentBanner(battle: BattleState): IntentBanner {
   const name = intentName(battle.intent.intentId);
   const t = battle.intent.targetSlot;
   const dmg = def && def.power > 0 ? `${def.power} sát thương` : 'không gây sát thương';
+  if (def?.effect === 'player-damage-50-next-round') return { text: `${name} · ${dmg} · vòng sau bạn gây ×0,5`, targetSlot: t };
   return { text: t === null ? `${name} · ${dmg}` : `${name} · ${dmg} → ô ${slotName(t)}`, targetSlot: t };
+}
+
+const times = (pct: number): string => `×${String(pct / 100).replace('.', ',')}`;
+
+/** Nhãn hiệu ứng đang áp lên sát thương của người chơi (Xòe Tán, Húc Vỏ); rỗng khi không có. */
+export function effectLabels(battle: BattleState): string[] {
+  const out: string[] = [];
+  const { playerDamagePct: p, exposedPct: x } = battle.enemy;
+  if (p !== 100) out.push(`Sát thương của bạn ${times(p)} vòng này`);
+  if (x !== 100) out.push(`Địch lộ điểm yếu ${times(x)}`);
+  return out;
+}
+
+export interface SwapPreview {
+  /** Tên pet ở ô trái, giữa, phải sau hoán đổi ('' nếu ô trống). */
+  after: [string, string, string];
+  initiatorUid: PetUid;
+  partnerUid: PetUid;
+  /** Câu hiện trên thẻ pet khởi xướng. */
+  initiatorNote: string;
+  /** Câu xem trước vị trí cuối. */
+  text: string;
+}
+
+/** Xem trước đổi chỗ theo lệnh đã chọn trong bản nháp; null nếu không có lệnh đổi chỗ hợp lệ. */
+export function swapPreview(battle: BattleState, draft: Draft): SwapPreview | null {
+  for (const [uid, cmd] of Object.entries(draft)) {
+    if (cmd?.kind !== 'doi-cho') continue;
+    const own = battle.slots.indexOf(uid);
+    const partner = battle.slots[cmd.withSlot];
+    if (own < 0 || !partner || own === cmd.withSlot) return null;
+    const slots = [...battle.slots];
+    slots[own] = partner;
+    slots[cmd.withSlot] = uid;
+    const after = [0, 1, 2].map((i) => { const u = slots[i]; return u ? petName(battle, u) : ''; }) as [string, string, string];
+    const text = `Sau đổi: ${[0, 1, 2].map((i) => `${slotName(i)} ${after[i] || 'trống'}`).join(' · ')}`;
+    return { after, initiatorUid: uid, partnerUid: partner, initiatorNote: `Mất lượt · đổi với ${petName(battle, partner)}`, text };
+  }
+  return null;
 }
 
 /** Câu nhật ký ngắn cho một sự kiện; null nếu sự kiện chỉ phục vụ hiển thị khác (ví dụ ý định mới). */

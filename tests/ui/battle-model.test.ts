@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleState } from '../../src/core/combat/types';
 import {
-  buildPlan, cycleUid, describeEvent, describeEvents, foldEvents, intentBanner, nextUnassigned, setCommand,
+  buildPlan, cycleUid, describeEvent, describeEvents, effectLabels, foldEvents, intentBanner, nextUnassigned, setCommand, swapPreview,
 } from '../../src/ui/battle-model';
 
 const battle = (over: Partial<BattleState> = {}): BattleState => ({
@@ -55,7 +55,7 @@ describe('setCommand / buildPlan', () => {
 describe('lời tiếng Việt', () => {
   it('biểu ngữ ý định', () => {
     expect(intentBanner(battle()).text).toBe('Hất Bào Tử · 6 sát thương → ô Giữa');
-    expect(intentBanner(battle({ intent: { intentId: 'xoe-tan', targetSlot: null } })).text).toBe('Xòe Tán · không gây sát thương');
+    expect(intentBanner(battle({ intent: { intentId: 'xoe-tan', targetSlot: null } })).text).toBe('Xòe Tán · không gây sát thương · vòng sau bạn gây ×0,5');
   });
   it('mô tả từng loại sự kiện', () => {
     const b = battle();
@@ -82,5 +82,29 @@ describe('lời tiếng Việt', () => {
     expect(f.enemy.hp).toBe(0);
     expect(f.fighters.b?.focus).toBe(2);
     expect(f.fighters.a?.hp).toBe(26);
+  });
+});
+
+describe('xem trước đổi chỗ và nhãn hiệu ứng (T-052)', () => {
+  it('swapPreview nêu vị trí cuối và lượt mất; pet kia giữ lệnh', () => {
+    const b = battle();
+    expect(swapPreview(b, {})).toBeNull();
+    expect(swapPreview(b, { a: { kind: 'phong-thu' } })).toBeNull();
+    const p = swapPreview(b, { a: { kind: 'doi-cho', withSlot: 1 }, b: { kind: 'danh-thuong' } });
+    expect(p?.after).toEqual(['Nấm Ô', 'Bọ Đèn', '']);
+    expect(p?.initiatorNote).toBe('Mất lượt · đổi với Nấm Ô');
+    expect(p?.text).toBe('Sau đổi: Trái Nấm Ô · Giữa Bọ Đèn · Phải trống');
+    expect(p?.partnerUid).toBe('b');
+  });
+  it('swapPreview bỏ qua ô đích trống', () => {
+    expect(swapPreview(battle(), { a: { kind: 'doi-cho', withSlot: 2 } })).toBeNull();
+  });
+  it('effectLabels chỉ hiện khi khác 100', () => {
+    const b = battle();
+    expect(effectLabels(b)).toEqual([]);
+    const xt = battle({ enemy: { ...b.enemy, playerDamagePct: 50 } });
+    expect(effectLabels(xt)).toEqual(['Sát thương của bạn ×0,5 vòng này']);
+    const hv = battle({ enemy: { ...b.enemy, exposedPct: 150 } });
+    expect(effectLabels(hv)).toEqual(['Địch lộ điểm yếu ×1,5']);
   });
 });
