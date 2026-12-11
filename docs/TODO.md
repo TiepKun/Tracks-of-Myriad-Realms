@@ -9,7 +9,7 @@ Tầng Codex: xem `scripts/codex/run.sh --list`; mặc định `codex:sol61`, ch
 
 ## Hộp thư đến (việc mới, PM phân loại)
 
-- [ ] T-090 · @pm · tier:pm · M4 · Thiết kế lại theo yêu cầu người dùng: thu phục pet thế giới mở kiểu Palworld + dungeon đánh quái/boss bằng pet; dựng lại cốt truyện và map (giới sáng tươi: Tiên/Linh/Dị/Bản/Địa Giới + đề xuất thêm; dungeon tím đen gai góc). PM tự quyết cấu trúc và thiết kế, mọi lựa chọn trình đề xuất kèm ảnh để duyệt · đề bài đầy đủ + link tham khảo: docs/team/inbox/T-090-thiet-ke-lai-van-gioi.md · nghiệm thu: đề xuất thiết kế lại + proposal ảnh trên dashboard, quyết định lớn đã hỏi bằng ask.sh
+- [~] T-090 · @pm · tier:pm · V2 · Thiết kế lại theo yêu cầu người dùng: thu phục pet thế giới mở kiểu Palworld + dungeon đánh quái/boss bằng pet; dựng lại cốt truyện và map (giới sáng tươi: Tiên/Linh/Dị/Bản/Địa Giới + đề xuất thêm; dungeon tím đen gai góc). PM tự quyết cấu trúc và thiết kế, mọi lựa chọn trình đề xuất kèm ảnh để duyệt · đề bài đầy đủ + link tham khảo: docs/team/inbox/T-090-thiet-ke-lai-van-gioi.md · nghiệm thu: đề xuất thiết kế lại + proposal ảnh trên dashboard, quyết định lớn đã hỏi bằng ask.sh · PM (phiên máy) đang giữ: bản PM ở docs/design/T-090-thiet-ke-lai.md, việc con T-091…T-095
 - [x] T-025 · @pm · M0 · Hook .claude/hooks/log_activity.py ghi đường dẫn tuyệt đối có tên người dùng máy vào log public: đổi về đường dẫn tương đối với repo, thay $HOME bằng ~ · nghiệm thu: log mới không chứa /Users/ · mở lại 2026-12-11: reviewer thấy đường dẫn file Write/Edit chưa che và vài mẫu token lọt; sửa ở T-026 · xong: 2026-12-11 · T-026 (670fec2), 21 test hook
 - [x] T-028 · @pm · M0 · Vá ARCHITECTURE theo duyệt M0 (PetUid tất định, flag tamed, LeaveTaming, luồng thắng/thua, kiểm phase, tách công thức sát thương, hạn hiệu ứng, phản đòn, save đồng bộ + .bak, version tương lai, Node 22) · nghiệm thu: reviewer mục 2–10, 15 có câu trả lời trong tài liệu · xong: 2026-12-11 · docs/ARCHITECTURE.md
 - [x] T-026 · @dev · tier:dev · M0 · Hook log_activity: che path của Write/Edit, đảo thứ tự (che bí mật trước, path sau), thêm mẫu x-api-key, -u user:pass, sk_live_, AIza, xoxb-, npm_, JSON "api_key", test tự động cho hook · nghiệm thu: test hook qua, không chuỗi nào ở danh sách lọt · xong: 2026-12-11 · npm run check qua, 21 test hook
@@ -109,6 +109,16 @@ Theo GAME-BRIEF M4 + "Quy tắc nuôi, đi theo và dấu vết", GDD D05, mục
 - [ ] T-082 · @tester · tier:tester · M4 · Playtest e2e M4 trên production: nhánh mờ và nhánh rõ (ép rng qua bản cấy/đầu dò test), nhấn quay liên tục, thua trước Cú rồi tải lại giữ dấu, trận ba pet đối Cú 72 HP (Nấm Ô Lv. 2 + hai Bọ Đèn mượn), thuần hóa Cú (dời mảnh quặng), Chỉ Cổng; đo FPS trận Cú · nghiệm thu: báo cáo trong PROGRESS · sau: T-080, T-081
 - [ ] T-083 · @reviewer · tier:reviewer · M4 · Duyệt gacha + dấu vết + bản lưu trước khi đóng M4 · nghiệm thu: không còn lỗi mức chặn · sau: T-082
 - [x] T-084 · @artist · codex:sol61 · M4 · Mockup màn Đài Dò Vết + bản đồ M (vẽ tay, Trạm · Lối Rễ · Bãi Đá · Đài Quan Sát; vùng khoanh dấu mờ, ghim dấu rõ), 2–3 phương án theo bảng màu đã chọn (T-005 B), tránh xanh dương chủ đạo · nghiệm thu: docs/art/proposals/T-084-dai-do-vet/ có proposal.json; người dùng duyệt trên dashboard · xong: 2026-12-11 · e73e5f8 · 3 phương án (A bàn đá đĩa xoay, B sổ tay hai trang, C bảng gỗ treo), 4 lần gọi sol61; artist khuyên A
+
+### V2 · Thiết kế lại: Vạn Giới và Hang Gai (T-090)
+
+Bản PM: [docs/design/T-090-thiet-ke-lai.md](design/T-090-thiet-ke-lai.md). Không dựng code V2 trước khi người dùng duyệt T-094. M4 vẫn làm tiếp như kế hoạch.
+
+- [~] T-091 · @artist · codex:sol61 · V2 · Hướng render: cùng một cảnh đảo Bản Giới (Nhà Chinh Phục + Nấm Ô đi theo + một Khe Gai tím ở rìa đảo) vẽ ba kiểu A giữ 3D cách điệu / B 3D lọc pixel trực giao / C pixel 2D isometric thuần, kèm chi phí từng hướng · nghiệm thu: docs/art/proposals/T-091-huong-render/ có proposal.json; người dùng duyệt trên dashboard
+- [~] T-092 · @artist · codex:sol61 · V2 · Bản đồ Vạn Giới: 2–3 bố cục cụm đảo nổi (Bản Giới ở giữa, Tiên/Linh/Dị/Địa Giới) + dải bảng màu từng giới theo docs/design/T-090-thiet-ke-lai.md, không xanh dương chủ đạo · nghiệm thu: docs/art/proposals/T-092-ban-do-van-gioi/ có proposal.json; người dùng duyệt trên dashboard
+- [ ] T-093 · @artist · codex:sol61 · V2 · Mood Hang Rễ Gai + dạng Nhiễm Gai của Nấm Ô và Bọ Đèn + Mẹ Rễ Ngược (2–3 phương án) theo hướng render đã chọn · nghiệm thu: proposal.json trên dashboard · sau: T-091
+- [ ] T-094 · @user · V2 · Trả lời trên dashboard: T-090-lo-trinh, T-090-thu-phuc, T-090-gioi-them, T-090-hang-gai, và chọn ảnh T-091, T-092 · ghi chú PM: đề xuất của PM ghi trong từng câu hỏi
+- [ ] T-095 · @docs · tier:docs · V2 · Sau T-094: chuyển quyết định vào GAME-BRIEF (mốc mới), GDD-NARRATIVE (Vạn Giới, Gai Hư, Hang Gai), CLAUDE.md (quyết định đã chốt) · nghiệm thu: ba file khớp docs/design/T-090-thiet-ke-lai.md · sau: T-094
 
 ## Đã xong
 

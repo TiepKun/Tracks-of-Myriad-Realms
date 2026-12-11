@@ -1,0 +1,23 @@
+{
+  "key": "T-090-lo-trinh",
+  "question": "Thiết kế lại Vạn Giới + Hang Gai: sau khi xong M4 (Đài Dò Vết, Cú La Bàn) thì làm gì trước?",
+  "options": [
+    {
+      "key": "A",
+      "label": "Hoàn thiện demo rồi mới làm hang",
+      "detail": "M5 cũ trước (thay hình tạm, Ốc, lối tắt, đo hiệu năng), sau đó mới dựng Hang Rễ Gai. Demo xong sớm nhưng chưa có dungeon."
+    },
+    {
+      "key": "B",
+      "label": "Dựng Hang Rễ Gai ngay sau M4",
+      "detail": "Làm luật nhiều địch, Ô Gai, 5 phòng, boss Mẹ Rễ Ngược bằng mô hình tạm, rồi hoàn thiện demo một lần cho cả thế giới mở lẫn dungeon. Vòng chơi mới thử được sớm nhất, không đánh bóng hai lần."
+    },
+    {
+      "key": "C",
+      "label": "Dừng M4 ngay",
+      "detail": "Bỏ dở phần còn lại của M4 (playtest, duyệt), chuyển hẳn sang thiết kế lại. Nhanh nhất nhưng M4 chưa được kiểm."
+    }
+  ],
+  "recommended": "B",
+  "asked": "2026-12-12T00:11:14+09:00"
+}
