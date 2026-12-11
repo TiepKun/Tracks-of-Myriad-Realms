@@ -1,0 +1,33 @@
+{
+  "id": "T-091",
+  "title": "Hướng render vòng 2: đảo Bản Giới nhiều tầng, pixel 2.5D isometric",
+  "stage": "M5",
+  "kind": "moi-truong",
+  "tier": "codex:sol62",
+  "summary": "Cùng một cảnh đảo Bản Giới nhiều tầng (3 bậc nối bằng dốc, cầu thang, cầu treo; Trạm Giao Giới ở tầng cao, Khe Gai tím ở tầng thấp, Nhà Chinh Phục và Nấm Ô ở tầng giữa, Bọ Đèn và Cú La Bàn hoang) theo bản đồ T-092 C, chiếu isometric 2:1 cố định, vẽ ba cách dựng pixel 2.5D. Ghi chú: pet hoang ở cả ba ảnh mới là bản phác nhanh, hình dáng chưa khớp tuyệt đối với SVG đã duyệt; chỉ dùng để so cách dựng.",
+  "options": [
+    {
+      "key": "A",
+      "name": "3D lọc pixel",
+      "images": ["a-3d-loc-pixel.svg"],
+      "pros": "Dựng bằng Three.js với OrthographicCamera góc 3/4 cố định, render vào render target thấp (khoảng 400x250 rồi phóng 4x, lọc nearest), bảng khoảng 32 màu, outline hậu kỳ theo độ sâu, bóng đổ thật lượng tử hóa thành 2-3 bậc. Giữ nhiều nhất code M0-M4 (luật, bản lưu, va chạm, mô hình khối). Một mô hình 3D cho mọi hướng, hoạt ảnh xương như cũ. Đảo nhiều tầng chỉ là hình học thêm.",
+      "cons": "Pet và nhân vật là khối low-poly bị pixel hóa nên kém sắc nét, mặt khó đọc; phải khóa pixel (snap camera theo lưới texel) để khỏi rung khi camera chạy; chữ HUD vẽ ngoài render target. Chi phí ước thêm: 1 tuần (hậu kỳ pixel, camera trực giao, khóa lưới)."
+    },
+    {
+      "key": "B",
+      "name": "Lai: địa hình 3D lọc pixel, nhân vật và pet là sprite pixel",
+      "images": ["b-lai-sprite.svg"],
+      "pros": "Địa hình, đảo, đạo cụ là 3D lọc pixel như A (rẻ, nhiều tầng, đổi bố cục dễ). Nhân vật và pet là sprite pixel vẽ tay 32-48 px, billboard 4-8 hướng, đọc rõ nhất, đặc điểm chính (giọt, đèn, kim) chi tiết, đúng cảm giác pixel thật. Giữ luật và va chạm.",
+      "cons": "Phải vẽ sprite: 4 pet demo x 4-8 hướng x 7 hoạt ảnh (khoảng 200-300 khung) cộng Nhà Chinh Phục nam và nữ; pipeline sprite atlas và billboard xếp thứ tự theo độ sâu với địa hình 3D. Hoạt ảnh xương đã làm không dùng cho pet. Chi phí ước thêm: 2-3 tuần (1 tuần hậu kỳ như A, 1-2 tuần sprite và atlas cho demo)."
+    },
+    {
+      "key": "C",
+      "name": "Pixel 2D isometric thuần",
+      "images": ["c-pixel-2d.svg"],
+      "pros": "Phong cách sạch và đúng nhất của game pixel isometric: tile 64x32 vẽ tay, sprite vẽ tay, bóng vẽ sẵn, rất nhẹ cho GPU và dễ giữ nhất quán bảng màu.",
+      "cons": "Bỏ phần lớn code M0-M4 liên quan 3D: viết lại render, va chạm, camera, độ cao và đường đi theo tile; mọi tầng, dốc, cầu thang là bộ tile phải vẽ (và vẽ lại khi đổi bố cục). Không dùng lại mô hình 3D của pet. Chi phí ước thêm: 5-7 tuần."
+    }
+  ],
+  "recommended": "B",
+  "round": 2
+}
