@@ -54,11 +54,11 @@ Hạ **Chúa Gai** thì giới đó "nở": mở vùng mới, xuất hiện loà
 
 | Giới | Không khí | Bảng màu | Kỹ năng mở đường |
 |---|---|---|---|
-| Bản Giới (hub, Trạm Giao Giới) | Chưa chốt | Sáng, riêng cho giới, không xanh dương làm chủ đạo. Giá trị màu theo dải đã duyệt ở T-092, chưa chép vào đặc tả. | Chưa chốt |
-| Tiên Giới | Chưa chốt | Như trên | Chưa chốt |
-| Linh Giới | Chưa chốt | Như trên | Chưa chốt |
-| Dị Giới | Chưa chốt | Như trên | Chưa chốt |
-| Địa Giới | Chưa chốt | Như trên | Chưa chốt |
+| Bản Giới (hub, Trạm Giao Giới) | Đồng cỏ, rừng mưa ngược, Trạm Giao Giới | Lục cỏ tươi, vàng lúa, nâu đất ấm (hex theo dải T-092 C) | Che Mưa, Dựng Bậc |
+| Tiên Giới | Đảo mây, đền trắng, Biển Treo | Vàng kim, hồng đào, kem mây, ngọc lục nhạt | Cưỡi gió qua khoảng trống |
+| Linh Giới | Rừng đèn lồng, suối hồn, anh đào | Lục ngọc, hồng anh đào, cam đèn lồng | Thắp đèn soi lối ẩn |
+| Dị Giới | Tinh thể, nấm khổng lồ, Sa Mạc Gương | San hô, chanh non, hồng cánh sen, cam sữa | Bẻ tia sáng mở cửa gương |
+| Địa Giới | Hẻm đá đỏ, hổ phách, mạch nham ấm | Đất nung, hổ phách, đỏ son, cát | Đào hầm, nâng tảng đá |
 
 Biển Treo chuyển vào Tiên Giới. Sa Mạc Gương chuyển vào Dị Giới.
 
