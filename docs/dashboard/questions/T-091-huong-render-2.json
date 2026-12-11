@@ -1,0 +1,23 @@
+{
+  "key": "T-091-huong-render-2",
+  "question": "Hướng render (T-091): bạn chọn Làm lại nhưng chưa ghi góp ý. Vòng 2 nên sửa theo hướng nào?",
+  "options": [
+    {
+      "key": "A",
+      "label": "Pixel rõ và chi tiết hơn",
+      "detail": "Bám sát cảm giác các pack pixel bạn gửi: pet chibi to mắt, đảo isometric nhiều lớp đất, đạo cụ nấm và tinh thể, chuyển động nhẹ. Bỏ hướng 3D mịn."
+    },
+    {
+      "key": "B",
+      "label": "Không pixel: 3D anime cel-shading",
+      "detail": "Giữ 3D nhưng tô kiểu anime: viền đậm, bóng hai bậc, màu rực. Gần game hiện tại, không có cảm giác pixel."
+    },
+    {
+      "key": "C",
+      "label": "Giữ ba hướng, vẽ lại đẹp và giàu chi tiết hơn",
+      "detail": "Cảnh rộng hơn: nhiều đảo, nhiều pet hoang đi lại, Khe Gai rõ, nhân vật chi tiết hơn. Dùng tầng vẽ cao hơn (sol62) để bạn so ba hướng công bằng."
+    }
+  ],
+  "recommended": "C",
+  "asked": "2026-12-12T00:36:54+09:00"
+}
