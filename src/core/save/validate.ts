@@ -1,5 +1,6 @@
 import type { PetUid, SpeciesId } from '../ids';
 import { ENCOUNTERS } from '../data/encounters';
+import { HUNTS, type HuntDef } from '../data/traces';
 import type { EncounterDef } from '../data/types';
 import { NPCS } from '../data/npcs';
 import { REGIONS } from '../data/regions';
@@ -14,6 +15,8 @@ export interface ValidateContext {
   species?: Record<SpeciesId, { hpByLevel: readonly number[] }>;
   /** Bảng điểm gặp để đối chiếu bước thuần hóa đang chờ; mặc định `ENCOUNTERS`. Test truyền bảng có thêm điểm gặp giả. */
   encounters?: Readonly<Record<string, EncounterDef>>;
+  /** Cuộc săn của Đài Dò Vết để đối chiếu dấu vết (id, điểm gặp, manh mối); mặc định `HUNTS`. */
+  hunts?: Readonly<Record<string, HuntDef>>;
 }
 
 type Raw = Record<string, unknown>;
@@ -314,12 +317,28 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     }
   }
 
-  // Đối chiếu dấu vết (T-078). Một lượt, không lặp: mỗi dấu vết được chuẩn hóa độc lập rồi xong.
-  // Quy tắc: điểm gặp phải có và đúng loài; inspectedIds ⊆ clueIds; thuần hóa rồi thì `xong`;
-  // chưa thuần hóa thì status suy ra từ chất lượng và số manh mối đã xem (dấu rõ luôn `mo-diem-gap`).
+  // Đối chiếu dấu vết (T-078, T-096). Một lượt, không lặp: mỗi dấu vết được chuẩn hóa độc lập rồi xong, nên chạy lại
+  // trên kết quả không đổi gì. Quy tắc: dấu vết phải thuộc một cuộc săn có thật (id), cùng điểm gặp và loài với cuộc săn
+  // đó; dấu mờ lấy manh mối theo cuộc săn (bản lưu cũ có thể giữ tên manh mối đã đổi), dấu rõ không có manh mối;
+  // inspectedIds ⊆ clueIds; thuần hóa rồi thì `xong`; chưa thuần hóa thì dấu rõ luôn `mo-diem-gap`, dấu mờ chỉ lên
+  // `mo-diem-gap` khi đã xem hết manh mối thật của cuộc săn.
   const traceEncounters = ctx.encounters ?? ENCOUNTERS;
+  const hunts = ctx.hunts ?? HUNTS;
   const fixedTraces: TraceState[] = [];
   for (const t of traces) {
+    const hunt = getOwn(hunts, t.id);
+    if (!hunt) {
+      note(`Bỏ dấu vết "${t.id}": không thuộc cuộc săn nào.`);
+      continue;
+    }
+    if (hunt.encounterId !== t.encounterId) {
+      note(`Bỏ dấu vết "${t.id}": điểm gặp "${t.encounterId}" lệch với cuộc săn (phải là "${hunt.encounterId}").`);
+      continue;
+    }
+    if (hunt.speciesId !== t.speciesId) {
+      note(`Bỏ dấu vết "${t.id}": loài "${t.speciesId}" lệch với cuộc săn.`);
+      continue;
+    }
     const enc = getOwn(traceEncounters, t.encounterId);
     if (!enc) {
       note(`Bỏ dấu vết "${t.id}": điểm gặp "${t.encounterId}" không tồn tại.`);
@@ -329,16 +348,20 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
       note(`Bỏ dấu vết "${t.id}": loài "${t.speciesId}" lệch với điểm gặp "${t.encounterId}".`);
       continue;
     }
+    const clueIds = t.quality === 'mo' ? hunt.clues.map((c) => c.id) : [];
+    if (clueIds.length !== t.clueIds.length || clueIds.some((c, i) => c !== t.clueIds[i])) {
+      note(`Dấu vết "${t.id}" có danh sách manh mối lệch với cuộc săn, đặt lại theo cuộc săn.`);
+    }
     let inspectedIds = t.inspectedIds;
-    if (!inspectedIds.every((c) => t.clueIds.includes(c))) {
-      inspectedIds = inspectedIds.filter((c) => t.clueIds.includes(c));
+    if (!inspectedIds.every((c) => clueIds.includes(c))) {
+      inspectedIds = inspectedIds.filter((c) => clueIds.includes(c));
       note(`Dấu vết "${t.id}" có manh mối đã xem không thuộc dấu vết, đã bỏ.`);
     }
     const tamed = flags.includes(`tamed:${t.encounterId}`) || petByUid.has(`pet:${t.encounterId}`);
-    const allSeen = t.clueIds.every((c) => inspectedIds.includes(c));
+    const allSeen = clueIds.every((c) => inspectedIds.includes(c));
     const status: TraceState['status'] = tamed ? 'xong' : t.quality === 'ro' || allSeen ? 'mo-diem-gap' : 'dang-theo';
     if (status !== t.status) note(`Trạng thái dấu vết "${t.id}" ("${t.status}") lệch với dữ liệu, sửa về "${status}".`);
-    fixedTraces.push({ ...t, inspectedIds, status });
+    fixedTraces.push({ ...t, clueIds, inspectedIds, status });
   }
 
   // Save cũ (trước T-040) đã qua cổng Lối Rễ mà chưa có cờ nhận Bọ Đèn: bù cờ và pet mượn để không kẹt.

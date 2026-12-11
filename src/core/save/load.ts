@@ -1,4 +1,5 @@
 import { speciesHpTable } from '../data/species';
+import { HUNTS } from '../data/traces';
 import type { GameState } from '../state/types';
 import { createInitialState } from '../state/initial';
 import { migrate } from './migrate';
@@ -16,7 +17,7 @@ export type LoadResult =
  * để không phụ thuộc thứ tự nạp module.
  */
 export function defaultValidateContext(): ValidateContext {
-  return { species: speciesHpTable() };
+  return { species: speciesHpTable(), hunts: HUNTS };
 }
 
 /**

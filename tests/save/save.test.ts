@@ -33,7 +33,7 @@ function richState(): GameState {
       claimedRewardIds: ['rain-trail-01'],
       traces: [
         {
-          id: 't1', speciesId: 'cu-la-ban', quality: 'ro', clueIds: ['a', 'b'], inspectedIds: ['a'],
+          id: 'san-cu-la-ban', speciesId: 'cu-la-ban', quality: 'ro', clueIds: [], inspectedIds: [],
           encounterId: 'gap-cu-la-ban', status: 'mo-diem-gap',
         },
       ],
@@ -142,7 +142,7 @@ describe('loadGame với file mẫu', () => {
     expect(r.state.persistent.regionId).toBe('loi-re');
     expect(r.state.persistent.inventory['hat-mua']).toBe(1);
     expect(r.state.persistent.pets).toHaveLength(2);
-    expect(r.state.persistent.traces[0]?.inspectedIds).toEqual(['rain-trail-01']);
+    expect(r.state.persistent.traces[0]?.inspectedIds).toEqual(['cu-manh-moi-1']);
     // So khớp toàn bộ với JSON gốc (trừ version, savedAt), không chỉ vài trường.
     const { version: _v, savedAt: _s, ...expected } = JSON.parse(fixture('v1-hop-le.json')) as Record<string, unknown>;
     expect(r.state.persistent).toEqual(expected);

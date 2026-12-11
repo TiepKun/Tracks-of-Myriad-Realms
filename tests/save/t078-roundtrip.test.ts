@@ -125,6 +125,7 @@ describe('T-078 validate dấu vết hỏng: sửa nhẹ, không lặp', () => {
     const save = JSON.parse(JSON.stringify(toSave({ ...s, persistent: { ...s.persistent, traces: [t] } }, AT)));
     expect(validateSave(save, ctx).save.traces).toEqual([]);
     const enc = { 'gap-ao': { id: 'gap-ao', speciesId: 'cu-la-ban', regionId: 'loi-re', anchorId: 'a', enemyHp: 1, intentLoop: ['x'], tameable: true, requiresFlags: [] } };
-    expect(validateSave(save, { ...ctx, encounters: enc }).repaired).toEqual([]);
+    const hunts = { x: { id: 'x', speciesId: 'cu-la-ban', encounterId: 'gap-ao', clues: [] } };
+    expect(validateSave(save, { ...ctx, encounters: enc, hunts }).repaired).toEqual([]);
   });
 });

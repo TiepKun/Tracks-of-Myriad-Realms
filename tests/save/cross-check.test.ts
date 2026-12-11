@@ -24,7 +24,7 @@ function validRaw(): Loose {
       flags: ['tamed:gap-nam-o', 'nhan-bo-den'],
       traces: [
         {
-          id: 't1', speciesId: 'cu-la-ban', quality: 'mo' as const, clueIds: ['a'], inspectedIds: [],
+          id: 'san-cu-la-ban', speciesId: 'cu-la-ban', quality: 'mo' as const, clueIds: ['cu-manh-moi-1', 'cu-manh-moi-2'], inspectedIds: [],
           encounterId: 'gap-cu-la-ban', status: 'dang-theo' as const,
         },
       ],
@@ -136,7 +136,7 @@ describe('dấu vết trùng id', () => {
     raw.traces.push({ ...raw.traces[0], clueIds: ['b'] });
     const v = validateSave(raw, ctx);
     expect(v.save.traces).toHaveLength(1);
-    expect(v.save.traces[0]?.clueIds).toEqual(['a']);
+    expect(v.save.traces[0]?.clueIds).toEqual(['cu-manh-moi-1', 'cu-manh-moi-2']);
     expect(v.repaired.some((m) => m.includes('trùng'))).toBe(true);
   });
 });
