@@ -10,5 +10,5 @@
 | T-005-nha-chinh-phuc-v2 | Làm lại | 2026-12-11 | Khác: "Màu sắc hơi bê đê và nữ tính. Nam sẽ là 1 nhân vật, nữ là 1 nhân vật riêng" → T-075 |
 | T-006-oc-bac-thang | Làm lại | 2026-12-11 | Khác: "trông hơi đơn giản." → T-076 |
 | T-084-dai-do-vet | A · Bàn đá cổ có đĩa xoay | 2026-12-11 | Người dùng chọn trên dashboard (màn Đài Dò Vết + bản đồ M) |
-| T-091-huong-render | Làm lại (vòng 1, chưa có góp ý; PM hỏi lại bằng T-091-huong-render-2) | 2026-12-11 | Người dùng chọn trên dashboard |
+| T-091-huong-render | Làm lại (vòng 1): "2.5D, camera 3/4 (isometric) cố định, cảnh đảo nhiều tầng khớp bản đồ T-092 C" → vòng 2 | 2026-12-11 | Người dùng chọn trên dashboard |
 | T-092-ban-do-van-gioi | C · Các tầng chồng theo độ cao | 2026-12-11 | Người dùng chọn trên dashboard; sửa nhãn đè (hàng Địa Giới sát mép, chữ HUB chồng thân đảo) khi làm bản đồ M thật |
