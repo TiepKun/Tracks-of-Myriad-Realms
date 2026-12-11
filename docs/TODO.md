@@ -115,6 +115,13 @@ Theo GAME-BRIEF M4 + "Quy tắc nuôi, đi theo và dấu vết", GDD D05, mục
 - [x] T-100 · @dev · tier:dev · M5 · e2e M4 ép nhánh dấu bằng bản lưu cấy hoặc đầu dò ép rng thay vì cố định Date.now · nguồn: T-083 mục để sau 5 · xong: 2026-12-12 · 25d991c · ?e2e=1&seed=N; m4-flow 6/6 ×3 · PM: worktree HEAD sạch 612 test, npm run e2e 57/57 (13,9 phút)
 - [x] T-084 · @artist · codex:sol61 · M4 · Mockup màn Đài Dò Vết + bản đồ M (vẽ tay, Trạm · Lối Rễ · Bãi Đá · Đài Quan Sát; vùng khoanh dấu mờ, ghim dấu rõ), 2–3 phương án theo bảng màu đã chọn (T-005 B), tránh xanh dương chủ đạo · nghiệm thu: docs/art/proposals/T-084-dai-do-vet/ có proposal.json; người dùng duyệt trên dashboard · xong: 2026-12-11 · e73e5f8 · 3 phương án (A bàn đá đĩa xoay, B sổ tay hai trang, C bảng gỗ treo), 4 lần gọi sol61; artist khuyên A
 
+### M5 · Hoàn thiện demo theo pixel 2.5D
+
+Theo docs/design/T-090-thiet-ke-lai.md §7 và T-091 v2 A (3D lọc pixel). Thứ tự: T-101 (nền render) → T-102 (bảng màu + đề bài hình) → thay hình tạm theo từng nhóm. Ốc và Nhà Chinh Phục chờ T-075/T-076 (phiên Remote Control giữ).
+
+- [~] T-101 · @dev-high · tier:dev-high · M5 · Render pixel 2.5D: OrthographicCamera 3/4 isometric cố định (thay Perspective trong CameraRig), hậu kỳ pixel (render target độ phân giải thấp, lưới khoảng 4 px, phóng nearest), khóa pixel theo camera để không rung, viền tối; giữ OcclusionFader, zoom hẹp, chế độ chất lượng · lý do tier: camera + hiệu năng · nghiệm thu: npm run e2e qua toàn bộ; FPS Metal 60 (p95 ≤ 17 ms) đi bộ và trận 3 pet; ảnh Trạm/Lối Rễ/trận ở 1280×720 và 1920×1080 cho thấy pixel đều, không rung khi đi
+- [ ] T-102 · @artist · codex:sol61 · M5 · Bảng màu pixel chung khoảng 32 màu (từ T-091 v2 A + bảng màu năm giới T-092 C) và tờ hướng dẫn mô hình khối cho pixel (độ dày viền, bậc bóng, kích thước pet/nhân vật theo lưới) · nghiệm thu: docs/art/proposals/T-102-bang-mau-pixel/ có proposal.json · sau: T-101
+
 ### V2 · Thiết kế lại: Vạn Giới và Hang Gai (T-090)
 
 Bản PM: [docs/design/T-090-thiet-ke-lai.md](design/T-090-thiet-ke-lai.md). Không dựng code V2 trước khi người dùng duyệt T-094. M4 vẫn làm tiếp như kế hoạch.
