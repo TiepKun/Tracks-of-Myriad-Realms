@@ -1,0 +1,15 @@
+{
+  "id": "T-091",
+  "title": "Hướng render: cùng một cảnh đảo Bản Giới, ba kiểu",
+  "stage": "M5",
+  "kind": "moi-truong",
+  "tier": "codex:sol61",
+  "summary": "Một đảo nổi Bản Giới với Nhà Chinh Phục (Túi Dò Dấu), Nấm Ô đi theo và một Khe Gai tím ở rìa đảo, vẽ ba kiểu để chọn hướng render cho V2. PM khuyên B.",
+  "options": [
+    { "key": "A", "name": "Giữ 3D cách điệu", "images": ["a-3d-cach-dieu.svg"], "pros": "Giữ nguyên toàn bộ code M0-M4, mô hình và asset đã duyệt; khối mịn, bóng mềm, đẹp nhất ở cận cảnh.", "cons": "Không có cảm giác pixel 2.5D như tham khảo; mô hình 3D của mọi pet và đảo vẫn phải dựng. Chi phí thêm: 0." },
+    { "key": "B", "name": "3D lọc pixel (trực giao 3/4)", "images": ["b-3d-loc-pixel.svg"], "pros": "Giữ luật, bản lưu, va chạm và mô hình 3D; ánh sáng và bóng đổ 3D thật, lượng tử hóa thành pixel nên pet xoay và hoạt ảnh không cần vẽ từng hướng. Có chất pixel rõ, bảng màu giới hạn.", "cons": "Cần thêm hậu kỳ pixel (render target thấp + bảng màu) và đổi camera sang trực giao, cần thử độ nhòe chữ HUD. Ước thêm 1-2 tuần." },
+    { "key": "C", "name": "Pixel 2D isometric thuần", "images": ["c-pixel-2d.svg"], "pros": "Phong cách sạch, đúng tinh thần game pixel isometric; bóng vẽ sẵn, rất nhẹ cho GPU.", "cons": "Viết lại render và va chạm theo tile; mỗi pet phải vẽ 4-8 hướng x 4 hoạt ảnh x 2 cỡ. Ước thêm 4-6 tuần, bỏ phần lớn mô hình 3D đã có." }
+  ],
+  "recommended": "B",
+  "round": 1
+}
