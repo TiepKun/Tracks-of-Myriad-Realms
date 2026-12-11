@@ -75,15 +75,17 @@ function buildSvg(m: MapModel, reveal: boolean): SVGSVGElement {
     }
     svg.append(g);
   }
-  // Ghim điểm gặp (đặt cạnh Đài, không đè nhãn).
+  // Ghim điểm gặp: đặt lệch sang phải nút để không đè mũi tên "Bạn ở đây" và nhãn nút (điểm gặp ở Bãi Đá Chỉ Phương).
   const at = m.pin ? by.get(m.pin.at) : undefined;
   if (m.pin && at) {
+    const px = at.x + 62;
+    const py = at.y + 8;
     const g = s('g', { class: 'dct-map-pin' });
     g.append(
-      s('path', { d: `M${at.x} ${at.y - 18}l-13-24a15 15 0 1 1 26 0Z`, class: 'dct-map-pin-shape' }),
-      s('circle', { cx: at.x, cy: at.y - 52, r: 5, class: 'dct-map-pin-dot' }),
-      s('rect', { x: at.x - 190, y: at.y - 72, width: 150, height: 36, rx: 11, class: 'dct-map-tag' }),
-      s('text', { x: at.x - 115, y: at.y - 48, 'text-anchor': 'middle', class: 'dct-map-tag-text is-coral' }, m.pin.label),
+      s('path', { d: `M${px} ${py - 18}l-13-24a15 15 0 1 1 26 0Z`, class: 'dct-map-pin-shape' }),
+      s('circle', { cx: px, cy: py - 52, r: 5, class: 'dct-map-pin-dot' }),
+      s('rect', { x: px + 24, y: py - 70, width: 128, height: 36, rx: 11, class: 'dct-map-tag' }),
+      s('text', { x: px + 88, y: py - 46, 'text-anchor': 'middle', class: 'dct-map-tag-text is-coral' }, m.pin.label),
     );
     svg.append(g);
   }

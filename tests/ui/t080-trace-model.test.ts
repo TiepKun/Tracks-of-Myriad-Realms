@@ -25,6 +25,17 @@ describe('T-080 daiModel', () => {
     expect(m.button).toMatchObject({ kind: 'het-ve', enabled: false });
     expect(m.button.why).toMatch(/Hết Vé Dò Vết/);
   });
+  it('hết vé theo cờ: chưa nâng cấp thì nêu điều kiện; đã nâng cấp mà chưa nhận vé thì bảo gặp Diệp', () => {
+    expect(daiModel(withState(0)).button.why).toBe('Hết Vé Dò Vết. Diệp sẽ trao vé khi bạn nâng Nấm Ô lần đầu.');
+    const m = daiModel(withState(0, [], { flags: ['da-nang-cap-dau'] }));
+    expect(m.button).toMatchObject({ kind: 'het-ve', enabled: false });
+    expect(m.button.why).toBe('Hết Vé Dò Vết. Gặp Diệp để nhận vé.');
+    expect(m.button.why).not.toContain('nâng Nấm Ô lần đầu');
+  });
+  it('hết vé, đã nâng cấp và đã nhận vé: không bảo gặp Diệp', () => {
+    const m = daiModel(withState(0, [], { flags: ['da-nang-cap-dau'], claimedRewardIds: ['nang-cap-dau-ve-do-vet'] }));
+    expect(m.button.why).toBe('Hết Vé Dò Vết.');
+  });
   it('đang theo dấu mờ: Xem dấu vết, thẻ mờ sáng, lịch sử ghi manh mối', () => {
     const m = daiModel(withState(0, [trace({ inspectedIds: ['cu-manh-moi-1'] })]));
     expect(m.button).toMatchObject({ kind: 'xem-dau', label: 'Xem dấu vết', enabled: true });
@@ -62,11 +73,11 @@ describe('T-080 mapModel', () => {
     expect(a.nodes.find((n) => n.id === 'loi-re')!.here).toBe(true);
     const b = mapModel(withState(0, [trace({ inspectedIds: ['cu-manh-moi-1', 'cu-manh-moi-2'], status: 'mo-diem-gap' })], { flags: open }));
     expect(b.zone).toBeNull();
-    expect(b.pin).toEqual({ at: 'dai', label: 'Điểm gặp' });
+    expect(b.pin).toEqual({ at: 'bai-da', label: 'Điểm gặp' });
   });
   it('dấu rõ ghim ngay; vùng Bãi Đá đặt dấu "bạn ở đây"', () => {
     const m = mapModel(withState(0, [trace({ quality: 'ro', clueIds: [], status: 'mo-diem-gap' })], { regionId: 'bai-da-chi-phuong' }));
-    expect(m.pin?.at).toBe('dai');
+    expect(m.pin?.at).toBe('bai-da');
     expect(m.zone).toBeNull();
     expect(m.nodes.find((n) => n.id === 'bai-da')!.here).toBe(true);
   });

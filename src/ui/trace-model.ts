@@ -1,4 +1,5 @@
 import { FLAG_CHI_CONG_XONG, FLAG_MO_LUONG_MUA } from '../core/data/flags';
+import { FLAG_NANG_CAP_DAU, TICKET_REWARD_ID } from '../core/data/npcs';
 import { SPECIES } from '../core/data/species';
 import { traceView } from '../core/state/trace-view';
 import type { TraceButton, TraceView } from '../core/state/trace-view';
@@ -45,6 +46,16 @@ const BUTTONS: Record<TraceButton, { label: string; enabled: boolean }> = {
 /** Vùng điểm gặp của cuộc săn Cú La Bàn (T-079). */
 const HUNT_REGION = 'Bãi Đá Chỉ Phương';
 
+/**
+ * Lý do khi hết vé. Đã nâng cấp lần đầu mà chưa nhận vé (bản lưu cũ, Diệp bù vé khi gặp): bảo gặp Diệp.
+ * Chưa nâng cấp: nói điều kiện nhận vé. Đã nhận vé rồi thì không còn nguồn vé nào để chỉ.
+ */
+function hetVeWhy(state: GameState): string {
+  const p = state.persistent;
+  if (!p.flags.includes(FLAG_NANG_CAP_DAU)) return 'Hết Vé Dò Vết. Diệp sẽ trao vé khi bạn nâng Nấm Ô lần đầu.';
+  return p.claimedRewardIds.includes(TICKET_REWARD_ID) ? 'Hết Vé Dò Vết.' : 'Hết Vé Dò Vết. Gặp Diệp để nhận vé.';
+}
+
 export function daiModel(state: GameState, v: TraceView = traceView(state)): DaiModel {
   const last = v.current ?? v.history[v.history.length - 1] ?? null;
   const btn = BUTTONS[v.button];
@@ -62,7 +73,7 @@ export function daiModel(state: GameState, v: TraceView = traceView(state)): Dai
       { id: 'mo', title: `Dấu mờ · ${v.odds.mo}%`, text: 'Khoanh vùng, xem hai manh mối', active: last?.quality === 'mo' },
       { id: 'ro', title: `Dấu rõ · ${v.odds.ro}%`, text: 'Ghim thẳng điểm gặp', active: last?.quality === 'ro' },
     ],
-    button: { kind: v.button, label: btn.label, enabled: btn.enabled, why: v.button === 'het-ve' ? 'Hết Vé Dò Vết. Diệp sẽ trao vé khi bạn nâng Nấm Ô lần đầu.' : '' },
+    button: { kind: v.button, label: btn.label, enabled: btn.enabled, why: v.button === 'het-ve' ? hetVeWhy(state) : '' },
     history,
     speciesName: v.target?.speciesName ?? null,
   };
@@ -132,7 +143,7 @@ export function mapModel(state: GameState): MapModel {
     nodes,
     edges,
     zone: cur && !open ? { around: 'bai-da', label: `Manh mối ${cur.inspected}/${cur.total}` } : null,
-    pin: cur && open ? { at: 'dai', label: 'Điểm gặp' } : null,
+    pin: cur && open ? { at: 'bai-da', label: 'Điểm gặp' } : null,
     bienTreo: bien,
     caption,
   };
