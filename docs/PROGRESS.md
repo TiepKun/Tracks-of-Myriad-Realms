@@ -86,6 +86,8 @@ Ngày 2026-12-12, render pixel 2.5D dạng 3D lọc pixel (camera trực giao 3/
 | Trận 3 pet có Ốc + khung chuyển động T-104 B + VFX Ốc + icon HUD T-124 (m2-flow ca 4), 1280×720 | Metal (`DCVG_GPU=1`, ANGLE Metal Apple M4), 2026-12-13 | - | 60,0 / 16,7 / 16,7 / - / 16,8 ms (601 khung; đạt) |
 | Đi bộ Lối Rễ có pet đi theo sau T-124 (t110-env, `DCVG_T110_PERF=1`), 1280×720 | Metal (`DCVG_GPU=1`) | - | 60,0 / 16,7 / 16,7 / 16,8 / 16,8 ms (1201 khung; 71 lượt vẽ/khung; đạt) |
 | Đi bộ Lối Rễ có pet đi theo, nhân vật mặc Nón Tán Rừng / Trùm Rễ Đêm (nam và nữ, T-125; ca đo tạm, đã xóa), 1280×720, 15 s | Metal (`DCVG_GPU=1`, ANGLE Metal Apple M4), 2026-12-13, load 5,7 | - | 60,0 / 16,7 / 16,7 / - / 16,8 ms ở cả 4 tổ hợp; 72,3 lượt vẽ/khung (bộ khởi đầu 71; đạt, trần 90) |
+| Đi bộ Bãi Đá có bậc đá và Ốc đi theo, lên xuống gờ (T-128; ca đo tạm, đã xóa), 1280×720, 12 s | Metal (`DCVG_GPU=1`, ANGLE Metal Apple M4), 2026-12-13 | - | 60,0 / 16,7 / 16,7 / - / 16,8 ms (722 khung; đạt) |
+| Trận 3 pet có Ốc, gục sau cú đánh cuối + nháy trắng (T-129; ca đo tạm, đã xóa), 1280×720, 8 s | Metal (`DCVG_GPU=1`) | - | 60,0 / 16,7 / 16,7 / - / 16,8 ms (482 khung; đạt) |
 
 Với Metal, 16,7 ms là trần vsync 60 Hz nên chưa biết khoảng dư thật. SwiftShader nhanh hơn rõ (cảnh chỉ vẽ ở 322×182 texel, phần còn lại là một lượt phóng/viền ở độ phân giải màn) dù máy đang tải. Chưa đo: 1920×1080 bằng số liệu, chế độ `low`, DPR 1,5 trên màn thật, máy yếu hơn M4, Firefox/Safari.
 
