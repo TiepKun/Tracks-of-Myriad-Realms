@@ -39,3 +39,14 @@
 .dc-hero-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; max-width: 260px; padding: 16px 14px; }
 .dc-hero-card b { margin: 4px 0 0; font-size: 20px; }
 .dc-hero-card:focus-visible, .dc-card:focus-visible { outline: 3px solid #c8e68a; outline-offset: 2px; }
+
+/* T-125: Tủ đồ (ba bộ trang phục). Bộ khóa mờ, ô con trỏ có viền sáng. */
+.dco-row { flex-wrap: wrap; }
+.dco-card { position: relative; flex: 1 1 180px; }
+.dco-card.is-cursor { border-color: #c8e68a; box-shadow: 0 0 0 2px #c8e68a inset; }
+.dco-card.is-worn { background: #223427; }
+.dco-card.is-locked { opacity: .55; cursor: not-allowed; }
+.dco-card.is-locked img { filter: brightness(.55) saturate(.6); }
+.dco-tag { color: #0d1a0a !important; background: #c8e68a; border-radius: 6px; padding: 0 8px; font-weight: 700; }
+.dco-msg { color: #c8e68a; }
+.dc-hud-keys { position: absolute; bottom: 14px; left: 14px; background: #1b2a1fcc; border: 1px solid #5d7a52; border-radius: 8px; padding: 4px 12px; font-size: 14px; color: #b6c4a8; white-space: nowrap; }

@@ -25,6 +25,8 @@ export interface Probe {
   /** T-118: thân đang chơi theo bản lưu và mô hình đang dựng. */
   heroBody?: 'nam' | 'nu' | null;
   heroModel?: 'nam' | 'nu';
+  /** T-125: bộ đang mặc (bản lưu), bộ đang dựng và các bộ đã mở. */
+  outfit?: { worn: string | null; model: string; unlocked: string[] } | null;
   regionId: string | null;
   hero: { x: number; z: number };
   nearest: string | null;
@@ -175,6 +177,7 @@ export async function walkClue2ToEncounter(page: Page): Promise<void> {
 
 export interface SavedPet { uid: string; speciesId: string; level: number; hp: number; bond: number; isLoan: boolean }
 export interface Saved {
+  hero?: { body: string; calling: string; outfit?: string } | null;
   regionId: string; pets: SavedPet[]; party: (string | null)[]; flags: string[]; inventory: Record<string, number>;
   pendingTaming: unknown; followerUid: string | null; followerVisible: boolean;
 }
@@ -199,11 +202,11 @@ export async function seedSave(page: Page, json: string, regionName: string, see
 
 export function petSave(
   pets: SavedPet[], party: (string | null)[],
-  o: { regionId?: string; flags?: string[]; inventory?: Record<string, number>; followerUid?: string | null; followerVisible?: boolean; body?: 'nam' | 'nu' } = {},
+  o: { regionId?: string; flags?: string[]; inventory?: Record<string, number>; followerUid?: string | null; followerVisible?: boolean; body?: 'nam' | 'nu'; outfit?: string } = {},
 ): string {
   return JSON.stringify({
     version: 1, savedAt: '2026-12-11T00:00:00.000Z',
-    hero: { body: o.body ?? 'nam', calling: 'do-dau' }, regionId: o.regionId ?? 'loi-re', checkpointId: 'tram-giao-gioi',
+    hero: { body: o.body ?? 'nam', calling: 'do-dau', ...(o.outfit ? { outfit: o.outfit } : {}) }, regionId: o.regionId ?? 'loi-re', checkpointId: 'tram-giao-gioi',
     inventory: o.inventory ?? { 'hat-mua': 2, 'khau-phan': 0, 've-do-vet': 0 },
     pets, party, followerUid: o.followerUid ?? null, followerVisible: o.followerVisible ?? false,
     quest: { completedSteps: [], openedRoutes: [] }, claimedRewardIds: [], traces: [], pendingTaming: null,

@@ -32,6 +32,7 @@ describe('đầu dò e2e', () => {
       follower: null,
       heroBody: null,
       heroModel: 'nam',
+      outfit: null,
       stage: null,
       vfx: null,
     });
@@ -41,6 +42,12 @@ describe('đầu dò e2e', () => {
     installProbe(win, '?e2e=1', { ...source(), heroBody: () => 'nu', heroModel: () => 'nu' });
     const p = (win.__dcvgProbe as () => { heroBody: string; heroModel: string })();
     expect([p.heroBody, p.heroModel]).toEqual(['nu', 'nu']);
+  });
+  it('T-125: outfit lấy từ nguồn khi có', () => {
+    const win: Record<string, unknown> = {};
+    const outfit = { worn: 'non-tan-rung', model: 'non-tan-rung', unlocked: ['nguoi-lang-thang', 'non-tan-rung'] };
+    installProbe(win, '?e2e=1', { ...source(), outfit: () => outfit });
+    expect((win.__dcvgProbe as () => { outfit: unknown })().outfit).toEqual(outfit);
   });
   it('chỉ đọc: sửa ảnh chụp không đổi nguồn, mỗi lần gọi là ảnh chụp mới', () => {
     const win: Record<string, unknown> = {};

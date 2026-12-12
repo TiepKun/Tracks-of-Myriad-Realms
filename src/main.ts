@@ -14,6 +14,7 @@ import { Hud } from './ui/Hud';
 import { BattleScreen } from './ui/BattleScreen';
 import { TamingScreen } from './ui/TamingScreen';
 import { PartyScreen } from './ui/PartyScreen';
+import { OutfitScreen } from './ui/OutfitScreen';
 import { DaiDoVetScreen } from './ui/DaiDoVetScreen';
 import { MapScreen } from './ui/MapScreen';
 import { KetDemoScreen } from './ui/KetDemoScreen';
@@ -31,6 +32,9 @@ import { REGIONS } from './core/data/regions';
 import { ENCOUNTERS } from './core/data/encounters';
 import { SPECIES } from './core/data/species';
 import { getOwn } from './core/util/record';
+import { isOutfitId } from './core/data/outfits';
+import type { OutfitId } from './core/data/outfits';
+import { heroOutfit, outfitRows } from './core/state/outfit';
 import type { Interactable } from './core/world/region';
 import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
@@ -154,7 +158,8 @@ function closeStage(): void {
 
 renderer.onTick((dt) => {
   syncFollower();
-  hero.setBody(session?.getState().persistent.hero?.body ?? 'nam'); // T-118: nam/nữ theo bản lưu (không làm gì khi không đổi)
+  const ph = session?.getState().persistent.hero ?? null;
+  hero.setBody(ph?.body ?? 'nam', e2eOutfit ?? heroOutfit(ph)); // T-118/T-125: nam/nữ và bộ đang mặc theo bản lưu (không làm gì khi không đổi)
   vfx.update(dt, rig.camera, renderer.texelMeters());
   if (!current) return;
   if (stage) {
@@ -201,6 +206,7 @@ let session: Session | null = null;
 let battleScreen: BattleScreen | null = null;
 let tamingScreen: TamingScreen | null = null;
 let partyScreen: PartyScreen | null = null;
+let outfitScreen: OutfitScreen | null = null;
 let daiScreen: DaiDoVetScreen | null = null;
 let mapScreen: MapScreen | null = null;
 let ketDemo: KetDemoScreen | null = null;
@@ -238,6 +244,12 @@ if (e2eDemo.act) {
     if (!uiBlocking) hero.play(a);
   }, 1500);
 }
+// Chỉ khi `?e2e=1&outfit=<id bộ>`: ép bộ trang phục ở render (xem thử bộ còn khóa như Trùm Rễ Đêm). Không ghi bản lưu.
+const e2eOutfit = ((): OutfitId | null => {
+  const q = new URLSearchParams(window.location.search);
+  const v = q.get('outfit');
+  return q.get('e2e') === '1' && isOutfitId(v) ? v : null;
+})();
 const newRng = (): SeededRng => new SeededRng(e2eSeed ?? (Date.now() >>> 0)); // main được dùng đồng hồ
 const nowIso = (): string => new Date().toISOString();
 
@@ -313,8 +325,9 @@ function attach(s: Session): void {
     battleScreen?.update(n.state, n.events);
     tamingScreen?.update(n.state, n.events);
     partyScreen?.update(n.state, n.events);
+    outfitScreen?.update(n.state, n.events);
     daiScreen?.update(n.state, n.events);
-    if (battleScreen || tamingScreen || partyScreen || daiScreen || mapScreen || ketDemo) {
+    if (battleScreen || tamingScreen || partyScreen || outfitScreen || daiScreen || mapScreen || ketDemo) {
       uiBlocking = true; // region-entered (thua về Trạm) vừa mở khóa: màn trận vẫn đang chờ người chơi
       hud.setHint(null);
     }
@@ -419,7 +432,7 @@ function openTamingIfPending(): void {
 
 /** Mở menu Đội ('doi') hoặc bàn chăm pet ('cham'). Khi mở từ màn thuần hóa, đóng xong vẫn ở màn đó. */
 function openParty(mode: 'doi' | 'cham'): void {
-  if (!session || partyScreen || battleScreen || !session.getState().persistent.hero) return;
+  if (!session || partyScreen || outfitScreen || battleScreen || !session.getState().persistent.hero) return;
   uiBlocking = true;
   hud.setHint(null);
   const screen = new PartyScreen(session.getState(), {
@@ -434,9 +447,25 @@ function openParty(mode: 'doi' | 'cham'): void {
   uiRoot.append(screen.el);
 }
 
+/** Tủ đồ (phím T): đổi trang phục, ngoài trận và ngoài các màn khác. */
+function openOutfit(): void {
+  if (!session || outfitScreen || uiBlocking || busy || !session.getState().persistent.hero) return;
+  uiBlocking = true;
+  hud.setHint(null);
+  const screen = new OutfitScreen(session.getState(), {
+    dispatch: dispatchCmd,
+    onClose: () => {
+      outfitScreen = null;
+      uiBlocking = false;
+    },
+  });
+  outfitScreen = screen;
+  uiRoot.append(screen.el);
+}
+
 /** Màn Đài Dò Vết (E ở `dai-do-vet`). */
 function openDai(): void {
-  if (!session || daiScreen || mapScreen || ketDemo || battleScreen || tamingScreen || partyScreen || !session.getState().persistent.hero) return;
+  if (!session || daiScreen || mapScreen || ketDemo || battleScreen || tamingScreen || partyScreen || outfitScreen || !session.getState().persistent.hero) return;
   uiBlocking = true;
   hud.setHint(null);
   const screen = new DaiDoVetScreen(session.getState(), {
@@ -457,7 +486,7 @@ function openDai(): void {
 
 /** Bản đồ M, ngoài trận và ngoài các màn khác. */
 function openMap(): void {
-  if (!session || daiScreen || mapScreen || ketDemo || uiBlocking || battleScreen || tamingScreen || partyScreen || !session.getState().persistent.hero) return;
+  if (!session || daiScreen || mapScreen || ketDemo || uiBlocking || battleScreen || tamingScreen || partyScreen || outfitScreen || !session.getState().persistent.hero) return;
   uiBlocking = true;
   hud.setHint(null);
   const screen = new MapScreen(session.getState(), {
@@ -505,6 +534,9 @@ window.addEventListener('keydown', (e) => {
   } else if (e.code === 'KeyP') {
     if (partyScreen) partyScreen.close();
     else if (!uiBlocking && !busy) openParty('doi');
+  } else if (e.code === 'KeyT') {
+    if (outfitScreen) outfitScreen.close();
+    else openOutfit();
   } else if (e.code === 'KeyR' && !uiBlocking && !busy) {
     busy = true;
     void dispatchCmd({ kind: 'ToggleFollower' }).finally(() => {
@@ -541,9 +573,13 @@ installProbe(window, window.location.search, {
   follower: () => (followerView ? { x: trail.position.x, z: trail.position.z, visible: followerView.group.visible } : null),
   heroBody: () => session?.getState().persistent.hero?.body ?? null,
   heroModel: () => hero.bodyId,
+  outfit: () => {
+    const p = session?.getState().persistent;
+    return { worn: p?.hero ? heroOutfit(p.hero) : null, model: hero.outfitId, unlocked: p ? outfitRows(p).filter((r) => r.unlocked).map((r) => r.id) : [] };
+  },
   stage: () => stage?.info() ?? null,
   vfx: () => ({ active: vfx.active(), played: [...vfx.history()] }),
-  screen: () => (ketDemo ? 'ket-demo' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
+  screen: () => (ketDemo ? 'ket-demo' : outfitScreen ? 'tu-do' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,
     textures: renderer.gl.info.memory.textures,

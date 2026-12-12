@@ -17,6 +17,7 @@ export class Hud {
   private readonly seeds = h('div', 'dc-hud-seeds');
   private readonly hint = h('div', 'dc-hud-hint');
   private readonly kit = h('div', 'dc-hud-kit');
+  private readonly keys = h('div', 'dc-hud-keys', 'P Đội · M Bản đồ · T Tủ đồ · R Gọi pet');
 
   constructor() {
     for (const k of KIT) {
@@ -29,7 +30,7 @@ export class Hud {
       img.draggable = false;
       this.kit.append(img);
     }
-    this.el.append(this.region, this.kit, this.seeds, this.hint);
+    this.el.append(this.region, this.kit, this.seeds, this.hint, this.keys);
     this.el.hidden = true;
     this.hint.hidden = true;
   }

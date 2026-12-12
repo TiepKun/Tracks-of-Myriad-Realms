@@ -6,13 +6,15 @@ export interface ProbeSnapshot {
   hero: { x: number; z: number };
   nearest: string | null;
   uiBlocking: boolean;
-  screen: 'kham-pha' | 'tran' | 'thuan-hoa' | 'doi' | 'dai-do-vet' | 'ban-do' | 'ket-demo';
+  screen: 'kham-pha' | 'tran' | 'thuan-hoa' | 'doi' | 'dai-do-vet' | 'ban-do' | 'ket-demo' | 'tu-do';
   rendererInfo: { geometries: number; textures: number; programs: number };
   follower: { x: number; z: number; visible: boolean } | null;
   /** T-118. Thân Nhà Chinh Phục đang chơi (từ bản lưu), null khi chưa chọn. */
   heroBody: 'nam' | 'nu' | null;
   /** T-118. Mô hình nhân vật đang dựng trong cảnh (khớp heroBody khi đã chọn). */
   heroModel: 'nam' | 'nu';
+  /** T-125. Bộ đang mặc theo bản lưu, bộ đang dựng trong cảnh và các bộ đã mở (suy từ cờ). */
+  outfit: { worn: string | null; model: string; unlocked: string[] } | null;
   /** T-114. Sân trận 3D; null ngoài trận. `ring`/`mark`: chỉ số ô có vòng sáng/dấu nhắm. */
   /** T-112. Số hiệu ứng đang chạy và các dải đã phát (tối đa 40 gần nhất). */
   vfx: { active: number; played: string[] } | null;
@@ -30,6 +32,7 @@ export interface ProbeSource {
   follower?(): { x: number; z: number; visible: boolean } | null;
   heroBody?(): 'nam' | 'nu' | null;
   heroModel?(): 'nam' | 'nu';
+  outfit?(): ProbeSnapshot['outfit'];
   stage?(): ProbeSnapshot['stage'];
   vfx?(): ProbeSnapshot['vfx'];
 }
@@ -51,6 +54,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       follower: src.follower?.() ?? null,
       heroBody: src.heroBody?.() ?? null,
       heroModel: src.heroModel?.() ?? 'nam',
+      outfit: src.outfit?.() ?? null,
       stage: src.stage?.() ?? null,
       vfx: src.vfx?.() ?? null,
     };
