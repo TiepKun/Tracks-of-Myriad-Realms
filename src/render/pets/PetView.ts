@@ -60,8 +60,7 @@ export class PetView {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    for (const k of this.parts.held) this.cache.release(k);
-    this.parts.held.length = 0;
+    this.parts.releaseAll();
     this.group.removeFromParent();
     this.group.clear();
   }

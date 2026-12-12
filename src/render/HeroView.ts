@@ -53,10 +53,7 @@ export class HeroView {
   }
 
   private release(): void {
-    if (this.parts) {
-      for (const k of this.parts.held) this.cache.release(k);
-      this.parts.held.length = 0;
-    }
+    this.parts?.releaseAll();
     this.body.clear();
     this.bob.clear();
     this.bob.add(this.body);

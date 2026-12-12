@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AssetCache } from '../../src/render/AssetCache';
 import { HERO_HEIGHT } from '../../src/render/hero-models';
 import { HeroView } from '../../src/render/HeroView';
+import { PetView } from '../../src/render/pets/PetView';
 import { heroSelectKey } from '../../src/ui/HeroSelect';
 import { Box3 } from 'three';
 
@@ -51,6 +52,28 @@ describe('HeroView', () => {
     expect(cache.stats()).toEqual(refsNam); // quay lại nam: cùng số tham chiếu như ban đầu
     expect(snapshot(v)).toEqual(nam);
     v.dispose();
+    expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+  });
+});
+
+describe('số lượt vẽ (ngân sách T-110)', () => {
+  const meshes = (v: { group: { traverse(f: (o: unknown) => void): void } }): number => {
+    let n = 0;
+    v.group.traverse((o) => {
+      if ((o as { isMesh?: boolean }).isMesh) n++;
+    });
+    return n;
+  };
+  it('nhân vật nam/nữ gộp thành vài mesh (thân, bốn chi), Ốc Bậc Thang vài mesh', () => {
+    const cache = new AssetCache();
+    for (const body of ['nam', 'nu'] as const) {
+      const v = new HeroView(cache, body);
+      expect(meshes(v), body).toBeLessThanOrEqual(6);
+      v.dispose();
+    }
+    const oc = new PetView(cache, 'oc-bac-thang');
+    expect(meshes(oc)).toBeLessThanOrEqual(6);
+    oc.dispose();
     expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
   });
 });

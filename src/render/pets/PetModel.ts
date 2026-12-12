@@ -1,5 +1,6 @@
-import { Group, Mesh, SphereGeometry, Vector3 } from 'three';
-import type { BufferGeometry, Material } from 'three';
+import { Float32BufferAttribute, Group, Matrix4, Mesh, SphereGeometry, Vector3 } from 'three';
+import type { BufferGeometry, Material, MeshToonMaterial } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { AssetCache } from '../AssetCache';
 
 // T-111. Mô hình pet low-poly dựng từ khối nguyên thủy, màu lấy từ palette-a (T-102) và sheet T-103 B.
@@ -36,6 +37,10 @@ export interface PetPose {
 /** Bộ dựng dùng chung: giữ khóa cache để trả lại khi dispose. */
 export class PetParts {
   readonly held: string[] = [];
+  /** Khóa cache của từng mesh đang sống, để trả lại khi mesh bị ghép. */
+  private readonly keysOf = new Map<Mesh, [string, string]>();
+  /** Geometry ghép do chính bộ dựng sở hữu (không qua cache): dispose khi `releaseAll`. */
+  private readonly owned: BufferGeometry[] = [];
   constructor(
     readonly cache: AssetCache,
     readonly body: Group,
@@ -45,8 +50,79 @@ export class PetParts {
   mesh(g: { key: string; geometry: BufferGeometry }, m: { key: string; material: Material }, parent: Group = this.body): Mesh {
     this.held.push(g.key, m.key);
     const mesh = new Mesh(g.geometry, m.material);
+    this.keysOf.set(mesh, [g.key, m.key]);
     parent.add(mesh);
     return mesh;
+  }
+
+  /**
+   * Giảm số lượt vẽ: gộp mọi mesh của từng đơn vị hoạt ảnh (và phần còn lại của `body`/`accents`) thành MỘT mesh màu theo đỉnh.
+   * `units` là các nhóm được pose di chuyển (chân, tay, vỏ...); chỉ gọi ở tư thế nghỉ, sau khi dựng xong và trước khi dùng pose.
+   * Vật liệu trong suốt (quầng sáng) giữ nguyên. Pháp tuyến giữ như cũ nên hình không đổi, chỉ ít lượt vẽ hơn (T-118).
+   */
+  mergeUnits(units: Group[]): void {
+    const isUnit = new Set<Group>([this.accents, this.body, ...units]);
+    const buckets = new Map<Group, Mesh[]>();
+    this.accents.updateWorldMatrix(true, true);
+    this.accents.traverse((o) => {
+      const m = o as Mesh;
+      const mat = m.material as MeshToonMaterial | undefined;
+      if (!m.isMesh || !mat || mat.transparent || !mat.color || !this.keysOf.has(m)) return;
+      let u: Group | null = m.parent as Group | null;
+      while (u && !isUnit.has(u)) u = u.parent as Group | null;
+      if (!u) return;
+      const list = buckets.get(u) ?? [];
+      list.push(m);
+      buckets.set(u, list);
+    });
+    const inv = new Matrix4();
+    for (const [unit, meshes] of buckets) {
+      if (meshes.length < 2) continue;
+      inv.copy(unit.matrixWorld).invert();
+      const parts = meshes.map((m) => {
+        const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        g.deleteAttribute('uv');
+        g.applyMatrix4(new Matrix4().multiplyMatrices(inv, m.matrixWorld)); // cả pháp tuyến
+        const c = (m.material as MeshToonMaterial).color;
+        const n = g.getAttribute('position').count;
+        const rgb = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          rgb[i * 3] = c.r;
+          rgb[i * 3 + 1] = c.g;
+          rgb[i * 3 + 2] = c.b;
+        }
+        g.setAttribute('color', new Float32BufferAttribute(rgb, 3));
+        return g;
+      });
+      const merged = mergeGeometries(parts);
+      for (const g of parts) g.dispose();
+      if (!merged) continue;
+      for (const m of meshes) {
+        const keys = this.keysOf.get(m);
+        if (keys) {
+          for (const k of keys) {
+            this.cache.release(k);
+            const at = this.held.indexOf(k);
+            if (at >= 0) this.held.splice(at, 1);
+          }
+          this.keysOf.delete(m);
+        }
+        m.removeFromParent();
+      }
+      const mat = this.cache.toonVertex();
+      this.held.push(mat.key);
+      this.owned.push(merged);
+      unit.add(new Mesh(merged, mat.material));
+    }
+  }
+
+  /** Trả mọi tham chiếu cache và dispose geometry ghép. Gọi một lần khi gỡ mô hình. */
+  releaseAll(): void {
+    for (const k of this.held) this.cache.release(k);
+    this.held.length = 0;
+    this.keysOf.clear();
+    for (const g of this.owned) g.dispose();
+    this.owned.length = 0;
   }
 
   /** Cầu/ellipsoid (r, tỉ lệ), đặt tại (x,y,z). */

@@ -214,6 +214,7 @@ const ocBacThang: SpeciesBuilder = (p) => {
   p.ball(VINE_LIGHT, 0.045, -0.12, 0.18, 0.28, 1, 0.6, 1, shell);
   p.ball(VINE, 0.04, 0.0, 0.36, 0.2, 1, 0.6, 1, shell);
   p.ball(VINE_LIGHT, 0.04, 0.2, 0.3, -0.12, 1, 0.6, 1, shell);
+  p.mergeUnits([shell, ...ants]); // ~35 khối thành 4 mesh (ngân sách lượt vẽ, T-110)
   return (phase, amp) => {
     if (amp === 0) {
       rest(p.body);

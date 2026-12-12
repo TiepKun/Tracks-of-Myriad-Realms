@@ -130,6 +130,7 @@ function buildNam(p: PetParts): PetPose {
   const face = p.cyl(H.boneLight, 0.058, 0.058, 0.03, 0, 0.8, 0.222, 10, torso);
   face.rotation.x = Math.PI / 2;
   p.box(H.rust, 0.014, 0.075, 0.01, 0, 0.8, 0.24, torso).rotation.z = 0.6;
+  p.mergeUnits([torso, legL, legR, armL, armR]); // ~45 khối thành 5 mesh: giữ số lượt vẽ trong ngân sách (T-110)
   return walkPose({ legL, legR, armL, armR, torso }, 0.55, 0.45, 0.025, p.body);
 }
 
@@ -186,6 +187,7 @@ function buildNu(p: PetParts): PetPose {
   const braid = grp(head, -0.16, -0.13, -0.07);
   for (const [y, r] of [[0, 0.055], [-0.1, 0.05], [-0.19, 0.045]] as const) p.ball(H.brownDark, r, 0, y, 0, 1, 1, 1, braid);
   p.ball(H.rustLight, 0.035, 0, -0.26, 0, 1, 0.7, 1, braid); // nơ buộc đuôi bím
+  p.mergeUnits([torso, legL, legR, armL, armR]);
   return walkPose({ legL, legR, armL, armR, torso }, 0.6, 0.5, 0.022, p.body);
 }
 
