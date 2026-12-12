@@ -9,6 +9,10 @@ export interface ProbeSnapshot {
   screen: 'kham-pha' | 'tran' | 'thuan-hoa' | 'doi' | 'dai-do-vet' | 'ban-do' | 'ket-demo';
   rendererInfo: { geometries: number; textures: number; programs: number };
   follower: { x: number; z: number; visible: boolean } | null;
+  /** T-118. Thân Nhà Chinh Phục đang chơi (từ bản lưu), null khi chưa chọn. */
+  heroBody: 'nam' | 'nu' | null;
+  /** T-118. Mô hình nhân vật đang dựng trong cảnh (khớp heroBody khi đã chọn). */
+  heroModel: 'nam' | 'nu';
   /** T-114. Sân trận 3D; null ngoài trận. `ring`/`mark`: chỉ số ô có vòng sáng/dấu nhắm. */
   /** T-112. Số hiệu ứng đang chạy và các dải đã phát (tối đa 40 gần nhất). */
   vfx: { active: number; played: string[] } | null;
@@ -24,6 +28,8 @@ export interface ProbeSource {
   screen?(): ProbeSnapshot['screen'];
   rendererInfo(): { geometries: number; textures: number; programs: number };
   follower?(): { x: number; z: number; visible: boolean } | null;
+  heroBody?(): 'nam' | 'nu' | null;
+  heroModel?(): 'nam' | 'nu';
   stage?(): ProbeSnapshot['stage'];
   vfx?(): ProbeSnapshot['vfx'];
 }
@@ -43,6 +49,8 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       screen: src.screen?.() ?? 'kham-pha',
       rendererInfo: { geometries: i.geometries, textures: i.textures, programs: i.programs },
       follower: src.follower?.() ?? null,
+      heroBody: src.heroBody?.() ?? null,
+      heroModel: src.heroModel?.() ?? 'nam',
       stage: src.stage?.() ?? null,
       vfx: src.vfx?.() ?? null,
     };

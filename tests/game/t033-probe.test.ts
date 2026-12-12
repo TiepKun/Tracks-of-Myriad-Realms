@@ -30,9 +30,17 @@ describe('đầu dò e2e', () => {
       screen: 'kham-pha',
       rendererInfo: { geometries: 3, textures: 4, programs: 5 },
       follower: null,
+      heroBody: null,
+      heroModel: 'nam',
       stage: null,
       vfx: null,
     });
+  });
+  it('T-118: heroBody/heroModel lấy từ nguồn khi có', () => {
+    const win: Record<string, unknown> = {};
+    installProbe(win, '?e2e=1', { ...source(), heroBody: () => 'nu', heroModel: () => 'nu' });
+    const p = (win.__dcvgProbe as () => { heroBody: string; heroModel: string })();
+    expect([p.heroBody, p.heroModel]).toEqual(['nu', 'nu']);
   });
   it('chỉ đọc: sửa ảnh chụp không đổi nguồn, mỗi lần gọi là ảnh chụp mới', () => {
     const win: Record<string, unknown> = {};

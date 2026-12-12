@@ -157,19 +157,82 @@ const cuLaBan: SpeciesBuilder = (p, bob) => {
   };
 };
 
-/** Khối tạm cho loài chưa có sheet (Ốc Bậc Thang chờ T-076). */
-const fallback = (id: string): SpeciesBuilder => (p) => {
-  if (id === 'oc-bac-thang') {
-    p.box(0xf5c6a0, 0.3, 0.14, 0.5, 0, 0.09, 0);
-    p.ball(0x9bd35a, 0.24, 0, 0.33, -0.08);
-    p.ball(0xd8ee8a, 0.15, 0, 0.43, -0.08);
-    p.eye(-0.07, 0.17, 0.26, 0.05);
-    p.eye(0.07, 0.17, 0.26, 0.05);
-  } else {
-    p.ball(0xc9a0ff, 0.28, 0, 0.3, 0);
-    p.eye(-0.08, 0.38, 0.25, 0.05);
-    p.eye(0.08, 0.38, 0.25, 0.05);
+/**
+ * T-118. Ốc Bậc Thang theo sheet T-076 C "Thềm Ngọc": thân mềm hồng đào có vạch nâu, đầu kem, đôi râu cong có hạt sáng,
+ * vỏ là ba bậc đá vuông thu nhỏ chạy chéo, tinh thể đánh dấu mép bậc, dây leo quấn quanh. Dài ~0,95 m, cao ~0,85 m.
+ */
+const ocBacThang: SpeciesBuilder = (p) => {
+  const BROWN = 0x975d49;
+  const VINE = 0x65ac70;
+  const VINE_LIGHT = 0xa5d671;
+  // Thân mềm: đế cát, lưng hồng đào, vạch nâu ngang hai bên.
+  p.ball(PAL.sand, 0.2, 0, 0.07, -0.02, 1.05, 0.34, 2.35);
+  p.ball(PAL.blush, 0.2, 0, 0.19, -0.04, 0.92, 0.6, 2.1);
+  for (const z of [-0.2, -0.04, 0.12]) for (const s of [-1, 1]) p.box(BROWN, 0.025, 0.05, 0.05, s * 0.175, 0.17, z);
+  // Đầu kem ở +z, hai mắt dưới hai râu.
+  p.ball(PAL.cream, 0.17, 0, 0.31, 0.38, 1, 1.05, 1);
+  p.eye(-0.07, 0.34, 0.52, 0.04);
+  p.eye(0.07, 0.34, 0.52, 0.04);
+  p.ball(PAL.blush, 0.03, -0.12, 0.28, 0.5);
+  p.ball(PAL.blush, 0.03, 0.12, 0.28, 0.5);
+  // Râu cong, đầu có hạt sáng (cùng màu tinh thể).
+  const ants: Group[] = [];
+  for (const s of [-1, 1]) {
+    const g = new Group();
+    g.position.set(s * 0.08, 0.42, 0.42);
+    p.body.add(g);
+    const a = new Vector3(0, 0, 0);
+    const b = new Vector3(s * 0.06, 0.17, 0.05);
+    const c = new Vector3(s * 0.16, 0.3, 0.02);
+    p.rod(PAL.outline, a, b, 0.045, g);
+    p.rod(PAL.outline, b, c, 0.045, g);
+    p.ball(PAL.rain, 0.05, c.x, c.y + 0.03, c.z, 1, 1, 1, g);
+    ants.push(g);
   }
+  // Vỏ: ba bậc đá vuông, bậc cao dịch về phía sau-phải để đọc thành thềm chéo.
+  const shell = new Group();
+  shell.position.set(0.02, 0.28, -0.15);
+  p.body.add(shell);
+  const tiers: Array<{ w: number; h: number; x: number; y: number; z: number; color: number; top: number }> = [
+    { w: 0.56, h: 0.2, x: 0, y: 0.1, z: 0, color: 0xe58352, top: 0xffd398 },
+    { w: 0.42, h: 0.2, x: 0.02, y: 0.3, z: -0.03, color: 0xd79a61, top: 0xffe09b },
+    { w: 0.28, h: 0.2, x: 0.04, y: 0.5, z: -0.06, color: 0xc88960, top: 0xfff2d8 },
+  ];
+  for (const t of tiers) {
+    p.box(t.color, t.w, t.h, t.w, t.x, t.y, t.z, shell);
+    p.box(t.top, t.w + 0.02, 0.03, t.w + 0.02, t.x, t.y + t.h / 2, t.z, shell); // gờ sáng mép trên bậc
+    // Tinh thể đánh dấu mép bậc: một ở góc gần (xanh giọt), một ở góc xa (vàng).
+    const c1 = p.cone(PAL.rain, 0.045, 0.14, t.x - t.w / 2, t.y + t.h / 2 + 0.07, t.z + t.w / 2, 4, shell);
+    c1.rotation.z = 0.15;
+    const c2 = p.cone(PAL.yellow, 0.04, 0.11, t.x + t.w / 2, t.y + t.h / 2 + 0.055, t.z - t.w / 2 + 0.03, 4, shell);
+    c2.rotation.z = -0.15;
+  }
+  // Dây leo: thanh xanh quấn chéo qua ba bậc kèm vài lá.
+  p.rod(VINE, new Vector3(-0.28, 0.02, 0.28), new Vector3(0.04, 0.32, 0.24), 0.05, shell);
+  p.rod(VINE, new Vector3(0.04, 0.32, 0.24), new Vector3(0.0, 0.5, 0.1), 0.05, shell);
+  p.rod(VINE_LIGHT, new Vector3(0.28, 0.2, -0.2), new Vector3(0.16, 0.4, -0.1), 0.045, shell);
+  p.ball(VINE_LIGHT, 0.045, -0.12, 0.18, 0.28, 1, 0.6, 1, shell);
+  p.ball(VINE, 0.04, 0.0, 0.36, 0.2, 1, 0.6, 1, shell);
+  p.ball(VINE_LIGHT, 0.04, 0.2, 0.3, -0.12, 1, 0.6, 1, shell);
+  return (phase, amp) => {
+    if (amp === 0) {
+      rest(p.body);
+      shell.rotation.set(0, 0, 0);
+      for (const a of ants) a.rotation.set(0, 0, 0);
+      return;
+    }
+    p.body.position.y = Math.abs(Math.sin(phase * 0.8)) * 0.03 * amp;
+    p.body.scale.set(1, 1 - 0.03 * Math.abs(Math.sin(phase * 0.8)) * amp, 1 + 0.03 * Math.abs(Math.sin(phase * 0.8)) * amp);
+    shell.rotation.z = Math.sin(phase * 0.8) * 0.05 * amp;
+    for (const [i, a] of ants.entries()) a.rotation.x = Math.sin(phase * 1.3 + i * 1.7) * 0.2 * amp;
+  };
+};
+
+/** Khối tạm cho loài chưa có mô hình. */
+const fallback = (): SpeciesBuilder => (p) => {
+  p.ball(0xc9a0ff, 0.28, 0, 0.3, 0);
+  p.eye(-0.08, 0.38, 0.25, 0.05);
+  p.eye(0.08, 0.38, 0.25, 0.05);
   return (phase, amp) => {
     p.body.position.y = amp === 0 ? 0 : Math.abs(Math.sin(phase)) * 0.08 * amp;
   };
@@ -179,8 +242,9 @@ export const SPECIES_BUILDERS: Record<string, SpeciesBuilder> = {
   'nam-o': namO,
   'bo-den': boDen,
   'cu-la-ban': cuLaBan,
+  'oc-bac-thang': ocBacThang,
 };
 
 export function builderFor(speciesId: string): SpeciesBuilder {
-  return SPECIES_BUILDERS[speciesId] ?? fallback(speciesId);
+  return SPECIES_BUILDERS[speciesId] ?? fallback();
 }

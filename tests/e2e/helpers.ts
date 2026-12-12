@@ -22,6 +22,9 @@ export async function startGame(page: Page, body: Body = 'Nam', calling: Calling
 }
 
 export interface Probe {
+  /** T-118: thân đang chơi theo bản lưu và mô hình đang dựng. */
+  heroBody?: 'nam' | 'nu' | null;
+  heroModel?: 'nam' | 'nu';
   regionId: string | null;
   hero: { x: number; z: number };
   nearest: string | null;
@@ -196,11 +199,11 @@ export async function seedSave(page: Page, json: string, regionName: string, see
 
 export function petSave(
   pets: SavedPet[], party: (string | null)[],
-  o: { regionId?: string; flags?: string[]; inventory?: Record<string, number>; followerUid?: string | null; followerVisible?: boolean } = {},
+  o: { regionId?: string; flags?: string[]; inventory?: Record<string, number>; followerUid?: string | null; followerVisible?: boolean; body?: 'nam' | 'nu' } = {},
 ): string {
   return JSON.stringify({
     version: 1, savedAt: '2026-12-11T00:00:00.000Z',
-    hero: { body: 'nam', calling: 'do-dau' }, regionId: o.regionId ?? 'loi-re', checkpointId: 'tram-giao-gioi',
+    hero: { body: o.body ?? 'nam', calling: 'do-dau' }, regionId: o.regionId ?? 'loi-re', checkpointId: 'tram-giao-gioi',
     inventory: o.inventory ?? { 'hat-mua': 2, 'khau-phan': 0, 've-do-vet': 0 },
     pets, party, followerUid: o.followerUid ?? null, followerVisible: o.followerVisible ?? false,
     quest: { completedSteps: [], openedRoutes: [] }, claimedRewardIds: [], traces: [], pendingTaming: null,

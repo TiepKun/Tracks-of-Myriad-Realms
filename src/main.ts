@@ -152,17 +152,22 @@ function closeStage(): void {
 
 renderer.onTick((dt) => {
   syncFollower();
+  hero.setBody(session?.getState().persistent.hero?.body ?? 'nam'); // T-118: nam/nữ theo bản lưu (không làm gì khi không đổi)
   vfx.update(dt, rig.camera, renderer.texelMeters());
   if (!current) return;
   if (stage) {
     current.update(dt);
     stage.update(dt);
+    hero.update(dt, false);
     rig.update(stage.layout.focus.x, stage.layout.focus.z, dt);
     hero.chestPoint(chest);
     fader.update(rig.camera, current.group, chest, dt);
     return;
   }
-  if (uiBlocking) return;
+  if (uiBlocking) {
+    hero.update(dt, false);
+    return;
+  }
   const dir = screenToWorldDir(inputToDir(input.read()), rig.yaw); // phím theo màn hình -> hướng thế giới (T-109)
   const persistent = session?.getState().persistent;
   pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
@@ -173,7 +178,9 @@ renderer.onTick((dt) => {
   const fp = trail.position;
   followerMoving = Math.hypot(fp.x - before.x, fp.z - before.z) > 1e-4;
   followerView?.update(fp.x, fp.z, trail.facing, dt, followerMoving);
-  if (dir.x !== 0 || dir.z !== 0) hero.setFacing(Math.atan2(dir.x, dir.z));
+  const walking = dir.x !== 0 || dir.z !== 0;
+  if (walking) hero.setFacing(Math.atan2(dir.x, dir.z));
+  hero.update(dt, walking);
   const found = persistent ? findInteractable(current.def, pos, persistent.claimedRewardIds, undefined, persistent) : null;
   nearest = found?.interactable ?? null;
   hud.setHint(found ? found.hint : null);
@@ -291,7 +298,10 @@ function attach(s: Session): void {
 function showHeroSelect(s: Session): void {
   uiBlocking = true;
   hud.setVisible(false);
+  const q = new URLSearchParams(window.location.search);
+  const e2eBody: HeroBody | null = q.get('e2e') === '1' && (q.get('hero') === 'nu' || q.get('hero') === 'nam') ? (q.get('hero') as HeroBody) : null; // T-118: e2e chọn sẵn
   const hs = new HeroSelect({
+    ...(e2eBody ? { initialBody: e2eBody } : {}),
     onStart: (body: HeroBody, calling: HeroCalling) => {
       hs.setBusy(true);
       hs.setMessage('');
@@ -503,6 +513,8 @@ installProbe(window, window.location.search, {
   nearest: () => nearest?.id ?? null,
   uiBlocking: () => uiBlocking,
   follower: () => (followerView ? { x: trail.position.x, z: trail.position.z, visible: followerView.group.visible } : null),
+  heroBody: () => session?.getState().persistent.hero?.body ?? null,
+  heroModel: () => hero.bodyId,
   stage: () => stage?.info() ?? null,
   vfx: () => ({ active: vfx.active(), played: [...vfx.history()] }),
   screen: () => (ketDemo ? 'ket-demo' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),

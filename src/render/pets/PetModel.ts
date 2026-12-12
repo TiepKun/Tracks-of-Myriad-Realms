@@ -58,10 +58,10 @@ export class PetParts {
   }
 
   /** Nửa cầu trên (tán nấm). */
-  dome(color: number, r: number, x: number, y: number, z: number, sy = 1): Mesh {
+  dome(color: number, r: number, x: number, y: number, z: number, sy = 1, parent?: Group): Mesh {
     const key = `pet:dome:${r}`;
     const geometry = this.cache.acquire(key, () => new SphereGeometry(r, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2));
-    const m = this.mesh({ key, geometry }, this.cache.toon(color));
+    const m = this.mesh({ key, geometry }, this.cache.toon(color), parent);
     m.position.set(x, y, z);
     m.scale.y = sy;
     return m;
@@ -73,23 +73,23 @@ export class PetParts {
     return m;
   }
 
-  cone(color: number, r: number, h: number, x: number, y: number, z: number, seg = 8): Mesh {
-    const m = this.mesh(this.cache.cone(r, h, seg), this.cache.toon(color));
+  cone(color: number, r: number, h: number, x: number, y: number, z: number, seg = 8, parent?: Group): Mesh {
+    const m = this.mesh(this.cache.cone(r, h, seg), this.cache.toon(color), parent);
     m.position.set(x, y, z);
     return m;
   }
 
-  box(color: number, w: number, h: number, d: number, x: number, y: number, z: number): Mesh {
-    const m = this.mesh(this.cache.box(w, h, d), this.cache.toon(color));
+  box(color: number, w: number, h: number, d: number, x: number, y: number, z: number, parent?: Group): Mesh {
+    const m = this.mesh(this.cache.box(w, h, d), this.cache.toon(color), parent);
     m.position.set(x, y, z);
     return m;
   }
 
   /** Thanh mảnh nối hai điểm (râu, chân). Dày khoảng một texel để còn đọc được sau lọc pixel. */
-  rod(color: number, a: Vector3, b: Vector3, thick = 0.04): Mesh {
+  rod(color: number, a: Vector3, b: Vector3, thick = 0.04, parent?: Group): Mesh {
     const dir = new Vector3().subVectors(b, a);
     const len = dir.length();
-    const m = this.mesh(this.cache.cylinder(thick / 2, thick / 2, 1, 5), this.cache.toon(color));
+    const m = this.mesh(this.cache.cylinder(thick / 2, thick / 2, 1, 5), this.cache.toon(color), parent);
     m.position.copy(a).addScaledVector(dir, 0.5);
     m.scale.y = len;
     m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dir.normalize());
@@ -104,7 +104,7 @@ export class PetParts {
   }
 
   /** Mắt chấm tối. */
-  eye(x: number, y: number, z: number, r = 0.035): Mesh {
-    return this.ball(PAL.outline, r, x, y, z);
+  eye(x: number, y: number, z: number, r = 0.035, parent?: Group): Mesh {
+    return this.ball(PAL.outline, r, x, y, z, 1, 1, 1, parent);
   }
 }

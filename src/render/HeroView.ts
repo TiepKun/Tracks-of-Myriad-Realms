@@ -1,42 +1,66 @@
-import { CapsuleGeometry, Group, Mesh } from 'three';
-import type { BufferGeometry, Material } from 'three';
+import { Group } from 'three';
 import { AssetCache } from './AssetCache';
+import { PetParts } from './pets/PetModel';
+import type { PetPose } from './pets/PetModel';
+import { stepAmp, GAIT_RATE } from './pets/PetView';
+import { buildHero } from './hero-models';
+import type { HeroBodyId } from './hero-models';
 
-const BODY = 0xff9e6b;
-const HEAD = 0xfff3d6;
-
-// Nhân vật tạm: thân trụ bo tròn + đầu cầu + mũi chỉ hướng. Chỉ hiển thị, không giữ luật.
-// Hướng: rotation.y = atan2(dx, dz), mũi nằm ở +z cục bộ.
+// T-118. Nhà Chinh Phục trong cảnh: hai mô hình riêng nam/nữ (T-075 C) từ `hero-models`. Chỉ hiển thị, không giữ luật.
+// Hướng: rotation.y = atan2(dx, dz), mặt ở +z cục bộ. Cấu trúc: group (vị trí) > bob > body (xoay theo hướng).
+// Đứng yên = tư thế nghỉ cố định (không nhún) để giữ khóa pixel.
 export class HeroView {
   readonly group = new Group();
-  private readonly held: string[] = [];
+  private readonly bob = new Group();
+  private readonly body = new Group();
+  private parts: PetParts | null = null;
+  private pose: PetPose = () => {};
+  private current: HeroBodyId | null = null;
+  private facing = 0;
+  private phase = 0;
+  private amp = 0;
   private disposed = false;
 
-  constructor(private readonly cache: AssetCache) {
+  constructor(
+    private readonly cache: AssetCache,
+    body: HeroBodyId = 'nam',
+  ) {
     this.group.name = 'hero';
-    const body = cache.acquire('cap:0.35:0.9', () => new CapsuleGeometry(0.35, 0.9, 4, 12));
-    this.add('cap:0.35:0.9', body, cache.toon(BODY), 0, 0.8, 0);
-    const head = cache.sphere(0.3);
-    this.add(head.key, head.geometry, cache.toon(HEAD), 0, 1.4, 0);
-    const nose = cache.cone(0.1, 0.25);
-    const n = this.add(nose.key, nose.geometry, cache.toon(BODY), 0, 1.4, 0.34);
-    n.rotation.x = Math.PI / 2;
+    this.body.rotation.order = 'YXZ';
+    this.bob.add(this.body);
+    this.group.add(this.bob);
+    this.setBody(body);
   }
 
-  private add(
-    gKey: string,
-    geometry: BufferGeometry,
-    m: { key: string; material: Material },
-    x: number,
-    y: number,
-    z: number,
-  ): Mesh {
-    this.held.push(gKey, m.key);
-    const mesh = new Mesh(geometry, m.material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    this.group.add(mesh);
-    return mesh;
+  get bodyId(): HeroBodyId {
+    return this.current ?? 'nam';
+  }
+
+  /** Đổi sang mô hình khác (khi chọn hoặc nạp bản lưu). Cùng thân thì không làm gì. */
+  setBody(body: HeroBodyId): void {
+    if (this.disposed || this.current === body) return;
+    this.release();
+    this.current = body;
+    this.parts = new PetParts(this.cache, this.body, this.bob);
+    this.pose = buildHero(body, this.parts);
+    this.group.traverse((o) => {
+      const m = o as { isMesh?: boolean; castShadow: boolean };
+      if (m.isMesh) m.castShadow = true;
+    });
+    this.amp = 0;
+    this.pose(0, 0);
+    this.body.rotation.y = this.facing;
+  }
+
+  private release(): void {
+    if (this.parts) {
+      for (const k of this.parts.held) this.cache.release(k);
+      this.parts.held.length = 0;
+    }
+    this.body.clear();
+    this.bob.clear();
+    this.bob.add(this.body);
+    this.parts = null;
   }
 
   setPosition(x: number, z: number): void {
@@ -44,7 +68,16 @@ export class HeroView {
   }
 
   setFacing(rad: number): void {
-    this.group.rotation.y = rad;
+    this.facing = rad;
+    this.body.rotation.y = rad;
+  }
+
+  /** Nhịp bước theo thời gian thật; `moving` false → về tư thế nghỉ rồi đứng yên hẳn. */
+  update(dt: number, moving: boolean): void {
+    this.amp = stepAmp(this.amp, moving, dt);
+    if (this.amp > 0) this.phase += dt * GAIT_RATE;
+    this.pose(this.phase, this.amp);
+    this.body.rotation.y = this.facing;
   }
 
   /** Điểm ngực (thế giới) làm đích tia che khuất. */
@@ -56,9 +89,8 @@ export class HeroView {
 
   dispose(): void {
     if (this.disposed) return;
+    this.release();
     this.disposed = true;
-    for (const k of this.held) this.cache.release(k);
-    this.held.length = 0;
     this.group.removeFromParent();
     this.group.clear();
   }

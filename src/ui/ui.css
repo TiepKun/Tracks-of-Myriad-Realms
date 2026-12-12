@@ -31,3 +31,9 @@
 .dc-hud-region { top: 14px; left: 14px; font-weight: 600; color: #c8e68a; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
 .dc-hud-seeds { top: 14px; right: 14px; }
 .dc-hud-hint { bottom: 64px; left: 50%; transform: translateX(-50%); background: #223427f2; border-color: #c8e68a; font-size: 17px; max-width: calc(100vw - 32px); }
+
+/* T-118: màn chọn Nhà Chinh Phục với chân dung pixel (T-075 C). */
+.dc-hero-row { justify-content: center; }
+.dc-hero-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; max-width: 260px; padding: 16px 14px; }
+.dc-hero-card b { margin: 4px 0 0; font-size: 20px; }
+.dc-hero-card:focus-visible, .dc-card:focus-visible { outline: 3px solid #c8e68a; outline-offset: 2px; }
