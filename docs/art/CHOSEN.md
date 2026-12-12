@@ -18,3 +18,7 @@
 | T-090-gioi-them | Khác: Hoa, Thú, Hỏa, Mộng Giới chỉ là ý hậu truyện, chưa thêm | 2026-12-11 | Câu hỏi ask.sh |
 | T-090-hang-gai | C · Lần đầu dựng tay, vào lại xếp ngẫu nhiên | 2026-12-11 | Câu hỏi ask.sh |
 | T-102-bang-mau-pixel | A · Sáng trong, bão hòa vừa (37 màu, docs/art/proposals/T-102-bang-mau-pixel/palette-a.json) | 2026-12-12 | Người dùng chọn trên dashboard; lưu ý của artist: pet dễ chìm nền → pet cần viền/nhấn tương phản, kiểm thang xám so với cỏ |
+| T-103-pet-pixel | B · Chi tiết (Bọ Đèn râu, cánh vạch, 3 đôi chân, đèn đuôi) | 2026-12-12 | Người dùng chọn trong chat PM |
+| T-107-vfx-pixel | A · Hạt vuông cổ điển (a-khung.json, PNG từng dải) | 2026-12-12 | Người dùng chọn trong chat PM |
+| T-106-moi-truong-pixel | A · Thoáng (lấy độ dày B cho Lối Rễ sau) | 2026-12-12 | Người dùng chọn trong chat PM |
+| T-108-ban-do-m | B · Pixel 2.5D thu nhỏ (bỏ nhãn "Bản Giới" lẻ, chữ "B" thừa ở la bàn) | 2026-12-12 | Người dùng chọn trong chat PM |

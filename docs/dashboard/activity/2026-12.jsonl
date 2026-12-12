@@ -2205,3 +2205,21 @@
 {"t": "2026-12-12T19:46:19+09:00", "ev": "PostToolUse", "agent": "pm", "session": "74be0beb", "tool": "Bash", "cmd": "ls docs/art/proposals/T-106-moi-truong-pixel/ docs/art/proposals/T-108-ban-do-m/; d=<tmp> mkdir -p $d; f=$(ls docs/art/proposals/T-106-moi-truong-pixel/a-*tram*.svg | head -1); qlmanage -t -s 1200 -o $d \"$f\" >/dev/null 2>&1; ls $d", "desc": "List files and render T-106 A Trạm preview", "ok": true}
 {"t": "2026-12-12T19:46:25+09:00", "ev": "SubagentStop", "agent": "artist", "session": "74be0beb"}
 {"t": "2026-12-12T19:46:25+09:00", "ev": "usage", "agent": "artist", "session": "74be0beb", "model": "claude-sonnet-5-5", "in": 4, "out": 1577, "cw": 166, "cr": 130883, "n": 1}
+{"t": "2026-12-12T19:46:32+09:00", "ev": "PostToolUse", "agent": "pm", "session": "74be0beb", "tool": "Bash", "cmd": "python3 - <<'PY' import re p=\"docs/TODO.md\"; t=open(p,encoding=\"utf-8\").read() for k,n in {\"T-106\":\"1898af2 + 9eb0f63 · A thoáng / B dày, artist khuyên A làm nền (lấy độ dày B cho Lối Rễ sau), 2 lần astra63 · đã trình, chờ người dùng chọn\", \"T-108\":\"7c1e26c · A giấy da vẽ tay / B pixel 2.5D thu nhỏ, artist khuyên B, SVG có id nút cho MapScreen, 2 lần astra63 · đã trình, chờ người dùng chọn · cần t…", "desc": "Note T-106/T-108, publish, sync", "ok": true}
+{"t": "2026-12-12T19:46:35+09:00", "ev": "PostToolUse", "agent": "pm", "session": "74be0beb", "tool": "Bash", "cmd": "for k in T-106-moi-truong-pixel T-108-ban-do-m; do scripts/approvals/wait.sh $k 1440; done", "desc": "Wait in background for T-106 and T-108 picks", "ok": true}
+{"t": "2026-12-12T19:46:43+09:00", "ev": "usage", "agent": "pm", "session": "74be0beb", "model": "claude-opus-5-5", "in": 14, "out": 2081, "cw": 9301, "cr": 1877566, "n": 6}
+{"t": "2026-12-12T19:46:46+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "74be0beb"}
+{"t": "2026-12-12T19:48:00+09:00", "ev": "SubagentStart", "agent": "artist", "session": "74be0beb"}
+{"t": "2026-12-12T19:48:03+09:00", "ev": "SubagentStop", "agent": "artist", "session": "74be0beb"}
+{"t": "2026-12-12T19:48:03+09:00", "ev": "usage", "agent": "artist", "session": "74be0beb", "model": "claude-sonnet-5-5", "in": 4, "out": 114, "cw": 2206, "cr": 131049, "n": 1}
+{"t": "2026-12-12T19:48:10+09:00", "ev": "SubagentStop", "agent": "artist", "session": "74be0beb"}
+{"t": "2026-12-12T19:48:10+09:00", "ev": "usage", "agent": "artist", "session": "74be0beb", "model": "claude-sonnet-5-5", "in": 4, "out": 1126, "cw": 166, "cr": 133255, "n": 1}
+{"t": "2026-12-12T19:48:13+09:00", "ev": "usage", "agent": "pm", "session": "74be0beb", "model": "claude-opus-5-5", "in": 4, "out": 146, "cw": 1456, "cr": 319001, "n": 1}
+{"t": "2026-12-12T19:48:16+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "74be0beb"}
+{"t": "2026-12-12T19:49:20+09:00", "ev": "SubagentStart", "agent": "artist", "session": "74be0beb"}
+{"t": "2026-12-12T19:49:28+09:00", "ev": "SubagentStop", "agent": "artist", "session": "74be0beb"}
+{"t": "2026-12-12T19:49:28+09:00", "ev": "usage", "agent": "artist", "session": "74be0beb", "model": "claude-sonnet-5-5", "in": 4, "out": 1155, "cw": 2035, "cr": 133421, "n": 1}
+{"t": "2026-12-12T19:49:28+09:00", "ev": "SubagentStart", "agent": "artist", "session": "74be0beb"}
+{"t": "2026-12-12T19:49:35+09:00", "ev": "usage", "agent": "pm", "session": "74be0beb", "model": "claude-opus-5-5", "in": 6, "out": 437, "cw": 3192, "cr": 643227, "n": 2}
+{"t": "2026-12-12T19:49:38+09:00", "ev": "SubagentStop", "agent": "subagent", "session": "74be0beb"}
+{"t": "2026-12-12T19:56:12+09:00", "ev": "PostToolUse", "agent": "pm", "session": "74be0beb", "tool": "Bash", "cmd": "git fetch -q origin && git log --oneline -4 origin/claude/approvals && for k in T-103-pet-pixel T-106-moi-truong-pixel T-107-vfx-pixel T-108-ban-do-m; do echo \"== $k\"; git show origin/claude/approvals:approvals/$k.json 2>/dev/null || echo \"(chưa có)\"; done", "desc": "Read T-103/106/107/108 answers from approvals branch", "ok": true}
