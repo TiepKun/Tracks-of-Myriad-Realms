@@ -223,3 +223,27 @@ export function foldEvents(battle: BattleState, events: readonly BattleEvent[]):
   }
   return { ...battle, fighters, slots, enemy };
 }
+
+/** T-114. Phần của trạng thái trận mà sân 3D cần (chỉ đọc): pet từng ô, địch, ô đang chọn lệnh, ô bị ý định địch nhắm. */
+export interface StageSlotView { uid: PetUid; speciesId: string; down: boolean }
+export interface StageView {
+  slots: [StageSlotView | null, StageSlotView | null, StageSlotView | null];
+  enemy: { speciesId: string; down: boolean };
+  activeSlot: Slot | null;
+  targetSlot: Slot | null;
+}
+
+export function stageView(battle: BattleState, active: PetUid | null, ended: boolean): StageView {
+  const slots = [0, 1, 2].map((i) => {
+    const uid = battle.slots[i];
+    const f = uid ? battle.fighters[uid] : undefined;
+    return uid && f ? { uid, speciesId: f.speciesId, down: f.hp <= 0 } : null;
+  }) as StageView['slots'];
+  const own = active ? battle.slots.indexOf(active) : -1;
+  return {
+    slots,
+    enemy: { speciesId: battle.enemy.speciesId, down: battle.enemy.hp <= 0 },
+    activeSlot: !ended && own >= 0 ? (own as Slot) : null,
+    targetSlot: ended ? null : intentBanner(battle).targetSlot,
+  };
+}

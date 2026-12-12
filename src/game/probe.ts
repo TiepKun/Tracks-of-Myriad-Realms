@@ -9,6 +9,8 @@ export interface ProbeSnapshot {
   screen: 'kham-pha' | 'tran' | 'thuan-hoa' | 'doi' | 'dai-do-vet' | 'ban-do' | 'ket-demo';
   rendererInfo: { geometries: number; textures: number; programs: number };
   follower: { x: number; z: number; visible: boolean } | null;
+  /** T-114. Sân trận 3D; null ngoài trận. `ring`/`mark`: chỉ số ô có vòng sáng/dấu nhắm. */
+  stage: { ours: number; down: number; enemy: boolean; enemyDown: boolean; ring: number | null; mark: number | null } | null;
 }
 
 export interface ProbeSource {
@@ -20,6 +22,7 @@ export interface ProbeSource {
   screen?(): ProbeSnapshot['screen'];
   rendererInfo(): { geometries: number; textures: number; programs: number };
   follower?(): { x: number; z: number; visible: boolean } | null;
+  stage?(): ProbeSnapshot['stage'];
 }
 
 export const PROBE_KEY = '__dcvgProbe';
@@ -37,6 +40,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       screen: src.screen?.() ?? 'kham-pha',
       rendererInfo: { geometries: i.geometries, textures: i.textures, programs: i.programs },
       follower: src.follower?.() ?? null,
+      stage: src.stage?.() ?? null,
     };
   };
   Object.defineProperty(target, PROBE_KEY, { value: read, writable: false, configurable: false, enumerable: false });

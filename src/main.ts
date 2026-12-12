@@ -25,15 +25,19 @@ import { HeroSelect } from './ui/HeroSelect';
 import { LoadErrorScreen } from './ui/LoadErrorScreen';
 import { SaveErrorBanner } from './ui/SaveErrorBanner';
 import { showToast } from './ui/Toast';
+import type { BattleState } from './core/combat/types';
 import type { GameCommand, GameState, HeroBody, HeroCalling } from './core/state/types';
 import { REGIONS } from './core/data/regions';
+import { ENCOUNTERS } from './core/data/encounters';
 import { SPECIES } from './core/data/species';
 import { getOwn } from './core/util/record';
 import type { Interactable } from './core/world/region';
 import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
 import { AssetCache } from './render/AssetCache';
-import { CameraRig } from './render/CameraRig';
+import { BattleStage } from './render/BattleStage';
+import { clampCenter } from './render/stage-layout';
+import { CameraRig, DIST_MIN } from './render/CameraRig';
 import { FollowerView } from './render/FollowerView';
 import { HeroView } from './render/HeroView';
 import { KeyInput, screenToWorldDir } from './render/Input';
@@ -89,6 +93,7 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   const def = REGIONS[id];
   if (!def) return;
   nearest = null; // không để phím E gửi cổng/vật của vùng cũ trước khi tick đầu của vùng mới chạy
+  closeStage(); // sân trận nằm trên nền vùng cũ
   fader.reset(); // trả material gốc trước khi RegionScene dispose
   current?.dispose();
   current = new RegionScene(def, cache);
@@ -107,9 +112,43 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   followerView = null;
   trail.reset(pos);
 }
+// T-114: sân trận 3D. Chỉ hiển thị; dựng khi vào trận, gỡ sạch khi rời trận. Vị trí nhân vật khi chơi (`pos`) không đổi.
+let stage: BattleStage | null = null;
+let savedDist = rig.getDistance();
+
+function openStage(battle: BattleState): void {
+  closeStage();
+  if (!current) return;
+  const anchor = current.def.interactables.find((i) => i.kind === 'encounter' && i.id === getOwn(ENCOUNTERS, battle.encounterId)?.anchorId);
+  const c = clampCenter(anchor ?? pos, current.def.size);
+  stage = new BattleStage(cache, c, rig.yaw);
+  scene.add(stage.group);
+  hero.setPosition(stage.layout.hero.x, stage.layout.hero.z);
+  hero.setFacing(stage.layout.oursFacing);
+  savedDist = rig.getDistance();
+  rig.setDistance(DIST_MIN);
+}
+
+function closeStage(): void {
+  if (!stage) return;
+  stage.dispose();
+  stage = null;
+  hero.setPosition(pos.x, pos.z);
+  rig.setDistance(savedDist);
+}
+
 renderer.onTick((dt) => {
   syncFollower();
-  if (!current || uiBlocking) return;
+  if (!current) return;
+  if (stage) {
+    current.update(dt);
+    stage.update(dt);
+    rig.update(stage.layout.focus.x, stage.layout.focus.z, dt);
+    hero.chestPoint(chest);
+    fader.update(rig.camera, current.group, chest, dt);
+    return;
+  }
+  if (uiBlocking) return;
   const dir = screenToWorldDir(inputToDir(input.read()), rig.yaw); // phím theo màn hình -> hướng thế giới (T-109)
   const persistent = session?.getState().persistent;
   pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
@@ -283,9 +322,13 @@ function openBattle(state: GameState): void {
   if (!battle || battleScreen) return;
   uiBlocking = true;
   hud.setHint(null);
+  openStage(battle);
   const screen = new BattleScreen(battle, {
     dispatch: dispatchCmd,
+    onView: (v) => stage?.setView(v),
+    onRound: (events) => stage?.play(events),
     onDone: () => {
+      closeStage();
       battleScreen = null;
       uiBlocking = false;
       openTamingIfPending();
@@ -436,6 +479,7 @@ installProbe(window, window.location.search, {
   nearest: () => nearest?.id ?? null,
   uiBlocking: () => uiBlocking,
   follower: () => (followerView ? { x: trail.position.x, z: trail.position.z, visible: followerView.group.visible } : null),
+  stage: () => stage?.info() ?? null,
   screen: () => (ketDemo ? 'ket-demo' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,

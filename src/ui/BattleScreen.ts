@@ -4,7 +4,7 @@ import type { GameCommand, GameEvent, GameState } from '../core/state/types';
 import type { DispatchOutcome } from '../game/session';
 import {
   aliveUids, buildPlan, canUseSkill, commandLabel, cycleUid, describeEvents, effectLabels, enemyName, foldEvents, intentBanner,
-  nextUnassigned, petName, setCommand, skillNameOf, slotName, swapPreview, SKILL_BLOCKED_REASON, type Draft,
+  nextUnassigned, petName, setCommand, skillNameOf, slotName, stageView, swapPreview, SKILL_BLOCKED_REASON, type Draft, type StageView,
 } from './battle-model';
 import { button, h } from './dom';
 import { petSprite } from './pet-sprite';
@@ -13,6 +13,10 @@ export interface BattleScreenDeps {
   dispatch: (cmd: GameCommand) => Promise<DispatchOutcome>;
   /** Người chơi bấm Tiếp tục sau khi trận kết thúc. `taming`: có bước thuần hóa đang chờ. */
   onDone: (result: 'thang' | 'thua', taming: boolean) => void;
+  /** T-114. Sân 3D: nhận bản chụp hiển thị mỗi lần vẽ lại màn (chỉ đọc). */
+  onView?: (view: StageView) => void;
+  /** T-114/T-112. Sự kiện một vòng vừa giải quyết. */
+  onRound?: (events: readonly BattleEvent[]) => void;
 }
 
 const ACTIONS = [
@@ -129,6 +133,7 @@ export class BattleScreen {
     for (const e of events) {
       if (e.kind === 'round-resolved') {
         this.logLines.push(`Vòng ${e.round}`, ...describeEvents(this.battle, e.events as BattleEvent[]));
+        this.deps.onRound?.(e.events as BattleEvent[]);
         this.battle = foldEvents(this.battle, e.events);
         advanced = true;
       } else if (e.kind === 'battle-ended') {
@@ -310,6 +315,7 @@ export class BattleScreen {
         : swap && uid === swap.initiatorUid ? swap.initiatorNote : `Lệnh: ${commandLabel(this.draft[uid])}`;
     });
 
+    this.deps.onView?.(stageView(b, this.active, this.ended !== null));
     this.renderActions();
     const alive = aliveUids(b);
     const ready = alive.every((u) => this.draft[u]);

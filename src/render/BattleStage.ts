@@ -1,0 +1,318 @@
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
+import type { BufferGeometry, Material } from 'three';
+import type { BattleEvent } from '../core/combat/types';
+import type { StageView } from '../ui/battle-model';
+import { AssetCache } from './AssetCache';
+import { P } from './palette';
+import { PetView } from './pets/PetView';
+import { stageLayout } from './stage-layout';
+import type { StageLayout } from './stage-layout';
+import { isStill } from './still';
+import type { Vec2Like } from './CameraRig';
+
+// T-114. Sân trận 3D: pet ta ở ô trái/giữa/phải, địch đối diện, vòng sáng ô đang chọn, dấu đỏ ô bị nhắm.
+// Chỉ phản ánh `StageView` (dựng từ trạng thái trận) và sự kiện vòng; không giữ luật, không đổi trạng thái.
+// Mọi chuyển động chạy theo thời gian thật nên không phụ thuộc FPS.
+
+const MOVE_K = 12; // 1/s, tốc độ pet đổi ô
+const TILT_K = 14; // 1/s, tốc độ ngã xuống khi gục
+const DOWN_Y = 0.3;
+const HOP_PER_M = 0.3;
+const BREATH_RATE = 2.2;
+const BREATH_AMP = 0.025;
+/** Giãn cách giữa hai hành động liên tiếp trong cùng một vòng (giây). */
+export const BEAT_SEC = 0.6;
+const LUNGE_SEC = 0.32;
+const SHAKE_SEC = 0.28;
+
+interface Entity {
+  view: PetView;
+  wrap: Group;
+  x: number;
+  z: number;
+  tx: number;
+  tz: number;
+  tilt: number;
+  down: boolean;
+  facing: number;
+  phase: number;
+  /** Độ lệch tạm (lao tới, rung) cộng vào vị trí, tính ở khung hiện tại. */
+  ox: number;
+  oz: number;
+}
+
+interface Beat {
+  at: number;
+  dur: number;
+  ent: () => Entity | null;
+  kind: 'lunge' | 'shake';
+  /** Hướng (đơn vị) và biên độ của độ lệch. */
+  dx: number;
+  dz: number;
+  amp: number;
+  fired: boolean;
+  onStart?: () => void;
+}
+
+export class BattleStage {
+  readonly group = new Group();
+  readonly layout: StageLayout;
+  private readonly cache: AssetCache;
+  private readonly pets = new Map<string, Entity>();
+  private enemy: { species: string; ent: Entity } | null = null;
+  private view: StageView | null = null;
+  private clock = 0;
+  private tl = 0;
+  private beats: Beat[] = [];
+  private disposed = false;
+  private readonly ring: Group;
+  private readonly mark: Group;
+  private readonly owned: Array<{ dispose(): void }> = [];
+
+  constructor(cache: AssetCache, center: Vec2Like, yaw: number) {
+    this.cache = cache;
+    this.layout = stageLayout(center, yaw);
+    this.group.name = 'battle-stage';
+    this.ring = this.buildRing();
+    this.mark = this.buildMark();
+    this.group.add(this.ring, this.mark);
+  }
+
+  /** Vị trí thế giới của ô ta (0..2) và của địch, để gắn hiệu ứng. */
+  slotPos(slot: number): Vec2Like {
+    return this.layout.slots[slot] ?? this.layout.center;
+  }
+  get enemyPos(): Vec2Like {
+    return this.layout.enemy;
+  }
+
+  private newEntity(species: string, x: number, z: number, facing: number): Entity {
+    const view = new PetView(this.cache, species);
+    const wrap = new Group();
+    wrap.add(view.group);
+    this.group.add(wrap);
+    view.update(0, 0, facing, 0, false);
+    return { view, wrap, x, z, tx: x, tz: z, tilt: 0, down: false, facing, phase: this.pets.size * 1.7, ox: 0, oz: 0 };
+  }
+
+  private dropEntity(e: Entity): void {
+    e.view.dispose();
+    e.wrap.removeFromParent();
+  }
+
+  /** Áp bản chụp trận: tạo/gỡ pet, đặt đích từng ô, trạng thái gục, vòng sáng và dấu nhắm. */
+  setView(v: StageView): void {
+    if (this.disposed) return;
+    this.view = v;
+    const L = this.layout;
+    const seen = new Set<string>();
+    v.slots.forEach((s, i) => {
+      if (!s) return;
+      seen.add(s.uid);
+      let e = this.pets.get(s.uid);
+      if (e && e.view.speciesId !== s.speciesId) {
+        this.dropEntity(e);
+        e = undefined;
+      }
+      const p = L.slots[i]!;
+      if (!e) {
+        e = this.newEntity(s.speciesId, p.x, p.z, L.oursFacing);
+        this.pets.set(s.uid, e);
+      }
+      e.tx = p.x;
+      e.tz = p.z;
+      e.down = s.down;
+    });
+    for (const [uid, e] of this.pets) {
+      if (!seen.has(uid)) {
+        this.dropEntity(e);
+        this.pets.delete(uid);
+      }
+    }
+    if (this.enemy && this.enemy.species !== v.enemy.speciesId) {
+      this.dropEntity(this.enemy.ent);
+      this.enemy = null;
+    }
+    if (!this.enemy) this.enemy = { species: v.enemy.speciesId, ent: this.newEntity(v.enemy.speciesId, L.enemy.x, L.enemy.z, L.enemyFacing) };
+    this.enemy.ent.down = v.enemy.down;
+
+    const a = v.activeSlot !== null ? L.slots[v.activeSlot] : null;
+    this.ring.visible = !!a && !v.slots[v.activeSlot!]?.down;
+    if (a) this.ring.position.set(a.x, 0.07, a.z);
+    const t = v.targetSlot !== null ? L.slots[v.targetSlot] : null;
+    this.mark.visible = !!t;
+    if (t) this.mark.position.set(t.x, 0.075, t.z);
+    this.apply(0);
+  }
+
+  /** Đặt lịch chuyển động cho các sự kiện một vòng (lao tới, rung khi trúng). Trạng thái hiển thị đã áp bằng `setView`. */
+  play(events: readonly BattleEvent[], onHit?: (e: BattleEvent, at: Vec2Like, delay: number) => void): void {
+    if (this.disposed) return;
+    const L = this.layout;
+    let beat = 0;
+    const petAt = (uid: string): Entity | null => this.pets.get(uid) ?? null;
+    const enemyEnt = (): Entity | null => this.enemy?.ent ?? null;
+    const dir = (from: Vec2Like, to: Vec2Like): { dx: number; dz: number } => {
+      const l = Math.hypot(to.x - from.x, to.z - from.z) || 1;
+      return { dx: (to.x - from.x) / l, dz: (to.z - from.z) / l };
+    };
+    // Ô đầu vòng: pet đổi chỗ trong vòng thì sự kiện vẫn dùng slot sau hoán đổi nên lấy vị trí từ sự kiện.
+    for (const e of events) {
+      const at = this.tl + beat * BEAT_SEC;
+      if (e.kind === 'pet-danh') {
+        const d = dir(L.slots[e.slot]!, L.enemy);
+        this.beats.push({ at, dur: LUNGE_SEC, ent: () => petAt(e.uid), kind: 'lunge', ...d, amp: 0.9, fired: false });
+        this.beats.push({ at: at + LUNGE_SEC * 0.5, dur: SHAKE_SEC, ent: enemyEnt, kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
+        onHit?.(e, L.enemy, at - this.tl + LUNGE_SEC * 0.5);
+        beat++;
+      } else if (e.kind === 'dich-danh') {
+        const d = dir(L.enemy, L.slots[e.slot]!);
+        this.beats.push({ at, dur: LUNGE_SEC, ent: enemyEnt, kind: 'lunge', ...d, amp: 1.5, fired: false });
+        this.beats.push({ at: at + LUNGE_SEC * 0.5, dur: SHAKE_SEC, ent: () => petAt(e.uid), kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
+        onHit?.(e, L.slots[e.slot]!, at - this.tl + LUNGE_SEC * 0.5);
+        beat++;
+      } else if (e.kind === 'phan-don') {
+        this.beats.push({ at, dur: SHAKE_SEC, ent: enemyEnt, kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
+        onHit?.(e, L.enemy, at - this.tl);
+        beat++;
+      } else if (e.kind === 'truot') {
+        const d = dir(L.enemy, L.slots[e.slot]!);
+        this.beats.push({ at, dur: LUNGE_SEC, ent: enemyEnt, kind: 'lunge', ...d, amp: 1.5, fired: false });
+        beat++;
+      }
+    }
+  }
+
+  private apply(dt: number): void {
+    const f = 1 - Math.exp(-MOVE_K * dt);
+    const ft = 1 - Math.exp(-TILT_K * dt);
+    const ents: Entity[] = [...this.pets.values()];
+    if (this.enemy) ents.push(this.enemy.ent);
+    for (const e of ents) {
+      const dist = Math.hypot(e.tx - e.x, e.tz - e.z);
+      if (dist < 1e-3) {
+        e.x = e.tx;
+        e.z = e.tz;
+      } else {
+        e.x += (e.tx - e.x) * f;
+        e.z += (e.tz - e.z) * f;
+      }
+      const target = e.down ? Math.PI / 2 : 0;
+      e.tilt = Math.abs(target - e.tilt) < 1e-3 ? target : e.tilt + (target - e.tilt) * ft;
+      const hop = Math.min(0.6, Math.hypot(e.tx - e.x, e.tz - e.z) * HOP_PER_M);
+      const breath = e.down || isStill() ? 0 : Math.sin(this.clock * BREATH_RATE + e.phase) * BREATH_AMP;
+      e.wrap.position.set(e.x + e.ox, hop + (e.down ? DOWN_Y * (e.tilt / (Math.PI / 2)) : 0), e.z + e.oz);
+      e.wrap.rotation.z = e.tilt;
+      e.wrap.scale.set(1, 1 + breath, 1);
+    }
+  }
+
+  update(dt: number): void {
+    if (this.disposed) return;
+    if (!isStill()) this.clock += dt;
+    this.tl += dt;
+    const ents: Entity[] = [...this.pets.values()];
+    if (this.enemy) ents.push(this.enemy.ent);
+    for (const e of ents) {
+      e.ox = 0;
+      e.oz = 0;
+    }
+    this.beats = this.beats.filter((b) => this.tl < b.at + b.dur);
+    for (const b of this.beats) {
+      if (this.tl < b.at) continue;
+      const ent = b.ent();
+      if (!ent) continue;
+      const t = (this.tl - b.at) / b.dur;
+      if (b.kind === 'lunge') {
+        const k = Math.sin(Math.PI * t) * b.amp;
+        ent.ox += b.dx * k;
+        ent.oz += b.dz * k;
+      } else {
+        const k = Math.sin(Math.PI * 4 * t) * (1 - t) * b.amp;
+        ent.ox += b.dx * k;
+        ent.oz += b.dz * k;
+      }
+    }
+    this.apply(dt);
+  }
+
+  /** Ảnh chụp giá trị thường cho đầu dò e2e. */
+  info(): { ours: number; down: number; enemy: boolean; enemyDown: boolean; ring: number | null; mark: number | null } {
+    const v = this.view;
+    return {
+      ours: this.pets.size,
+      down: [...this.pets.values()].filter((e) => e.down).length,
+      enemy: this.enemy !== null,
+      enemyDown: this.enemy?.ent.down ?? false,
+      ring: this.ring.visible ? (v?.activeSlot ?? null) : null,
+      mark: this.mark.visible ? (v?.targetSlot ?? null) : null,
+    };
+  }
+
+  /** Còn chuyển động theo lịch (để e2e/VFX biết khi nào đứng yên). */
+  get busy(): boolean {
+    return this.beats.length > 0;
+  }
+
+  private ownGeo<T extends BufferGeometry>(g: T): T {
+    this.owned.push(g);
+    return g;
+  }
+  private ownMat<T extends Material>(m: T): T {
+    this.owned.push(m);
+    return m;
+  }
+  private flat(color: number, opacity = 1): MeshBasicMaterial {
+    return this.ownMat(new MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  }
+  private ringMesh(inner: number, outer: number, color: number, y: number, order: number): Mesh {
+    const m = new Mesh(this.ownGeo(new RingGeometry(inner, outer, 28)), this.flat(color));
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = y;
+    m.renderOrder = order;
+    return m;
+  }
+
+  /** Vòng sáng vàng viền tối dưới chân ô đang chọn lệnh. */
+  private buildRing(): Group {
+    const g = new Group();
+    g.add(this.ringMesh(0.62, 0.9, P.muc, 0, 3), this.ringMesh(0.68, 0.84, P.den, 0.005, 4));
+    g.visible = false;
+    return g;
+  }
+
+  /** Dấu đỏ ô bị ý định địch nhắm: vòng san hô viền tối và chữ X. */
+  private buildMark(): Group {
+    const g = new Group();
+    g.add(this.ringMesh(0.88, 1.2, P.muc, 0, 3), this.ringMesh(0.94, 1.14, P.tanGiua, 0.005, 4));
+    const bar = this.ownGeo(new BoxGeometry(1.5, 0.02, 0.22));
+    const barBack = this.ownGeo(new BoxGeometry(1.62, 0.015, 0.34));
+    for (const rot of [Math.PI / 4, -Math.PI / 4]) {
+      const under = new Mesh(barBack, this.flat(P.muc));
+      under.rotation.y = rot;
+      under.position.y = 0.002;
+      under.renderOrder = 3;
+      const red = new Mesh(bar, this.flat(P.tanGiua));
+      red.rotation.y = rot;
+      red.position.y = 0.012;
+      red.renderOrder = 4;
+      g.add(under, red);
+    }
+    g.visible = false;
+    return g;
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const e of this.pets.values()) this.dropEntity(e);
+    this.pets.clear();
+    if (this.enemy) this.dropEntity(this.enemy.ent);
+    this.enemy = null;
+    for (const o of this.owned) o.dispose();
+    this.owned.length = 0;
+    this.beats = [];
+    this.group.removeFromParent();
+    this.group.clear();
+  }
+}
