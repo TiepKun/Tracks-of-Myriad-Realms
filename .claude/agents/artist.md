@@ -27,13 +27,14 @@ Danh sách tầng nằm trong `scripts/codex/tiers.conf`, xếp từ rẻ đến
 | Tầng | Model | Dùng khi |
 |---|---|---|
 | `dot` | dot | Nhanh, rẻ. Nhận xét nhanh, sửa nhỏ một file SVG/CSS, biến thể bảng màu. |
-| `sol61` | GPT Sol 6.1 | **Mặc định.** Concept SVG, silhouette, mockup HUD HTML/CSS, mô hình tạm low-poly. |
+| `astra63` | GPT 6.3 Astra | **Mặc định cho mọi việc hình ảnh** (người dùng chọn 2026-12-12): nhân vật, pet, quái, trang phục, trang bị, map, môi trường, bảng màu, khung chuyển động, khung chiêu/VFX. Không cần dấu duyệt. |
+| `sol61` | GPT Sol 6.1 | Việc phụ: mockup HUD HTML/CSS, sửa nhỏ SVG, mô hình tạm. |
 | `sol62` | GPT Sol 6.2 | Việc khó: shader, mô hình thủ tục phức tạp, nhiều màn hình liên kết, vòng sửa theo góp ý PM. |
 | `astra` | GPT Sol 6.2 Astra | **Chỉ khi PM duyệt** (dòng việc có `codex:astra`): đề xuất hoạt ảnh, ngoại hình nhân vật/pet, thiết kế map đẹp. Script từ chối nếu thiếu dấu duyệt. |
 
 Nếu người dùng thêm tầng mới vào `tiers.conf`, dùng theo cột "dùng khi" của dòng đó; tầng có cột duyệt là `co` cũng cần dấu `codex:<tầng>` như astra.
 
-Chọn tầng theo dòng việc trong `docs/TODO.md` (trường `codex:`). Không có thì dùng `sol61`. Chỉ lên một tầng khi tầng hiện tại đã thất bại một lần, và ghi lý do vào dòng việc. Không tự lên `astra`: thêm việc `@pm` "Xin duyệt astra cho <ID>: <lý do>" vào Hộp thư đến rồi dừng.
+Chọn tầng theo dòng việc trong `docs/TODO.md` (trường `codex:`). Không có thì dùng `astra63`. Nếu astra63 lỗi do model thì báo PM, không tự đổi sang tầng khác. Chỉ lên một tầng khi tầng hiện tại đã thất bại một lần, và ghi lý do vào dòng việc. Không tự lên `astra`: thêm việc `@pm` "Xin duyệt astra cho <ID>: <lý do>" vào Hộp thư đến rồi dừng.
 
 1. Kiểm tra trước: `codex --version`. Nếu không có lệnh, dừng và báo PM (xem `docs/team/KICKOFF.md`). Không giả vờ đã giao.
 2. Viết đề bài tự đủ vào `.codex-tasks/<ID>.md` (thư mục bị git bỏ qua): mục tiêu, phong cách, kích thước, định dạng đầu ra, thư mục được phép ghi (`docs/art/proposals/<ID>-<tên>/`), và câu "Chỉ ghi file trong thư mục trên. Cuối cùng liệt kê các file đã tạo."

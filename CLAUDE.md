@@ -51,15 +51,16 @@ Danh sách tầng nằm ở một file duy nhất: `scripts/codex/tiers.conf`, x
 | Tầng | Model | Dùng khi |
 |---|---|---|
 | `dot` | dot | Việc hình ảnh nhỏ: nhận xét nhanh, sửa nhỏ, biến thể bảng màu. |
-| `sol61` | GPT Sol 6.1 | **Mặc định cho hình ảnh**: concept SVG, mockup HUD, mô hình tạm. |
+| `sol61` | GPT Sol 6.1 | Việc phụ: mockup HUD, sửa nhỏ SVG, mô hình tạm. |
 | `sol62` | GPT Sol 6.2 | Shader, mô hình thủ tục phức tạp, nhiều màn hình, vòng sửa sau góp ý. |
-| `astra` | GPT Sol 6.2 Astra | **Chỉ khi thật sự cần** đề xuất hoạt ảnh, ngoại hình nhân vật/pet, hoặc thiết kế map đẹp. PM phải ghi `codex:astra` vào dòng việc; script từ chối nếu thiếu. |
+| `astra` | GPT Sol 6.2 Astra | Dự phòng khi `astra63` lỗi. Cần PM ghi `codex:astra`. |
+| `astra63` | GPT 6.3 Astra | **Mặc định cho mọi việc hình ảnh** (người dùng chọn 2026-12-12): nhân vật, pet, quái, trang phục, trang bị, map, môi trường, bảng màu, khung chuyển động, khung chiêu/VFX. Cần codex-cli ≥ 0.177.3. |
 
 ### Luật chọn tầng (PM áp dụng)
 
-1. **Rẻ trước.** Tra cứu → `scout`. Code → `dev`. Test → `tester`. Hình ảnh → `artist` với `sol61` (hoặc `dot` cho việc nhỏ). Tài liệu → `docs`.
-2. **Lên từng bậc, có lý do.** Code: `dev` → `dev-high` → `dev-opus`. Lên `dev-high` khi việc chạm luật combat, bản lưu, va chạm camera, hiệu năng, hoặc `dev` đã thất bại một lần. Lên `dev-opus` chỉ khi `dev-high` đã thất bại với cùng việc. Hình ảnh: `dot` → `sol61` → `sol62` → `astra`. Lên `sol62` khi tầng dưới thất bại một lần hoặc việc là shader/mô hình thủ tục.
-3. **Tầng có dấu duyệt là ngoại lệ.** `astra` (và mọi tầng Codex ghi `co` trong `tiers.conf`) chỉ dùng sau khi đã có phương án tầng thấp làm nền. Mỗi đối tượng một lần gọi; vòng sửa sau quay về `sol62`.
+1. **Rẻ trước.** Tra cứu → `scout`. Code → `dev`. Test → `tester`. Hình ảnh → `artist` với `astra63` (người dùng chọn 2026-12-12; `sol61` cho việc phụ như mockup HUD). Tài liệu → `docs`.
+2. **Lên từng bậc, có lý do.** Code: `dev` → `dev-high` → `dev-opus`. Lên `dev-high` khi việc chạm luật combat, bản lưu, va chạm camera, hiệu năng, hoặc `dev` đã thất bại một lần. Lên `dev-opus` chỉ khi `dev-high` đã thất bại với cùng việc. Hình ảnh: mặc định `astra63`; vòng sửa sau góp ý cũng dùng `astra63`. Shader/mô hình thủ tục chạy trong code thì dùng `sol62`.
+3. **Tầng có dấu duyệt là ngoại lệ.** Tầng ghi `co` trong `tiers.conf` (hiện là `astra` 6.2, dự phòng) cần PM ghi `codex:<tầng>` vào dòng việc.
 4. **`reviewer` chỉ ở điểm chốt:** trước khi đóng mốc, hoặc sau thay đổi chạm luật combat, bản lưu, kiến trúc. Không review mọi commit.
 5. Ghi tầng vào dòng việc (`· tier:` cho Claude, `· codex:` cho Codex) và lý do khi lên bậc, để kiểm lại chi phí.
 
