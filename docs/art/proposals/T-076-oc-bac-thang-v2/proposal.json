@@ -1,0 +1,45 @@
+{
+  "id": "T-076",
+  "title": "Ốc Bậc Thang vòng 2 (pixel 2.5D)",
+  "stage": "M5",
+  "kind": "pet",
+  "tier": "codex:astra63",
+  "summary": "Ba phương án Ốc Bậc Thang nhiều chi tiết hơn: bậc thang rõ, hoa văn, phụ kiện thiên nhiên, mắt/râu biểu cảm; có ảnh so cạnh 3 pet T-103 B.",
+  "options": [
+    {
+      "key": "A",
+      "name": "Tháp Triện",
+      "images": [
+        "a-preview.png",
+        "a-oc.png",
+        "a-so-pet.png"
+      ],
+      "pros": "Vỏ vuông ba tầng, gờ mật ong và nét triện, rêu và nấm trên bậc.",
+      "cons": "Hơi nặng, mặt sau dễ thành khối nâu đục."
+    },
+    {
+      "key": "B",
+      "name": "Vườn Xoắn",
+      "images": [
+        "b-preview.png",
+        "b-oc.png",
+        "b-so-pet.png"
+      ],
+      "pros": "Mắt lớn, bông hoa trên đỉnh, đốm tròn; dễ thương nhất.",
+      "cons": "Bậc thang kém vuông, kém gắn với Dựng Bậc."
+    },
+    {
+      "key": "C",
+      "name": "Thềm Ngọc",
+      "images": [
+        "c-preview.png",
+        "c-oc.png",
+        "c-so-pet.png"
+      ],
+      "pros": "Bậc đá vuông có tinh thể, dây leo, râu hạt sáng; đọc rõ nhất ở 1x.",
+      "cons": "Nhấn xanh nhạt nhỏ; hơi nhiều chi tiết nhỏ."
+    }
+  ],
+  "recommended": "C",
+  "round": 2
+}
