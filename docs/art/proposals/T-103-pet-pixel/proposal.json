@@ -1,0 +1,26 @@
+{
+  "id": "T-103",
+  "title": "Pet pixel 2.5D: Nấm Ô, Bọ Đèn, Cú La Bàn (4 hướng, dạng Non)",
+  "stage": "M5",
+  "kind": "pet",
+  "tier": "codex:astra63",
+  "summary": "Bảng mô hình pixel 4 hướng isometric cho ba pet đã duyệt, đủ ô kiểm thang xám trên cỏ bảng A. Bọ Đèn thêm râu, ba đôi chân và vạch cánh để đọc ra là bọ, không còn giống ốc.",
+  "options": [
+    {
+      "key": "A",
+      "name": "Gọn, khối lớn (8-12 texel)",
+      "images": ["a-ca-ba.png", "a-nam-o.png", "a-bo-den.png", "a-cu-la-ban.png"],
+      "pros": "Silhouette đơn giản, dựng nhanh, viền tối liền mạch tách rõ khỏi cỏ; ít texel hơn nên ít nhấp nháy khi xoay.",
+      "cons": "Râu, chân Bọ Đèn và kim ngực Cú rất nhỏ ở cỡ thật; Bọ Đèn dễ hiểu là sâu thấp hơn là bọ đèn."
+    },
+    {
+      "key": "B",
+      "name": "Chi tiết hơn, thêm điểm nhấn",
+      "images": ["b-ca-ba.png", "b-nam-o.png", "b-bo-den.png", "b-cu-la-ban.png"],
+      "pros": "Bọ Đèn đọc ra là bọ rõ hơn (râu cong, cánh vỏ vạch, quầng đèn); Cú có tai lông, kim trong nền tròn; Nấm Ô có đốm tán và giọt mưa đôi. Nền cỏ thoi 2:1 cho thấy sát cảnh thật.",
+      "cons": "Nhiều texel lẻ hơn, có thể nhấp nháy khi xoay camera; cần tay vẽ texture hoặc sprite 4 hướng tốn công hơn."
+    }
+  ],
+  "recommended": "B",
+  "round": 1
+}
