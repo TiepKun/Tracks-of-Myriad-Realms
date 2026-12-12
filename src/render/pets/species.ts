@@ -1,5 +1,5 @@
 import { Group, Vector3 } from 'three';
-import { PAL, PetParts } from './PetModel';
+import { PAL, PetParts, withUnits } from './PetModel';
 import type { PetPose } from './PetModel';
 
 // T-111. Dáng từng loài theo sheet T-103 B (Nấm Ô, Bọ Đèn, Cú La Bàn). Kích thước tính bằng mét; một texel cảnh ~0,057 m ở zoom mặc định.
@@ -215,7 +215,7 @@ const ocBacThang: SpeciesBuilder = (p) => {
   p.ball(VINE, 0.04, 0.0, 0.36, 0.2, 1, 0.6, 1, shell);
   p.ball(VINE_LIGHT, 0.04, 0.2, 0.3, -0.12, 1, 0.6, 1, shell);
   p.mergeUnits([shell, ...ants]); // ~35 khối thành 4 mesh (ngân sách lượt vẽ, T-110)
-  return (phase, amp) => {
+  const walk: PetPose = (phase, amp) => {
     if (amp === 0) {
       rest(p.body);
       shell.rotation.set(0, 0, 0);
@@ -227,6 +227,7 @@ const ocBacThang: SpeciesBuilder = (p) => {
     shell.rotation.z = Math.sin(phase * 0.8) * 0.05 * amp;
     for (const [i, a] of ants.entries()) a.rotation.x = Math.sin(phase * 1.3 + i * 1.7) * 0.2 * amp;
   };
+  return withUnits(walk, { shell, ant0: ants[0]!, ant1: ants[1]! }); // T-124: khung Gục cho Ốc thụt vào vỏ
 };
 
 /** Khối tạm cho loài chưa có mô hình. */

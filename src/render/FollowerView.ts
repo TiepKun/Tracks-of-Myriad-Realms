@@ -15,6 +15,11 @@ export class FollowerView {
     return this.view.group;
   }
 
+  /** Nhún nhẹ khi đứng yên theo khung "Đứng yên" T-104 B (cờ still tắt). */
+  set idleBob(v: boolean) {
+    this.view.idleBob = v;
+  }
+
   /** Đặt vị trí/hướng và nhịp bước (chỉ hiển thị). Đứng yên thì không nhún để giữ khóa pixel. */
   update(x: number, z: number, facing: number, dt: number, moving: boolean): void {
     this.view.update(x, z, facing, dt, moving);

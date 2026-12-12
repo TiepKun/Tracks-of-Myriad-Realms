@@ -83,6 +83,8 @@ Ngày 2026-12-12, render pixel 2.5D dạng 3D lọc pixel (camera trực giao 3/
 | Trận 3 pet có sân 3D (T-114) + VFX (T-112), trận Cú 3 pet 1280×720 | Metal (`DCVG_GPU=1`, ANGLE Metal Apple M4), `m4-flow` ca 6, 2026-12-13 | - | 60,0 / 16,7 / 16,8 / - / 16,8 ms (601 khung; đạt: 60 FPS, p95 ≤ 17 ms) |
 | Trận 3 pet có sân 3D + VFX + nhân vật nam/nữ mới T-118 (m2-flow ca 4), 1280×720 | Metal (`DCVG_GPU=1`, ANGLE Metal Apple M4), 2026-12-13, load 5,8 | - | 60,0 / 16,7 / 16,7 / - / 16,8 ms (601 khung; đạt) |
 | Đi bộ Lối Rễ có pet đi theo + nhân vật mới T-118 (t110-env, `DCVG_T110_PERF=1`), 1280×720 | Metal (`DCVG_GPU=1`) | - | 60,0 / 16,7 / 16,7 / 16,8 / 16,8 ms (1201 khung; 71 lượt vẽ/khung; đạt) |
+| Trận 3 pet có Ốc + khung chuyển động T-104 B + VFX Ốc + icon HUD T-124 (m2-flow ca 4), 1280×720 | Metal (`DCVG_GPU=1`, ANGLE Metal Apple M4), 2026-12-13 | - | 60,0 / 16,7 / 16,7 / - / 16,8 ms (601 khung; đạt) |
+| Đi bộ Lối Rễ có pet đi theo sau T-124 (t110-env, `DCVG_T110_PERF=1`), 1280×720 | Metal (`DCVG_GPU=1`) | - | 60,0 / 16,7 / 16,7 / 16,8 / 16,8 ms (1201 khung; 71 lượt vẽ/khung; đạt) |
 
 Với Metal, 16,7 ms là trần vsync 60 Hz nên chưa biết khoảng dư thật. SwiftShader nhanh hơn rõ (cảnh chỉ vẽ ở 322×182 texel, phần còn lại là một lượt phóng/viền ở độ phân giải màn) dù máy đang tải. Chưa đo: 1920×1080 bằng số liệu, chế độ `low`, DPR 1,5 trên màn thật, máy yếu hơn M4, Firefox/Safari.
 

@@ -67,6 +67,7 @@ scene.add(vfx.group);
 const input = new KeyInput();
 const fader = new OcclusionFader();
 const hero = new HeroView(cache);
+hero.idleBob = true; // T-124: nhún nhẹ theo khung Đứng yên khi không đi (cờ still tắt)
 scene.add(hero.group);
 
 // T-059: pet đi theo. Vệt luôn cập nhật khi đang khám phá; mô hình chỉ có khi followerUid && followerVisible.
@@ -84,6 +85,7 @@ function syncFollower(): void {
   }
   if (want && !followerView) {
     followerView = new FollowerView(cache, want);
+    followerView.idleBob = true;
     scene.add(followerView.group);
   }
   if (followerView) followerView.group.visible = !battleScreen && !tamingScreen; // ẩn khi vào trận/thuần hóa
@@ -216,6 +218,26 @@ const e2eSeed = ((): number | null => {
   const raw = q.get('seed');
   return q.get('e2e') === '1' && raw !== null && /^\d+$/.test(raw) ? Number(raw) >>> 0 : null;
 })();
+// Chỉ khi `?e2e=1`: `fx=<id dải>` phát lặp dải đó cạnh nhân vật, `heroAct=<danh|bi-danh|guc>` lặp động tác khung của nhân vật.
+// Dùng để chụp ảnh các cảnh chưa có đường chơi thật (T-124). Bản thường không bao giờ bật.
+const e2eDemo = ((): { fx: string | null; act: 'danh' | 'bi-danh' | 'guc' | null } => {
+  const q = new URLSearchParams(window.location.search);
+  if (q.get('e2e') !== '1') return { fx: null, act: null };
+  const a = q.get('heroAct');
+  return { fx: q.get('fx'), act: a === 'danh' || a === 'bi-danh' || a === 'guc' ? a : null };
+})();
+if (e2eDemo.fx) {
+  const id = e2eDemo.fx;
+  window.setInterval(() => {
+    if (!uiBlocking) vfx.play(id, { x: pos.x + 1.2, z: pos.z });
+  }, 1400);
+}
+if (e2eDemo.act) {
+  const a = e2eDemo.act;
+  window.setInterval(() => {
+    if (!uiBlocking) hero.play(a);
+  }, 1500);
+}
 const newRng = (): SeededRng => new SeededRng(e2eSeed ?? (Date.now() >>> 0)); // main được dùng đồng hồ
 const nowIso = (): string => new Date().toISOString();
 
@@ -275,6 +297,10 @@ function attach(s: Session): void {
         window.setTimeout(() => openChiCongScene(st), VfxLayer.duration('chi-cong') + 80); // để dải Chỉ Cổng chạy hết rồi mới mở bản đồ
       } else if (e.kind === 'field-ability-used' && e.abilityId === 'che-mua') {
         vfx.play('che-mua', trail.position);
+      } else if (e.kind === 'field-ability-used' && e.abilityId === 'dung-bac') {
+        // T-124: Dựng Bậc của Ốc (dải T-120 B) tại chướng ngại vừa mở; chưa có chướng ngại dung-bac trong dữ liệu vùng nên chưa phát ở bản chơi.
+        const at = current?.def.interactables.find((i) => i.id === e.obstacleId);
+        vfx.play('dung-bac-oc', at ?? trail.position);
       } else if (e.kind === 'pet-tamed') {
         tameFxAt = encounterPoint(e.encounterId);
       } else if (e.kind === 'loans-returned') {

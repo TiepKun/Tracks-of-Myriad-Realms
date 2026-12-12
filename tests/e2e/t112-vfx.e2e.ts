@@ -35,6 +35,24 @@ test('trận 3 pet: đòn của từng pet phát dải đúng loài tại ô đ�
   await expect.poll(async () => (await fxOf(page))?.played.some((i) => i.startsWith('ky-nang-')), { timeout: 5000 }).toBe(true);
 });
 
+// T-124: Ốc Bậc Thang dùng Vỏ Xoắn (dải T-120 B) trong trận.
+test('Ốc Bậc Thang dùng Vỏ Xoắn phát dải vo-xoan tại ô của Ốc', async ({ page }) => {
+  const OC: SavedPet = { uid: 'pet:oc-1', speciesId: 'oc-bac-thang', level: 1, hp: 38, bond: 0, isLoan: false };
+  await seedSave(page, petSave([OC, NAM, CU], [OC.uid, NAM.uid, CU.uid]), 'Lối Rễ');
+  await startNamOBattle(page);
+  for (let k = 0; k < 3; k++) await page.keyboard.press('Digit1'); // Đánh thường để có Tập trung
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await fxOf(page))?.active, { timeout: 8000 }).toBe(0);
+  for (let k = 0; k < 3; k++) await page.keyboard.press('Digit2'); // Kỹ năng cả ba
+  await expect(page.locator('.dcb-submit')).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await fxOf(page))?.played.includes('vo-xoan'), { timeout: 5000 }).toBe(true);
+  await waitActive(page);
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: '.playwright-mcp/T-124-vo-xoan.png' });
+  await expect.poll(async () => (await fxOf(page))?.active, { timeout: 8000 }).toBe(0);
+});
+
 test('Thuần hóa thành công phát dải thuan-hoa khi màn thuần hóa đóng', async ({ page }) => {
   await seedSave(page, petSave([BO], [BO.uid, null, null]), 'Lối Rễ');
   await startNamOBattle(page);

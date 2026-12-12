@@ -32,6 +32,14 @@ export const PAL = {
 /** Mỗi loài trả về hàm pose: phase (rad, chạy theo thời gian thật) và amp (0 = đứng yên hẳn, 1 = đi). */
 export interface PetPose {
   (phase: number, amp: number): void;
+  /** T-124. Các chi/đơn vị (nhóm đã gộp mesh) mà khung chuyển động được xoay/dịch/co. Tên: armR, armL, shell, ant0, ant1. */
+  units?: Record<string, Group>;
+}
+
+/** Gắn danh sách chi vào hàm pose. */
+export function withUnits(pose: PetPose, units: Record<string, Group>): PetPose {
+  pose.units = units;
+  return pose;
 }
 
 /** Bộ dựng dùng chung: giữ khóa cache để trả lại khi dispose. */

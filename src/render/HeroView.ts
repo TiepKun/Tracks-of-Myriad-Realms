@@ -3,16 +3,21 @@ import { AssetCache } from './AssetCache';
 import { PetParts } from './pets/PetModel';
 import type { PetPose } from './pets/PetModel';
 import { stepAmp, GAIT_RATE } from './pets/PetView';
+import { MotionRig } from './motion';
+import type { OneShotAction } from './motion-defs';
 import { buildHero } from './hero-models';
 import type { HeroBodyId } from './hero-models';
 
 // T-118. Nhà Chinh Phục trong cảnh: hai mô hình riêng nam/nữ (T-075 C) từ `hero-models`. Chỉ hiển thị, không giữ luật.
-// Hướng: rotation.y = atan2(dx, dz), mặt ở +z cục bộ. Cấu trúc: group (vị trí) > bob > body (xoay theo hướng).
-// Đứng yên = tư thế nghỉ cố định (không nhún) để giữ khóa pixel.
+// Hướng: rotation.y = atan2(dx, dz), mặt ở +z cục bộ. Cấu trúc: group (vị trí) > act (khung chuyển động T-124) > bob > body (xoay theo hướng).
+// Đứng yên = tư thế nghỉ cố định (không nhún) để giữ khóa pixel; `idleBob` bật nhún nhẹ theo khung "Đứng yên" (cờ still tắt nó).
 export class HeroView {
   readonly group = new Group();
   private readonly bob = new Group();
   private readonly body = new Group();
+  private readonly act = new Group();
+  private motion: MotionRig | null = null;
+  private idle = false;
   private parts: PetParts | null = null;
   private pose: PetPose = () => {};
   private current: HeroBodyId | null = null;
@@ -28,7 +33,8 @@ export class HeroView {
     this.group.name = 'hero';
     this.body.rotation.order = 'YXZ';
     this.bob.add(this.body);
-    this.group.add(this.bob);
+    this.act.add(this.bob);
+    this.group.add(this.act);
     this.setBody(body);
   }
 
@@ -50,6 +56,27 @@ export class HeroView {
     this.amp = 0;
     this.pose(0, 0);
     this.body.rotation.y = this.facing;
+    this.motion = new MotionRig(this.act, body);
+    this.motion.idleBob = this.idle;
+    this.motion.setUnits(this.pose.units);
+  }
+
+  set idleBob(v: boolean) {
+    this.idle = v;
+    if (this.motion) this.motion.idleBob = v;
+  }
+
+  /** Động tác một lần theo khung T-104 B: Đánh, Bị đánh, Gục (giữ khung cuối). */
+  play(a: OneShotAction): void {
+    this.motion?.play(a);
+  }
+
+  clearMotion(): void {
+    this.motion?.clear();
+  }
+
+  get action(): OneShotAction | null {
+    return this.motion?.current ?? null;
   }
 
   private release(): void {
@@ -58,6 +85,7 @@ export class HeroView {
     this.bob.clear();
     this.bob.add(this.body);
     this.parts = null;
+    this.motion = null;
   }
 
   setPosition(x: number, z: number): void {
@@ -73,8 +101,11 @@ export class HeroView {
   update(dt: number, moving: boolean): void {
     this.amp = stepAmp(this.amp, moving, dt);
     if (this.amp > 0) this.phase += dt * GAIT_RATE;
+    this.motion?.tick(dt * 1000);
+    this.motion?.begin();
     this.pose(this.phase, this.amp);
     this.body.rotation.y = this.facing;
+    this.motion?.apply(this.facing, dt * 1000, moving);
   }
 
   /** Điểm ngực (thế giới) làm đích tia che khuất. */

@@ -1,5 +1,5 @@
 import { Group, Vector3 } from 'three';
-import { PetParts } from './pets/PetModel';
+import { PetParts, withUnits } from './pets/PetModel';
 import type { PetPose } from './pets/PetModel';
 
 // T-118. Hai mô hình Nhà Chinh Phục riêng (T-075 C "Người Lang Thang"), low-poly dựng từ khối nguyên thủy.
@@ -53,9 +53,9 @@ const grp = (parent: Group, x: number, y: number, z: number): Group => {
   return g;
 };
 
-/** Pose dùng chung: chân và tay đưa ngược pha, thân nhún. Về đúng 0 khi amp = 0. */
+/** Pose dùng chung: chân và tay đưa ngược pha, thân nhún; một vòng chân = bốn khung "Đi" của T-104 B (480 ms). Về đúng 0 khi amp = 0. */
 function walkPose(L: Limbs, legSwing: number, armSwing: number, bob: number, body: Group): PetPose {
-  return (phase, amp) => {
+  const pose: PetPose = (phase, amp) => {
     if (amp === 0) {
       body.position.set(0, 0, 0);
       body.rotation.set(0, 0, 0);
@@ -63,13 +63,14 @@ function walkPose(L: Limbs, legSwing: number, armSwing: number, bob: number, bod
       for (const g of [L.legL, L.legR, L.armL, L.armR]) g.rotation.set(0, 0, 0);
       return;
     }
-    const s = Math.sin(phase * 0.8);
+    const s = Math.sin(phase);
     L.legL.rotation.x = s * legSwing * amp;
     L.legR.rotation.x = -s * legSwing * amp;
     L.armL.rotation.x = -s * armSwing * amp;
     L.armR.rotation.x = s * armSwing * amp;
-    L.torso.position.y = Math.abs(Math.cos(phase * 0.8)) * bob * amp;
+    L.torso.position.y = Math.abs(Math.cos(phase)) * bob * amp;
   };
+  return withUnits(pose, { armR: L.armR, armL: L.armL }); // T-124: khung Đánh/Bị đánh/Gục xoay tay
 }
 
 /** Nam: mũ vành rộng mù tạt, áo tơi rỉ sắt gấu xẻ tua, tù và ở vai phải, túi đeo chéo, la bàn xương đồng trước ngực. Dáng chắc, đầu to. */

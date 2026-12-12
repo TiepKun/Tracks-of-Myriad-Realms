@@ -7,6 +7,8 @@ import { P } from './palette';
 import { PetView } from './pets/PetView';
 import { stageLayout } from './stage-layout';
 import { attackVfxId } from './vfx-defs';
+import { motionHitMs } from './motion-defs';
+import type { OneShotAction } from './motion-defs';
 import type { VfxLayer } from './Vfx';
 import type { StageLayout } from './stage-layout';
 import { isStill } from './still';
@@ -24,8 +26,12 @@ const BREATH_RATE = 2.2;
 const BREATH_AMP = 0.025;
 /** Giãn cách giữa hai hành động liên tiếp trong cùng một vòng (giây). */
 export const BEAT_SEC = 0.6;
-const LUNGE_SEC = 0.32;
+/** Khung chạm của Đánh (T-104 B): VFX và rung của bên bị đánh phát đúng lúc này, tính từ đầu động tác. */
+export const HIT_SEC = motionHitMs('danh') / 1000;
+const LUNGE_SEC = HIT_SEC * 2; // lao tới đỉnh đúng lúc chạm
 const SHAKE_SEC = 0.28;
+/** Ốc gục thì thụt vào vỏ và chỉ nghiêng nhẹ thay vì lật ngang (T-104 B, chỉnh theo lưu ý artist). */
+const DOWN_TILT: Readonly<Record<string, number>> = { 'oc-bac-thang': 0.3 };
 
 interface Entity {
   view: PetView;
@@ -35,6 +41,8 @@ interface Entity {
   tx: number;
   tz: number;
   tilt: number;
+  /** Góc nghiêng khi gục (rad). */
+  downTilt: number;
   down: boolean;
   facing: number;
   phase: number;
@@ -47,7 +55,9 @@ interface Beat {
   at: number;
   dur: number;
   ent: () => Entity | null;
-  kind: 'lunge' | 'shake';
+  kind: 'lunge' | 'shake' | 'act';
+  /** Với kind 'act': động tác khung T-104 B phát cho thực thể. */
+  action?: OneShotAction;
   /** Hướng (đơn vị) và biên độ của độ lệch. */
   dx: number;
   dz: number;
@@ -94,7 +104,19 @@ export class BattleStage {
     wrap.add(view.group);
     this.group.add(wrap);
     view.update(0, 0, facing, 0, false);
-    return { view, wrap, x, z, tx: x, tz: z, tilt: 0, down: false, facing, phase: this.pets.size * 1.7, ox: 0, oz: 0 };
+    return { view, wrap, x, z, tx: x, tz: z, tilt: 0, downTilt: DOWN_TILT[species] ?? Math.PI / 2, down: false, facing, phase: this.pets.size * 1.7, ox: 0, oz: 0 };
+  }
+
+  /** Đổi trạng thái gục: ngã dần cùng khung Gục; thực thể vào sân đã gục sẵn thì đặt thẳng khung cuối. */
+  private setDown(e: Entity, down: boolean, fresh: boolean): void {
+    if (e.down === down && !fresh) return;
+    e.down = down;
+    if (down) {
+      if (fresh) {
+        e.view.settleDown();
+        e.tilt = e.downTilt;
+      } else e.view.play('guc');
+    } else e.view.clearMotion();
   }
 
   private dropEntity(e: Entity): void {
@@ -117,13 +139,14 @@ export class BattleStage {
         e = undefined;
       }
       const p = L.slots[i]!;
+      const fresh = !e;
       if (!e) {
         e = this.newEntity(s.speciesId, p.x, p.z, L.oursFacing);
         this.pets.set(s.uid, e);
       }
       e.tx = p.x;
       e.tz = p.z;
-      e.down = s.down;
+      this.setDown(e, s.down, fresh && s.down);
     });
     for (const [uid, e] of this.pets) {
       if (!seen.has(uid)) {
@@ -135,8 +158,9 @@ export class BattleStage {
       this.dropEntity(this.enemy.ent);
       this.enemy = null;
     }
+    const freshEnemy = !this.enemy;
     if (!this.enemy) this.enemy = { species: v.enemy.speciesId, ent: this.newEntity(v.enemy.speciesId, L.enemy.x, L.enemy.z, L.enemyFacing) };
-    this.enemy.ent.down = v.enemy.down;
+    this.setDown(this.enemy.ent, v.enemy.down, freshEnemy && v.enemy.down);
 
     const a = v.activeSlot !== null ? L.slots[v.activeSlot] : null;
     this.ring.visible = !!a && !v.slots[v.activeSlot!]?.down;
@@ -164,8 +188,9 @@ export class BattleStage {
       if (e.kind === 'pet-danh') {
         const d = dir(L.slots[e.slot]!, L.enemy);
         this.beats.push({ at, dur: LUNGE_SEC, ent: () => petAt(e.uid), kind: 'lunge', ...d, amp: 0.9, fired: false });
-        this.beats.push({ at: at + LUNGE_SEC * 0.5, dur: SHAKE_SEC, ent: enemyEnt, kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
-        this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', e.via), L.enemy, at - this.tl + LUNGE_SEC * 0.5);
+        this.act(at, () => petAt(e.uid), 'danh');
+        this.hit(at + HIT_SEC, enemyEnt);
+        this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', e.via), L.enemy, at - this.tl + HIT_SEC);
         beat++;
       } else if (e.kind === 'pet-phong-thu') {
         // Kỹ năng phòng thủ (Tán Che): dải kỹ năng ngay tại ô của pet.
@@ -174,17 +199,33 @@ export class BattleStage {
       } else if (e.kind === 'dich-danh') {
         const d = dir(L.enemy, L.slots[e.slot]!);
         this.beats.push({ at, dur: LUNGE_SEC, ent: enemyEnt, kind: 'lunge', ...d, amp: 1.5, fired: false });
-        this.beats.push({ at: at + LUNGE_SEC * 0.5, dur: SHAKE_SEC, ent: () => petAt(e.uid), kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
+        this.act(at, enemyEnt, 'danh');
+        this.hit(at + HIT_SEC, () => petAt(e.uid));
         beat++;
       } else if (e.kind === 'phan-don') {
-        this.beats.push({ at, dur: SHAKE_SEC, ent: enemyEnt, kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
+        this.hit(at, enemyEnt);
         beat++;
       } else if (e.kind === 'truot') {
         const d = dir(L.enemy, L.slots[e.slot]!);
         this.beats.push({ at, dur: LUNGE_SEC, ent: enemyEnt, kind: 'lunge', ...d, amp: 1.5, fired: false });
+        this.act(at, enemyEnt, 'danh');
         beat++;
       }
     }
+  }
+
+  /** Phát một động tác khung T-104 B cho thực thể tại thời điểm `at` của dòng thời gian sân. */
+  private act(at: number, ent: () => Entity | null, action: OneShotAction): void {
+    this.beats.push({ at, dur: 0.001, ent, kind: 'act', action, dx: 0, dz: 0, amp: 0, fired: false });
+  }
+
+  /** Bên bị đánh: rung thân và khung Bị đánh đúng lúc khung chạm. Thực thể đã gục thì giữ nguyên khung Gục. */
+  private hit(at: number, ent: () => Entity | null): void {
+    this.beats.push({ at, dur: SHAKE_SEC, ent, kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
+    this.act(at, () => {
+      const e = ent();
+      return e && !e.down ? e : null;
+    }, 'bi-danh');
   }
 
   private fx(id: string | null, at: Vec2Like, delaySec: number): void {
@@ -205,11 +246,12 @@ export class BattleStage {
         e.x += (e.tx - e.x) * f;
         e.z += (e.tz - e.z) * f;
       }
-      const target = e.down ? Math.PI / 2 : 0;
+      const target = e.down ? e.downTilt : 0;
       e.tilt = Math.abs(target - e.tilt) < 1e-3 ? target : e.tilt + (target - e.tilt) * ft;
       const hop = Math.min(0.6, Math.hypot(e.tx - e.x, e.tz - e.z) * HOP_PER_M);
       const breath = e.down || isStill() ? 0 : Math.sin(this.clock * BREATH_RATE + e.phase) * BREATH_AMP;
       e.wrap.position.set(e.x + e.ox, hop + (e.down ? DOWN_Y * (e.tilt / (Math.PI / 2)) : 0), e.z + e.oz);
+      e.view.tick(dt);
       e.wrap.rotation.z = e.tilt;
       e.wrap.scale.set(1, 1 + breath, 1);
     }
@@ -225,10 +267,15 @@ export class BattleStage {
       e.ox = 0;
       e.oz = 0;
     }
-    this.beats = this.beats.filter((b) => this.tl < b.at + b.dur);
+    this.beats = this.beats.filter((b) => this.tl < b.at + b.dur || (b.kind === 'act' && !b.fired));
     for (const b of this.beats) {
       if (this.tl < b.at) continue;
       const ent = b.ent();
+      if (b.kind === 'act') {
+        if (!b.fired && ent && b.action) ent.view.play(b.action);
+        b.fired = true; // thực thể đã gỡ hoặc đã gục thì bỏ động tác
+        continue;
+      }
       if (!ent) continue;
       const t = (this.tl - b.at) / b.dur;
       if (b.kind === 'lunge') {
