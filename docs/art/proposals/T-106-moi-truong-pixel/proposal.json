@@ -1,0 +1,15 @@
+{
+  "id": "T-106",
+  "title": "Môi trường pixel 2.5D: Trạm Giao Giới, Lối Rễ, đạo cụ và ô đất",
+  "stage": "M5",
+  "kind": "moi-truong",
+  "tier": "codex:astra63",
+  "summary": "Hai phương án mật độ cho cảnh Trạm Giao Giới và Lối Rễ dạng đảo nhiều tầng, kèm tờ đạo cụ và ô đất (cỏ, đất, đá, cát có tông xen kẽ), vách mưa ngược đọc rõ là vật chắn. Ghi chú dựng Three.js trong a-ghi-chu.md, b-ghi-chu.md.",
+  "options": [
+    { "key": "A", "name": "Thoáng, dễ đọc", "images": ["a-tram-giao-gioi.svg", "a-loi-re.svg", "a-dao-cu-o-dat.svg"], "pros": "Lưới hình thoi đọc rất rõ, ít vật, vách mưa đứng riêng rõ ràng, ít mesh nhất", "cons": "Lối Rễ chưa đủ giống rừng, vệt nền vách mưa còn nhạt" },
+    { "key": "B", "name": "Dày, nhiều lớp", "images": ["b-tram-giao-gioi.svg", "b-loi-re.svg", "b-dao-cu-o-dat.svg"], "pros": "Đúng không khí Rừng Mưa Ngược, vách mưa dày có halo và vệt đất ướt, nhiều chi tiết sống", "cons": "Dễ che nhân vật, nhiều mesh cần instancing, lối đi kém nổi" }
+  ],
+  "recommended": "A",
+  "recommendedReason": "A đọc rõ lưới và vật chắn, nhẹ nhất; lấy độ dày của B cho Lối Rễ sau.",
+  "round": 1
+}
