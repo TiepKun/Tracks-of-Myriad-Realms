@@ -18,6 +18,7 @@ import type { TraceState } from '../core/state/types';
 import { AssetCache } from './AssetCache';
 import { sunHorizontal, YAW_DEG } from './CameraRig';
 import { P } from './palette';
+import { groundHeight } from '../core/world/ground';
 import { isStill } from './still';
 import { buildGround } from './props/ground';
 import { PartBuilder } from './props/geo';
@@ -40,6 +41,8 @@ const MARK: Record<Interactable['kind'], number> = {
 /** Cạnh trên của vách mưa và chiều cao các lớp. */
 const RAIN_H = 3.9;
 const CLIFF_H = 2.2;
+/** Thời gian bậc đá mọc lên sau khi Ốc dựng bậc (khớp dải Dựng Bậc 8 khung x 110 ms). */
+const STAIR_GROW_SEC = 0.7;
 
 interface Place {
   x: number;
@@ -64,6 +67,9 @@ export class RegionScene {
   private readonly spinners: Mesh[] = [];
   private rainClock = 0;
   private readonly markers = new Map<string, Mesh>();
+  // T-128: gờ đá và bậc dựng được. Bậc hiện khi có cờ; vừa có cờ trong lúc đang chơi thì mọc lên dần.
+  private readonly ledgeStairs: Array<{ flag: string; mesh: Mesh; t: number; shown: boolean }> = [];
+  private ledgeFlagsSeen = false;
 
   constructor(
     readonly def: RegionDef,
@@ -71,6 +77,7 @@ export class RegionScene {
   ) {
     this.group.name = `region:${def.id}`;
     this.buildGround();
+    this.buildLedges();
     this.buildColliders();
     this.buildRainWalls();
     this.buildInteractables();
@@ -135,6 +142,7 @@ export class RegionScene {
   private buildColliders(): void {
     const fences: Place[] = [];
     for (const c of this.def.colliders) {
+      if (c.ledgeId !== undefined) continue; // vẽ ở buildLedges
       if (c.openWhenFlag !== undefined) continue; // vẽ ở buildRainWalls
       if (this.nearProp(c.x, c.z)) continue; // đã vẽ bằng đạo cụ (đá, phiến, vòm)
       if (c.kind === 'circle') {
@@ -169,7 +177,7 @@ export class RegionScene {
 
   private buildRainWalls(): void {
     for (const c of this.def.colliders) {
-      if (c.openWhenFlag === undefined || c.kind !== 'box') continue;
+      if (c.openWhenFlag === undefined || c.kind !== 'box' || c.ledgeId !== undefined) continue;
       const group = new Group();
       group.position.set(c.x, 0, c.z);
       group.rotation.y = c.rot ?? 0;
@@ -216,9 +224,39 @@ export class RegionScene {
     }
   }
 
-  /** Cập nhật hiển thị theo cờ (chỉ đọc): vách mưa ẩn khi đã có cờ mở. */
+  /** Gờ Đá (T-128): khối đá luôn có; bậc đá ẩn tới khi có cờ. */
+  private buildLedges(): void {
+    for (const l of this.def.ledges ?? []) {
+      this.part(`ledge:${this.def.id}:${l.id}`, () => M.ledgeBlock(l.w, l.d, l.h), { x: l.x, z: l.z }, true);
+      const stairs = this.part(`ledge-steps:${this.def.id}:${l.id}`, () => M.stoneSteps(l.steps), {}, true);
+      stairs.visible = false;
+      this.ledgeStairs.push({ flag: l.flag, mesh: stairs, t: 0, shown: false });
+    }
+  }
+
+  /** Độ cao mặt đứng tại điểm khi đã dựng bậc (mặt gờ hoặc bậc), 0 ngoài gờ. */
+  private topAt(x: number, z: number): number {
+    return groundHeight(this.def, x, z, (this.def.ledges ?? []).map((l) => l.flag));
+  }
+
+  /** Cập nhật hiển thị theo cờ (chỉ đọc): vách mưa ẩn khi đã có cờ mở, bậc đá hiện, vật trên gờ hiện. */
   setFlags(flags: readonly string[]): void {
     for (const w of this.rainWalls) w.group.visible = !flags.includes(w.flag);
+    for (const s of this.ledgeStairs) {
+      const on = flags.includes(s.flag);
+      if (on && !s.shown) {
+        s.mesh.visible = true;
+        s.t = this.ledgeFlagsSeen && !isStill() ? 0 : 1; // vừa dựng trong lúc chơi thì mọc lên dần; tải vùng đã có bậc thì có ngay
+        s.mesh.scale.y = Math.max(0.001, s.t);
+      }
+      s.shown = on;
+      if (!on) s.mesh.visible = false;
+    }
+    this.ledgeFlagsSeen = true;
+    for (const i of this.def.interactables) {
+      const m = this.markers.get(i.id);
+      if (m && i.kind === 'clue' && i.requiresFlags && !isTraceClueAnchor(i.id)) m.visible = i.requiresFlags.every((f) => flags.includes(f));
+    }
   }
 
   /** Manh mối của dấu vết ẩn khi chưa theo dấu mờ, đổi màu khi đã xem; điểm gặp nổi bật khi đã mở (T-079). */
@@ -239,6 +277,12 @@ export class RegionScene {
 
   /** Mưa trôi lên theo texture, đĩa Đài Dò Vết xoay quanh Y. */
   update(dt: number): void {
+    for (const s of this.ledgeStairs) {
+      if (s.shown && s.t < 1) {
+        s.t = isStill() ? 1 : Math.min(1, s.t + dt / STAIR_GROW_SEC);
+        s.mesh.scale.y = Math.max(0.001, 1 - (1 - s.t) ** 3);
+      }
+    }
     if (isStill()) return; // T-115: e2e tạm dừng hoạt ảnh nền
     this.rainClock += dt;
     for (const w of this.rainWalls) {
@@ -253,7 +297,8 @@ export class RegionScene {
   private buildInteractables(): void {
     const { w } = this.def.size;
     for (const i of this.def.interactables) {
-      const m = this.part(`mark:${i.kind}`, () => markGeometry(MARK[i.kind]), { x: i.x, y: 0.05, z: i.z });
+      const top = i.requiresFlags ? this.topAt(i.x, i.z) : 0; // vật đặt trên mặt gờ thì nâng theo
+      const m = this.part(`mark:${i.kind}`, () => markGeometry(MARK[i.kind]), { x: i.x, y: top + 0.05, z: i.z });
       m.castShadow = false;
       m.userData.interactableId = i.id;
       this.markers.set(i.id, m);

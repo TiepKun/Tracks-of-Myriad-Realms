@@ -17,7 +17,7 @@ describe('gợi ý tương tác', () => {
     for (const i of region.interactables) {
       it(`${region.id}/${i.id}: "E ·" chỉ khi có hành động`, () => {
         // Manh mối của dấu vết chỉ hiện khi đang theo dấu mờ (T-079): cấp ngữ cảnh có dấu mờ.
-        const ctx = { ...EMPTY_CTX, traces: [MO_TRACE] };
+        const ctx = { ...EMPTY_CTX, flags: i.requiresFlags ?? [], traces: [MO_TRACE] }; // vật chỉ hiện khi có cờ (T-128)
         const f = findInteractable(region, { x: i.x, z: i.z }, [], undefined, ctx);
         expect(f).not.toBeNull();
         const hasAction = commandFor(i, ctx) !== null || i.kind === 'encounter' || i.kind === 'care-bench' || i.kind === 'trace-shrine';

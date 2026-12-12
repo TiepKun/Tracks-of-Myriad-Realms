@@ -20,8 +20,11 @@ const LABELS: Record<string, string> = {
   'dai-do-vet': 'Đài Dò Vết',
   'ria-luong-mua': 'Rìa luồng mưa',
   'dai-quan-sat': 'Đài Quan Sát',
+  'go-da': 'Gờ đá cao. Ốc Bậc Thang có thể dựng bậc.',
 };
-const ABILITY_VERB: Record<string, string> = { 'che-mua': 'Che Mưa', 'chi-cong': 'Chỉ Cổng' };
+/** Nhãn khi chướng ngại đã mở (khác nhãn mời dùng khả năng). */
+const DONE_LABELS: Record<string, string> = { 'go-da': 'Gờ Đá (bậc đã dựng)' };
+const ABILITY_VERB: Record<string, string> = { 'che-mua': 'Che Mưa', 'chi-cong': 'Chỉ Cổng', 'dung-bac': 'Dựng Bậc' };
 
 /** Phần trạng thái bền mà gợi ý và lệnh chướng ngại cần đọc. */
 export interface FieldCtx {
@@ -56,6 +59,7 @@ function fieldAction(i: Interactable, ctx: FieldCtx | undefined): FieldAction | 
 function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[], ctx?: FieldCtx): string {
   switch (i.kind) {
     case 'clue': {
+      if (i.id === 'hat-tren-go') return claimed.includes('go-da-hat-mua') ? 'E · Xem lại dấu' : 'E · Nhặt Hạt Mưa';
       if (huntClueByAnchor(i.id)) return clueView(ctx?.traces ?? [], i.id) === 'da-xem' ? 'E · Xem lại manh mối' : 'E · Xem manh mối';
       const rid = CLUE_REWARDS[i.id];
       return rid !== undefined && claimed.includes(rid) ? 'E · Xem lại dấu' : 'E · Xem dấu';
@@ -77,7 +81,8 @@ function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[],
     case 'observatory': {
       const a = fieldAction(i, ctx);
       if (a) return a.kind === 'use' ? `E · ${a.verb}` : `E · Gọi ${a.name}`;
-      return LABELS[i.id] ?? i.id;
+      const done = ctx !== undefined && i.abilityId !== undefined && ctx.flags.includes(getOwn(ABILITY_FLAGS, i.abilityId) ?? '');
+      return (done ? DONE_LABELS[i.id] : undefined) ?? LABELS[i.id] ?? i.id;
     }
     default:
       // Chưa có hành động (T-019 trở đi): chỉ hiện tên, không mời bấm E.
@@ -97,6 +102,8 @@ export function findInteractable(
   for (const i of region.interactables) {
     // Manh mối của dấu vết chỉ hiện khi đang theo dấu mờ chứa nó (T-079).
     if (i.kind === 'clue' && huntClueByAnchor(i.id) && clueView(ctx?.traces ?? [], i.id) === 'an') continue;
+    // Vật chỉ hiện khi đã có cờ (phần thưởng trên gờ đá, T-128): chưa có cờ thì không gợi ý.
+    if (i.kind === 'clue' && ctx && i.requiresFlags?.some((f) => !ctx.flags.includes(f))) continue;
     const dist = Math.hypot(i.x - pos.x, i.z - pos.z);
     if (dist > i.radius + reach) continue;
     if (!best || dist < best.dist) best = { interactable: i, hint: hintFor(region, i, claimedRewardIds, ctx), dist };

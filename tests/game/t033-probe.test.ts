@@ -25,6 +25,7 @@ describe('đầu dò e2e', () => {
     expect(probe()).toEqual({
       regionId: 'loi-re',
       hero: { x: 1, z: 2 },
+      heroY: 0,
       nearest: 'rain-trail-01',
       uiBlocking: false,
       screen: 'kham-pha',

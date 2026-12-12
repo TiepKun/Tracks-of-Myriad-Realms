@@ -1,5 +1,5 @@
 import { FLAG_D03 } from '../data/npcs';
-import { FLAG_CHI_CONG_XONG, FLAG_MO_LUONG_MUA } from '../data/flags';
+import { FLAG_BAC_BAI_DA, FLAG_CHI_CONG_XONG, FLAG_MO_LUONG_MUA } from '../data/flags';
 import type { GameData } from '../data/game-data';
 import { REGIONS } from '../data/regions';
 import { getOwn } from '../util/record';
@@ -11,11 +11,12 @@ import type { CommandResult, GameEvent, GameState, PersistentState, PetInstance,
 const fail = (reason: string): CommandResult => ({ ok: false, reason });
 
 /** Cờ mà khả năng ngoài trận đặt khi mở chướng ngại. */
-export const ABILITY_FLAGS: Readonly<Record<string, string>> = { 'che-mua': FLAG_MO_LUONG_MUA, 'chi-cong': FLAG_CHI_CONG_XONG };
+export const ABILITY_FLAGS: Readonly<Record<string, string>> = { 'che-mua': FLAG_MO_LUONG_MUA, 'chi-cong': FLAG_CHI_CONG_XONG, 'dung-bac': FLAG_BAC_BAI_DA };
 
 const NEED_FOLLOWER: Readonly<Record<string, string>> = {
   'che-mua': 'Cần Nấm Ô đi theo để che mưa.',
   'chi-cong': 'Cần Cú La Bàn đi theo để chỉ cổng.',
+  'dung-bac': 'Cần Ốc Bậc Thang đi theo để dựng bậc.',
 };
 
 export function useFieldAbility(state: GameState, cmd: UseFieldAbilityCommand, data: GameData): CommandResult {

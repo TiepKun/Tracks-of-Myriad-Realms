@@ -97,8 +97,9 @@ export class HeroView {
     this.motion = null;
   }
 
-  setPosition(x: number, z: number): void {
-    this.group.position.set(x, 0, z);
+  /** `y`: độ cao mặt đứng (trên gờ đá, T-128); mặc định mặt đất. */
+  setPosition(x: number, z: number, y = 0): void {
+    this.group.position.set(x, y, z);
   }
 
   setFacing(rad: number): void {
@@ -120,7 +121,7 @@ export class HeroView {
   /** Điểm ngực (thế giới) làm đích tia che khuất. */
   chestPoint(out: { x: number; y: number; z: number }): void {
     out.x = this.group.position.x;
-    out.y = 1.0;
+    out.y = this.group.position.y + 1.0;
     out.z = this.group.position.z;
   }
 

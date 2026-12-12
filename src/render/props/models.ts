@@ -282,3 +282,31 @@ export function rainPillars(half: number): BufferGeometry {
   }
   return b.build();
 }
+
+/** T-128. Gờ Đá: khối đá cao `h` có nắp sáng, chân tối và vài đá nhỏ trên mặt. Gốc ở tâm đáy. */
+export function ledgeBlock(w: number, d: number, h: number): BufferGeometry {
+  const b = new PartBuilder();
+  b.box(w, h, d, P.daGiua, { y: h / 2 });
+  b.box(w + 0.02, 0.3, d + 0.02, P.daToi, { y: 0.15 });
+  b.box(w + 0.16, 0.14, d + 0.16, P.daSang, { y: h - 0.05 });
+  b.box(w - 0.5, 0.04, d - 0.5, P.cat, { y: h + 0.02 });
+  b.dodeca(0.28, P.daToi, { x: -w / 2 + 0.5, y: h + 0.18, z: -d / 2 + 0.45, sy: 0.7 });
+  b.dodeca(0.2, P.daGiua, { x: w / 2 - 0.55, y: h + 0.14, z: -d / 2 + 0.6, sy: 0.7 });
+  b.dodeca(0.22, P.daGiua, { x: -w / 2 + 0.6, y: h + 0.15, z: d / 2 - 0.6, sy: 0.7 });
+  return b.build();
+}
+
+/** T-128. Bậc đá Ốc Bậc Thang dựng (tọa độ tuyệt đối trong vùng): mỗi bậc một khối đá, tinh thể sáng ở hai mép như khung cuối dải T-120 B. */
+export function stoneSteps(steps: ReadonlyArray<{ x: number; z: number; w: number; d: number; h: number }>): BufferGeometry {
+  const b = new PartBuilder();
+  for (const s of steps) {
+    b.box(s.w, s.h, s.d, P.daGiua, { x: s.x, y: s.h / 2, z: s.z });
+    b.box(s.w + 0.08, 0.1, s.d + 0.08, P.daSang, { x: s.x, y: s.h - 0.03, z: s.z });
+    b.box(s.w, 0.12, s.d, P.daToi, { x: s.x, y: 0.06, z: s.z });
+    for (const sx of [-1, 1]) {
+      b.octa(0.15, P.giot, { x: s.x + sx * (s.w / 2 - 0.1), y: s.h + 0.12, z: s.z, sy: 1.6 });
+      b.octa(0.07, P.kem, { x: s.x + sx * (s.w / 2 - 0.1), y: s.h + 0.32, z: s.z, sy: 1.5 });
+    }
+  }
+  return b.build();
+}

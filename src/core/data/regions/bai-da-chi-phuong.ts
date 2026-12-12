@@ -19,6 +19,19 @@ export const BAI_DA_CHI_PHUONG: RegionDef = {
     { kind: 'circle', x: 12, z: 12, r: 1.8 },
     { kind: 'circle', x: 6, z: 30, r: 1.3 },
     { kind: 'circle', x: 36, z: 32, r: 1.6 },
+    // T-128: Gờ Đá cao 0,9 m (x 21..27, z 29..33). Mặt gờ chặn tới khi Ốc dựng bậc; sau đó chỉ vào được qua khe 1,6 m ở bậc phía nam.
+    { kind: 'box', x: 24, z: 31, w: 6, d: 4, openWhenFlag: 'bac:bai-da-go', ledgeId: 'go-da' },
+    { kind: 'box', x: 24, z: 29, w: 6.4, d: 0.4, ledgeId: 'go-da' },
+    { kind: 'box', x: 21, z: 31, w: 0.4, d: 4, ledgeId: 'go-da' },
+    { kind: 'box', x: 27, z: 31, w: 0.4, d: 4, ledgeId: 'go-da' },
+    { kind: 'box', x: 22, z: 33, w: 2.4, d: 0.4, ledgeId: 'go-da' },
+    { kind: 'box', x: 26, z: 33, w: 2.4, d: 0.4, ledgeId: 'go-da' },
+  ],
+  ledges: [
+    {
+      id: 'go-da', x: 24, z: 31, w: 6, d: 4, h: 0.9, flag: 'bac:bai-da-go',
+      steps: [{ x: 24, z: 33.35, w: 1.6, d: 0.7, h: 0.6 }, { x: 24, z: 34.05, w: 1.6, d: 0.7, h: 0.3 }],
+    },
   ],
   interactables: [
     { id: 'cong-loi-re-bac', kind: 'gate', x: 2.5, z: 20, radius: 1.5 },
@@ -26,6 +39,9 @@ export const BAI_DA_CHI_PHUONG: RegionDef = {
     { id: 'cu-manh-moi-2', kind: 'clue', x: 31, z: 27, radius: 1.5 },
     { id: 'gap-cu-la-ban', kind: 'encounter', x: 22, z: 16, radius: 2.5 },
     { id: 'dai-quan-sat', kind: 'observatory', x: 32, z: 8.5, radius: 1.5, abilityId: 'chi-cong' },
+    // T-128: chân bậc của Gờ Đá (Ốc Bậc Thang dựng bậc ở đây) và Hạt Mưa trên mặt gờ.
+    { id: 'go-da', kind: 'field-obstacle', x: 24, z: 35.4, radius: 1.5, abilityId: 'dung-bac' },
+    { id: 'hat-tren-go', kind: 'clue', x: 24, z: 30.8, radius: 1.2, requiresFlags: ['bac:bai-da-go'] },
   ],
   links: [{ gateId: 'cong-loi-re-bac', toRegion: 'loi-re', toSpawn: 'tu-bai-da' }],
   props: [

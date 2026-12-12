@@ -36,6 +36,7 @@ import { isOutfitId } from './core/data/outfits';
 import type { OutfitId } from './core/data/outfits';
 import { heroOutfit, outfitRows } from './core/state/outfit';
 import type { Interactable } from './core/world/region';
+import { groundHeight } from './core/world/ground';
 import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
 import { AssetCache } from './render/AssetCache';
@@ -101,6 +102,11 @@ let tameFxAt: { x: number; z: number } | null = null;
 // Vị trí từng khung chỉ ở render, không đi qua session và không lưu (ARCHITECTURE mục 7).
 let pos: Vec2 = { x: 0, z: 0 };
 const chest = { x: 0, y: 0, z: 0 };
+// T-128: độ cao đang hiển thị của nhân vật và pet đi theo (trên gờ đá). Trượt mượt tới độ cao mặt đứng, chỉ ở render.
+let heroY = 0;
+let followerY = 0;
+const HEIGHT_K = 16; // 1/s
+const easeY = (cur: number, target: number, dt: number): number => (Math.abs(target - cur) < 1e-3 ? target : cur + (target - cur) * (1 - Math.exp(-HEIGHT_K * dt)));
 
 function loadRegion(id: string, spawn = 'bat-dau'): void {
   const def = REGIONS[id];
@@ -119,6 +125,8 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
     pos = { x: sp.x, z: sp.z };
     hero.setFacing(sp.facing ?? 0);
   }
+  heroY = 0;
+  followerY = 0;
   hero.setPosition(pos.x, pos.z);
   rig.snapTo(pos.x, pos.z);
   followerView?.dispose(); // dựng lại ở tick kế tiếp, vệt đặt cạnh spawn
@@ -152,7 +160,7 @@ function closeStage(): void {
   if (!stage) return;
   stage.dispose();
   stage = null;
-  hero.setPosition(pos.x, pos.z);
+  hero.setPosition(pos.x, pos.z, heroY);
   rig.setDistance(savedDist);
 }
 
@@ -179,12 +187,16 @@ renderer.onTick((dt) => {
   const persistent = session?.getState().persistent;
   pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
   current.update(dt);
-  hero.setPosition(pos.x, pos.z);
+  hero.setPosition(pos.x, pos.z, heroY);
   const before = trail.position;
   trail.update(pos, dt * 1000, current.def, persistent?.flags ?? []);
   const fp = trail.position;
   followerMoving = Math.hypot(fp.x - before.x, fp.z - before.z) > 1e-4;
+  const flags = persistent?.flags ?? [];
+  heroY = easeY(heroY, groundHeight(current.def, pos.x, pos.z, flags), dt);
+  followerY = easeY(followerY, groundHeight(current.def, fp.x, fp.z, flags), dt);
   followerView?.update(fp.x, fp.z, trail.facing, dt, followerMoving);
+  if (followerView) followerView.group.position.y = followerY;
   const walking = dir.x !== 0 || dir.z !== 0;
   if (walking) hero.setFacing(Math.atan2(dir.x, dir.z));
   hero.update(dt, walking);
@@ -310,7 +322,7 @@ function attach(s: Session): void {
       } else if (e.kind === 'field-ability-used' && e.abilityId === 'che-mua') {
         vfx.play('che-mua', trail.position);
       } else if (e.kind === 'field-ability-used' && e.abilityId === 'dung-bac') {
-        // T-124: Dựng Bậc của Ốc (dải T-120 B) tại chướng ngại vừa mở; chưa có chướng ngại dung-bac trong dữ liệu vùng nên chưa phát ở bản chơi.
+        // T-124/T-128: Dựng Bậc của Ốc (dải T-120 B) tại chân bậc của Gờ Đá; bậc đá mọc lên cùng lúc (RegionScene.setFlags).
         const at = current?.def.interactables.find((i) => i.id === e.obstacleId);
         vfx.play('dung-bac-oc', at ?? trail.position);
       } else if (e.kind === 'pet-tamed') {
@@ -568,6 +580,7 @@ window.addEventListener('keydown', (e) => {
 installProbe(window, window.location.search, {
   regionId: () => current?.def.id ?? null,
   hero: () => pos,
+  heroY: () => heroY,
   nearest: () => nearest?.id ?? null,
   uiBlocking: () => uiBlocking,
   follower: () => (followerView ? { x: trail.position.x, z: trail.position.z, visible: followerView.group.visible } : null),

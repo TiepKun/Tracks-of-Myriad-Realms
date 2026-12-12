@@ -29,9 +29,10 @@ export function validateRegions(regions: Record<RegionId, RegionDef>): string[] 
     if (key !== r.id) errors.push(`${tag}: khóa "${key}" không khớp id`);
 
     const inside = (x: number, z: number) => x >= 0 && x <= r.size.w && z >= 0 && z <= r.size.d;
-    const check = (what: string, x: number, z: number) => {
+    const check = (what: string, x: number, z: number, needs: readonly string[] = []) => {
       if (!inside(x, z)) errors.push(`${tag}: ${what} nằm ngoài kích thước vùng (${x}, ${z})`);
-      if (r.colliders.some((c) => inCollider(c, x, z)))
+      // Vật cản mở bằng cờ không tính cho đối tượng chỉ hiện khi đã có cờ đó (ví dụ phần thưởng trên gờ đá, T-128).
+      if (r.colliders.some((c) => !(c.openWhenFlag !== undefined && needs.includes(c.openWhenFlag)) && inCollider(c, x, z)))
         errors.push(`${tag}: ${what} nằm trong vật cản (${x}, ${z})`);
     };
 
@@ -47,12 +48,21 @@ export function validateRegions(regions: Record<RegionId, RegionDef>): string[] 
     for (const l of r.links)
       for (const f of l.requiresFlags ?? [])
         if (!isKnownFlag(f)) errors.push(`${tag}: liên kết "${l.gateId}" đọc cờ "${f}" không có trong danh sách cờ`);
+    const ledgeIds = new Set((r.ledges ?? []).map((l) => l.id));
+    for (const l of r.ledges ?? []) {
+      if (!isKnownFlag(l.flag)) errors.push(`${tag}: gờ đá "${l.id}" đọc cờ "${l.flag}" không có trong danh sách cờ`);
+      if (!(l.w > 0 && l.d > 0 && l.h > 0)) errors.push(`${tag}: gờ đá "${l.id}" có kích thước không hợp lệ`);
+    }
+    for (const id of findDuplicates((r.ledges ?? []).map((l) => l.id)))
+      errors.push(`${tag}: ID gờ đá "${id}" bị trùng`);
+    for (const c of r.colliders)
+      if (c.ledgeId !== undefined && !ledgeIds.has(c.ledgeId)) errors.push(`${tag}: vật cản thuộc gờ đá "${c.ledgeId}" không tồn tại`);
     for (const i of r.interactables)
       if ((i.kind === 'field-obstacle' || i.kind === 'observatory') && (typeof i.abilityId !== 'string' || i.abilityId === ''))
         errors.push(`${tag}: chướng ngại "${i.id}" thiếu abilityId`);
 
     for (const [id, s] of Object.entries(r.spawns)) check(`điểm xuất hiện "${id}"`, s.x, s.z);
-    for (const i of r.interactables) check(`đối tượng "${i.id}"`, i.x, i.z);
+    for (const i of r.interactables) check(`đối tượng "${i.id}"`, i.x, i.z, i.requiresFlags ?? []);
 
     for (const id of findDuplicates(r.interactables.map((i) => i.id)))
       errors.push(`${tag}: ID đối tượng "${id}" bị trùng`);

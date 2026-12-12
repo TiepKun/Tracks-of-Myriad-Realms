@@ -18,12 +18,15 @@ export interface ProbeSnapshot {
   /** T-114. Sân trận 3D; null ngoài trận. `ring`/`mark`: chỉ số ô có vòng sáng/dấu nhắm. */
   /** T-112. Số hiệu ứng đang chạy và các dải đã phát (tối đa 40 gần nhất). */
   vfx: { active: number; played: string[] } | null;
-  stage: { ours: number; down: number; enemy: boolean; enemyDown: boolean; ring: number | null; mark: number | null } | null;
+  stage: { ours: number; down: number; enemy: boolean; enemyDown: boolean; flashing: number; ring: number | null; mark: number | null } | null;
+  /** T-128. Độ cao đang hiển thị của nhân vật (trên gờ đá). */
+  heroY: number;
 }
 
 export interface ProbeSource {
   regionId(): string | null;
   hero(): { x: number; z: number };
+  heroY?(): number;
   nearest(): string | null;
   uiBlocking(): boolean;
   /** Màn đang mở; bỏ qua thì coi là khám phá. */
@@ -47,6 +50,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
     return {
       regionId: src.regionId(),
       hero: { x: h.x, z: h.z },
+      heroY: src.heroY?.() ?? 0,
       nearest: src.nearest(),
       uiBlocking: src.uiBlocking(),
       screen: src.screen?.() ?? 'kham-pha',

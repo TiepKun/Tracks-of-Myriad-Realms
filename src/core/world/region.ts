@@ -3,9 +3,25 @@ import type { RegionId } from '../ids';
 // Hợp đồng: docs/ARCHITECTURE.md mục 8. Không đổi tên trường.
 // Tọa độ: mét, mặt phẳng XZ, gốc ở góc vùng (0..size.w, 0..size.d). facing tính bằng radian.
 export type Collider =
-  | { kind: 'box'; x: number; z: number; w: number; d: number; rot?: number; openWhenFlag?: string }
-  | { kind: 'circle'; x: number; z: number; r: number; openWhenFlag?: string };
+  | { kind: 'box'; x: number; z: number; w: number; d: number; rot?: number; openWhenFlag?: string; ledgeId?: string }
+  | { kind: 'circle'; x: number; z: number; r: number; openWhenFlag?: string; ledgeId?: string };
 // `openWhenFlag` (T-058): vật cản có điều kiện, chặn khi thiếu cờ này và không chặn khi đã có (hai chiều).
+
+/**
+ * T-128. Gờ đá: khối cao `h` so với mặt đất. Chặn đi (collider có `ledgeId`) tới khi có cờ `flag`; lúc đó mặt gờ và các bậc
+ * (`steps`, từ thấp lên cao) là chỗ đứng được ở độ cao tương ứng. Hộp chữ nhật không xoay, tâm (x, z).
+ */
+export interface LedgeStep { x: number; z: number; w: number; d: number; h: number }
+export interface Ledge {
+  id: string;
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  h: number;
+  flag: string;
+  steps: LedgeStep[];
+}
 
 export type InteractableKind = 'clue' | 'encounter' | 'gate' | 'npc' | 'care-bench' | 'trace-shrine' | 'field-obstacle' | 'observatory';
 
@@ -37,5 +53,7 @@ export interface RegionDef {
   colliders: Collider[];
   interactables: Interactable[];
   links: RegionLink[];
+  /** Gờ đá có bậc dựng được (T-128). Bỏ qua = không có. */
+  ledges?: Ledge[];
   props: Array<{ modelId: string; x: number; z: number; rot?: number; scale?: number }>;
 }
