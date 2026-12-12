@@ -1,0 +1,15 @@
+{
+  "id": "T-108",
+  "title": "Bản đồ M kiểu các tầng (Bản đồ Vạn Giới)",
+  "stage": "M5",
+  "kind": "ban-do",
+  "tier": "codex:astra63",
+  "summary": "Bản đồ M hoàn chỉnh theo T-092 C: vùng demo nổi bật, giới khác mờ, Bạn ở đây, vùng dấu mờ, ghim dấu rõ, Cờ Dấu Chân, chú giải; đã sửa nhãn đè. SVG có id theo nút (node-tram, node-loi-re...) để ghép vào MapScreen.",
+  "options": [
+    { "key": "A", "name": "Giấy da ấm vẽ tay", "images": ["a-ban-do-m.svg"], "pros": "Cuộn giấy mềm, nhãn gọn, hợp T-084 A, file nhẹ", "cons": "Không cùng ngôn ngữ pixel với cảnh game" },
+    { "key": "B", "name": "Pixel 2.5D thu nhỏ", "images": ["b-ban-do-m.svg"], "pros": "Đảo isometric khớp cảnh game, cờ, ghim, vòng dấu mờ rõ", "cons": "Cần bỏ nhãn Bản Giới lẻ và sửa chữ B của la bàn" }
+  ],
+  "recommended": "B",
+  "recommendedReason": "Khớp hướng pixel 2.5D đã duyệt và cảnh game; A là dự phòng.",
+  "round": 1
+}
