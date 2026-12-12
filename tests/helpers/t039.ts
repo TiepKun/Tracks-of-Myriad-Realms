@@ -53,7 +53,7 @@ export function stateWith(
   return {
     persistent: {
       ...s.persistent,
-      hero: { body: 'nam', calling },
+      hero: { body: 'nam', calling, outfit: 'nguoi-lang-thang' },
       regionId: 'loi-re',
       checkpointId: 'loi-re',
       pets,

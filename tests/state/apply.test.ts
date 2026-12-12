@@ -81,7 +81,7 @@ describe('applyCommand', () => {
 
   it('ChooseHero hai lần bị từ chối', () => {
     const s = run(createInitialState(), { kind: 'ChooseHero', body: 'nam', calling: 'do-dau' });
-    expect(s.persistent.hero).toEqual({ body: 'nam', calling: 'do-dau' });
+    expect(s.persistent.hero).toEqual({ body: 'nam', calling: 'do-dau', outfit: 'nguoi-lang-thang' });
     const r = applyCommand(s, { kind: 'ChooseHero', body: 'nu', calling: 'cham-thu' }, ctx);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(hasViet(r.reason)).toBe(true);

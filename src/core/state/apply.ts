@@ -6,6 +6,8 @@ import { busyReason, chooseTamingAction, leaveTaming, startEncounter, submitRoun
 import { feedPet, healParty, setFollower, setParty, toggleFollower, upgradePet } from './care';
 import { useFieldAbility } from './field';
 import { talkToNpc } from './npc';
+import { setOutfit } from './outfit';
+import { DEFAULT_OUTFIT } from '../data/outfits';
 import { inspectTraceClue, rollTrace } from './trace';
 import { START_REGION_ID, START_SPAWN_ID } from './initial';
 import { getOwn } from '../util/record';
@@ -38,7 +40,7 @@ function chooseHero(state: GameState, cmd: ChooseHeroCommand): CommandResult {
   const start = getOwn(REGIONS, START_REGION_ID);
   const spawn = start ? getOwn(start.spawns, START_SPAWN_ID) : undefined;
   if (!spawn) return fail('Chưa có điểm khởi đầu để vào game.');
-  const hero = { body: cmd.body, calling: cmd.calling };
+  const hero = { body: cmd.body, calling: cmd.calling, outfit: DEFAULT_OUTFIT };
   return {
     ok: true,
     persist: true,
@@ -182,6 +184,8 @@ export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandCon
       return toggleFollower(state);
     case 'UseFieldAbility':
       return useFieldAbility(state, cmd, data);
+    case 'SetOutfit':
+      return setOutfit(state, cmd);
     case 'RollTrace':
       return rollTrace(state, ctx.rng, data);
     case 'InspectTraceClue':

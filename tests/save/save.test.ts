@@ -20,7 +20,7 @@ function richState(): GameState {
     ...s,
     persistent: {
       ...s.persistent,
-      hero: { body: 'nu', calling: 'cham-thu' },
+      hero: { body: 'nu', calling: 'cham-thu', outfit: 'nguoi-lang-thang' },
       regionId: 'loi-re',
       inventory: { 'hat-mua': 3, 'khau-phan': 1, 've-do-vet': 2 },
       pets: [
@@ -145,7 +145,8 @@ describe('loadGame với file mẫu', () => {
     expect(r.state.persistent.traces[0]?.inspectedIds).toEqual(['cu-manh-moi-1']);
     // So khớp toàn bộ với JSON gốc (trừ version, savedAt), không chỉ vài trường.
     const { version: _v, savedAt: _s, ...expected } = JSON.parse(fixture('v1-hop-le.json')) as Record<string, unknown>;
-    expect(r.state.persistent).toEqual(expected);
+    // T-125: bản lưu cũ chưa có `hero.outfit`; nạp xong có bộ khởi đầu, không báo sửa (xem t125-outfit.test.ts).
+    expect(r.state.persistent).toEqual({ ...expected, hero: { ...(expected.hero as object), outfit: 'nguoi-lang-thang' } });
     expect(r.state.session.hero).toBeNull();
     expect(store.writes).toEqual([]);
   });
@@ -169,7 +170,7 @@ describe('loadGame với file mẫu', () => {
     expect(r.kind).toBe('da-nap');
     if (r.kind !== 'da-nap') return;
     const p = r.state.persistent;
-    expect(p.hero).toEqual({ body: 'nam', calling: 'do-dau' });
+    expect(p.hero).toEqual({ body: 'nam', calling: 'do-dau', outfit: 'nguoi-lang-thang' });
     expect(p.regionId).toBe('loi-re');
     expect(p.claimedRewardIds).toEqual(['rain-trail-01']);
     expect(p.inventory).toEqual({ 'hat-mua': 0, 'khau-phan': 0, 've-do-vet': 0 });

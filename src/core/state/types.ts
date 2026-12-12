@@ -1,6 +1,7 @@
 import type { BattleEvent, BattleIntent, BattleState, RoundPlan } from '../combat/types';
 import type { GameData } from '../data/game-data';
 import type { Rng } from '../rng';
+import type { OutfitId } from '../data/outfits';
 import type { EncounterId, ItemId, PetUid, RegionId, RewardId, SpeciesId } from '../ids';
 
 // Hợp đồng: docs/ARCHITECTURE.md mục 4 và 5.
@@ -9,6 +10,8 @@ export type HeroCalling = 'do-dau' | 'cham-thu';
 export interface Hero {
   body: HeroBody;
   calling: HeroCalling;
+  /** T-125. Bộ đang mặc. Thiếu (bản lưu cũ) = `DEFAULT_OUTFIT`; `validateSave` luôn điền. */
+  outfit?: OutfitId;
 }
 
 export interface PetInstance {
@@ -141,6 +144,11 @@ export interface UseFieldAbilityCommand {
   obstacleId: string;
 }
 
+export interface SetOutfitCommand {
+  kind: 'SetOutfit';
+  outfitId: OutfitId;
+}
+
 export interface RollTraceCommand {
   kind: 'RollTrace';
 }
@@ -167,6 +175,7 @@ export type GameCommand =
   | SetFollowerCommand
   | ToggleFollowerCommand
   | UseFieldAbilityCommand
+  | SetOutfitCommand
   | RollTraceCommand
   | InspectTraceClueCommand;
 
@@ -197,6 +206,7 @@ export type GameEvent =
   /** `lines` có (lời Diệp) chỉ ở lần nâng cấp thành công đầu tiên. */
   | { kind: 'pet-upgraded'; uid: PetUid; level: number; hp: number; maxHp: number; cost: number; lines?: string[] }
   | { kind: 'party-set'; slots: [PetUid | null, PetUid | null, PetUid | null] }
+  | { kind: 'outfit-set'; outfitId: OutfitId }
   | { kind: 'follower-set'; uid: PetUid | null; visible: boolean }
   | { kind: 'field-ability-used'; obstacleId: string; abilityId: string; flag: string }
   /** Kết demo (Chỉ Cổng) trả các pet mượn: đã bỏ khỏi sổ và đội. `speciesIds` song song `uids`, để UI báo tên. */

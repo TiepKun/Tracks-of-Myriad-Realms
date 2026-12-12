@@ -27,7 +27,7 @@ describe('T-118 giới tính trong bản lưu', () => {
       if (!m.ok) return;
       const v = validateSave(m.save, ctx);
       expect(v.repaired).toEqual([]);
-      expect(fromSave(v.save).hero).toEqual({ body, calling: 'cham-thu' });
+      expect(fromSave(v.save).hero).toEqual({ body, calling: 'cham-thu', outfit: 'nguoi-lang-thang' });
       expect(validateSave(v.save, ctx).repaired).toEqual([]); // chạy lại không đổi gì
     });
   }

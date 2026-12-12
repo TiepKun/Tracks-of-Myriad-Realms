@@ -16,7 +16,7 @@ describe('T-033 ChooseHero qua session: một lần ghi', () => {
     const r = loadGame(store);
     expect(r.kind).toBe('da-nap');
     if (r.kind === 'da-nap') {
-      expect(r.state.persistent.hero).toEqual({ body: 'nam', calling: 'cham-thu' });
+      expect(r.state.persistent.hero).toEqual({ body: 'nam', calling: 'cham-thu', outfit: 'nguoi-lang-thang' });
       expect(r.state.persistent.regionId).toBe('tram-giao-gioi');
     }
   });
@@ -31,6 +31,6 @@ describe('T-033 ChooseHero qua session: một lần ghi', () => {
     session.discardPending();
     await session.dispatch({ kind: 'ChooseHero', body: 'nu', calling: 'do-dau' });
     expect(notices.map((n) => n.type)).toEqual(['save-failed', 'pending-cleared', 'applied']);
-    expect(session.getState().persistent.hero).toEqual({ body: 'nu', calling: 'do-dau' });
+    expect(session.getState().persistent.hero).toEqual({ body: 'nu', calling: 'do-dau', outfit: 'nguoi-lang-thang' });
   });
 });

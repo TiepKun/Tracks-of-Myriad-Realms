@@ -36,7 +36,7 @@ describe('T-033 ChooseHero: một lần ghi đặt cả vùng và vị trí kh�
     expect(r.state.persistent.checkpointId).toBe('tram-giao-gioi');
     expect(r.state.session.hero).toEqual({ x: spawn.x, z: spawn.z });
     expect(r.events).toEqual([
-      { kind: 'hero-chosen', hero: { body: 'nu', calling: 'cham-thu' } },
+      { kind: 'hero-chosen', hero: { body: 'nu', calling: 'cham-thu', outfit: 'nguoi-lang-thang' } },
       { kind: 'region-entered', regionId: 'tram-giao-gioi', spawnId: 'bat-dau' },
     ]);
   });

@@ -3,6 +3,7 @@ import { ENCOUNTERS } from '../data/encounters';
 import { HUNTS, type HuntDef } from '../data/traces';
 import type { EncounterDef } from '../data/types';
 import { NPCS } from '../data/npcs';
+import { DEFAULT_OUTFIT, isOutfitId, isOutfitUnlocked } from '../data/outfits';
 import { REGIONS } from '../data/regions';
 import { withLoan } from '../state/npc';
 import { createInitialState, START_REGION_ID } from '../state/initial';
@@ -32,7 +33,7 @@ const TOP_KEYS = [
   'version', 'savedAt', 'hero', 'regionId', 'checkpointId', 'inventory', 'pets', 'party', 'followerUid',
   'followerVisible', 'quest', 'claimedRewardIds', 'traces', 'pendingTaming', 'flags',
 ] as const;
-const HERO_KEYS = ['body', 'calling'] as const;
+const HERO_KEYS = ['body', 'calling', 'outfit'] as const;
 const PET_KEYS = ['uid', 'speciesId', 'level', 'hp', 'bond', 'isLoan'] as const;
 const QUEST_KEYS = ['completedSteps', 'openedRoutes'] as const;
 const TRACE_KEYS = ['id', 'speciesId', 'quality', 'clueIds', 'inspectedIds', 'encounterId', 'status'] as const;
@@ -72,12 +73,14 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
 
   // hero
   let hero = base.hero;
+  let heroOutfitRaw: unknown; // T-125: kiểm sau khi có `flags` (mở khóa suy từ cờ)
   if (raw.hero === null) hero = null;
   else if (!missing('hero')) {
     const h = raw.hero;
     if (isRecord(h) && isStr(h.body) && BODIES.includes(h.body) && isStr(h.calling) && CALLINGS.includes(h.calling)) {
-      hero = { body: h.body as HeroBody, calling: h.calling as HeroCalling };
+      hero = { body: h.body as HeroBody, calling: h.calling as HeroCalling, outfit: DEFAULT_OUTFIT };
       unknownKeys(h, HERO_KEYS, 'Nhà Chinh Phục');
+      heroOutfitRaw = h.outfit;
     } else note('Nhà Chinh Phục không hợp lệ, đặt lại để chọn lại.');
   }
 
@@ -371,6 +374,13 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     const fixed = withLoan({ ...base, pets, party, flags }, loanDef);
     loanFix = { pets: fixed.pets, party: fixed.party, flags: fixed.flags };
     note(`Bản lưu đã qua cổng mà thiếu cờ "${loanDef.flag}", đã bù cờ và pet mượn.`);
+  }
+
+  // T-125. Bộ đang mặc: thiếu (bản lưu cũ) thì bộ khởi đầu, không báo; giá trị lạ hoặc bộ còn khóa thì về bộ khởi đầu và báo.
+  if (hero && heroOutfitRaw !== undefined) {
+    if (!isOutfitId(heroOutfitRaw)) note(`Bộ trang phục "${String(heroOutfitRaw)}" không tồn tại, đặt về bộ khởi đầu.`);
+    else if (!isOutfitUnlocked(heroOutfitRaw, loanFix.flags)) note(`Bộ trang phục "${heroOutfitRaw}" chưa mở, đặt về bộ khởi đầu.`);
+    else hero = { ...hero, outfit: heroOutfitRaw };
   }
 
   const save: SaveLatest = {
