@@ -7,6 +7,8 @@ import { MotionRig } from './motion';
 import type { OneShotAction } from './motion-defs';
 import { buildHero } from './hero-models';
 import type { HeroBodyId } from './hero-models';
+import { DEFAULT_OUTFIT } from '../core/data/outfits';
+import type { OutfitId } from '../core/data/outfits';
 
 // T-118. Nhà Chinh Phục trong cảnh: hai mô hình riêng nam/nữ (T-075 C) từ `hero-models`. Chỉ hiển thị, không giữ luật.
 // Hướng: rotation.y = atan2(dx, dz), mặt ở +z cục bộ. Cấu trúc: group (vị trí) > act (khung chuyển động T-124) > bob > body (xoay theo hướng).
@@ -21,6 +23,7 @@ export class HeroView {
   private parts: PetParts | null = null;
   private pose: PetPose = () => {};
   private current: HeroBodyId | null = null;
+  private currentOutfit: OutfitId = DEFAULT_OUTFIT;
   private facing = 0;
   private phase = 0;
   private amp = 0;
@@ -29,26 +32,32 @@ export class HeroView {
   constructor(
     private readonly cache: AssetCache,
     body: HeroBodyId = 'nam',
+    outfit: OutfitId = DEFAULT_OUTFIT,
   ) {
     this.group.name = 'hero';
     this.body.rotation.order = 'YXZ';
     this.bob.add(this.body);
     this.act.add(this.bob);
     this.group.add(this.act);
-    this.setBody(body);
+    this.setBody(body, outfit);
   }
 
   get bodyId(): HeroBodyId {
     return this.current ?? 'nam';
   }
 
-  /** Đổi sang mô hình khác (khi chọn hoặc nạp bản lưu). Cùng thân thì không làm gì. */
-  setBody(body: HeroBodyId): void {
-    if (this.disposed || this.current === body) return;
+  get outfitId(): OutfitId {
+    return this.currentOutfit;
+  }
+
+  /** Đổi sang mô hình khác (khi chọn, đổi trang phục hoặc nạp bản lưu). Cùng thân và cùng bộ thì không làm gì. */
+  setBody(body: HeroBodyId, outfit: OutfitId = DEFAULT_OUTFIT): void {
+    if (this.disposed || (this.current === body && this.currentOutfit === outfit)) return;
     this.release();
     this.current = body;
+    this.currentOutfit = outfit;
     this.parts = new PetParts(this.cache, this.body, this.bob);
-    this.pose = buildHero(body, this.parts);
+    this.pose = buildHero(body, this.parts, outfit);
     this.group.traverse((o) => {
       const m = o as { isMesh?: boolean; castShadow: boolean };
       if (m.isMesh) m.castShadow = true;
