@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameState, PetInstance, TraceState } from '../../src/core/state/types';
-import { daiModel, ketDemoModel, mapModel, NHAN_RECORDING, NOTE_TICKET } from '../../src/ui/trace-model';
+import { daiModel, ketDemoModel, mapModel, mapNodeLine, NHAN_RECORDING, NOTE_TICKET, visitedNodes } from '../../src/ui/trace-model';
 import { loan, stateWith } from '../helpers/t039';
 
 const trace = (over: Partial<TraceState> = {}): TraceState => ({
@@ -87,6 +87,46 @@ describe('T-080 mapModel', () => {
     expect(m.nodes.map((n) => n.id)).toContain('bien-treo');
     expect(m.edges.find((e) => e.to === 'bien-treo')).toMatchObject({ from: 'dai', dim: false });
     expect(mapModel(withState(0)).bienTreo).toBe(false);
+  });
+});
+
+describe('T-113 vùng đã tới (suy từ bản lưu, không thêm trường)', () => {
+  const AT_TRAM = { regionId: 'tram-giao-gioi', checkpointId: 'tram-giao-gioi' }; // mặc định của helper là Lối Rễ
+  const visited = (over: Partial<GameState['persistent']> = {}): string[] => visitedNodes(withState(0, [], { ...AT_TRAM, ...over }).persistent);
+  it('mới chơi ở Trạm: chỉ Trạm', () => {
+    expect(visited()).toEqual(['tram']);
+    const m = mapModel(withState(0, [], AT_TRAM));
+    expect(m.nodes.filter((n) => n.visited).map((n) => n.id)).toEqual(['tram']);
+    expect(m.nodes.find((n) => n.id === 'tram')).toMatchObject({ here: true, status: 'here' });
+    expect(m.nodes.find((n) => n.id === 'loi-re')).toMatchObject({ visited: false, status: 'chua-toi' });
+    expect(m.nodes.find((n) => n.id === 'mua-nguoc')).toMatchObject({ dim: true, status: 'chua-mo' });
+  });
+  it('đang ở Lối Rễ, đã xem manh mối, đã thuần hóa Nấm Ô hay mở luồng mưa: Lối Rễ đã tới', () => {
+    expect(visited({ regionId: 'loi-re', checkpointId: 'loi-re' })).toEqual(['tram', 'loi-re']);
+    expect(visited({ checkpointId: 'loi-re' })).toEqual(['tram', 'loi-re']); // về Trạm sau khi thua: điểm hồi còn là Lối Rễ
+    expect(visited({ quest: { completedSteps: ['inspect:rain-trail-01'], openedRoutes: [] } })).toEqual(['tram', 'loi-re']);
+    expect(visited({ flags: ['tamed:gap-nam-o'] })).toEqual(['tram', 'loi-re']);
+    expect(visited({ flags: ['mo-luong-mua'] })).toEqual(['tram', 'loi-re']);
+    expect(visited({ flags: ['nhan-bo-den'] })).toEqual(['tram']); // chỉ gặp Diệp: chưa chắc đã vào rừng
+  });
+  it('Bãi Đá kéo theo Lối Rễ và đường mưa; Đài và cờ Biển Treo chỉ sau Chỉ Cổng', () => {
+    expect(visited({ regionId: 'bai-da-chi-phuong', checkpointId: 'bai-da-chi-phuong' })).toEqual(['tram', 'loi-re', 'mua-nguoc', 'bai-da']);
+    expect(visited({ flags: ['tamed:gap-cu-la-ban'] })).toEqual(['tram', 'loi-re', 'mua-nguoc', 'bai-da']);
+    expect(visited({ flags: ['mo-luong-mua', 'chi-cong-xong'] })).toEqual(['tram', 'loi-re', 'mua-nguoc', 'bai-da', 'dai']);
+    const m = mapModel(withState(0, [], { ...AT_TRAM, flags: ['mo-luong-mua', 'chi-cong-xong'] }));
+    expect(m.nodes.find((n) => n.id === 'bien-treo')).toMatchObject({ visited: false, status: 'chua-toi' });
+  });
+  it('idempotent: cùng bản lưu cho cùng kết quả, không đổi bản lưu', () => {
+    const st = withState(0, [], { flags: ['tamed:gap-nam-o', 'chi-cong-xong'], regionId: 'loi-re' });
+    const before = JSON.stringify(st);
+    expect(visitedNodes(st.persistent)).toEqual(visitedNodes(st.persistent));
+    expect(JSON.stringify(st)).toBe(before);
+  });
+  it('mapNodeLine: tên, trạng thái và giới thiệu', () => {
+    const m = mapModel(withState(0, [], { ...AT_TRAM, flags: ['mo-luong-mua'], regionId: 'loi-re' }));
+    expect(mapNodeLine(m.nodes.find((n) => n.id === 'loi-re')!)).toMatch(/^Lối Rễ · Bạn ở đây\. /);
+    expect(mapNodeLine(m.nodes.find((n) => n.id === 'tram')!)).toMatch(/^Trạm Giao Giới · Đã tới\. /);
+    expect(mapNodeLine(m.nodes.find((n) => n.id === 'dai')!)).toMatch(/^Đài Quan Sát · Chưa tới\. /);
   });
 });
 

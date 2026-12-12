@@ -1,9 +1,10 @@
+import { ENCOUNTERS } from '../core/data/encounters';
 import { FLAG_CHI_CONG_XONG, FLAG_MO_LUONG_MUA } from '../core/data/flags';
 import { FLAG_NANG_CAP_DAU, TICKET_REWARD_ID } from '../core/data/npcs';
 import { SPECIES } from '../core/data/species';
 import { traceView } from '../core/state/trace-view';
 import type { TraceButton, TraceView } from '../core/state/trace-view';
-import type { GameState } from '../core/state/types';
+import type { GameState, PersistentState } from '../core/state/types';
 
 // T-080. View-model thuần cho màn Đài Dò Vết và bản đồ M. Không đọc DOM, không đổi state.
 
@@ -83,14 +84,19 @@ export function daiModel(state: GameState, v: TraceView = traceView(state)): Dai
 
 export type MapNodeId = 'tram' | 'loi-re' | 'mua-nguoc' | 'bai-da' | 'dai' | 'bien-treo';
 
+export type MapNodeStatus = 'here' | 'da-toi' | 'chua-toi' | 'chua-mo';
+
 export interface MapNode {
   id: MapNodeId;
   label: string;
-  x: number;
-  y: number;
   /** Mờ vì chưa mở lối. */
   dim: boolean;
   here: boolean;
+  /** Đã tới (suy từ bản lưu, xem `visitedNodes`): hiện Cờ Dấu Chân. */
+  visited: boolean;
+  status: MapNodeStatus;
+  /** Một câu giới thiệu khi bấm vào nút (T-113). */
+  blurb: string;
 }
 
 export interface MapModel {
@@ -105,17 +111,49 @@ export interface MapModel {
   caption: string;
 }
 
-/** Tọa độ sơ đồ trong khung 1000 x 460. */
-const LAYOUT: Array<{ id: MapNodeId; label: string; x: number; y: number }> = [
-  { id: 'tram', label: 'Trạm Giao Giới', x: 120, y: 370 },
-  { id: 'loi-re', label: 'Lối Rễ', x: 290, y: 335 },
-  { id: 'mua-nguoc', label: 'Đường Mưa Ngược', x: 430, y: 190 },
-  { id: 'bai-da', label: 'Bãi Đá Chỉ Phương', x: 630, y: 320 },
-  { id: 'dai', label: 'Đài Quan Sát', x: 810, y: 140 },
-  { id: 'bien-treo', label: 'Biển Treo', x: 905, y: 320 },
+/** Nút trên bản đồ M (T-108 B, tọa độ nằm trong SVG theo id `node-<id>`). */
+const LAYOUT: Array<{ id: MapNodeId; label: string; blurb: string }> = [
+  { id: 'tram', label: 'Trạm Giao Giới', blurb: 'Nơi nghỉ chân đầu tiên, có Diệp và Đài Dò Vết.' },
+  { id: 'loi-re', label: 'Lối Rễ', blurb: 'Rừng rễ phía trước Trạm, có dấu vết, Nấm Ô và luồng mưa ngược.' },
+  { id: 'mua-nguoc', label: 'Đường Mưa Ngược', blurb: 'Đường qua luồng mưa ngược, cần Che Mưa mới mở được.' },
+  { id: 'bai-da', label: 'Bãi Đá Chỉ Phương', blurb: 'Nơi Cú La Bàn dừng chân, có lối lên Đài Quan Sát.' },
+  { id: 'dai', label: 'Đài Quan Sát', blurb: 'Dùng Chỉ Cổng ở đây để tìm lối kế tiếp.' },
+  { id: 'bien-treo', label: 'Biển Treo', blurb: 'Cổng vừa lộ. Đoàn sơ tán vẫn còn ở đó.' },
 ];
 const ORDER: MapNodeId[] = ['tram', 'loi-re', 'mua-nguoc', 'bai-da', 'dai', 'bien-treo'];
 const HERE: Record<string, MapNodeId> = { 'tram-giao-gioi': 'tram', 'loi-re': 'loi-re', 'bai-da-chi-phuong': 'bai-da' };
+const STATUS_TEXT: Record<MapNodeStatus, string> = { here: 'Bạn ở đây', 'da-toi': 'Đã tới', 'chua-toi': 'Chưa tới', 'chua-mo': 'Chưa mở lối' };
+
+/** Dòng mô tả khi bấm một nút: tên, trạng thái, một câu giới thiệu. */
+export function mapNodeLine(n: MapNode): string {
+  return `${n.label} · ${STATUS_TEXT[n.status]}. ${n.blurb}`;
+}
+
+/**
+ * Các nút bản đồ đã tới, suy từ bản lưu (không thêm trường nào vào bản lưu). Vùng hiện tại và điểm hồi luôn tính;
+ * mỗi vùng khác tính khi có dấu vết đã đi qua: điểm gặp của vùng đã thuần hóa (`tamed:<id>`), manh mối đã xem
+ * (Lối Rễ), luồng mưa đã mở, hay Chỉ Cổng đã dùng (cần tới Bãi Đá và Đài). Một lần ghé mà không làm gì thì chưa ghi nhận.
+ */
+export function visitedNodes(p: PersistentState): MapNodeId[] {
+  const seen = new Set<MapNodeId>(['tram']);
+  const add = (id: MapNodeId | undefined): void => {
+    if (id) seen.add(id);
+  };
+  add(HERE[p.regionId]);
+  add(HERE[p.checkpointId]);
+  for (const e of Object.values(ENCOUNTERS)) if (p.flags.includes(`tamed:${e.id}`)) add(HERE[e.regionId]);
+  if (p.quest.completedSteps.some((x) => x.startsWith('inspect:')) || p.flags.includes(FLAG_MO_LUONG_MUA)) add('loi-re');
+  if (p.flags.includes(FLAG_CHI_CONG_XONG)) {
+    add('loi-re');
+    add('bai-da');
+    add('dai');
+  }
+  if (seen.has('bai-da')) {
+    add('loi-re'); // chỉ tới Bãi Đá được qua Lối Rễ
+    add('mua-nguoc'); // và qua đường mưa ngược
+  }
+  return ORDER.filter((id) => seen.has(id));
+}
 
 export function mapModel(state: GameState): MapModel {
   const p = state.persistent;
@@ -125,9 +163,13 @@ export function mapModel(state: GameState): MapModel {
   const here = HERE[p.regionId] ?? null;
   const cur = v.current;
   const open = cur !== null && (cur.quality === 'ro' || cur.inspected >= cur.total);
-  const nodes = LAYOUT.filter((n) => n.id !== 'bien-treo' || bien).map((n) => ({
-    ...n, dim: n.id === 'mua-nguoc' && !rain, here: n.id === here,
-  }));
+  const visited = visitedNodes(p);
+  const nodes: MapNode[] = LAYOUT.filter((n) => n.id !== 'bien-treo' || bien).map((n) => {
+    const dim = n.id === 'mua-nguoc' && !rain;
+    const isHere = n.id === here;
+    const seen = isHere || visited.includes(n.id);
+    return { ...n, dim, here: isHere, visited: seen, status: isHere ? 'here' : dim ? 'chua-mo' : seen ? 'da-toi' : 'chua-toi' };
+  });
   const ids = nodes.map((n) => n.id);
   const edges = ORDER.slice(0, -1).flatMap((from, i) => {
     const to = ORDER[i + 1]!;
