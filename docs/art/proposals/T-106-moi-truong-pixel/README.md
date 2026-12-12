@@ -16,5 +16,5 @@ Tầng: codex:astra63, 2 lần gọi (mỗi phương án một lần), không l�
 Xem hai file ghi chú: bảng hình học Three.js và MeshToon cho từng đạo cụ, ô đất dùng atlas nhỏ lọc nearest (A: 128x128, 16 mẫu 32x32 chọn theo chẵn lẻ), viền 1 texel #3A2A3F bằng hậu xử lý theo độ sâu và pháp tuyến, ước lượng mesh cho từng vùng. Dùng InstancedMesh cho cây, nấm, đá, rào.
 
 ## Khuyến nghị: A làm nền, lấy từ B độ dày cho Lối Rễ
-Chọn A cho Trạm Giao Giới (đọc rõ, nhẹ) và cho khung ô đất/vách mưa. Dùng B làm mục tiêu cho Lối Rễ khi cần rừng dày: thêm cây và rễ theo từng đợt, giữ lối đi và vách mưa rõ như B. Nếu chỉ chọn một, chọn A vì lưới và vật chắn đọc rõ hơn và rủ ro hiệu năng nhỏ nhất.
+Chọn A cho Trạm Giao Giới (đọc rõ, nhẹ) và cho khung ô đất/vách mưa. Dùng B làm mục tiêu cho Lối Rễ khi cần rừng dày: thêm cây và rễ theo từng đợt, giữ lối đi và vách mưa rõ như B. Nếu chỉ chọn một, chọn A vì lưới và vật chắn đọc rõ hơn và rủi ro hiệu năng nhỏ nhất.
 Việc cần sửa nếu chọn: tăng vệt nền và halo vách mưa ở A; sửa nhãn đè chân vòm ở tờ B.
