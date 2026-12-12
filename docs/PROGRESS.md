@@ -1,7 +1,7 @@
 # Tiến độ Dấu Chân Vạn Giới
 
-**Mốc hiện tại** · M5 · Hoàn thiện demo theo pixel 2.5D (M0–M4 đóng). **Tạm dừng 2026-12-12** theo yêu cầu người dùng (giới hạn mức dùng).
-**Bước tiếp theo** · Khi làm tiếp: (1) `git pull`, chạy scripts/dashboard/sync-status.sh; (2) giao lại T-101 cho dev-high (đề bài trong dòng TODO: camera trực giao 3/4 + hậu kỳ pixel lưới 4 px + khóa pixel theo camera + viền, nghiệm thu e2e toàn bộ và FPS Metal 60); (3) sau T-101 giao T-102 artist sol61 (bảng màu pixel). Quyết định V2: docs/design/T-090-thiet-ke-lai.md §6–7. T-075/T-076 do phiên Remote Control giữ.
+**Mốc hiện tại** · M5 · Hoàn thiện demo theo pixel 2.5D. **Tạm dừng 2026-12-12** theo yêu cầu người dùng.
+**Bước tiếp theo** · (1) `git pull`, sync-status; (2) T-110 + T-111 đã commit nhưng chưa e2e: chạy `npm run e2e`, đo FPS Metal, xem ảnh Trạm/Lối Rễ/pet/trận, sửa nếu lỗi; (3) T-112 hiệu ứng T-107 A, T-113 bản đồ T-108 B + dữ liệu vùng đã tới; (4) reviewer trước khi đóng M5. Hỏi duyệt ở ba nơi: chat PM kèm ảnh, dashboard, chat Claude dự án. Hình ảnh dùng codex:astra63.
 
 ## Checklist
 
