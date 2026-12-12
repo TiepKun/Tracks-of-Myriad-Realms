@@ -1,0 +1,7 @@
+NAM · Mũ len che tai, kính trên trán. Áo dài nâu, cổ lông kem.
+Ba lô khung gỗ buộc chăn.
+Tay phải cầm gậy la bàn đồng.
+NỮ · Mũ phi công cam, tóc bob ngắn. Poncho sọc, ủng cao viền vàng.
+Túi dò dấu ở hông trái.
+Ống bản đồ vắt qua vai phải.
+Cỡ thật 4 px mỗi texel. Nam cao 88 px, nữ cao 76 px, Nấm Ô cao 36 px.

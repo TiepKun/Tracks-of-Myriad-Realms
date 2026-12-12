@@ -1,0 +1,7 @@
+C · Người Lang Thang | Nhà Chinh Phục vòng 3
+Nam · Vành mũ mù tạt rộng, tóc buộc thấp và áo tơi rỉ sắt xẻ tua.
+Tù và ở vai phải, túi dò dấu bên trái, la bàn xương đồng trước ngực.
+Nữ · Khăn đỏ cam buộc sau, bím tóc lệch, áo kem ngắn và quần nâu rộng.
+Túi tròn, dây móc thám dấu và la bàn đeo tay thay cho bộ túi đeo chéo.
+Bốn hướng 3/4 trên lưới 14 × 22, viền #3A2A3F, ánh sáng từ trên trái.
+Dải cỏ trong ảnh chung đặt Nấm Ô cạnh mỗi nhân vật ở cỡ thật 4 px/texel.

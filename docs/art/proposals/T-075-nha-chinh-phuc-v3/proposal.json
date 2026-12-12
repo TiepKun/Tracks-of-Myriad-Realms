@@ -1,0 +1,45 @@
+{
+  "id": "T-075",
+  "title": "Nhà Chinh Phục vòng 3: nam và nữ riêng (pixel 2.5D)",
+  "stage": "M5",
+  "kind": "nhan-vat",
+  "tier": "codex:astra63",
+  "summary": "Ba phương án, mỗi phương án có nhân vật NAM và NỮ thiết kế riêng, màu đất trầm ấm, 4 hướng isometric, giữ tinh thần Túi Dò Dấu.",
+  "options": [
+    {
+      "key": "A",
+      "name": "Thợ Săn Dấu",
+      "images": [
+        "a-preview.png",
+        "a-nam.png",
+        "a-nu.png"
+      ],
+      "pros": "Nam và nữ khác nhau rõ nhất; nâu đất, đỏ gạch, vàng nghệ; túi dò dấu lớn khóa đồng.",
+      "cons": "Nâu nhiều, cần nhấn sáng; la bàn nhỏ ở cỡ thật."
+    },
+    {
+      "key": "B",
+      "name": "Khách Trèo Núi",
+      "images": [
+        "b-preview.png",
+        "b-nam.png",
+        "b-nu.png"
+      ],
+      "pros": "Nữ cam nổi trên cỏ; ba lô, gậy la bàn đồng đậm chất dò dấu.",
+      "cons": "Nam hơi liền khối vì áo dài; chi tiết la bàn nhỏ."
+    },
+    {
+      "key": "C",
+      "name": "Người Lang Thang",
+      "images": [
+        "c-preview.png",
+        "c-nam.png",
+        "c-nu.png"
+      ],
+      "pros": "Silhouette độc nhất (mũ vành rộng, khăn trùm); mù tạt và đỏ cam rực, tách nền tốt.",
+      "cons": "Áo tơi, tua rua tốn chi tiết; ít 'túi dò dấu' hơn."
+    }
+  ],
+  "recommended": "A",
+  "round": 3
+}

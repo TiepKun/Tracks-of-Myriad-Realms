@@ -1,0 +1,7 @@
+A · Thợ Săn Dấu — Nhà Chinh Phục, vòng 3
+NAM · Vai rộng, khăn rằn đỏ gạch, Áo choàng da, ủng đế dày.
+NAM · Túi lưng lớn, khóa đồng, La bàn đeo hông trái.
+NỮ · Tóc buộc cao, băng đô cam, Gile vàng nghệ, ghệt cao.
+NỮ · Túi hông trái, thừng vắt vai, La bàn ở cổ tay phải.
+Viền #3A2A3F giữ dáng trên cỏ sáng. Ánh sáng từ trên trái, da thuộc chia bốn bậc.
+Mỗi hướng vẽ riêng trên lưới 14 × 22. Một texel ứng với 4 px trong game.
