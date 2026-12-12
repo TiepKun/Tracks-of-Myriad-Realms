@@ -28,8 +28,8 @@ src/
     state/              # GameState, GameCommand, applyCommand, GameEvent
     save/               # SaveV1, serialize, migrate, validate, SaveStore (port)
   game/                 # Phiên chơi: giữ GameState, nhận lệnh, gọi applyCommand, ghi save, phát sự kiện. Không three.
-  render/               # Three.js: renderer, vòng lặp, CameraRig 3/4, RegionScene, actor, AssetCache, chất lượng
-  ui/                   # HTML/CSS: HUD, menu, hội thoại, combat HUD, màn chọn nhân vật
+  render/               # Three.js: renderer, PixelPass, CameraRig (trực giao 3/4), RegionScene, HeroView, pets/, BattleStage, Vfx, AssetCache, chất lượng
+  ui/                   # HTML/CSS: HUD, menu, hội thoại, combat HUD, màn chọn nhân vật, MapScreen (bản đồ M)
   platform/             # LocalStorageSaveStore, input bàn phím, đo thời gian khung
   main.ts               # Nối mọi thứ
 tests/                  # *.test.ts cho core và game (Vitest); e2e/ cho Playwright
@@ -263,15 +263,24 @@ interface RegionDef {
   - **Bóng chia bậc:** `MeshToonMaterial` dùng chung một `gradientMap` 4 bậc (0,5 / 0,72 / 0,86 / 1) trong `AssetCache`.
 - **Làm mờ vật che:** mỗi khung, tia tới nhân vật; mesh có `userData.occluder` trúng tia thì opacity về 0,35 trong 0,15 s, ra khỏi tia thì trở lại. Không đẩy camera. Camera trực giao nên tia **song song hướng nhìn mới (yaw 45°, lấy từ `camera.getWorldDirection`)**, xuất phát từ mặt phẳng camera thẳng hàng với ngực nhân vật (camera phối cảnh vẫn dùng tia từ vị trí camera). Bản sao material khi mờ tắt `depthWrite` để nhân vật phía sau vẫn có viền.
 - `render/AssetCache`: đếm tham chiếu geometry/material/texture/GLB. `RegionScene.dispose()` trả tham chiếu; về 0 thì `dispose()`. Kiểm bằng `renderer.info.memory` sau 5 lần qua cổng.
-- Mô hình tạm M1: khối và trụ low-poly màu theo bảng màu đã chọn (T-005). Chưa có lựa chọn thì dùng màu trung tính sáng.
-- Phong cách: pixel 2.5D dạng 3D lọc pixel (T-091 v2 A), theo `docs/art/PET-GUIDE.md` mục 3–4 và bảng màu T-102. Nền cảnh kem-đào `#FFD9BD`.
+- Phong cách: pixel 2.5D dạng 3D lọc pixel (T-091 v2 A), theo `docs/art/PET-GUIDE.md` mục 3–4 và bảng màu T-102 (`render/palette.ts`, `PAL` trong `pets/PetModel.ts`). Nền cảnh kem-đào `#FFD9BD`.
+- **Môi trường (T-110):** `render/props/`. `ground.ts` dựng mặt đất một BufferGeometry, màu theo đỉnh, lưới ô hai tông xen kẽ theo chẵn lẻ để lưới hình thoi đọc được dưới camera 45°, cộng lớp đất ở mép đảo. Đạo cụ low-poly (`models.ts`, `scatter.ts`) theo `docs/art/proposals/T-106-moi-truong-pixel/a-ghi-chu.md`; vật lặp dùng `InstancedMesh` trong `RegionScene.ts`. Vách mưa (`rain.ts`) đọc rõ là vật chắn. Mô hình tạm M1 (khối trụ) đã được thay.
+- **Pet trong cảnh (T-111):** `render/pets/`. `PetModel.ts` có `PetParts` (dựng từ khối nguyên thủy, giữ khóa cache, trả lại khi `releaseAll`) và `PetPose(phase, amp)`: `amp = 0` về đúng tư thế nghỉ. `species.ts` có `SPECIES_BUILDERS` cho Nấm Ô, Bọ Đèn, Cú La Bàn và Ốc Bậc Thang (T-118), loài lạ rơi về `fallback`. `PetView.ts` là một pet: `group > bob > body`, nhịp bước theo thời gian thật (`GAIT_RATE`, `stepAmp`), không phụ thuộc FPS.
+- **Nhân vật trong cảnh (T-118):** `render/HeroView.ts` và `hero-models.ts`, hai mô hình riêng `nam` và `nu` (`HeroBodyId`, theo T-075 C). `main.ts` gọi `setBody(...)` theo `persistent.hero.body` trong bản lưu (thiếu thì `nam`); `setBody` cùng thân thì không làm gì. Đầu dò e2e đọc `heroBody` (bản lưu) và `heroModel` (mô hình đang dựng).
+- **Gộp mesh (`PetParts.mergeUnits`, T-110/T-118):** gộp mọi mesh của từng đơn vị hoạt ảnh (chân, tay, thân, vỏ) thành một mesh màu theo đỉnh, giữ pháp tuyến; vật liệu trong suốt giữ nguyên. Chỉ gọi lúc nghỉ, trước khi dùng pose. Mục đích là giữ số lượt vẽ trong ngân sách: e2e `tests/e2e/t110-env.e2e.ts` đếm `drawElements*` mỗi khung và đặt trần 90 lượt cho trạm, Lối Rễ, Bãi Đá và khung có vách mưa.
+- **Sân trận 3D (T-114):** `render/BattleStage.ts`, bố cục thuần trong `stage-layout.ts`. Ba ô ta cách nhau 1,9 m ở phía gần camera, địch cách phía trước 2,0 m, nhân vật đứng sau và lệch trái (`HERO_SIDE`). Sân chỉ **phản ánh**: `setView(StageView)` nhận `stageView(...)` từ `ui/battle-model.ts` (ô trái/giữa/phải, địch, ô đang chọn `activeSlot`, ô bị nhắm `targetSlot`) và `play(events)` nhận sự kiện đã tính, mỗi hành động cách `BEAT_SEC` = 0,6 s. Vòng sáng và dấu nhắm nằm trong cảnh; HUD DOM của trận không đổi. Sân không giữ luật, không đổi trạng thái.
+- **Hiệu ứng chiêu (T-112):** `render/Vfx.ts` và `vfx-defs.ts`. Mỗi lần phát là một quad hướng về camera, dùng texture nearest, chạy theo ms (`dt`), không ghi độ sâu nên không thành viền. Dải 8 khung 30×30 texel trong `src/assets/vfx/<id>.png`, sinh bằng `scripts/vfx/gen-strips.py` từ `docs/art/proposals/T-107-vfx-pixel/` (Python thuần, không PIL). `VFX[id]` khai `msPerFrame`, `anchor` (texel) và `lift` (mét). `attackVfxId(loài, 'danh-thuong' | 'ky-nang')` chọn dải theo loài; Ốc chưa có dải. Khe Gai chưa có vật thể nên chưa phát.
+- **Cờ `?e2e=1&still=1` (T-115):** `render/still.ts` tạm dừng hoạt ảnh nền (vách mưa, đĩa Đài, nhịp thở pet trong trận, hiệu ứng lặp) để e2e so khung đứng yên giống từng byte. Chỉ bật khi có cả hai cờ; bản thường không bao giờ bật.
 
 ## 10. UI
 
 - HTML/CSS chồng lên canvas, tiếng Việt, thiết kế 16:9, kiểm ở 1280×720 và 1920×1080.
 - Phím: WASD và mũi tên (theo hướng màn hình, đổi sang hướng thế giới theo yaw camera), E tương tác, M bản đồ, P đội pet, R gọi/thu pet đi theo, Esc menu. Combat dùng chuột và phím số 1–4.
 - UI đọc `GameState` qua `game.subscribe`, gửi `GameCommand` qua `game.dispatch`. Nút gửi lệnh khóa tới khi nhận kết quả.
-- Đầu dò e2e (T-033, `src/game/probe.ts`): chỉ khi URL có `?e2e=1`, `window.__dcvgProbe()` trả ảnh chụp chỉ đọc `{regionId, hero:{x,z}, nearest, uiBlocking, rendererInfo:{geometries,textures,programs}}` (`regionId` là vùng đang nạp ở render, `nearest` là id vật gần nhất hoặc null). Không có `?e2e=1` thì không gắn gì. `window.__dcvg` vẫn chỉ có ở bản DEV.
+- Đầu dò e2e (T-033, `src/game/probe.ts`): chỉ khi URL có `?e2e=1`, `window.__dcvgProbe()` trả ảnh chụp chỉ đọc `{regionId, hero:{x,z}, nearest, uiBlocking, screen, follower, heroBody, heroModel, stage, vfx, rendererInfo:{geometries,textures,programs}}` (`regionId` là vùng đang nạp ở render, `nearest` là id vật gần nhất hoặc null; `screen` là màn đang mở; `stage` là sân trận hoặc null; `vfx` là số hiệu ứng đang chạy và các dải đã phát). Không có `?e2e=1` thì không gắn gì. `window.__dcvg` vẫn chỉ có ở bản DEV.
+- Tham số e2e (chỉ có hiệu lực khi có `?e2e=1`): `seed=<số nguyên>` ép RNG tất định (`main.ts`, bản thường dùng đồng hồ); `hero=nam|nu` chọn sẵn thân khi tạo game mới; `still=1` tạm dừng hoạt ảnh nền (T-115, xem mục 9). Helper `startGame(page, body, calling, query)` trong `tests/e2e/helpers.ts` ghép các cờ này.
+- **Bản đồ M (T-113):** `ui/MapScreen.ts` đọc SVG `src/assets/maps/ban-do-m.svg` theo id. Nút `node-<id>` có thể bị gỡ nếu không có trong mô hình; `hit-<id>` nhận bấm và phím (Enter/Space) và đánh dấu nút chọn; `edge-<từ>-<đến>` là đoạn đường, nét liền khi đã mở, nét đứt mờ khi chưa mở; `flag-<id>` là Cờ Dấu Chân, hiện khi nút `visited` và bị gỡ khỏi SVG khi chưa tới; `layer-here`, `layer-zone-mo`, `layer-pin-ro` là vị trí bạn ở, vùng khoanh mờ (dấu mờ) và ghim điểm gặp (dấu rõ). Mô hình `mapModel` trong `ui/trace-model.ts` quyết định cái nào hiện.
+- **Vùng đã tới (T-113):** `visitedNodes(persistent)` suy từ bản lưu, không thêm trường: vùng hiện tại và điểm hồi luôn tính; vùng khác tính khi có dấu vết (điểm gặp đã thuần hóa `tamed:<id>`, manh mối `inspect:` hay cờ mưa đã mở, Chỉ Cổng đã dùng). Hệ quả: ghé Lối Rễ mà chưa làm gì thì chưa có cờ.
 
 ## 11. Tầng model cho từng phần
 
