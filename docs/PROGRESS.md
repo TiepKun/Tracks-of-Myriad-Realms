@@ -80,6 +80,7 @@ Ngày 2026-12-12, render pixel 2.5D dạng 3D lọc pixel (camera trực giao 3/
 | Trận 3 pet | Metal | 60,0 / 16,7 / 16,7 / 16,8 ms | **60,0 / 16,7 / 16,7 / 16,8 / 16,8 ms** (đạt) |
 | Đi bộ + pet đi theo | SwiftShader (CPU, mốc sàn) | 32,8 / 33,3 / 50,1 / 100,1 ms | 52,2 / 16,7 / 33,3 / 66,7 / 183,2 ms |
 | Trận 3 pet | SwiftShader | 25,5 / 33,3 / 66,7 / 216,6 ms | 58,0 / 16,7 / 16,8 / 33,4 / 99,9 ms |
+| Trận 3 pet có sân 3D (T-114) + VFX (T-112), trận Cú 3 pet 1280×720 | Metal (`DCVG_GPU=1`, ANGLE Metal Apple M4), `m4-flow` ca 6, 2026-12-13 | - | 60,0 / 16,7 / 16,8 / - / 16,8 ms (601 khung; đạt: 60 FPS, p95 ≤ 17 ms) |
 
 Với Metal, 16,7 ms là trần vsync 60 Hz nên chưa biết khoảng dư thật. SwiftShader nhanh hơn rõ (cảnh chỉ vẽ ở 322×182 texel, phần còn lại là một lượt phóng/viền ở độ phân giải màn) dù máy đang tải. Chưa đo: 1920×1080 bằng số liệu, chế độ `low`, DPR 1,5 trên màn thật, máy yếu hơn M4, Firefox/Safari.
 
