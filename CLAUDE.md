@@ -94,7 +94,7 @@ Người dùng theo dõi đội và duyệt hình ảnh trên dashboard của d�
 
 ### Hỏi người dùng và chờ trả lời (bắt buộc)
 
-Người dùng chỉ trả lời bằng cách bấm chọn trên dashboard rồi bấm **Gửi**. Câu trả lời về nhánh `origin/claude/approvals`.
+Hỏi ở **cả ba nơi** (người dùng yêu cầu 2026-12-12): (1) ngay trong chat với PM, bằng thẻ chọn (AskUserQuestion) **kèm ảnh** (nhúng/link PNG của từng phương án trong tin nhắn); (2) dashboard (`publish.sh`, thẻ duyệt tự hiện từ `proposal.json` hoặc `ask.sh`); (3) chat Claude của dự án (đọc cùng dữ liệu dashboard). Câu trả lời đến trước ở nơi nào cũng dùng được; ghi ngay vào `CHOSEN.md` và TODO rồi `publish.sh` để ba nơi khớp. Trên dashboard, câu trả lời lưu trước ở DB của artifact dashboard (collection `answers`), mỗi giờ mới về nhánh `origin/claude/approvals`.
 
 1. **Đề xuất hình ảnh:** sau khi artist trình `proposal.json` và PM chạy `publish.sh`, chờ bằng `scripts/approvals/wait.sh <tên-thư-mục-đề-xuất>`.
 2. **Câu hỏi khác cần người dùng duyệt** (thiết kế, phạm vi, việc không đảo ngược được): `scripts/approvals/ask.sh <khóa> "<câu hỏi>" "A|<nhãn>|<giải thích>" "B|..." "C|..." --de-xuat <A>`, rồi `scripts/approvals/wait.sh <khóa>`. Thường đưa 3 phương án; dashboard tự thêm "Phương án khác".
