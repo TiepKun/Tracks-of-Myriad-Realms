@@ -1,0 +1,200 @@
+[
+  {
+    "id": "che-mua",
+    "name": "Che Mưa",
+    "frames": 8,
+    "msPerFrame": 100,
+    "totalMs": 800,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Chân Nấm Ô",
+      "x": 15,
+      "y": 24
+    },
+    "notes": "Tán giữ rộng rồi tan thành hạt."
+  },
+  {
+    "id": "dung-bac",
+    "name": "Dựng Bậc",
+    "frames": 8,
+    "msPerFrame": 110,
+    "totalMs": 880,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Giữa ô",
+      "x": 15,
+      "y": 18
+    },
+    "notes": "Giữ khung cuối khi bậc còn tồn tại."
+  },
+  {
+    "id": "chi-cong",
+    "name": "Chỉ Cổng",
+    "frames": 8,
+    "msPerFrame": 90,
+    "totalMs": 720,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Ngực Cú La Bàn",
+      "x": 5,
+      "y": 21
+    },
+    "notes": "Vòng khóa tại (25, 11)."
+  },
+  {
+    "id": "danh-thuong-nam-o",
+    "name": "Nấm Ô · Húc tán",
+    "frames": 8,
+    "msPerFrame": 55,
+    "totalMs": 440,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Chân Nấm Ô",
+      "x": 10,
+      "y": 22
+    },
+    "notes": "Cung quét về phía phải."
+  },
+  {
+    "id": "ky-nang-nam-o",
+    "name": "Nấm Ô · Tán Che",
+    "frames": 8,
+    "msPerFrame": 85,
+    "totalMs": 680,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Chân Nấm Ô",
+      "x": 15,
+      "y": 23
+    },
+    "notes": "Vòm co lại rồi nảy ra."
+  },
+  {
+    "id": "danh-thuong-bo-den",
+    "name": "Bọ Đèn · Chớp sáng",
+    "frames": 8,
+    "msPerFrame": 45,
+    "totalMs": 360,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Đèn trên thân",
+      "x": 5,
+      "y": 21
+    },
+    "notes": "Chớp ngắn theo trục 2:1."
+  },
+  {
+    "id": "ky-nang-bo-den",
+    "name": "Bọ Đèn · Tia Đèn",
+    "frames": 8,
+    "msPerFrame": 75,
+    "totalMs": 600,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Đèn trên thân",
+      "x": 5,
+      "y": 21
+    },
+    "notes": "10 sát thương, soi dấu tại điểm trúng."
+  },
+  {
+    "id": "danh-thuong-cu",
+    "name": "Cú La Bàn · Mổ",
+    "frames": 8,
+    "msPerFrame": 50,
+    "totalMs": 400,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Mỏ cú",
+      "x": 8,
+      "y": 18
+    },
+    "notes": "Hai vệt cánh hội tụ ở mũi chữ V."
+  },
+  {
+    "id": "ky-nang-cu",
+    "name": "Cú La Bàn · Dò dấu",
+    "frames": 8,
+    "msPerFrame": 85,
+    "totalMs": 680,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Ngực Cú La Bàn",
+      "x": 6,
+      "y": 20
+    },
+    "notes": "Kim xoay rồi phóng tia dò dấu."
+  },
+  {
+    "id": "thuan-hoa",
+    "name": "Thuần hóa thành công",
+    "frames": 8,
+    "msPerFrame": 100,
+    "totalMs": 800,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Chân pet",
+      "x": 15,
+      "y": 23
+    },
+    "notes": "Tim và lá bay lên từ vòng sáng."
+  },
+  {
+    "id": "khe-gai",
+    "name": "Khe Gai",
+    "frames": 8,
+    "msPerFrame": 120,
+    "totalMs": 960,
+    "loop": true,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Giữa ô",
+      "x": 15,
+      "y": 16
+    },
+    "notes": "Hạt lệch pha, phát liên tục từ 08 về 01."
+  }
+]

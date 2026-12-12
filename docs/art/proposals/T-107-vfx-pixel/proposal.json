@@ -1,0 +1,26 @@
+{
+  "id": "T-107",
+  "title": "Khung chiêu và VFX pixel (11 dải, 8 khung mỗi dải)",
+  "stage": "M5",
+  "kind": "khac",
+  "tier": "codex:astra63",
+  "summary": "Che Mưa, Dựng Bậc, Chỉ Cổng, đòn Đánh thường và Kỹ năng của ba pet, thuần hóa thành công, Khe Gai phát sáng lặp. Mỗi dải 8 khung, ô 30x30 (A) hoặc 32x32 (B) texel, kèm số khung, ms, anchor trong a-khung.json / b-khung.json.",
+  "options": [
+    {
+      "key": "A",
+      "name": "Hạt vuông cổ điển",
+      "images": ["a-to-1.png", "a-to-2.png", "a-to-3.png", "a-to-4.png"],
+      "pros": "Gọn, dễ làm particle hoặc sprite; Dựng Bậc có viền và 3 mặt đá rõ; hợp nền cỏ sáng; cảm giác 16-bit nhất quán với viền #3A2A3F.",
+      "cons": "Lõi kem dễ chìm trên nền sáng; vệt đòn ít nói hướng đánh hơn."
+    },
+    {
+      "key": "B",
+      "name": "Nét cọ pixel mềm",
+      "images": ["b-1.png", "b-2.png", "b-3.png", "b-4.png"],
+      "pros": "Vệt cung đánh dài, đầu thuôn nên đọc rõ hướng và nhịp; dither giữ ba bậc sáng khi tan.",
+      "cons": "Tia vàng dễ chìm trên cỏ sáng; hạt đơn có thể nhấp nháy khi camera lệch lưới; nhiều texel hơn nên atlas lớn hơn."
+    }
+  ],
+  "recommended": "A",
+  "round": 1
+}

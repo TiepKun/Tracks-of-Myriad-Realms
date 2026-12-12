@@ -1,0 +1,6 @@
+B · Nét cọ pixel mềm
+Ưu điểm — Cung dài và đầu nét thuôn giúp đọc hướng đánh. Dither giữ ba bậc sáng khi tán tan dần.
+Hạn chế — Tia vàng dễ chìm trên nền cỏ sáng. Các hạt đơn có thể nhấp nháy nếu camera lệch lưới.
+Atlas RGBA 256 × 352, 11 hàng theo thứ tự b-khung.json, mỗi hàng 8 ô 32 × 32 từ trái sang phải. Dùng nearest, phóng 4 lần. Gốc tính từ góc trên trái. Chỉ Khe Gai lặp.
+Tờ xem trước dùng nền cỏ mờ, chữ và số ở lớp riêng. Mỗi nhóm SVG mang ID hiệu ứng.
+Chạy python3 b-ve.py --mac để tạo lại toàn bộ bằng Core Graphics trên macOS. Bỏ --mac để chụp bốn tờ bằng Playwright khi môi trường cho phép mở Chromium.

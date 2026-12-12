@@ -1,0 +1,6 @@
+A · Hạt vuông cổ điển
+Ưu điểm — Ba mặt đá dễ đọc, các tia và vòng có nhịp gọn. Cả 11 dải dùng chung ô 120 × 120 px, 8 khung từ trái sang phải.
+Hạn chế — Lõi kem dễ chìm trên nền sáng. Vệt húc và tia có thể che pet nếu vẽ sai lớp. Nên thử trên nền cát và nền hang trong game.
+Gốc tính theo texel từ góc trên trái, nhân 4 để đổi sang px. Dùng lọc nearest. Chỉ Khe Gai lặp.
+Mặt đá dùng da-sang nhóm ban-da. Nền cỏ 34% chỉ dùng cho tờ xem trước.
+Tạo lại bằng node a-ve.cjs (Playwright) hoặc node a-ve.cjs --sharp (cần sharp). Bản PNG này dùng Sharp vì Chromium bị sandbox chặn.
