@@ -63,5 +63,6 @@ test('sân trận có đủ ba pet ta và địch, vòng sáng và dấu nhắm 
   const after = (await probe(page)).rendererInfo;
   // Không rò: số geometry/texture không phình so với trước trận (mô hình pet trả về cache).
   expect(after.geometries).toBeLessThanOrEqual(idle.geometries + 12);
-  expect(after.textures).toBeLessThanOrEqual(idle.textures + 2);
+  // Dải VFX (T-112) nạp sẵn nên lên GPU lần phát đầu và giữ suốt phiên: tối đa 9 dải.
+  expect(after.textures).toBeLessThanOrEqual(idle.textures + 9 + 2);
 });
