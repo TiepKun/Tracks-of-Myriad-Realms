@@ -82,6 +82,17 @@ export class AssetCache {
     return { key, material: this.acquire(key, () => new MeshToonMaterial({ color, gradientMap: gradientMap() })) };
   }
 
+  /** Vật liệu toon lấy màu từ thuộc tính `color` của đỉnh (T-110: mọi mô hình low-poly ghép sẵn màu bảng). */
+  toonVertex(): { key: string; material: Material } {
+    const key = 'mat:toon-vc';
+    return { key, material: this.acquire(key, () => new MeshToonMaterial({ vertexColors: true, gradientMap: gradientMap() })) };
+  }
+
+  /** Geometry dựng sẵn theo khóa (tính một lần, dispose khi hết tham chiếu). */
+  built(key: string, create: () => BufferGeometry): { key: string; geometry: BufferGeometry } {
+    return { key, geometry: this.acquire(key, create) };
+  }
+
   /** Vật liệu trong suốt, không đổ sáng (hạt, dải mưa). */
   glow(color: number, opacity: number): { key: string; material: Material } {
     const key = `glow:${color.toString(16)}:${opacity}`;

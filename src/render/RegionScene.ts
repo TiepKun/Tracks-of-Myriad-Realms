@@ -1,41 +1,66 @@
-import { DirectionalLight, Group, HemisphereLight, Mesh } from 'three';
-import type { BufferGeometry, Material } from 'three';
-import type { Interactable, RegionDef } from '../core/world/region';
+import {
+  DirectionalLight,
+  DoubleSide,
+  Group,
+  HemisphereLight,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  PlaneGeometry,
+  Quaternion,
+  Vector3,
+} from 'three';
+import type { BufferGeometry, DataTexture, Material } from 'three';
+import type { Collider, Interactable, RegionDef } from '../core/world/region';
 import { clueView, encounterHighlighted, isTraceClueAnchor } from '../core/state/trace-clues';
 import type { TraceState } from '../core/state/types';
 import { AssetCache } from './AssetCache';
 import { sunHorizontal, YAW_DEG } from './CameraRig';
+import { P } from './palette';
+import { buildGround } from './props/ground';
+import { PartBuilder } from './props/geo';
+import * as M from './props/models';
+import { rainTexture } from './props/rain';
+import { scatter } from './props/scatter';
+import type { Spot } from './props/scatter';
 
-const COLOR = {
-  ground: 0x8fd14f,
-  wall: 0x8a5a3c,
-  root: 0x5db04a,
-  trunk: 0x7a5233,
-  stone: 0xa89c8c,
-  slab: 0xb59a7a,
-  slabMark: 0x5a3f2a,
-  dome: 0xc9a77c,
-};
-// Mặt đất riêng cho vùng đá (T-079): tông cát ấm; vùng khác dùng COLOR.ground.
-const GROUND_BY_REGION: Record<string, number> = { 'bai-da-chi-phuong': 0xcdb88a };
 const MARK: Record<Interactable['kind'], number> = {
-  clue: 0xffd54a,
-  encounter: 0xff6f7d,
-  gate: 0xb79cf0,
-  npc: 0xfff3d6,
-  'care-bench': 0xfff3d6,
-  'trace-shrine': 0xfff3d6,
-  'field-obstacle': 0xffc45a,
-  observatory: 0xe8c27a,
+  clue: P.den,
+  encounter: P.tanGiua,
+  gate: P.daSang,
+  npc: P.kem,
+  'care-bench': P.kem,
+  'trace-shrine': P.kem,
+  'field-obstacle': P.khan,
+  observatory: P.cat,
 };
 
-// Dựng khối tạm từ RegionDef. Chỉ đọc dữ liệu; dispose trả mọi tham chiếu về AssetCache.
+/** Cạnh trên của vách mưa và chiều cao các lớp. */
+const RAIN_H = 3.9;
+const CLIFF_H = 2.2;
+
+interface Place {
+  x: number;
+  y: number;
+  z: number;
+  ry: number;
+  s: number;
+}
+
+// Dựng cảnh từ RegionDef (T-110: môi trường pixel 2.5D, đạo cụ low-poly một mesh một vật liệu, màu theo bảng A).
+// Chỉ đọc dữ liệu; dispose trả mọi tham chiếu về AssetCache.
 export class RegionScene {
   readonly group = new Group();
   private readonly held: string[] = [];
   private disposed = false;
-  // Vách mưa ngược (T-058): dải hạt đi lên, hiện khi thiếu cờ mở của collider và ẩn khi đã có.
-  private readonly rainWalls: Array<{ flag: string; group: Group; streaks: Mesh[] }> = [];
+  // Vách mưa ngược (T-058): hiện khi thiếu cờ mở của collider và ẩn khi đã có.
+  private readonly rainWalls: Array<{ flag: string; group: Group; layers: DataTexture[] }> = [];
+  private readonly ownedTextures: DataTexture[] = [];
+  private readonly ownedMaterials: Material[] = [];
+  private readonly ownedGeometries: BufferGeometry[] = [];
+  private readonly instanced: InstancedMesh[] = [];
+  private readonly spinners: Mesh[] = [];
   private rainClock = 0;
   private readonly markers = new Map<string, Mesh>();
 
@@ -49,21 +74,20 @@ export class RegionScene {
     this.buildRainWalls();
     this.buildInteractables();
     this.buildProps();
+    this.buildScatter();
     this.buildLights();
     this.setTraces([]);
   }
 
-  private mesh(
-    g: { key: string; geometry: BufferGeometry },
-    m: { key: string; material: Material },
-    x: number,
-    y: number,
-    z: number,
-    occluder = false,
-  ): Mesh {
+  /** Mesh một vật liệu toon theo đỉnh; geometry dựng một lần theo khóa. */
+  private part(key: string, create: () => BufferGeometry, p: Partial<Place>, occluder = false): Mesh {
+    const g = this.cache.built(key, create);
+    const m = this.cache.toonVertex();
     this.held.push(g.key, m.key);
     const mesh = new Mesh(g.geometry, m.material);
-    mesh.position.set(x, y, z);
+    mesh.position.set(p.x ?? 0, p.y ?? 0, p.z ?? 0);
+    mesh.rotation.y = p.ry ?? 0;
+    if (p.s !== undefined) mesh.scale.setScalar(p.s);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     if (occluder) mesh.userData.occluder = true;
@@ -71,45 +95,123 @@ export class RegionScene {
     return mesh;
   }
 
+  /** Nhiều bản của một mô hình trong một lượt vẽ. */
+  private many(key: string, create: () => BufferGeometry, at: Place[], shadow: boolean): InstancedMesh | null {
+    if (at.length === 0) return null;
+    const g = this.cache.built(key, create);
+    const m = this.cache.toonVertex();
+    this.held.push(g.key, m.key);
+    const mesh = new InstancedMesh(g.geometry, m.material, at.length);
+    const mat = new Matrix4();
+    const q = new Quaternion();
+    const up = new Vector3(0, 1, 0);
+    at.forEach((a, i) => {
+      mat.compose(new Vector3(a.x, a.y, a.z), q.setFromAxisAngle(up, a.ry), new Vector3(a.s, a.s, a.s));
+      mesh.setMatrixAt(i, mat);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
+    mesh.computeBoundingSphere();
+    this.group.add(mesh);
+    this.instanced.push(mesh);
+    return mesh;
+  }
+
+  private nearProp(x: number, z: number): boolean {
+    return this.def.props.some((p) => Math.hypot(p.x - x, p.z - z) < 0.6);
+  }
+
   private buildGround(): void {
-    const { w, d } = this.def.size;
-    const mesh = this.mesh(this.cache.box(w, 0.2, d), this.cache.toon(GROUND_BY_REGION[this.def.id] ?? COLOR.ground), w / 2, -0.1, d / 2);
-    mesh.castShadow = false;
+    const g = this.cache.built(`ground:${this.def.id}`, () => buildGround(this.def));
+    const m = this.cache.toonVertex();
+    this.held.push(g.key, m.key);
+    const mesh = new Mesh(g.geometry, m.material);
+    mesh.receiveShadow = true;
+    this.group.add(mesh);
   }
 
   private buildColliders(): void {
+    const fences: Place[] = [];
     for (const c of this.def.colliders) {
       if (c.openWhenFlag !== undefined) continue; // vẽ ở buildRainWalls
-      if (c.kind === 'box') {
-        const m = this.mesh(this.cache.box(c.w, 2, c.d), this.cache.toon(COLOR.wall), c.x, 1, c.z, true);
-        m.rotation.y = c.rot ?? 0;
-      } else {
-        this.mesh(this.cache.cylinder(c.r, c.r, 1.5), this.cache.toon(COLOR.root), c.x, 0.75, c.z, true);
+      if (this.nearProp(c.x, c.z)) continue; // đã vẽ bằng đạo cụ (đá, phiến, vòm)
+      if (c.kind === 'circle') {
+        this.part(`mound:${c.r}`, () => M.rootMound(c.r), { x: c.x, z: c.z }, true);
+        continue;
       }
+      const thin = Math.min(c.w, c.d) <= 1.2 && Math.max(c.w, c.d) >= 8;
+      if (thin) {
+        this.fenceLine(c, fences);
+      } else if (this.def.id === 'tram-giao-gioi' && c.w >= 6 && c.d >= 4) {
+        this.part('house', M.stationHouse, { x: c.x, z: c.z }, true);
+      } else if (Math.max(c.w, c.d) <= 2) {
+        this.part('crate', M.crate, { x: c.x, z: c.z, ry: c.rot ?? 0 }, true);
+      } else {
+        this.part(`cliff:${c.w}:${c.d}`, () => M.rootCliff(c.w, c.d, CLIFF_H), { x: c.x, z: c.z, ry: c.rot ?? 0 }, true);
+      }
+    }
+    this.many('fence', M.fenceSegment, fences, true);
+  }
+
+  /** Hàng rào dọc một collider mỏng, đoạn 1,5 m co giãn nhẹ cho vừa. */
+  private fenceLine(c: Extract<Collider, { kind: 'box' }>, out: Place[]): void {
+    const alongX = c.w >= c.d;
+    const len = alongX ? c.w : c.d;
+    const n = Math.max(1, Math.round(len / 1.5));
+    const step = len / n;
+    for (let k = 0; k < n; k++) {
+      const t = -len / 2 + (k + 0.5) * step;
+      out.push({ x: c.x + (alongX ? t : 0), y: 0, z: c.z + (alongX ? 0 : t), ry: alongX ? 0 : Math.PI / 2, s: step / 1.5 });
     }
   }
 
   private buildRainWalls(): void {
-    const tones = [0xffc45a, 0x9be36a, 0xff9a5c];
     for (const c of this.def.colliders) {
       if (c.openWhenFlag === undefined || c.kind !== 'box') continue;
       const group = new Group();
       group.position.set(c.x, 0, c.z);
       group.rotation.y = c.rot ?? 0;
-      const streaks: Mesh[] = [];
-      const n = Math.max(6, Math.round(c.w * 1.5));
-      for (let k = 0; k < n; k++) {
-        const g = this.cache.box(0.12, 1.6, 0.12);
-        const m = this.cache.glow(tones[k % tones.length] as number, 0.55);
-        this.held.push(g.key, m.key);
-        const s = new Mesh(g.geometry, m.material);
-        s.position.set(-c.w / 2 + ((k + 0.5) * c.w) / n, 1 + (k % 3) * 0.6, ((k * 7) % 5 - 2) * 0.1);
-        s.userData.phase = (k * 0.37) % 1;
-        group.add(s);
-        streaks.push(s);
+      const half = c.w / 2;
+
+      // Hai trụ đá, lõi sáng.
+      group.add(this.part(`rain-pillars:${c.w}`, () => M.rainPillars(half), {}, true));
+
+      // Hai lớp mưa lệch sâu, cuộn lên theo texture; lớp trước vẽ sau cùng, không ghi độ sâu.
+      const layers: DataTexture[] = [];
+      for (const [i, z] of [-0.26, 0.26].entries()) {
+        const tex = rainTexture(i as 0 | 1);
+        tex.repeat.set(c.w / 5.4, 1.25);
+        tex.offset.y = i * 0.5;
+        this.ownedTextures.push(tex);
+        layers.push(tex);
+        const mat = new MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: DoubleSide, opacity: i === 0 ? 0.95 : 0.8 });
+        this.ownedMaterials.push(mat);
+        const geo = new PlaneGeometry(c.w, RAIN_H);
+        this.ownedGeometries.push(geo);
+        const sheet = new Mesh(geo, mat);
+        sheet.position.set(0, RAIN_H / 2 + 0.05, z);
+        sheet.renderOrder = 2;
+        group.add(sheet);
+      }
+
+      // Vệt nền ướt dưới chân và quầng sáng nhẹ: đọc ra "đây là vật chắn".
+      for (const [wide, depth, color, opacity] of [
+        [c.w + 1.2, 3.2, P.muc, 0.5],
+        [c.w + 0.4, 1.4, P.giot, 0.3],
+      ] as const) {
+        const mat = new MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        this.ownedMaterials.push(mat);
+        const geo = new PlaneGeometry(wide, depth);
+        this.ownedGeometries.push(geo);
+        const wet = new Mesh(geo, mat);
+        wet.rotation.x = -Math.PI / 2;
+        wet.position.set(0, 0.03 + (opacity < 0.4 ? 0.01 : 0), 0);
+        wet.renderOrder = 1;
+        group.add(wet);
       }
       this.group.add(group);
-      this.rainWalls.push({ flag: c.openWhenFlag, group, streaks });
+      this.rainWalls.push({ flag: c.openWhenFlag, group, layers });
     }
   }
 
@@ -134,58 +236,85 @@ export class RegionScene {
     }
   }
 
-  /** Hạt mưa trôi lên rồi quay về chân vách. */
+  /** Mưa trôi lên theo texture, đĩa Đài Dò Vết xoay quanh Y. */
   update(dt: number): void {
-    if (this.rainWalls.length === 0) return;
     this.rainClock += dt;
     for (const w of this.rainWalls) {
       if (!w.group.visible) continue;
-      for (const s of w.streaks) s.position.y = ((this.rainClock * 0.9 + (s.userData.phase as number)) % 1) * 2.6 + 0.3;
+      w.layers.forEach((t, i) => {
+        t.offset.y = (t.offset.y - dt * (i === 0 ? 0.55 : 0.38)) % 1;
+      });
     }
+    for (const s of this.spinners) s.rotation.y = this.rainClock * 0.8;
   }
 
   private buildInteractables(): void {
+    const { w } = this.def.size;
     for (const i of this.def.interactables) {
-      const m = this.mesh(this.cache.cylinder(0.25, 0.25, 0.1), this.cache.toon(MARK[i.kind]), i.x, 0.05, i.z);
+      const m = this.part(`mark:${i.kind}`, () => markGeometry(MARK[i.kind]), { x: i.x, y: 0.05, z: i.z });
       m.castShadow = false;
       m.userData.interactableId = i.id;
       this.markers.set(i.id, m);
+
+      if (i.kind === 'care-bench') this.part('bench', M.careBench, { x: i.x, z: i.z }, true);
+      else if (i.kind === 'npc') this.part('diep', M.diep, { x: i.x, z: i.z }, true);
+      else if (i.kind === 'trace-shrine') {
+        this.part('shrine', M.shrineBase, { x: i.x, z: i.z }, true);
+        this.spinners.push(this.part('shrine-disc', M.shrineDisc, { x: i.x, y: M.SHRINE_DISC_Y, z: i.z }));
+      } else if (i.kind === 'gate') {
+        // Cổng nằm ở rìa: mở dọc trục nào thì xoay cho khung cổng vuông góc với lối đi.
+        const side = i.x < 5 || i.x > w - 5;
+        const rung = i.id === 'cong-loi-re';
+        const ry = side ? Math.PI / 2 : 0;
+        this.part(rung ? 'gate-rung' : 'gate', () => M.gateStone(rung), { x: i.x, z: i.z, ry }, true);
+      }
     }
   }
 
   private buildProps(): void {
     for (const p of this.def.props) {
       const s = p.scale ?? 1;
-      if (p.modelId === 'khoi-cay') {
-        const t = this.mesh(this.cache.cylinder(0.25, 0.3, 1.6), this.cache.toon(COLOR.trunk), p.x, 0.8 * s, p.z, true);
-        const c = this.mesh(this.cache.cone(1.2, 2.4), this.cache.toon(COLOR.root), p.x, 2.6 * s, p.z, true);
-        for (const o of [t, c]) o.scale.setScalar(s);
-        t.position.y = 0.8 * s;
-        c.position.y = (1.6 + 1.2) * s;
-      } else if (p.modelId === 'phien-da') {
-        // Phiến đá chỉ phương: bệ đá dài, ba vạch la bàn sẫm xòe ra phía mặt phiến.
-        this.mesh(this.cache.box(5, 1.1, 1.6), this.cache.toon(COLOR.slab), p.x, 0.55, p.z, true);
-        for (let k = 0; k < 3; k++) {
-          const bar = this.mesh(this.cache.box(0.18, 0.05, 1.1), this.cache.toon(COLOR.slabMark), p.x + (k - 1) * 1.3, 1.13, p.z);
-          bar.rotation.y = (k - 1) * 0.5;
-          bar.castShadow = false;
-        }
-      } else if (p.modelId === 'vom-da') {
-        // Vòm đá của Đài Quan Sát: thân tròn, mái vòm và chỗ đặt mốc nhô ra phía nam.
-        this.mesh(this.cache.cylinder(2, 2.2, 1.6), this.cache.toon(COLOR.stone), p.x, 0.8, p.z, true);
-        this.mesh(this.cache.sphere(1.9), this.cache.toon(COLOR.dome), p.x, 1.6, p.z, true);
-        this.mesh(this.cache.box(0.8, 0.5, 0.8), this.cache.toon(COLOR.slab), p.x, 0.25, p.z + 2.9, true);
-      } else {
-        const m = this.mesh(this.cache.box(1.4, 1.1, 1.4), this.cache.toon(COLOR.stone), p.x, 0.55 * s, p.z, true);
-        m.rotation.y = p.rot ?? 0;
-        m.scale.setScalar(s);
-      }
+      if (p.modelId === 'khoi-cay') this.part('tree', M.tree, { x: p.x, z: p.z, ry: p.rot ?? 0, s }, true);
+      else if (p.modelId === 'phien-da') this.part('slab', M.slab, { x: p.x, z: p.z }, true);
+      else if (p.modelId === 'vom-da') this.part('observatory', M.observatory, { x: p.x, z: p.z }, true);
+      else this.part('rock', M.rockBig, { x: p.x, z: p.z, ry: p.rot ?? p.x * 1.7, s }, true);
     }
   }
 
+  /** Cỏ nhỏ, nấm, đá nhỏ, đèn lồng bên cổng: một lượt vẽ mỗi loại. */
+  private buildScatter(): void {
+    const at = (spots: Spot[], scale: (r: number) => number): Place[] => spots.map((s) => ({ x: s.x, y: 0, z: s.z, ry: s.r * 6.28, s: scale(s.r) }));
+    const sand = this.def.id === 'bai-da-chi-phuong';
+    const forest = this.def.id === 'loi-re';
+    if (!sand) {
+      const tufts = scatter(this.def, 'tuft', forest ? 70 : 50, { margin: 0.3 });
+      this.many('tuft', () => M.tuft(false), at(tufts.filter((_, i) => i % 5 !== 0), (r) => 0.7 + r * 0.4), false);
+      this.many('tuft-flower', () => M.tuft(true), at(tufts.filter((_, i) => i % 5 === 0), (r) => 0.9 + r * 0.4), false);
+      this.many('mush-big', M.mushroomBig, at(scatter(this.def, 'mush-big', forest ? 6 : 2), (r) => 0.8 + r * 0.5), false);
+      this.many('mush-small', M.mushroomSmall, at(scatter(this.def, 'mush-small', forest ? 14 : 5), (r) => 0.9 + r * 0.4), false);
+    }
+    this.many('rock-small', M.rockSmall, at(scatter(this.def, 'rock-small', sand ? 22 : 9), (r) => 0.8 + r * 0.9), false);
+
+    const lamps: Place[] = [];
+    const { w } = this.def.size;
+    for (const i of this.def.interactables) {
+      if (i.kind !== 'gate') continue;
+      const side = i.x < 5 || i.x > w - 5;
+      for (const sgn of [-1, 1]) {
+        // Cột đứng cách tâm cổng 3,4 m dọc khung cổng, tay đòn hướng về cổng.
+        lamps.push(
+          side
+            ? { x: i.x + 0.8, y: 0, z: i.z + sgn * 3.4, ry: sgn > 0 ? Math.PI / 2 : -Math.PI / 2, s: 1 }
+            : { x: i.x + sgn * 3.4, y: 0, z: i.z + 0.8, ry: sgn > 0 ? Math.PI : 0, s: 1 },
+        );
+      }
+    }
+    this.many('lantern', M.lantern, lamps, false);
+  }
+
   private buildLights(): void {
-    this.group.add(new HemisphereLight(0xdff4ff, 0x6b8f4a, 1.1));
-    const sun = new DirectionalLight(0xfff1d6, 2.2);
+    this.group.add(new HemisphereLight(0xfff3e0, 0xe8d4c8, LIGHT.hemi));
+    const sun = new DirectionalLight(0xffffff, LIGHT.sun);
     const { w, d } = this.def.size;
     // T-109: sáng từ trên-trái màn hình theo yaw camera (cách 14,4 m ngang như bản cũ, cao 22 m).
     const toSun = sunHorizontal((YAW_DEG * Math.PI) / 180);
@@ -210,6 +339,10 @@ export class RegionScene {
     this.disposed = true;
     for (const k of this.held) this.cache.release(k);
     this.held.length = 0;
+    for (const m of this.instanced) m.dispose();
+    for (const t of this.ownedTextures) t.dispose();
+    for (const m of this.ownedMaterials) m.dispose();
+    for (const g of this.ownedGeometries) g.dispose();
     this.group.removeFromParent();
     // Đèn có shadow map riêng.
     this.group.traverse((o) => {
@@ -218,4 +351,11 @@ export class RegionScene {
     });
     this.group.clear();
   }
+}
+
+/** Ánh sáng: tổng hemi + sun ở bậc sáng nhất gần 1 để màu bảng giữ nguyên ở mặt hướng sáng. */
+export const LIGHT = { hemi: 1.55, sun: 1.75 };
+
+function markGeometry(color: number): BufferGeometry {
+  return new PartBuilder().cyl(0.25, 0.25, 0.1, 12, color).build();
 }
