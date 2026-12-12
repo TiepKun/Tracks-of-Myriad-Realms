@@ -1,0 +1,1173 @@
+{
+  "cellTexels": [
+    48,
+    32
+  ],
+  "anchor": [
+    24,
+    27
+  ],
+  "indexBase": 0,
+  "origin": "top-left",
+  "axes": [
+    "right",
+    "down"
+  ],
+  "columns": 6,
+  "rows": 20,
+  "columnOrder": "frames",
+  "rowOrder": [
+    {
+      "row": 0,
+      "action": "idle",
+      "direction": "truoc-trai"
+    },
+    {
+      "row": 1,
+      "action": "idle",
+      "direction": "truoc-phai"
+    },
+    {
+      "row": 2,
+      "action": "idle",
+      "direction": "sau-trai"
+    },
+    {
+      "row": 3,
+      "action": "idle",
+      "direction": "sau-phai"
+    },
+    {
+      "row": 4,
+      "action": "di",
+      "direction": "truoc-trai"
+    },
+    {
+      "row": 5,
+      "action": "di",
+      "direction": "truoc-phai"
+    },
+    {
+      "row": 6,
+      "action": "di",
+      "direction": "sau-trai"
+    },
+    {
+      "row": 7,
+      "action": "di",
+      "direction": "sau-phai"
+    },
+    {
+      "row": 8,
+      "action": "danh",
+      "direction": "truoc-trai"
+    },
+    {
+      "row": 9,
+      "action": "danh",
+      "direction": "truoc-phai"
+    },
+    {
+      "row": 10,
+      "action": "danh",
+      "direction": "sau-trai"
+    },
+    {
+      "row": 11,
+      "action": "danh",
+      "direction": "sau-phai"
+    },
+    {
+      "row": 12,
+      "action": "bi-danh",
+      "direction": "truoc-trai"
+    },
+    {
+      "row": 13,
+      "action": "bi-danh",
+      "direction": "truoc-phai"
+    },
+    {
+      "row": 14,
+      "action": "bi-danh",
+      "direction": "sau-trai"
+    },
+    {
+      "row": 15,
+      "action": "bi-danh",
+      "direction": "sau-phai"
+    },
+    {
+      "row": 16,
+      "action": "guc",
+      "direction": "truoc-trai"
+    },
+    {
+      "row": 17,
+      "action": "guc",
+      "direction": "truoc-phai"
+    },
+    {
+      "row": 18,
+      "action": "guc",
+      "direction": "sau-trai"
+    },
+    {
+      "row": 19,
+      "action": "guc",
+      "direction": "sau-phai"
+    }
+  ],
+  "characters": {
+    "nam": {
+      "sheet": "a-nam-sheet.png",
+      "actions": {
+        "idle": {
+          "loop": true,
+          "totalMs": 930,
+          "frames": [
+            {
+              "name": "idle-00",
+              "ms": 200
+            },
+            {
+              "name": "idle-01",
+              "ms": 140
+            },
+            {
+              "name": "idle-02",
+              "ms": 120
+            },
+            {
+              "name": "idle-03",
+              "ms": 150
+            },
+            {
+              "name": "idle-04",
+              "ms": 140
+            },
+            {
+              "name": "idle-05",
+              "ms": 180
+            }
+          ]
+        },
+        "di": {
+          "loop": true,
+          "totalMs": 540,
+          "frames": [
+            {
+              "name": "di-00",
+              "ms": 100
+            },
+            {
+              "name": "di-01",
+              "ms": 80
+            },
+            {
+              "name": "di-02",
+              "ms": 90
+            },
+            {
+              "name": "di-03",
+              "ms": 100
+            },
+            {
+              "name": "di-04",
+              "ms": 80
+            },
+            {
+              "name": "di-05",
+              "ms": 90
+            }
+          ]
+        },
+        "danh": {
+          "loop": false,
+          "totalMs": 560,
+          "frames": [
+            {
+              "name": "danh-00",
+              "ms": 90
+            },
+            {
+              "name": "danh-01",
+              "ms": 120
+            },
+            {
+              "name": "danh-02",
+              "ms": 60
+            },
+            {
+              "name": "danh-03",
+              "ms": 80
+            },
+            {
+              "name": "danh-04",
+              "ms": 90
+            },
+            {
+              "name": "danh-05",
+              "ms": 120
+            }
+          ],
+          "hitFrame": 3,
+          "hitTexel": {
+            "truoc-trai": [
+              7,
+              18
+            ],
+            "truoc-phai": [
+              41,
+              18
+            ],
+            "sau-trai": [
+              7,
+              10
+            ],
+            "sau-phai": [
+              41,
+              10
+            ]
+          },
+          "hitMs": 270
+        },
+        "bi-danh": {
+          "loop": false,
+          "totalMs": 520,
+          "frames": [
+            {
+              "name": "bi-danh-00",
+              "ms": 60
+            },
+            {
+              "name": "bi-danh-01",
+              "ms": 80
+            },
+            {
+              "name": "bi-danh-02",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-03",
+              "ms": 100
+            },
+            {
+              "name": "bi-danh-04",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-05",
+              "ms": 100
+            }
+          ]
+        },
+        "guc": {
+          "loop": false,
+          "totalMs": 940,
+          "frames": [
+            {
+              "name": "guc-00",
+              "ms": 100
+            },
+            {
+              "name": "guc-01",
+              "ms": 100
+            },
+            {
+              "name": "guc-02",
+              "ms": 100
+            },
+            {
+              "name": "guc-03",
+              "ms": 80
+            },
+            {
+              "name": "guc-04",
+              "ms": 110
+            },
+            {
+              "name": "guc-05",
+              "ms": 450
+            }
+          ]
+        }
+      }
+    },
+    "nu": {
+      "sheet": "a-nu-sheet.png",
+      "actions": {
+        "idle": {
+          "loop": true,
+          "totalMs": 930,
+          "frames": [
+            {
+              "name": "idle-00",
+              "ms": 200
+            },
+            {
+              "name": "idle-01",
+              "ms": 140
+            },
+            {
+              "name": "idle-02",
+              "ms": 120
+            },
+            {
+              "name": "idle-03",
+              "ms": 150
+            },
+            {
+              "name": "idle-04",
+              "ms": 140
+            },
+            {
+              "name": "idle-05",
+              "ms": 180
+            }
+          ]
+        },
+        "di": {
+          "loop": true,
+          "totalMs": 540,
+          "frames": [
+            {
+              "name": "di-00",
+              "ms": 100
+            },
+            {
+              "name": "di-01",
+              "ms": 80
+            },
+            {
+              "name": "di-02",
+              "ms": 90
+            },
+            {
+              "name": "di-03",
+              "ms": 100
+            },
+            {
+              "name": "di-04",
+              "ms": 80
+            },
+            {
+              "name": "di-05",
+              "ms": 90
+            }
+          ]
+        },
+        "danh": {
+          "loop": false,
+          "totalMs": 560,
+          "frames": [
+            {
+              "name": "danh-00",
+              "ms": 90
+            },
+            {
+              "name": "danh-01",
+              "ms": 120
+            },
+            {
+              "name": "danh-02",
+              "ms": 60
+            },
+            {
+              "name": "danh-03",
+              "ms": 80
+            },
+            {
+              "name": "danh-04",
+              "ms": 90
+            },
+            {
+              "name": "danh-05",
+              "ms": 120
+            }
+          ],
+          "hitFrame": 3,
+          "hitTexel": {
+            "truoc-trai": [
+              7,
+              18
+            ],
+            "truoc-phai": [
+              41,
+              18
+            ],
+            "sau-trai": [
+              7,
+              10
+            ],
+            "sau-phai": [
+              41,
+              10
+            ]
+          },
+          "hitMs": 270
+        },
+        "bi-danh": {
+          "loop": false,
+          "totalMs": 520,
+          "frames": [
+            {
+              "name": "bi-danh-00",
+              "ms": 60
+            },
+            {
+              "name": "bi-danh-01",
+              "ms": 80
+            },
+            {
+              "name": "bi-danh-02",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-03",
+              "ms": 100
+            },
+            {
+              "name": "bi-danh-04",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-05",
+              "ms": 100
+            }
+          ]
+        },
+        "guc": {
+          "loop": false,
+          "totalMs": 940,
+          "frames": [
+            {
+              "name": "guc-00",
+              "ms": 100
+            },
+            {
+              "name": "guc-01",
+              "ms": 100
+            },
+            {
+              "name": "guc-02",
+              "ms": 100
+            },
+            {
+              "name": "guc-03",
+              "ms": 80
+            },
+            {
+              "name": "guc-04",
+              "ms": 110
+            },
+            {
+              "name": "guc-05",
+              "ms": 450
+            }
+          ]
+        }
+      }
+    },
+    "nam-o": {
+      "sheet": "a-nam-o-sheet.png",
+      "actions": {
+        "idle": {
+          "loop": true,
+          "totalMs": 930,
+          "frames": [
+            {
+              "name": "idle-00",
+              "ms": 200
+            },
+            {
+              "name": "idle-01",
+              "ms": 140
+            },
+            {
+              "name": "idle-02",
+              "ms": 120
+            },
+            {
+              "name": "idle-03",
+              "ms": 150
+            },
+            {
+              "name": "idle-04",
+              "ms": 140
+            },
+            {
+              "name": "idle-05",
+              "ms": 180
+            }
+          ]
+        },
+        "di": {
+          "loop": true,
+          "totalMs": 540,
+          "frames": [
+            {
+              "name": "di-00",
+              "ms": 100
+            },
+            {
+              "name": "di-01",
+              "ms": 80
+            },
+            {
+              "name": "di-02",
+              "ms": 90
+            },
+            {
+              "name": "di-03",
+              "ms": 100
+            },
+            {
+              "name": "di-04",
+              "ms": 80
+            },
+            {
+              "name": "di-05",
+              "ms": 90
+            }
+          ]
+        },
+        "danh": {
+          "loop": false,
+          "totalMs": 560,
+          "frames": [
+            {
+              "name": "danh-00",
+              "ms": 90
+            },
+            {
+              "name": "danh-01",
+              "ms": 120
+            },
+            {
+              "name": "danh-02",
+              "ms": 60
+            },
+            {
+              "name": "danh-03",
+              "ms": 80
+            },
+            {
+              "name": "danh-04",
+              "ms": 90
+            },
+            {
+              "name": "danh-05",
+              "ms": 120
+            }
+          ],
+          "hitFrame": 3,
+          "hitTexel": {
+            "truoc-trai": [
+              8,
+              25
+            ],
+            "truoc-phai": [
+              40,
+              25
+            ],
+            "sau-trai": [
+              8,
+              17
+            ],
+            "sau-phai": [
+              40,
+              17
+            ]
+          },
+          "hitMs": 270
+        },
+        "bi-danh": {
+          "loop": false,
+          "totalMs": 520,
+          "frames": [
+            {
+              "name": "bi-danh-00",
+              "ms": 60
+            },
+            {
+              "name": "bi-danh-01",
+              "ms": 80
+            },
+            {
+              "name": "bi-danh-02",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-03",
+              "ms": 100
+            },
+            {
+              "name": "bi-danh-04",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-05",
+              "ms": 100
+            }
+          ]
+        },
+        "guc": {
+          "loop": false,
+          "totalMs": 940,
+          "frames": [
+            {
+              "name": "guc-00",
+              "ms": 100
+            },
+            {
+              "name": "guc-01",
+              "ms": 100
+            },
+            {
+              "name": "guc-02",
+              "ms": 100
+            },
+            {
+              "name": "guc-03",
+              "ms": 80
+            },
+            {
+              "name": "guc-04",
+              "ms": 110
+            },
+            {
+              "name": "guc-05",
+              "ms": 450
+            }
+          ]
+        }
+      }
+    },
+    "bo-den": {
+      "sheet": "a-bo-den-sheet.png",
+      "actions": {
+        "idle": {
+          "loop": true,
+          "totalMs": 930,
+          "frames": [
+            {
+              "name": "idle-00",
+              "ms": 200
+            },
+            {
+              "name": "idle-01",
+              "ms": 140
+            },
+            {
+              "name": "idle-02",
+              "ms": 120
+            },
+            {
+              "name": "idle-03",
+              "ms": 150
+            },
+            {
+              "name": "idle-04",
+              "ms": 140
+            },
+            {
+              "name": "idle-05",
+              "ms": 180
+            }
+          ]
+        },
+        "di": {
+          "loop": true,
+          "totalMs": 540,
+          "frames": [
+            {
+              "name": "di-00",
+              "ms": 100
+            },
+            {
+              "name": "di-01",
+              "ms": 80
+            },
+            {
+              "name": "di-02",
+              "ms": 90
+            },
+            {
+              "name": "di-03",
+              "ms": 100
+            },
+            {
+              "name": "di-04",
+              "ms": 80
+            },
+            {
+              "name": "di-05",
+              "ms": 90
+            }
+          ]
+        },
+        "danh": {
+          "loop": false,
+          "totalMs": 560,
+          "frames": [
+            {
+              "name": "danh-00",
+              "ms": 90
+            },
+            {
+              "name": "danh-01",
+              "ms": 120
+            },
+            {
+              "name": "danh-02",
+              "ms": 60
+            },
+            {
+              "name": "danh-03",
+              "ms": 80
+            },
+            {
+              "name": "danh-04",
+              "ms": 90
+            },
+            {
+              "name": "danh-05",
+              "ms": 120
+            }
+          ],
+          "hitFrame": 3,
+          "hitTexel": {
+            "truoc-trai": [
+              8,
+              24
+            ],
+            "truoc-phai": [
+              40,
+              24
+            ],
+            "sau-trai": [
+              8,
+              16
+            ],
+            "sau-phai": [
+              40,
+              16
+            ]
+          },
+          "hitMs": 270
+        },
+        "bi-danh": {
+          "loop": false,
+          "totalMs": 520,
+          "frames": [
+            {
+              "name": "bi-danh-00",
+              "ms": 60
+            },
+            {
+              "name": "bi-danh-01",
+              "ms": 80
+            },
+            {
+              "name": "bi-danh-02",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-03",
+              "ms": 100
+            },
+            {
+              "name": "bi-danh-04",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-05",
+              "ms": 100
+            }
+          ]
+        },
+        "guc": {
+          "loop": false,
+          "totalMs": 940,
+          "frames": [
+            {
+              "name": "guc-00",
+              "ms": 100
+            },
+            {
+              "name": "guc-01",
+              "ms": 100
+            },
+            {
+              "name": "guc-02",
+              "ms": 100
+            },
+            {
+              "name": "guc-03",
+              "ms": 80
+            },
+            {
+              "name": "guc-04",
+              "ms": 110
+            },
+            {
+              "name": "guc-05",
+              "ms": 450
+            }
+          ]
+        }
+      }
+    },
+    "cu-la-ban": {
+      "sheet": "a-cu-la-ban-sheet.png",
+      "actions": {
+        "idle": {
+          "loop": true,
+          "totalMs": 930,
+          "frames": [
+            {
+              "name": "idle-00",
+              "ms": 200
+            },
+            {
+              "name": "idle-01",
+              "ms": 140
+            },
+            {
+              "name": "idle-02",
+              "ms": 120
+            },
+            {
+              "name": "idle-03",
+              "ms": 150
+            },
+            {
+              "name": "idle-04",
+              "ms": 140
+            },
+            {
+              "name": "idle-05",
+              "ms": 180
+            }
+          ]
+        },
+        "di": {
+          "loop": true,
+          "totalMs": 540,
+          "frames": [
+            {
+              "name": "di-00",
+              "ms": 100
+            },
+            {
+              "name": "di-01",
+              "ms": 80
+            },
+            {
+              "name": "di-02",
+              "ms": 90
+            },
+            {
+              "name": "di-03",
+              "ms": 100
+            },
+            {
+              "name": "di-04",
+              "ms": 80
+            },
+            {
+              "name": "di-05",
+              "ms": 90
+            }
+          ]
+        },
+        "danh": {
+          "loop": false,
+          "totalMs": 560,
+          "frames": [
+            {
+              "name": "danh-00",
+              "ms": 90
+            },
+            {
+              "name": "danh-01",
+              "ms": 120
+            },
+            {
+              "name": "danh-02",
+              "ms": 60
+            },
+            {
+              "name": "danh-03",
+              "ms": 80
+            },
+            {
+              "name": "danh-04",
+              "ms": 90
+            },
+            {
+              "name": "danh-05",
+              "ms": 120
+            }
+          ],
+          "hitFrame": 3,
+          "hitTexel": {
+            "truoc-trai": [
+              8,
+              23
+            ],
+            "truoc-phai": [
+              40,
+              23
+            ],
+            "sau-trai": [
+              8,
+              15
+            ],
+            "sau-phai": [
+              40,
+              15
+            ]
+          },
+          "hitMs": 270
+        },
+        "bi-danh": {
+          "loop": false,
+          "totalMs": 520,
+          "frames": [
+            {
+              "name": "bi-danh-00",
+              "ms": 60
+            },
+            {
+              "name": "bi-danh-01",
+              "ms": 80
+            },
+            {
+              "name": "bi-danh-02",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-03",
+              "ms": 100
+            },
+            {
+              "name": "bi-danh-04",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-05",
+              "ms": 100
+            }
+          ]
+        },
+        "guc": {
+          "loop": false,
+          "totalMs": 940,
+          "frames": [
+            {
+              "name": "guc-00",
+              "ms": 100
+            },
+            {
+              "name": "guc-01",
+              "ms": 100
+            },
+            {
+              "name": "guc-02",
+              "ms": 100
+            },
+            {
+              "name": "guc-03",
+              "ms": 80
+            },
+            {
+              "name": "guc-04",
+              "ms": 110
+            },
+            {
+              "name": "guc-05",
+              "ms": 450
+            }
+          ]
+        }
+      }
+    },
+    "oc": {
+      "sheet": "a-oc-sheet.png",
+      "actions": {
+        "idle": {
+          "loop": true,
+          "totalMs": 930,
+          "frames": [
+            {
+              "name": "idle-00",
+              "ms": 200
+            },
+            {
+              "name": "idle-01",
+              "ms": 140
+            },
+            {
+              "name": "idle-02",
+              "ms": 120
+            },
+            {
+              "name": "idle-03",
+              "ms": 150
+            },
+            {
+              "name": "idle-04",
+              "ms": 140
+            },
+            {
+              "name": "idle-05",
+              "ms": 180
+            }
+          ]
+        },
+        "di": {
+          "loop": true,
+          "totalMs": 540,
+          "frames": [
+            {
+              "name": "di-00",
+              "ms": 100
+            },
+            {
+              "name": "di-01",
+              "ms": 80
+            },
+            {
+              "name": "di-02",
+              "ms": 90
+            },
+            {
+              "name": "di-03",
+              "ms": 100
+            },
+            {
+              "name": "di-04",
+              "ms": 80
+            },
+            {
+              "name": "di-05",
+              "ms": 90
+            }
+          ]
+        },
+        "danh": {
+          "loop": false,
+          "totalMs": 560,
+          "frames": [
+            {
+              "name": "danh-00",
+              "ms": 90
+            },
+            {
+              "name": "danh-01",
+              "ms": 120
+            },
+            {
+              "name": "danh-02",
+              "ms": 60
+            },
+            {
+              "name": "danh-03",
+              "ms": 80
+            },
+            {
+              "name": "danh-04",
+              "ms": 90
+            },
+            {
+              "name": "danh-05",
+              "ms": 120
+            }
+          ],
+          "hitFrame": 3,
+          "hitTexel": {
+            "truoc-trai": [
+              7,
+              24
+            ],
+            "truoc-phai": [
+              41,
+              24
+            ],
+            "sau-trai": [
+              7,
+              16
+            ],
+            "sau-phai": [
+              41,
+              16
+            ]
+          },
+          "hitMs": 270
+        },
+        "bi-danh": {
+          "loop": false,
+          "totalMs": 520,
+          "frames": [
+            {
+              "name": "bi-danh-00",
+              "ms": 60
+            },
+            {
+              "name": "bi-danh-01",
+              "ms": 80
+            },
+            {
+              "name": "bi-danh-02",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-03",
+              "ms": 100
+            },
+            {
+              "name": "bi-danh-04",
+              "ms": 90
+            },
+            {
+              "name": "bi-danh-05",
+              "ms": 100
+            }
+          ]
+        },
+        "guc": {
+          "loop": false,
+          "totalMs": 940,
+          "frames": [
+            {
+              "name": "guc-00",
+              "ms": 100
+            },
+            {
+              "name": "guc-01",
+              "ms": 100
+            },
+            {
+              "name": "guc-02",
+              "ms": 100
+            },
+            {
+              "name": "guc-03",
+              "ms": 80
+            },
+            {
+              "name": "guc-04",
+              "ms": 110
+            },
+            {
+              "name": "guc-05",
+              "ms": 450
+            }
+          ]
+        }
+      }
+    }
+  }
+}

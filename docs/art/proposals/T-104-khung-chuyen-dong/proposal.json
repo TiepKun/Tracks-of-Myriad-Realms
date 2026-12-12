@@ -1,0 +1,14 @@
+{
+  "id": "T-104",
+  "title": "Khung chuyển động nhân vật và 4 pet (sprite sheet tham chiếu)",
+  "stage": "M5",
+  "kind": "khac",
+  "tier": "codex:astra63",
+  "summary": "Đứng yên, đi, đánh, bị đánh, gục cho Nam C, Nữ C, Nấm Ô, Bọ Đèn, Cú La Bàn, Ốc Bậc Thang; 4 hướng; sheet 1x kèm JSON ms và điểm chạm.",
+  "options": [
+    { "key": "A", "name": "Nảy tròn", "images": ["a-preview.png"], "pros": "Squash/stretch và anticipation, sinh động kiểu anime.", "cons": "Nhiều khung (5 đến 6), silhouette dễ nhòe, đòn dài 560 ms." },
+    { "key": "B", "name": "Chắc gọn", "images": ["b-preview.png"], "pros": "4 khung, giữ khung dứt khoát, sheet nhỏ, đòn 450 ms.", "cons": "Ít nảy, đòn đánh cứng hơn." }
+  ],
+  "recommended": "B",
+  "round": 1
+}
