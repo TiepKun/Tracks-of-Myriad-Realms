@@ -1,0 +1,38 @@
+[
+  {
+    "id": "vo-xoan",
+    "name": "Vỏ Xoắn",
+    "frames": 8,
+    "msPerFrame": 85,
+    "totalMs": 680,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Giữa thân Ốc",
+      "x": 15,
+      "y": 15
+    },
+    "notes": "Ba mảnh vỏ cuộn lại, ánh tinh thể quét quanh rồi bật thành vòng sóng."
+  },
+  {
+    "id": "dung-bac-oc",
+    "name": "Dựng Bậc",
+    "frames": 8,
+    "msPerFrame": 110,
+    "totalMs": 880,
+    "loop": false,
+    "frameTexels": [
+      30,
+      30
+    ],
+    "anchor": {
+      "label": "Giữa ô",
+      "x": 15,
+      "y": 18
+    },
+    "notes": "Tinh thể lóe ở mép ba bậc đá. Giữ khung cuối khi bậc còn tồn tại."
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "id": "T-120",
+  "title": "VFX Ốc Bậc Thang: Vỏ Xoắn và Dựng Bậc (dải 8 khung)",
+  "stage": "M5",
+  "kind": "khac",
+  "tier": "codex:astra63",
+  "summary": "Hai dải 8 khung 30x30 texel (960x120) đúng định dạng T-107 A cho Ốc Bậc Thang: Vỏ Xoắn (trong trận) và Dựng Bậc có tinh thể (ngoài cảnh).",
+  "options": [
+    { "key": "A", "name": "Hạt vuông cổ điển", "images": ["a-preview.png"], "pros": "Gọn, đúng lối T-107 A, bậc đá là chủ thể, nhẹ.", "cons": "Ít tinh thể hơn nên kém nổi bật hơn B." },
+    { "key": "B", "name": "Xoắn ốc tinh thể", "images": ["b-preview.png"], "pros": "Vệt xoắn dài, tinh thể mọc dần ở mép bậc, gắn bản sắc Thềm Ngọc.", "cons": "Nhiều điểm xanh nhạt hơn, hơi rối ở khung giữa khi 1x." }
+  ],
+  "recommended": "B",
+  "round": 1
+}
