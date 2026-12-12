@@ -250,12 +250,19 @@ interface RegionDef {
 
 ## 9. Render và camera
 
-- `render/Renderer`: một `WebGLRenderer`, `outputColorSpace` sRGB, tone mapping ACES nhẹ, DPR tối đa 1,5 (Balanced) hoặc 1 (Low).
-- `render/CameraRig`: `PerspectiveCamera` FOV 32°, nhìn xuống 50°, hướng cố định, khoảng cách 14–22 m (cuộn chuột). Bám nhân vật bằng nội suy theo thời gian (không phụ thuộc FPS).
-- **Làm mờ vật che:** mỗi khung, tia từ camera tới nhân vật; mesh có `userData.occluder` trúng tia thì opacity về 0,35 trong 0,15 s, ra khỏi tia thì trở lại. Không đẩy camera.
+- `render/Renderer`: một `WebGLRenderer` (không khử răng cưa, `outputColorSpace` sRGB, **không** tone mapping để giữ đúng màu bảng), DPR tối đa 1,5 (Balanced) hoặc 1 (Low). Có `rig` thì mỗi khung vẽ qua `PixelPass`, không có thì vẽ thẳng `camera`.
+- `render/CameraRig` (T-101): `OrthographicCamera`, hướng cố định về -z (WASD theo màn hình không đổi), hạ 30° nên mặt đất co theo chiều sâu 1:2 (tỉ lệ 2:1 của isometric pixel). Chiều cao khung nhìn = 0,572 x khoảng cách zoom (14–22, cuộn chuột đổi, nội suy), tức 10,3 m cao và 18,3 m rộng ở 16:9 khi zoom mặc định (bằng bề ngang của camera phối cảnh V1). Bám nhân vật bằng nội suy theo thời gian (không phụ thuộc FPS), dừng hẳn khi cách đích dưới 1 mm để khung đứng yên. Không xoay: hình thoi isometric đủ (xoay 45°) cần đổi ánh xạ WASD, để PM quyết sau.
+- `render/PixelPass` (T-101): hậu kỳ pixel.
+  - **Lưới:** cạnh ô theo CSS = `round(cao / 180)` kẹp [3, 8] (4 px ở 720p, 6 px ở 1080p, cảnh luôn 180 hàng texel); cạnh ô theo px thiết bị = `round(ô CSS x DPR)`, luôn nguyên nên mọi texel vuông đều.
+  - **Render target:** `ceil(buffer / ô) + 2` texel mỗi chiều (dư 1 texel mỗi cạnh), lọc nearest, không MSAA, kèm `DepthTexture`, ghi sRGB bằng phần cứng.
+  - **Khóa pixel:** mỗi khung `CameraRig.framePixels` làm tròn điểm nhìn vào lưới texel trong mặt phẳng camera (trục phải = +x, trục lên = (0, cos, -sin)); phần lệch dưới 1 texel trả về và `PixelPass` dịch ảnh khi phóng lên màn bằng số **nguyên** px thiết bị. Nên vật tĩnh luôn rơi vào cùng texel (không rung, không nhòe), chuyển động camera vẫn mượt tới từng px thiết bị.
+  - **Phóng lên màn:** một tam giác phủ màn, shader `texelFetch` (nearest) từ render target; DOM (HUD, nhãn, trận, Đài, bản đồ) nằm trên canvas nên không bị pixel hóa.
+  - **Viền tối** (`#3A2A3F`, 1 texel, chỉ ở Balanced): texel nào có láng giềng bốn hướng gần camera hơn quá 0,3 m (đọc từ depth texture) thì thành viền, tức viền nằm ngoài hình bóng của vật gần. Chỉ viền hình bóng, không có viền trong mặt phẳng. Low bỏ viền (và bóng đổ).
+  - **Bóng chia bậc:** `MeshToonMaterial` dùng chung một `gradientMap` 4 bậc (0,5 / 0,72 / 0,86 / 1) trong `AssetCache`.
+- **Làm mờ vật che:** mỗi khung, tia tới nhân vật; mesh có `userData.occluder` trúng tia thì opacity về 0,35 trong 0,15 s, ra khỏi tia thì trở lại. Không đẩy camera. Camera trực giao nên tia **song song hướng nhìn**, xuất phát từ mặt phẳng camera thẳng hàng với ngực nhân vật (camera phối cảnh vẫn dùng tia từ vị trí camera). Bản sao material khi mờ tắt `depthWrite` để nhân vật phía sau vẫn có viền.
 - `render/AssetCache`: đếm tham chiếu geometry/material/texture/GLB. `RegionScene.dispose()` trả tham chiếu; về 0 thì `dispose()`. Kiểm bằng `renderer.info.memory` sau 5 lần qua cổng.
 - Mô hình tạm M1: khối và trụ low-poly màu theo bảng màu đã chọn (T-005). Chưa có lựa chọn thì dùng màu trung tính sáng.
-- Phong cách: cel 2–3 tông (`MeshToonMaterial` với gradient map) và viền nhẹ, theo `docs/art/PET-GUIDE.md` mục 3–4. Bộ lọc viền hậu kỳ chỉ thêm khi đã đo.
+- Phong cách: pixel 2.5D dạng 3D lọc pixel (T-091 v2 A), theo `docs/art/PET-GUIDE.md` mục 3–4 và bảng màu T-102. Nền cảnh kem-đào `#FFD9BD`.
 
 ## 10. UI
 

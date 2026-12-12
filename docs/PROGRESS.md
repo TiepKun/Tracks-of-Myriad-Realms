@@ -68,6 +68,23 @@ Ngày 2026-12-11, việc T-021. Bản production (`vite build` + `vite preview`)
 - Chưa đo: `renderer.info.render.calls/triangles` (bản production không có `__dcvg`, không thêm hook), RAM/bộ nhớ trình duyệt, máy yếu hơn M4, chế độ `low`, chạy headed có màn hình thật, 1920×1080 bằng SwiftShader.
 - Mục tiêu "Balanced median ≤ 16,7 ms, p95 ≤ 22 ms": đạt trên GPU Metal (với giới hạn trần vsync nói trên), không đạt trên SwiftShader.
 
+## M5 · T-101
+
+Ngày 2026-12-12, render pixel 2.5D dạng 3D lọc pixel (camera trực giao 3/4 + hậu kỳ lưới pixel + khóa pixel + viền). Mô tả kỹ thuật ở ARCHITECTURE mục 9. Đo trên bản production (`vite build` + `vite preview`), chất lượng `balanced`, 1280×720 DPR 1, 10 s sau 2 s làm nóng, đo khoảng cách giữa các rAF trong trang. Hai cảnh: (1) đi bộ ở Lối Rễ có pet đi theo (Nấm Ô, đổi hướng WASD mỗi 0,7 s), (2) màn trận Nấm Ô với ba pet ra sân (cảnh 3D vẫn vẽ phía sau DOM của trận).
+
+**Máy đo**: Apple M4 (10 nhân CPU), RAM 16 GB, macOS 26.2 (darwin 25.2.0), Chromium headless shell của Playwright 1.65.2. Load trung bình lúc đo 8–12 (máy có việc khác chạy cùng, số SwiftShader chịu ảnh hưởng nhiều nhất). Bộ vẽ xác nhận qua `UNMASKED_RENDERER_WEBGL`.
+
+| Cảnh | Bộ vẽ | Trước T-101 (HEAD 86f7b59) FPS / median / p95 / max | Sau T-101 FPS / median / p95 / p99 / max |
+|---|---|---|---|
+| Đi bộ + pet đi theo | Metal (`DCVG_GPU=1`, ANGLE Metal Apple M4) | 60,0 / 16,7 / 16,8 / 16,8 ms | **60,0 / 16,7 / 16,7 / 16,8 / 16,8 ms** (đạt: 60 FPS, p95 ≤ 17 ms) |
+| Trận 3 pet | Metal | 60,0 / 16,7 / 16,7 / 16,8 ms | **60,0 / 16,7 / 16,7 / 16,8 / 16,8 ms** (đạt) |
+| Đi bộ + pet đi theo | SwiftShader (CPU, mốc sàn) | 32,8 / 33,3 / 50,1 / 100,1 ms | 52,2 / 16,7 / 33,3 / 66,7 / 183,2 ms |
+| Trận 3 pet | SwiftShader | 25,5 / 33,3 / 66,7 / 216,6 ms | 58,0 / 16,7 / 16,8 / 33,4 / 99,9 ms |
+
+Với Metal, 16,7 ms là trần vsync 60 Hz nên chưa biết khoảng dư thật. SwiftShader nhanh hơn rõ (cảnh chỉ vẽ ở 322×182 texel, phần còn lại là một lượt phóng/viền ở độ phân giải màn) dù máy đang tải. Chưa đo: 1920×1080 bằng số liệu, chế độ `low`, DPR 1,5 trên màn thật, máy yếu hơn M4, Firefox/Safari.
+
+**Kiểm tra**: ảnh Trạm, Lối Rễ, màn trận ở 1280×720 và 1920×1080 trong `.playwright-mcp/T-101-*.png` (không commit). Không rung: e2e `t101-pixel` chụp hai khung liên tiếp sau khi đi và sau khi zoom, hai khung giống từng byte; unit test chứng minh phần lệch camera luôn nằm trong ±0,5 texel và vị trí vật trong render target chỉ đổi theo bước nguyên texel. `npm run check` trên worktree sạch của HEAD dc9f410: typecheck 3 tsconfig qua, 618 test qua (57 file), build qua. `npm run e2e`: 59/59 qua (12,0 phút; 57 ca cũ không sửa ca nào, thêm 2 ca `t101-pixel`). Chưa kiểm chứng: máy tải 8–12 khi đo, chưa có đo 1920×1080 và `low` bằng số, chưa thử Firefox/Safari; chưa có hình isometric thoi (xoay 45°) vì cần đổi ánh xạ WASD ở core.
+
 ## Lỗi còn lại và việc chưa kiểm chứng
 
 Cập nhật theo kết quả thực tế khi bắt đầu triển khai. Ghi cách tái hiện, điều kiện môi trường và bước xử lý tiếp theo nếu có.
