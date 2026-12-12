@@ -22,3 +22,4 @@
 | T-107-vfx-pixel | A · Hạt vuông cổ điển (a-khung.json, PNG từng dải) | 2026-12-12 | Người dùng chọn trong chat PM |
 | T-106-moi-truong-pixel | A · Thoáng (lấy độ dày B cho Lối Rễ sau) | 2026-12-12 | Người dùng chọn trong chat PM |
 | T-108-ban-do-m | B · Pixel 2.5D thu nhỏ (bỏ nhãn "Bản Giới" lẻ, chữ "B" thừa ở la bàn) | 2026-12-12 | Người dùng chọn trong chat PM |
+| T-075-076-giao | A · Phiên PM máy nhận cả T-075 và T-076 (artist, codex:astra63) | 2026-12-13 | Người dùng chọn trong chat PM |
