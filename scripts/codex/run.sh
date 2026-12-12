@@ -38,7 +38,7 @@ for img in "$@"; do img_args+=(-i "$img"); done
 
 mkdir -p "$root/.codex-tasks"
 start="$(date +%Y-%m-%dT%H:%M:%S)"
-stamp="$(date +%Y%m%d-%H%M%S)"
+stamp="$(date +%Y%m%d-%H%M%S)-$$"
 events="$root/.codex-tasks/$task_id-$stamp.jsonl"
 last_msg="$root/.codex-tasks/$task_id-$stamp.last.md"
 set +e
