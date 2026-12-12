@@ -48,7 +48,7 @@ Những thứ Codex làm tốt: SVG concept và silhouette, bảng màu, mockup 
 
 1. Đổi việc trong `docs/TODO.md` sang `[~]`. Lập checklist bằng TodoWrite.
 2. Gọi Codex như trên.
-3. Mỗi đề xuất ghi vào `docs/art/proposals/<ID>-<tên>/`: 2–3 phương án, ảnh SVG hoặc PNG (render HTML bằng Playwright nếu cần; tối đa 1600 px cạnh dài, dưới 1,5 MB), `README.md` ghi ưu nhược, chi phí đưa vào game, khuyến nghị của bạn, và `proposal.json` theo định dạng trong `docs/art/README.md` để dashboard hiện ảnh và tạo thẻ duyệt. Việc pet theo đủ mục 7 của `docs/art/PET-GUIDE.md`.
+3. Mỗi đề xuất ghi vào `docs/art/proposals/<ID>-<tên>/`: 2–3 phương án, ảnh SVG hoặc PNG (render HTML bằng Playwright nếu cần; tối đa 1600 px cạnh dài, dưới 1,5 MB), `README.md` ghi ưu nhược, chi phí đưa vào game, khuyến nghị của bạn, và `proposal.json` theo định dạng trong `docs/art/README.md` để dashboard hiện ảnh và tạo thẻ duyệt. **Luôn xuất thêm PNG xem trước cho mỗi phương án** (`<a|b|c>-preview.png`, tối đa 1600 px) để PM nhúng ảnh khi hỏi người dùng trong chat. Việc pet theo đủ mục 7 của `docs/art/PET-GUIDE.md`.
 4. Kiểm tra file Codex tạo: mở được, đúng kích thước, không ghi ra ngoài thư mục được giao (`git status` để xem). Hoàn tác file ngoài phạm vi.
 5. Đổi việc sang `[x]` kèm đường dẫn thư mục đề xuất. Thêm việc `@pm` "Chọn phương án <ID>" vào Hộp thư đến.
 
