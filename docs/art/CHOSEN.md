@@ -17,3 +17,4 @@
 | T-090-thu-phuc | A · Bám dấu, lén, thắng rồi thuần hóa | 2026-12-11 | Câu hỏi ask.sh |
 | T-090-gioi-them | Khác: Hoa, Thú, Hỏa, Mộng Giới chỉ là ý hậu truyện, chưa thêm | 2026-12-11 | Câu hỏi ask.sh |
 | T-090-hang-gai | C · Lần đầu dựng tay, vào lại xếp ngẫu nhiên | 2026-12-11 | Câu hỏi ask.sh |
+| T-102-bang-mau-pixel | A · Sáng trong, bão hòa vừa (37 màu, docs/art/proposals/T-102-bang-mau-pixel/palette-a.json) | 2026-12-12 | Người dùng chọn trên dashboard; lưu ý của artist: pet dễ chìm nền → pet cần viền/nhấn tương phản, kiểm thang xám so với cỏ |
