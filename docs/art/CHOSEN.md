@@ -25,3 +25,6 @@
 | T-075-076-giao | A · Phiên PM máy nhận cả T-075 và T-076 (artist, codex:astra63) | 2026-12-13 | Người dùng chọn trong chat PM |
 | T-075-nha-chinh-phuc-v3 | C · Người Lang Thang (nam mũ vành mù tạt + áo tơi rỉ sắt; nữ khăn đỏ cam + bím tóc) | 2026-12-13 | Người dùng chọn trong chat PM |
 | T-076-oc-bac-thang-v2 | C · Thềm Ngọc (bậc đá có tinh thể, dây leo, râu hạt sáng) | 2026-12-13 | Người dùng chọn trong chat PM |
+| T-104-khung-chuyen-dong | B · Chắc gọn (4 khung, b-khung.json) | 2026-12-13 | Người dùng chọn trên thẻ duyệt trong chat dự án Claude |
+| T-105-trang-phuc | C · Đổi dáng (Nón Tán Rừng + Trùm Rễ Đêm; lưu ý artist: mũ trùm che mặt, bộ hang cần viền sáng hơn) | 2026-12-13 | Người dùng chọn trên thẻ duyệt trong chat dự án Claude |
+| T-120-vfx-oc | B · Xoắn ốc tinh thể (b-vo-xoan.png, b-dung-bac-oc.png) | 2026-12-13 | Người dùng chọn trên thẻ duyệt trong chat dự án Claude |
