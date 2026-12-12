@@ -13,6 +13,8 @@ import dtBoUrl from '../assets/vfx/danh-thuong-bo-den.png';
 import knBoUrl from '../assets/vfx/ky-nang-bo-den.png';
 import dtCuUrl from '../assets/vfx/danh-thuong-cu.png';
 import knCuUrl from '../assets/vfx/ky-nang-cu.png';
+import voXoanUrl from '../assets/vfx/vo-xoan.png';
+import dungBacUrl from '../assets/vfx/dung-bac-oc.png';
 
 // T-112. Hiệu ứng chiêu: billboard sprite trong cảnh, lọc nearest, đi qua PixelPass. Chạy theo thời gian thật (dt),
 // không phụ thuộc FPS. Mỗi lần phát: một quad hướng về camera, một bản Texture (chung ảnh nguồn) với offset theo khung.
@@ -28,6 +30,8 @@ const URLS: Readonly<Record<string, string>> = {
   'ky-nang-bo-den': knBoUrl,
   'danh-thuong-cu': dtCuUrl,
   'ky-nang-cu': knCuUrl,
+  'vo-xoan': voXoanUrl,
+  'dung-bac-oc': dungBacUrl,
 };
 
 export type TextureFactory = (id: string) => Texture;

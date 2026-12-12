@@ -1,5 +1,6 @@
 // T-112. Khung hiệu ứng chiêu theo docs/art/proposals/T-107-vfx-pixel/a-khung.json (phương án A, người chơi chọn 2026-12-12).
 // Dải ở src/assets/vfx/<id>.png: 8 khung ngang, mỗi khung 30x30 texel (scripts/vfx/gen-strips.py). Anchor tính theo texel từ góc trên trái khung.
+// T-124: Vỏ Xoắn (kỹ năng của Ốc trong trận) và Dựng Bậc (kỹ năng mở đường ngoài cảnh) theo docs/art/proposals/T-120-vfx-oc/b-khung.json (phương án B).
 // Khe Gai (lặp) chưa có vật thể trong dữ liệu vùng nên chưa đưa dải vào game.
 
 export interface VfxDef {
@@ -25,13 +26,19 @@ export const VFX: Readonly<Record<string, VfxDef>> = {
   'ky-nang-bo-den': { id: 'ky-nang-bo-den', frames: 8, msPerFrame: 75, loop: false, anchor: { x: 5, y: 21 }, lift: 0.35 },
   'danh-thuong-cu': { id: 'danh-thuong-cu', frames: 8, msPerFrame: 50, loop: false, anchor: { x: 8, y: 18 }, lift: 0.35 },
   'ky-nang-cu': { id: 'ky-nang-cu', frames: 8, msPerFrame: 85, loop: false, anchor: { x: 6, y: 20 }, lift: 0.35 },
+  'vo-xoan': { id: 'vo-xoan', frames: 8, msPerFrame: 85, loop: false, anchor: { x: 15, y: 15 }, lift: 0.4 },
+  'dung-bac-oc': { id: 'dung-bac-oc', frames: 8, msPerFrame: 110, loop: false, anchor: { x: 15, y: 18 }, lift: 0 },
 };
 
 /** Tên hậu tố dải đòn theo loài. */
 const SPECIES_KEY: Readonly<Record<string, string>> = { 'nam-o': 'nam-o', 'bo-den': 'bo-den', 'cu-la-ban': 'cu' };
 
-/** Id dải đòn của một loài cho Đánh thường hoặc Kỹ năng; null nếu loài chưa có dải (ví dụ Ốc Bậc Thang). */
+/** Dải riêng cho kỹ năng của loài không theo mẫu `ky-nang-<loài>`: Ốc Bậc Thang dùng Vỏ Xoắn (T-120 B). */
+const SKILL_STRIP: Readonly<Record<string, string>> = { 'oc-bac-thang': 'vo-xoan' };
+
+/** Id dải đòn của một loài cho Đánh thường hoặc Kỹ năng; null nếu loài chưa có dải (Ốc Bậc Thang chưa có dải Đánh thường). */
 export function attackVfxId(speciesId: string, via: 'danh-thuong' | 'ky-nang'): string | null {
+  if (via === 'ky-nang' && SKILL_STRIP[speciesId]) return SKILL_STRIP[speciesId]!;
   const k = SPECIES_KEY[speciesId];
   return k ? `${via}-${k}` : null;
 }

@@ -10,10 +10,12 @@ import type { VfxDef } from '../../src/render/vfx-defs';
 
 // T-112. Dữ liệu khung khớp a-khung.json của T-107 A, đổi khung theo thời gian, phát/gỡ không rò cache.
 interface Spec { id: string; frames: number; msPerFrame: number; loop: boolean; anchor: { x: number; y: number }; frameTexels: [number, number] }
-const spec = JSON.parse(readFileSync('docs/art/proposals/T-107-vfx-pixel/a-khung.json', 'utf8')) as Spec[];
+const read = (p: string): Spec[] => JSON.parse(readFileSync(p, 'utf8')) as Spec[];
+// T-124: thêm Vỏ Xoắn và Dựng Bậc của Ốc theo b-khung.json của T-120 B.
+const spec = [...read('docs/art/proposals/T-107-vfx-pixel/a-khung.json'), ...read('docs/art/proposals/T-120-vfx-oc/b-khung.json')];
 
 describe('vfx-defs', () => {
-  it('mỗi dải trong game khớp a-khung.json (số khung, ms, anchor, cỡ ô 30)', () => {
+  it('mỗi dải trong game khớp a-khung.json (T-107) hoặc b-khung.json (T-120) (số khung, ms, anchor, cỡ ô 30)', () => {
     for (const d of Object.values(VFX)) {
       const s = spec.find((x) => x.id === d.id)!;
       expect(s, d.id).toBeDefined();
@@ -35,7 +37,8 @@ describe('vfx-defs', () => {
   it('attackVfxId theo loài, loài chưa có dải thì null', () => {
     expect(attackVfxId('nam-o', 'danh-thuong')).toBe('danh-thuong-nam-o');
     expect(attackVfxId('cu-la-ban', 'ky-nang')).toBe('ky-nang-cu');
-    expect(attackVfxId('oc-bac-thang', 'ky-nang')).toBeNull();
+    expect(attackVfxId('oc-bac-thang', 'ky-nang')).toBe('vo-xoan'); // T-124
+    expect(attackVfxId('oc-bac-thang', 'danh-thuong')).toBeNull(); // chưa có dải Đánh thường của Ốc
     for (const sp of ['nam-o', 'bo-den', 'cu-la-ban']) for (const v of ['danh-thuong', 'ky-nang'] as const) expect(VFX[attackVfxId(sp, v)!]).toBeDefined();
   });
 });

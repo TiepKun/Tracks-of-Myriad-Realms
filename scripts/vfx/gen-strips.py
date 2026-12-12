@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""T-112. Thu dải VFX T-107 A về cỡ texel gốc: mỗi dải 8 khung 30x30 texel, PNG nguồn vẽ x4 (960x120) nên lấy một mẫu mỗi 4 px.
+"""T-112/T-124. Thu dải VFX về cỡ texel gốc: mỗi dải 8 khung 30x30 texel, PNG nguồn vẽ x4 (960x120) nên lấy một mẫu mỗi 4 px.
+Nguồn: T-107 A (chiêu pet đầu tiên) và T-120 B (Vỏ Xoắn, Dựng Bậc của Ốc).
 Ra src/assets/vfx/<id>.png (240x30). Chạy: python3 -I scripts/vfx/gen-strips.py (Python 3, không cần PIL)."""
 import struct, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / 'docs/art/proposals/T-107-vfx-pixel'
 OUT = ROOT / 'src/assets/vfx'
-IDS = ['che-mua', 'chi-cong', 'thuan-hoa',
-       'danh-thuong-nam-o', 'ky-nang-nam-o', 'danh-thuong-bo-den', 'ky-nang-bo-den', 'danh-thuong-cu', 'ky-nang-cu']
+T107 = ROOT / 'docs/art/proposals/T-107-vfx-pixel'
+T120 = ROOT / 'docs/art/proposals/T-120-vfx-oc'
+# (id đầu ra, tệp nguồn)
+STRIPS = [(i, T107 / f'a-{i}.png') for i in ['che-mua', 'chi-cong', 'thuan-hoa',
+          'danh-thuong-nam-o', 'ky-nang-nam-o', 'danh-thuong-bo-den', 'ky-nang-bo-den', 'danh-thuong-cu', 'ky-nang-cu']]
+STRIPS += [('vo-xoan', T120 / 'b-vo-xoan.png'), ('dung-bac-oc', T120 / 'b-dung-bac-oc.png')]
 K = 4
 
 def read_png(path):
@@ -54,8 +58,8 @@ def write_png(path, rows):
     path.write_bytes(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 OUT.mkdir(parents=True, exist_ok=True)
-for i in IDS:
-    w, h, rows = read_png(SRC / f'a-{i}.png')
+for i, src in STRIPS:
+    w, h, rows = read_png(src)
     assert (w, h) == (960, 120)
     small = []
     for y in range(0, h, K):
