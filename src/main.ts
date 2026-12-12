@@ -40,9 +40,11 @@ import { KeyInput, screenToWorldDir } from './render/Input';
 import { OcclusionFader } from './render/OcclusionFader';
 import { Renderer } from './render/Renderer';
 import { RegionScene } from './render/RegionScene';
+import { setStill, stillFromSearch } from './render/still';
 
 const HERO_SPEED = 5; // m/s
 
+setStill(stillFromSearch(window.location.search));
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new Renderer(canvas);
 const cache = new AssetCache();

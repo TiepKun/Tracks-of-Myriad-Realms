@@ -13,8 +13,8 @@ export const hud = (page: Page): { region: Locator; seeds: Locator; hint: Locato
 });
 
 /** Mở trang với localStorage trống (context mới) và chọn Nhà Chinh Phục. */
-export async function startGame(page: Page, body: Body = 'Nam', calling: Calling = 'Dò dấu'): Promise<void> {
-  await page.goto('/?e2e=1');
+export async function startGame(page: Page, body: Body = 'Nam', calling: Calling = 'Dò dấu', query = ''): Promise<void> {
+  await page.goto(`/?e2e=1${query}`);
   await page.locator('.dc-card', { hasText: body }).first().click();
   await page.locator('.dc-card', { hasText: calling }).first().click();
   await page.getByRole('button', { name: 'Bắt đầu' }).click();

@@ -18,6 +18,7 @@ import type { TraceState } from '../core/state/types';
 import { AssetCache } from './AssetCache';
 import { sunHorizontal, YAW_DEG } from './CameraRig';
 import { P } from './palette';
+import { isStill } from './still';
 import { buildGround } from './props/ground';
 import { PartBuilder } from './props/geo';
 import * as M from './props/models';
@@ -238,6 +239,7 @@ export class RegionScene {
 
   /** Mưa trôi lên theo texture, đĩa Đài Dò Vết xoay quanh Y. */
   update(dt: number): void {
+    if (isStill()) return; // T-115: e2e tạm dừng hoạt ảnh nền
     this.rainClock += dt;
     for (const w of this.rainWalls) {
       if (!w.group.visible) continue;

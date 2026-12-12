@@ -4,7 +4,7 @@ import { startGame, walkTo } from './helpers';
 // T-101: render pixel 2.5D (camera trực giao, hậu kỳ lưới pixel, khóa pixel theo camera) trên bản production.
 
 test('đứng yên sau khi đi: hai khung liên tiếp giống nhau, không rung', async ({ page }) => {
-  await startGame(page);
+  await startGame(page, 'Nam', 'Dò dấu', '&still=1'); // T-115: tạm dừng hoạt ảnh nền, vật tĩnh vẫn phải giống từng byte
   await walkTo(page, { x: 18, z: 19 }, { tolerance: 0.5 });
   await page.waitForTimeout(2500); // camera bám xong rồi dừng hẳn
   const a = await page.screenshot();
@@ -14,7 +14,7 @@ test('đứng yên sau khi đi: hai khung liên tiếp giống nhau, không rung
 });
 
 test('cuộn chuột đổi zoom của camera trực giao và vẫn không rung', async ({ page }) => {
-  await startGame(page);
+  await startGame(page, 'Nam', 'Dò dấu', '&still=1'); // T-115: tạm dừng hoạt ảnh nền, vật tĩnh vẫn phải giống từng byte
   await page.waitForTimeout(800);
   const before = await page.screenshot();
   await page.mouse.move(640, 360);
