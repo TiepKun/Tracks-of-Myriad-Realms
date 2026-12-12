@@ -1,0 +1,15 @@
+{
+  "id": "T-102",
+  "title": "Bảng màu và hướng dẫn dựng khối pixel",
+  "stage": "M5",
+  "kind": "khac",
+  "tier": "codex:astra63",
+  "summary": "Ba tông bảng màu chung ~32 màu cho pixel 2.5D (kèm bộ Gai và bốn dải Tiên, Linh, Dị, Địa Giới) và hướng dẫn dựng khối: viền 1 texel, 3 bậc bóng, ánh sáng trên-trái, lưới 4 px. Áp vào Three.js: gradientMap 3 bậc cho MeshToonMaterial (NearestFilter) và bước gom màu về bảng trong hậu kỳ. Có palette-a/b/c.json cho dev.",
+  "options": [
+    { "key": "A", "name": "Sáng trong, bão hòa vừa", "images": ["a-sang-trong.svg"], "pros": "Thoáng, dễ đọc, bóng không quá đen nên hợp Bản Giới sáng; cảm giác anime fantasy nhẹ", "cons": "Ít điểm nhấn; pet và nền gần độ sáng hơn, cần kiểm thang xám; 37 màu hơi nhiều cho bước gom màu" },
+    { "key": "B", "name": "Rực rỡ, tương phản mạnh", "images": ["b-nang-lua.svg"], "pros": "Pet và vật tương tác nổi bật từ xa, viền đậm đọc rõ ở lưới thấp; Hang Gai tách hẳn Giới sáng", "cons": "Chói, dễ mỏi mắt khi chơi lâu; cỏ chanh gắt; lệch tinh thần ấm dịu của Rừng Mưa Ngược" },
+    { "key": "C", "name": "Ấm kiểu hoàng hôn", "images": ["c-nang-cuoi-ngay.svg"], "pros": "Ấm, hài hòa, bóng tím hoa cà đẹp, đủ 32 màu gọn, nhóm Nấm Ô/Bọ Đèn/Cú rõ", "cons": "Tông dịu hơn B nên cần tăng nhấn cho pet; ban ngày cần chỉnh nhiệt độ màu theo vùng" }
+  ],
+  "recommended": "C",
+  "round": 1
+}

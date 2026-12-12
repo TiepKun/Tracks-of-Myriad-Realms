@@ -1,0 +1,216 @@
+{
+  "name": "A · Sáng trong",
+  "colors": [
+    {
+      "name": "co-sang",
+      "hex": "#D8EF91",
+      "group": "ban-co"
+    },
+    {
+      "name": "co-giua",
+      "hex": "#A5D671",
+      "group": "ban-co"
+    },
+    {
+      "name": "co-toi",
+      "hex": "#65AC70",
+      "group": "ban-co"
+    },
+    {
+      "name": "vien-la",
+      "hex": "#416B59",
+      "group": "ban-co"
+    },
+    {
+      "name": "cat",
+      "hex": "#FFE09B",
+      "group": "ban-dat"
+    },
+    {
+      "name": "dat-nang",
+      "hex": "#EDB778",
+      "group": "ban-dat"
+    },
+    {
+      "name": "dat-nung",
+      "hex": "#C88960",
+      "group": "ban-dat"
+    },
+    {
+      "name": "dat-sam",
+      "hex": "#975D49",
+      "group": "ban-dat"
+    },
+    {
+      "name": "da-sang",
+      "hex": "#FFF2D8",
+      "group": "ban-da"
+    },
+    {
+      "name": "da-giua",
+      "hex": "#D9CFC6",
+      "group": "ban-da"
+    },
+    {
+      "name": "da-toi",
+      "hex": "#ABA1AF",
+      "group": "ban-da"
+    },
+    {
+      "name": "vien-da",
+      "hex": "#665B71",
+      "group": "ban-da"
+    },
+    {
+      "name": "go-sang",
+      "hex": "#FFD398",
+      "group": "ban-go"
+    },
+    {
+      "name": "go-giua",
+      "hex": "#D79A61",
+      "group": "ban-go"
+    },
+    {
+      "name": "go-toi",
+      "hex": "#A96950",
+      "group": "ban-go"
+    },
+    {
+      "name": "vien-go",
+      "hex": "#754649",
+      "group": "ban-go"
+    },
+    {
+      "name": "da-sang",
+      "hex": "#FFE1BD",
+      "group": "da-toc"
+    },
+    {
+      "name": "da-am",
+      "hex": "#F0AA87",
+      "group": "da-toc"
+    },
+    {
+      "name": "toc-nau",
+      "hex": "#935943",
+      "group": "da-toc"
+    },
+    {
+      "name": "toc-sam",
+      "hex": "#573C46",
+      "group": "da-toc"
+    },
+    {
+      "name": "khan",
+      "hex": "#F9C353",
+      "group": "trang-phuc"
+    },
+    {
+      "name": "ao-cam",
+      "hex": "#E58352",
+      "group": "trang-phuc"
+    },
+    {
+      "name": "ao-ngoc",
+      "hex": "#59BAA0",
+      "group": "trang-phuc"
+    },
+    {
+      "name": "ao-tim",
+      "hex": "#886AA5",
+      "group": "trang-phuc"
+    },
+    {
+      "name": "tan-sang",
+      "hex": "#FF9480",
+      "group": "nam-o"
+    },
+    {
+      "name": "tan-giua",
+      "hex": "#F66159",
+      "group": "nam-o"
+    },
+    {
+      "name": "tan-toi",
+      "hex": "#C74154",
+      "group": "nam-o"
+    },
+    {
+      "name": "vien-nam",
+      "hex": "#802F49",
+      "group": "nam-o"
+    },
+    {
+      "name": "kem",
+      "hex": "#FFF6D7",
+      "group": "nam-o"
+    },
+    {
+      "name": "den",
+      "hex": "#FFE465",
+      "group": "bo-den"
+    },
+    {
+      "name": "giot",
+      "hex": "#83CDED",
+      "group": "nam-o"
+    },
+    {
+      "name": "long-cu",
+      "hex": "#B79AEA",
+      "group": "cu-la-ban"
+    },
+    {
+      "name": "giay",
+      "hex": "#FFFAEE",
+      "group": "ui"
+    },
+    {
+      "name": "muc",
+      "hex": "#48384F",
+      "group": "ui"
+    },
+    {
+      "name": "den-tim",
+      "hex": "#382640",
+      "group": "gai"
+    },
+    {
+      "name": "gai-tim",
+      "hex": "#764397",
+      "group": "gai"
+    },
+    {
+      "name": "ma-thuat",
+      "hex": "#ED55AB",
+      "group": "gai"
+    }
+  ],
+  "giois": {
+    "tien": [
+      "#F6CF64",
+      "#FFBBAA",
+      "#FFF3D6",
+      "#A8E6CF"
+    ],
+    "linh": [
+      "#51C599",
+      "#FF99B6",
+      "#FFA15C",
+      "#B6EAC3"
+    ],
+    "di": [
+      "#FF9292",
+      "#D7EF81",
+      "#E95EA4",
+      "#FFC9A0"
+    ],
+    "dia": [
+      "#CF7652",
+      "#EDB456",
+      "#DC5142",
+      "#EBCB8B"
+    ]
+  }
+}

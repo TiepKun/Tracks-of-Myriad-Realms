@@ -1,0 +1,191 @@
+{
+  "name": "C · Nắng cuối ngày",
+  "colors": [
+    {
+      "name": "co-nang",
+      "hex": "#DDF580",
+      "group": "co"
+    },
+    {
+      "name": "co-non",
+      "hex": "#96D553",
+      "group": "co"
+    },
+    {
+      "name": "co-reu",
+      "hex": "#508B50",
+      "group": "co"
+    },
+    {
+      "name": "vien-la",
+      "hex": "#274839",
+      "group": "co"
+    },
+    {
+      "name": "dat-dao",
+      "hex": "#FFC583",
+      "group": "dat"
+    },
+    {
+      "name": "dat-mat",
+      "hex": "#E99958",
+      "group": "dat"
+    },
+    {
+      "name": "dat-do",
+      "hex": "#B86143",
+      "group": "dat"
+    },
+    {
+      "name": "dat-toi",
+      "hex": "#753E42",
+      "group": "dat"
+    },
+    {
+      "name": "da-sang",
+      "hex": "#FFE1B8",
+      "group": "da"
+    },
+    {
+      "name": "da-giua",
+      "hex": "#D6A7AB",
+      "group": "da"
+    },
+    {
+      "name": "da-toi",
+      "hex": "#926D94",
+      "group": "da"
+    },
+    {
+      "name": "vien-da",
+      "hex": "#493750",
+      "group": "da"
+    },
+    {
+      "name": "go-sang",
+      "hex": "#FFB662",
+      "group": "go-toc"
+    },
+    {
+      "name": "go-giua",
+      "hex": "#BF6744",
+      "group": "go-toc"
+    },
+    {
+      "name": "go-toi",
+      "hex": "#803F38",
+      "group": "go-toc"
+    },
+    {
+      "name": "vien-go",
+      "hex": "#482632",
+      "group": "go-toc"
+    },
+    {
+      "name": "da-sang",
+      "hex": "#FFD79E",
+      "group": "da-nguoi-trang-phuc"
+    },
+    {
+      "name": "da-am",
+      "hex": "#F29472",
+      "group": "da-nguoi-trang-phuc"
+    },
+    {
+      "name": "ao-ngoc",
+      "hex": "#36C6A1",
+      "group": "da-nguoi-trang-phuc"
+    },
+    {
+      "name": "ao-reu",
+      "hex": "#216462",
+      "group": "da-nguoi-trang-phuc"
+    },
+    {
+      "name": "mu-sang",
+      "hex": "#FF9271",
+      "group": "nam-o"
+    },
+    {
+      "name": "mu-do",
+      "hex": "#F74847",
+      "group": "nam-o"
+    },
+    {
+      "name": "mu-toi",
+      "hex": "#B52651",
+      "group": "nam-o"
+    },
+    {
+      "name": "vien-nam",
+      "hex": "#661F3A",
+      "group": "nam-o"
+    },
+    {
+      "name": "kem-sua",
+      "hex": "#FFF3D6",
+      "group": "pet-ui"
+    },
+    {
+      "name": "den-vang",
+      "hex": "#FFCE43",
+      "group": "pet-ui"
+    },
+    {
+      "name": "canh-bo",
+      "hex": "#574278",
+      "group": "pet-ui"
+    },
+    {
+      "name": "long-cu",
+      "hex": "#B77B56",
+      "group": "pet-ui"
+    },
+    {
+      "name": "gai-den",
+      "hex": "#211629",
+      "group": "gai"
+    },
+    {
+      "name": "gai-tim",
+      "hex": "#603481",
+      "group": "gai"
+    },
+    {
+      "name": "gai-sang",
+      "hex": "#A467D4",
+      "group": "gai"
+    },
+    {
+      "name": "gai-hong",
+      "hex": "#F33798",
+      "group": "gai"
+    }
+  ],
+  "giois": {
+    "tien": [
+      "#F5C842",
+      "#FFB3A0",
+      "#FFF3D6",
+      "#A8E6CF"
+    ],
+    "linh": [
+      "#2FBF8F",
+      "#FF8FB1",
+      "#FF9140",
+      "#B4F4CD"
+    ],
+    "di": [
+      "#FF7F7F",
+      "#D7F26B",
+      "#E0409A",
+      "#FFC9A0"
+    ],
+    "dia": [
+      "#C8643C",
+      "#E8A33D",
+      "#D63A2F",
+      "#EBCB8B"
+    ]
+  }
+}
