@@ -36,3 +36,11 @@ bat_dau	ket_thuc	viec	tang	model	de_bai	ma_thoat	tok_vao	tok_cache	tok_ra
 2026-12-12T18:49:00	2026-12-12T18:51:00	T-102-b	astra63	gpt-6.3-astra	.codex-tasks/T-102-b.md	0	130776	121984	3748
 2026-12-12T18:49:00	2026-12-12T18:51:19	T-102-c	astra63	gpt-6.3-astra	.codex-tasks/T-102-c.md	0	164212	152832	4137
 2026-12-12T18:49:00	2026-12-12T18:51:28	T-102-a	astra63	gpt-6.3-astra	.codex-tasks/T-102-a.md	0	157821	148224	4491
+2026-12-12T19:38:29	2026-12-12T19:38:30	T-103	astra63	gpt-6.3-astra	.codex-tasks/T-103-B.md	1	0	0	0
+2026-12-12T19:38:29	2026-12-12T19:41:32	T-103	astra63	gpt-6.3-astra	.codex-tasks/T-103-A.md	0	524111	498816	5917
+2026-12-12T19:38:59	2026-12-12T19:42:17	T-103b	astra63	gpt-6.3-astra	.codex-tasks/T-103-B.md	0	570125	539008	5821
+2026-12-12T19:39:00	2026-12-12T19:42:30	T-107	astra63	gpt-6.3-astra	.codex-tasks/T-107-A.md	0	373272	354048	7273
+2026-12-12T19:38:46	2026-12-12T19:42:46	T-108	astra63	gpt-6.3-astra	.codex-tasks/T-108-B.md	0	387143	369152	7543
+2026-12-12T19:39:02	2026-12-12T19:43:07	T-107b	astra63	gpt-6.3-astra	.codex-tasks/T-107-B.md	0	384396	367744	8113
+2026-12-12T19:38:46	2026-12-12T19:43:35	T-108	astra63	gpt-6.3-astra	.codex-tasks/T-108-A.md	0	883418	846464	15862
+2026-12-12T19:38:46	2026-12-12T19:44:04	T-106	astra63	gpt-6.3-astra	.codex-tasks/T-106-A.md	0	365348	348160	10276
