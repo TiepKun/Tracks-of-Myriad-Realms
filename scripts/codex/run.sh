@@ -43,7 +43,7 @@ events="$root/.codex-tasks/$task_id-$stamp.jsonl"
 last_msg="$root/.codex-tasks/$task_id-$stamp.last.md"
 set +e
 # --json: sự kiện JSONL (có số token ở turn.completed) lưu vào .codex-tasks/; in câu trả lời cuối ra màn hình.
-codex exec --json -o "$last_msg" -C "$root" -m "$model" -s "$sandbox" ${img_args[@]+"${img_args[@]}"} "$(cat "$task_file")" < /dev/null > "$events"
+codex exec --json -o "$last_msg" -C "$root" -m "$model" -s "$sandbox" ${img_args[@]+"${img_args[@]}"} -- "$(cat "$task_file")" < /dev/null > "$events"
 code=$?
 set -e
 [ -f "$last_msg" ] && cat "$last_msg"
