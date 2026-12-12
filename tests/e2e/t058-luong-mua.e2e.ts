@@ -66,9 +66,11 @@ test('Không có cờ: đi vào vách bị chặn; chưa D03 thì không có E',
   await walkToRim(page);
   await expect(hud(page).hint).toHaveText('Rìa luồng mưa');
   await page.keyboard.press('KeyE');
-  await page.keyboard.down('KeyW');
+  await page.keyboard.down('KeyW'); // W+D: thẳng bắc (-z) trên thế giới, vào vách (T-109)
+  await page.keyboard.down('KeyD');
   await page.waitForTimeout(2000);
   await page.keyboard.up('KeyW');
+  await page.keyboard.up('KeyD');
   const p = await probe(page);
   expect(p.hero.z).toBeGreaterThan(5.5);
   expect(await readFlags(page)).not.toContain('mo-luong-mua');

@@ -36,7 +36,7 @@ import { AssetCache } from './render/AssetCache';
 import { CameraRig } from './render/CameraRig';
 import { FollowerView } from './render/FollowerView';
 import { HeroView } from './render/HeroView';
-import { KeyInput } from './render/Input';
+import { KeyInput, screenToWorldDir } from './render/Input';
 import { OcclusionFader } from './render/OcclusionFader';
 import { Renderer } from './render/Renderer';
 import { RegionScene } from './render/RegionScene';
@@ -108,7 +108,7 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
 renderer.onTick((dt) => {
   syncFollower();
   if (!current || uiBlocking) return;
-  const dir = inputToDir(input.read());
+  const dir = screenToWorldDir(inputToDir(input.read()), rig.yaw); // phím theo màn hình -> hướng thế giới (T-109)
   const persistent = session?.getState().persistent;
   pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
   current.update(dt);

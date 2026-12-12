@@ -37,9 +37,32 @@ export async function probe(page: Page): Promise<Probe> {
 
 const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const;
 
+// T-109: camera yaw 45°, phím theo màn hình. Hướng thế giới = (sx cos + sz sin, -sx sin + sz cos) với sx = phải, sz = xuống màn.
+// Tám hướng thế giới (bắc, đông bắc, ...) khớp đúng tám tổ hợp phím: bắc (-z) là W+D, đông bắc (+x,-z) là D, đông (+x) là D+S, ...
+const YAW = Math.PI / 4;
+const sgn = (v: number): number => (Math.abs(v) < 1e-9 ? 0 : Math.sign(v));
+
+/** Tổ hợp phím để đi theo hướng thế giới có dấu (wx, wz) mỗi trục (-1, 0, 1). */
+export function keysForWorldDir(wx: number, wz: number): Set<string> {
+  const out = new Set<string>();
+  if (wx === 0 && wz === 0) return out;
+  for (const sx of [-1, 0, 1]) {
+    for (const sz of [-1, 0, 1]) {
+      if (sx === 0 && sz === 0) continue;
+      if (sgn(sx * Math.cos(YAW) + sz * Math.sin(YAW)) !== wx || sgn(-sx * Math.sin(YAW) + sz * Math.cos(YAW)) !== wz) continue;
+      if (sz < 0) out.add('KeyW');
+      if (sz > 0) out.add('KeyS');
+      if (sx < 0) out.add('KeyA');
+      if (sx > 0) out.add('KeyD');
+      return out;
+    }
+  }
+  return out;
+}
+
 /**
- * Đi tới `target` bằng phím WASD ("lên" màn hình là -z), đọc đầu dò mỗi ~50 ms.
- * Giữ phím theo hướng còn thiếu, nhả khi trục đó tới trong `tolerance` (đổi hướng thì nhả phím cũ).
+ * Đi tới `target` bằng phím WASD (theo màn hình, camera yaw 45°: xem `keysForWorldDir`), đọc đầu dò mỗi ~50 ms.
+ * Giữ tổ hợp phím theo hướng thế giới còn thiếu, nhả khi trục đó tới trong `tolerance` (đổi hướng thì nhả phím cũ).
  * Luôn nhả hết phím khi thoát. `stopWhenNearest`: dừng sớm khi vật gần nhất khớp id.
  */
 export async function walkTo(
@@ -65,11 +88,7 @@ export async function walkTo(
       const dist = Math.hypot(dx, dz);
       if (dist < best - MIN_GAIN) { best = dist; stall = 0; } else if (++stall >= STALL_READS) break;
       if (Math.abs(dx) <= tol && Math.abs(dz) <= tol) return p;
-      const want = new Set<string>();
-      if (dz < -tol) want.add('KeyW');
-      if (dz > tol) want.add('KeyS');
-      if (dx < -tol) want.add('KeyA');
-      if (dx > tol) want.add('KeyD');
+      const want = keysForWorldDir(dx < -tol ? -1 : dx > tol ? 1 : 0, dz < -tol ? -1 : dz > tol ? 1 : 0);
       for (const k of KEYS) {
         if (held.has(k) && !want.has(k)) { await page.keyboard.up(k); held.delete(k); }
       }

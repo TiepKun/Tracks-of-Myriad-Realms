@@ -1,8 +1,11 @@
 import { OrthographicCamera } from 'three';
 
-// T-101: camera trực giao 3/4 cố định. Hướng nhìn về -z như bản V1 (WASD theo màn hình không đổi),
-// hạ góc 30° nên mặt đất co theo chiều sâu đúng 1:2 (sin 30° = 0,5), tức tỉ lệ 2:1 của isometric pixel.
+// T-101/T-109: camera trực giao cố định. Xoay (yaw) 45° quanh trục y và hạ (pitch) 30°: mặt đất ra lưới
+// hình thoi, mỗi mét theo x hay z lên màn sin 30° x 0,707 so với 0,707 sang ngang, tức tỉ lệ 2:1 của isometric pixel.
+// Yaw 0 là camera ở +z nhìn về -z (bản T-101). Yaw dương quay camera sang phía +x: camera ở (+x, +z) nhìn về (-x, -z),
+// trục +x của thế giới đi xuống-phải trên màn, trục +z đi xuống-trái, "bắc" (-z) đi lên-phải.
 export const PITCH_DEG = 30;
+export const YAW_DEG = 45;
 export const DIST_MIN = 14;
 export const DIST_MAX = 22;
 export const DIST_DEFAULT = 18;
@@ -42,13 +45,34 @@ export function viewHeightFor(dist: number): number {
   return dist * VIEW_PER_DIST;
 }
 
+export interface Vec2Like {
+  x: number;
+  z: number;
+}
+
+/** Thuần: hướng ngang (đơn vị) trên mặt đất của trục phải màn, trục "lên" màn (xa camera) và hướng về phía camera, theo yaw (rad). */
+export function cameraBasis(yaw: number): { right: Vec2Like; forward: Vec2Like; back: Vec2Like } {
+  const s = Math.sin(yaw);
+  const c = Math.cos(yaw);
+  return { right: { x: c, z: -s }, forward: { x: -s, z: -c }, back: { x: s, z: c } };
+}
+
+/** Thuần: hướng ngang (đơn vị) từ cảnh về phía mặt trời. Sáng từ trên-trái màn: hết bên trái, hơi lệch về phía xa camera. */
+export function sunHorizontal(yaw: number): Vec2Like {
+  const { right, forward } = cameraBasis(yaw);
+  const x = -right.x + 0.3 * forward.x;
+  const z = -right.z + 0.3 * forward.z;
+  const len = Math.hypot(x, z);
+  return { x: x / len, z: z / len };
+}
+
 export interface PixelFrame {
   /** Phần camera bị làm tròn so với vị trí thật, tính theo texel (phải, lên là dương): khi phóng lên màn, dịch cảnh đúng bằng phần này. */
   shiftX: number;
   shiftY: number;
 }
 
-// Camera 3/4 cố định: nhìn về -z, hạ góc 30°, không xoay. Bám nhân vật bằng nội suy theo thời gian.
+// Camera cố định (yaw 45°, hạ 30°), không xoay khi chơi. Bám nhân vật bằng nội suy theo thời gian.
 // Mỗi khung `framePixels` đặt khung nhìn đúng bằng render target độ phân giải thấp và khóa vị trí camera
 // vào lưới texel trong mặt phẳng camera; phần lệch trả về để bù khi phóng lên màn (không rung, không nhòe).
 export class CameraRig {
@@ -57,8 +81,14 @@ export class CameraRig {
   private fz = 0;
   private dist = DIST_DEFAULT;
   private targetDist = DIST_DEFAULT;
+  /** Yaw của camera (rad), cố định. Lớp game dùng để đổi hướng phím theo màn hình sang hướng thế giới. */
+  readonly yaw: number;
 
-  constructor(private readonly dom: HTMLElement) {
+  constructor(
+    private readonly dom: HTMLElement,
+    yawDeg: number = YAW_DEG,
+  ) {
+    this.yaw = (yawDeg * Math.PI) / 180;
     dom.addEventListener('wheel', this.onWheel, { passive: false });
     this.apply(0, 0);
   }
@@ -91,12 +121,13 @@ export class CameraRig {
 
   /**
    * Đặt khung nhìn cho render target `rtW x rtH` texel, mỗi texel `texel` mét. Khóa camera vào lưới texel.
-   * Trục phải của camera là +x, trục lên là (0, cos, -sin); điểm nhìn nằm ở mặt đất (y = 0).
+   * Trục phải của camera là `right` (ngang), trục lên là `forward * sin(pitch) + y * cos(pitch)`; điểm nhìn nằm ở mặt đất (y = 0).
    */
   framePixels(rtW: number, rtH: number, texel: number): PixelFrame {
     const pitch = (PITCH_DEG * Math.PI) / 180;
-    const a = this.fx; // tọa độ điểm nhìn theo trục phải
-    const b = -this.fz * Math.sin(pitch); // theo trục lên
+    const { right, forward } = cameraBasis(this.yaw);
+    const a = this.fx * right.x + this.fz * right.z; // tọa độ điểm nhìn theo trục phải
+    const b = (this.fx * forward.x + this.fz * forward.z) * Math.sin(pitch); // theo trục lên
     const da = snapDelta(a, texel);
     const db = snapDelta(b, texel);
     const cam = this.camera;
@@ -114,11 +145,12 @@ export class CameraRig {
     const p = (PITCH_DEG * Math.PI) / 180;
     const s = Math.sin(p);
     const c = Math.cos(p);
-    // điểm nhìn + dịch theo (1,0,0) và (0,c,-s); camera lùi theo (0,s,c)
-    const tx = this.fx + da;
+    const { right, forward, back } = cameraBasis(this.yaw);
+    // điểm nhìn + dịch theo `right` và `forward*s + y*c`; camera lùi theo `back*c + y*s`
+    const tx = this.fx + da * right.x + db * s * forward.x;
     const ty = db * c;
-    const tz = this.fz - db * s;
-    this.camera.position.set(tx, ty + s * CAM_BACK, tz + c * CAM_BACK);
+    const tz = this.fz + da * right.z + db * s * forward.z;
+    this.camera.position.set(tx + c * CAM_BACK * back.x, ty + s * CAM_BACK, tz + c * CAM_BACK * back.z);
     this.camera.lookAt(tx, ty, tz);
     this.camera.updateMatrixWorld();
   }

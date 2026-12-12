@@ -1,7 +1,8 @@
 import type { Collider, RegionDef } from './region';
 
 // T-014. Di chuyển nhân vật hình tròn trên mặt phẳng XZ, trượt dọc vách.
-// Màn hình: lên = -z, xuống = +z, trái = -x, phải = +x. Hàm thuần, không đọc đồng hồ.
+// `inputToDir` trả hướng theo màn hình (lên = -z, xuống = +z, trái = -x, phải = +x); lớp render/game xoay sang hướng
+// thế giới theo yaw camera trước khi gọi `stepHero` (T-109). `stepHero` làm việc hoàn toàn trên tọa độ thế giới. Hàm thuần, không đọc đồng hồ.
 // Quy ước box.rot giống validate.ts: tọa độ cục bộ lx = dx*cos + dz*sin, lz = -dx*sin + dz*cos.
 
 export interface MoveInput {

@@ -1,4 +1,4 @@
-import type { MoveInput } from '../core/world/move';
+import type { MoveInput, Vec2 } from '../core/world/move';
 
 const MAP: Record<string, keyof MoveInput> = {
   KeyW: 'up',
@@ -10,6 +10,18 @@ const MAP: Record<string, keyof MoveInput> = {
   KeyD: 'right',
   ArrowRight: 'right',
 };
+
+/**
+ * T-109. Đổi hướng phím theo màn hình sang hướng thế giới, theo yaw camera (rad).
+ * `screen` là kết quả `inputToDir` (x: phải +, z: xuống màn +). Yaw 0 giữ nguyên; độ dài giữ nguyên nên đi chéo vẫn chuẩn hóa.
+ * Camera ở hướng `back = (sin yaw, cos yaw)`: phải màn = (cos, -sin), xuống màn = back.
+ */
+export function screenToWorldDir(screen: Vec2, yaw: number): Vec2 {
+  if (screen.x === 0 && screen.z === 0) return { x: 0, z: 0 };
+  const s = Math.sin(yaw);
+  const c = Math.cos(yaw);
+  return { x: screen.x * c + screen.z * s, z: -screen.x * s + screen.z * c };
+}
 
 // Đặt ở render/ (không phải platform/) vì src/platform đang do T-018 sử dụng; chỉ đọc phím,
 // không chạm lưu trữ. Dùng e.code nên không phụ thuộc bố cục bàn phím.

@@ -4,6 +4,7 @@ import type { Interactable, RegionDef } from '../core/world/region';
 import { clueView, encounterHighlighted, isTraceClueAnchor } from '../core/state/trace-clues';
 import type { TraceState } from '../core/state/types';
 import { AssetCache } from './AssetCache';
+import { sunHorizontal, YAW_DEG } from './CameraRig';
 
 const COLOR = {
   ground: 0x8fd14f,
@@ -186,10 +187,12 @@ export class RegionScene {
     this.group.add(new HemisphereLight(0xdff4ff, 0x6b8f4a, 1.1));
     const sun = new DirectionalLight(0xfff1d6, 2.2);
     const { w, d } = this.def.size;
-    sun.position.set(w / 2 + 12, 22, d / 2 + 8);
+    // T-109: sáng từ trên-trái màn hình theo yaw camera (cách 14,4 m ngang như bản cũ, cao 22 m).
+    const toSun = sunHorizontal((YAW_DEG * Math.PI) / 180);
+    sun.position.set(w / 2 + toSun.x * 14.4, 22, d / 2 + toSun.z * 14.4);
     sun.target.position.set(w / 2, 0, d / 2);
     sun.castShadow = true;
-    const half = Math.max(w, d) / 2 + 4;
+    const half = Math.hypot(w, d) / 2 + 2; // vùng vuông xoay so với hướng sáng nên cần phủ đường chéo
     const cam = sun.shadow.camera;
     cam.left = -half;
     cam.right = half;
