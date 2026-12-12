@@ -164,6 +164,13 @@ export class PixelPass {
     return this.layout;
   }
 
+  /** Mét trên mỗi texel của hậu kỳ ở khung nhìn hiện tại (để sprite billboard trùng lưới texel). */
+  texelMeters(rig: CameraRig): number {
+    this.gl.getDrawingBufferSize(this.size);
+    const cell = this.layout?.cell ?? Math.max(1, Math.round(cellCssFor(window.innerHeight) * this.gl.getPixelRatio()));
+    return (cell * rig.viewHeight()) / this.size.y;
+  }
+
   render(scene: Scene, rig: CameraRig): void {
     if (!this.target || !this.layout) this.resize();
     const rt = this.target as WebGLRenderTarget;

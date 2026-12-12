@@ -44,6 +44,7 @@ import { KeyInput, screenToWorldDir } from './render/Input';
 import { OcclusionFader } from './render/OcclusionFader';
 import { Renderer } from './render/Renderer';
 import { RegionScene } from './render/RegionScene';
+import { VfxLayer } from './render/Vfx';
 import { setStill, stillFromSearch } from './render/still';
 
 const HERO_SPEED = 5; // m/s
@@ -59,6 +60,10 @@ const rig = new CameraRig(canvas);
 renderer.scene = scene;
 renderer.camera = rig.camera;
 renderer.rig = rig;
+// T-112: hiệu ứng chiêu (billboard sprite). Một lớp cho cả cảnh khám phá và sân trận.
+const vfx = new VfxLayer(cache);
+vfx.preload();
+scene.add(vfx.group);
 const input = new KeyInput();
 const fader = new OcclusionFader();
 const hero = new HeroView(cache);
@@ -85,6 +90,8 @@ function syncFollower(): void {
 }
 
 let current: RegionScene | null = null;
+/** Điểm gặp của pet vừa thuần hóa; dải Thuần hóa phát khi màn thuần hóa đóng (màn DOM che cảnh). */
+let tameFxAt: { x: number; z: number } | null = null;
 // Vị trí từng khung chỉ ở render, không đi qua session và không lưu (ARCHITECTURE mục 7).
 let pos: Vec2 = { x: 0, z: 0 };
 const chest = { x: 0, y: 0, z: 0 };
@@ -121,12 +128,18 @@ function openStage(battle: BattleState): void {
   if (!current) return;
   const anchor = current.def.interactables.find((i) => i.kind === 'encounter' && i.id === getOwn(ENCOUNTERS, battle.encounterId)?.anchorId);
   const c = clampCenter(anchor ?? pos, current.def.size);
-  stage = new BattleStage(cache, c, rig.yaw);
+  stage = new BattleStage(cache, c, rig.yaw, vfx);
   scene.add(stage.group);
   hero.setPosition(stage.layout.hero.x, stage.layout.hero.z);
   hero.setFacing(stage.layout.oursFacing);
   savedDist = rig.getDistance();
   rig.setDistance(DIST_MIN);
+}
+
+function encounterPoint(encounterId: string): { x: number; z: number } | null {
+  const anchor = getOwn(ENCOUNTERS, encounterId)?.anchorId;
+  const i = current?.def.interactables.find((x) => x.kind === 'encounter' && x.id === anchor);
+  return i ? { x: i.x, z: i.z } : null;
 }
 
 function closeStage(): void {
@@ -139,6 +152,7 @@ function closeStage(): void {
 
 renderer.onTick((dt) => {
   syncFollower();
+  vfx.update(dt, rig.camera, renderer.texelMeters());
   if (!current) return;
   if (stage) {
     current.update(dt);
@@ -247,7 +261,15 @@ function attach(s: Session): void {
       } else if (e.kind === 'encounter-started') {
         openBattle(n.state);
       } else if (e.kind === 'field-ability-used' && e.abilityId === 'chi-cong') {
-        openChiCongScene(n.state);
+        vfx.play('chi-cong', trail.position);
+        uiBlocking = true;
+        hud.setHint(null);
+        const st = n.state;
+        window.setTimeout(() => openChiCongScene(st), VfxLayer.duration('chi-cong') + 80); // để dải Chỉ Cổng chạy hết rồi mới mở bản đồ
+      } else if (e.kind === 'field-ability-used' && e.abilityId === 'che-mua') {
+        vfx.play('che-mua', trail.position);
+      } else if (e.kind === 'pet-tamed') {
+        tameFxAt = encounterPoint(e.encounterId);
       } else if (e.kind === 'loans-returned') {
         const names = [...new Set(e.speciesIds.map((id) => getOwn(SPECIES, id)?.name ?? id))];
         showToast(uiRoot, `Đã trả ${names.join(', ')} cho Diệp.`);
@@ -349,6 +371,8 @@ function openTamingIfPending(): void {
     onDone: () => {
       tamingScreen = null;
       uiBlocking = false;
+      if (tameFxAt) vfx.play('thuan-hoa', tameFxAt);
+      tameFxAt = null;
     },
     onArrange: () => openParty('doi'),
     overlayOpen: () => partyScreen !== null,
@@ -480,6 +504,7 @@ installProbe(window, window.location.search, {
   uiBlocking: () => uiBlocking,
   follower: () => (followerView ? { x: trail.position.x, z: trail.position.z, visible: followerView.group.visible } : null),
   stage: () => stage?.info() ?? null,
+  vfx: () => ({ active: vfx.active(), played: [...vfx.history()] }),
   screen: () => (ketDemo ? 'ket-demo' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,

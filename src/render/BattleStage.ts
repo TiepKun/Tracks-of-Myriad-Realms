@@ -6,6 +6,8 @@ import { AssetCache } from './AssetCache';
 import { P } from './palette';
 import { PetView } from './pets/PetView';
 import { stageLayout } from './stage-layout';
+import { attackVfxId } from './vfx-defs';
+import type { VfxLayer } from './Vfx';
 import type { StageLayout } from './stage-layout';
 import { isStill } from './still';
 import type { Vec2Like } from './CameraRig';
@@ -69,7 +71,7 @@ export class BattleStage {
   private readonly mark: Group;
   private readonly owned: Array<{ dispose(): void }> = [];
 
-  constructor(cache: AssetCache, center: Vec2Like, yaw: number) {
+  constructor(cache: AssetCache, center: Vec2Like, yaw: number, private readonly vfx: VfxLayer | null = null) {
     this.cache = cache;
     this.layout = stageLayout(center, yaw);
     this.group.name = 'battle-stage';
@@ -146,7 +148,7 @@ export class BattleStage {
   }
 
   /** Đặt lịch chuyển động cho các sự kiện một vòng (lao tới, rung khi trúng). Trạng thái hiển thị đã áp bằng `setView`. */
-  play(events: readonly BattleEvent[], onHit?: (e: BattleEvent, at: Vec2Like, delay: number) => void): void {
+  play(events: readonly BattleEvent[]): void {
     if (this.disposed) return;
     const L = this.layout;
     let beat = 0;
@@ -163,17 +165,19 @@ export class BattleStage {
         const d = dir(L.slots[e.slot]!, L.enemy);
         this.beats.push({ at, dur: LUNGE_SEC, ent: () => petAt(e.uid), kind: 'lunge', ...d, amp: 0.9, fired: false });
         this.beats.push({ at: at + LUNGE_SEC * 0.5, dur: SHAKE_SEC, ent: enemyEnt, kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
-        onHit?.(e, L.enemy, at - this.tl + LUNGE_SEC * 0.5);
+        this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', e.via), L.enemy, at - this.tl + LUNGE_SEC * 0.5);
+        beat++;
+      } else if (e.kind === 'pet-phong-thu') {
+        // Kỹ năng phòng thủ (Tán Che): dải kỹ năng ngay tại ô của pet.
+        if (e.via === 'ky-nang') this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', 'ky-nang'), L.slots[e.slot]!, at - this.tl);
         beat++;
       } else if (e.kind === 'dich-danh') {
         const d = dir(L.enemy, L.slots[e.slot]!);
         this.beats.push({ at, dur: LUNGE_SEC, ent: enemyEnt, kind: 'lunge', ...d, amp: 1.5, fired: false });
         this.beats.push({ at: at + LUNGE_SEC * 0.5, dur: SHAKE_SEC, ent: () => petAt(e.uid), kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
-        onHit?.(e, L.slots[e.slot]!, at - this.tl + LUNGE_SEC * 0.5);
         beat++;
       } else if (e.kind === 'phan-don') {
         this.beats.push({ at, dur: SHAKE_SEC, ent: enemyEnt, kind: 'shake', dx: 1, dz: 0, amp: 0.14, fired: false });
-        onHit?.(e, L.enemy, at - this.tl);
         beat++;
       } else if (e.kind === 'truot') {
         const d = dir(L.enemy, L.slots[e.slot]!);
@@ -181,6 +185,10 @@ export class BattleStage {
         beat++;
       }
     }
+  }
+
+  private fx(id: string | null, at: Vec2Like, delaySec: number): void {
+    if (id) this.vfx?.play(id, at, Math.max(0, delaySec));
   }
 
   private apply(dt: number): void {

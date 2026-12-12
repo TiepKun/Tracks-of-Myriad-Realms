@@ -50,6 +50,11 @@ export class Renderer {
     this.resize();
   }
 
+  /** Mét trên mỗi texel của hậu kỳ pixel; 0,057 khi chưa có rig. */
+  texelMeters(): number {
+    return this.rig ? this.pixel.texelMeters(this.rig) : 0.057;
+  }
+
   onTick(fn: (dt: number) => void): () => void {
     this.tickers.add(fn);
     return () => this.tickers.delete(fn);
