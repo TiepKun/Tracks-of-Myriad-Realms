@@ -30,6 +30,8 @@ describe('đầu dò e2e', () => {
       screen: 'kham-pha',
       rendererInfo: { geometries: 3, textures: 4, programs: 5 },
       follower: null,
+      stage: null,
+      vfx: null,
     });
   });
   it('chỉ đọc: sửa ảnh chụp không đổi nguồn, mỗi lần gọi là ảnh chụp mới', () => {
