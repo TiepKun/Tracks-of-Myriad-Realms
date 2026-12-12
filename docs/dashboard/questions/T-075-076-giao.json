@@ -1,0 +1,23 @@
+{
+  "key": "T-075-076-giao",
+  "question": "T-075 (Nhà Chinh Phục vòng 3, nam và nữ riêng) và T-076 (Ốc Bậc Thang vòng 2) đang để phiên Remote Control giữ, chưa có tiến triển từ 2026-12-11. Phiên PM này có nhận làm bằng gpt-6.3-astra không?",
+  "options": [
+    {
+      "key": "A",
+      "label": "Phiên này nhận cả hai",
+      "detail": "Giao artist astra63 vẽ ngay: nam và nữ là hai nhân vật riêng, màu không 'nữ tính' cho nam; Ốc thêm chi tiết. Có ảnh sẽ hỏi bạn ở đây + dashboard."
+    },
+    {
+      "key": "B",
+      "label": "Chỉ nhận T-075 (nhân vật)",
+      "detail": "Nhân vật đang chặn khung chuyển động và trang phục; Ốc để phiên kia."
+    },
+    {
+      "key": "C",
+      "label": "Để phiên Remote Control làm tiếp",
+      "detail": "Phiên này không đụng tới T-075, T-076."
+    }
+  ],
+  "recommended": "A",
+  "asked": "2026-12-13T00:53:32+09:00"
+}
