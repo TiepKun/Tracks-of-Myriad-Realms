@@ -23,3 +23,5 @@
 | T-106-moi-truong-pixel | A · Thoáng (lấy độ dày B cho Lối Rễ sau) | 2026-12-12 | Người dùng chọn trong chat PM |
 | T-108-ban-do-m | B · Pixel 2.5D thu nhỏ (bỏ nhãn "Bản Giới" lẻ, chữ "B" thừa ở la bàn) | 2026-12-12 | Người dùng chọn trong chat PM |
 | T-075-076-giao | A · Phiên PM máy nhận cả T-075 và T-076 (artist, codex:astra63) | 2026-12-13 | Người dùng chọn trong chat PM |
+| T-075-nha-chinh-phuc-v3 | C · Người Lang Thang (nam mũ vành mù tạt + áo tơi rỉ sắt; nữ khăn đỏ cam + bím tóc) | 2026-12-13 | Người dùng chọn trong chat PM |
+| T-076-oc-bac-thang-v2 | C · Thềm Ngọc (bậc đá có tinh thể, dây leo, râu hạt sáng) | 2026-12-13 | Người dùng chọn trong chat PM |
