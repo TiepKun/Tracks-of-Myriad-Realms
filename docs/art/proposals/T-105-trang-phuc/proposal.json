@@ -1,0 +1,15 @@
+{
+  "id": "T-105",
+  "title": "Trang phục mở khóa và phụ kiện dò dấu của Nhà Chinh Phục",
+  "stage": "M5",
+  "kind": "nhan-vat",
+  "tier": "codex:astra63",
+  "summary": "Nam C và Nữ C: bộ khởi đầu, 2 bộ mở khóa (Rừng Mưa Ngược, Hang Rễ Gai) 4 hướng, 3 icon HUD (la bàn, đèn, sổ) và hình khi đeo.",
+  "options": [
+    { "key": "A", "name": "Thêm lớp", "images": ["a-preview.png"], "pros": "Giữ dáng và nhận diện bộ gốc, ít thay đổi sprite.", "cons": "Hang Rễ Gai khác ít ở silhouette, dễ chìm trên nền tím." },
+    { "key": "B", "name": "Chất liệu và màu", "images": ["b-preview.png"], "pros": "Nhận diện theo vùng bằng màu rất rõ.", "cons": "Tơi che hết chi tiết, nam và nữ giống nhau; bộ Hang Gai tối." },
+    { "key": "C", "name": "Đổi dáng", "images": ["c-preview.png"], "pros": "Silhouette khác hẳn, nón nhọn và mũ trùm đọc ngay.", "cons": "Mũ trùm che mặt, cần viền sáng hơn trong hang; tốn texel hơn." }
+  ],
+  "recommended": "C",
+  "round": 1
+}

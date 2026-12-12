@@ -1,0 +1,289 @@
+{
+  "cell": [
+    14,
+    22
+  ],
+  "directions": [
+    "trước trái",
+    "trước phải",
+    "sau trái",
+    "sau phải"
+  ],
+  "hud": {
+    "file": "a-icon.png",
+    "cell": [
+      16,
+      16
+    ],
+    "columns": [
+      "La bàn",
+      "Đèn",
+      "Sổ dò dấu"
+    ],
+    "centers_x": [
+      96,
+      288,
+      480
+    ],
+    "rows": [
+      {
+        "scale": 1,
+        "center_y": 16
+      },
+      {
+        "scale": 4,
+        "center_y": 72
+      },
+      {
+        "scale": 12,
+        "center_y": 208
+      }
+    ]
+  },
+  "sets": [
+    {
+      "id": "a-nam-khoi-dau",
+      "name": "Người Lang Thang",
+      "gender": "Nam",
+      "region": "Khởi đầu",
+      "sheet": "../T-075-nha-chinh-phuc-v3/c-nam.png",
+      "scale": 12,
+      "dev": null,
+      "cells": [
+        [
+          140,
+          232,
+          168,
+          264
+        ],
+        [
+          524,
+          232,
+          168,
+          264
+        ],
+        [
+          908,
+          232,
+          168,
+          264
+        ],
+        [
+          1292,
+          232,
+          168,
+          264
+        ]
+      ],
+      "palette": [
+        "#F9C353",
+        "#E58352",
+        "#754649"
+      ]
+    },
+    {
+      "id": "a-nu-khoi-dau",
+      "name": "Người Lang Thang",
+      "gender": "Nữ",
+      "region": "Khởi đầu",
+      "sheet": "../T-075-nha-chinh-phuc-v3/c-nu.png",
+      "scale": 12,
+      "dev": null,
+      "cells": [
+        [
+          140,
+          232,
+          168,
+          264
+        ],
+        [
+          524,
+          232,
+          168,
+          264
+        ],
+        [
+          908,
+          232,
+          168,
+          264
+        ],
+        [
+          1292,
+          232,
+          168,
+          264
+        ]
+      ],
+      "palette": [
+        "#E58352",
+        "#FFF2D8",
+        "#754649"
+      ]
+    },
+    {
+      "id": "a-nam-rung-mua",
+      "name": "Choàng Mầm Non",
+      "gender": "Nam",
+      "region": "Rừng Mưa Ngược",
+      "sheet": "a-nam-rung-mua.png",
+      "scale": 12,
+      "dev": "a-nam-rung-mua-1x.png",
+      "cells": [
+        [
+          0,
+          0,
+          168,
+          264
+        ],
+        [
+          168,
+          0,
+          168,
+          264
+        ],
+        [
+          336,
+          0,
+          168,
+          264
+        ],
+        [
+          504,
+          0,
+          168,
+          264
+        ]
+      ],
+      "palette": [
+        "#D8EF91",
+        "#A5D671",
+        "#65AC70",
+        "#416B59"
+      ]
+    },
+    {
+      "id": "a-nu-rung-mua",
+      "name": "Choàng Mầm Non",
+      "gender": "Nữ",
+      "region": "Rừng Mưa Ngược",
+      "sheet": "a-nu-rung-mua.png",
+      "scale": 12,
+      "dev": "a-nu-rung-mua-1x.png",
+      "cells": [
+        [
+          0,
+          0,
+          168,
+          264
+        ],
+        [
+          168,
+          0,
+          168,
+          264
+        ],
+        [
+          336,
+          0,
+          168,
+          264
+        ],
+        [
+          504,
+          0,
+          168,
+          264
+        ]
+      ],
+      "palette": [
+        "#D8EF91",
+        "#A5D671",
+        "#65AC70",
+        "#416B59"
+      ]
+    },
+    {
+      "id": "a-nam-hang-gai",
+      "name": "Giáp Vai Thạch Anh",
+      "gender": "Nam",
+      "region": "Hang Rễ Gai",
+      "sheet": "a-nam-hang-gai.png",
+      "scale": 12,
+      "dev": "a-nam-hang-gai-1x.png",
+      "cells": [
+        [
+          0,
+          0,
+          168,
+          264
+        ],
+        [
+          168,
+          0,
+          168,
+          264
+        ],
+        [
+          336,
+          0,
+          168,
+          264
+        ],
+        [
+          504,
+          0,
+          168,
+          264
+        ]
+      ],
+      "palette": [
+        "#B79AEA",
+        "#886AA5",
+        "#764397",
+        "#48384F"
+      ]
+    },
+    {
+      "id": "a-nu-hang-gai",
+      "name": "Giáp Vai Thạch Anh",
+      "gender": "Nữ",
+      "region": "Hang Rễ Gai",
+      "sheet": "a-nu-hang-gai.png",
+      "scale": 12,
+      "dev": "a-nu-hang-gai-1x.png",
+      "cells": [
+        [
+          0,
+          0,
+          168,
+          264
+        ],
+        [
+          168,
+          0,
+          168,
+          264
+        ],
+        [
+          336,
+          0,
+          168,
+          264
+        ],
+        [
+          504,
+          0,
+          168,
+          264
+        ]
+      ],
+      "palette": [
+        "#B79AEA",
+        "#886AA5",
+        "#764397",
+        "#48384F"
+      ]
+    }
+  ]
+}
