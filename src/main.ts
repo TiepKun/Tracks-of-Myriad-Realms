@@ -47,11 +47,12 @@ const canvas = document.getElementById('game') as HTMLCanvasElement;
 const renderer = new Renderer(canvas);
 const cache = new AssetCache();
 const scene = new Scene();
-scene.background = new Color(0x1b2a1f);
+scene.background = new Color(0xffd9bd); // trời kem-đào (T-091 v2 A); viền tối đọc rõ trên nền sáng
 
 const rig = new CameraRig(canvas);
 renderer.scene = scene;
 renderer.camera = rig.camera;
+renderer.rig = rig;
 const input = new KeyInput();
 const fader = new OcclusionFader();
 const hero = new HeroView(cache);

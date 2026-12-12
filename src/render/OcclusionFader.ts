@@ -1,5 +1,5 @@
 import { Raycaster, Vector3 } from 'three';
-import type { Camera, Material, Mesh, Object3D } from 'three';
+import type { Camera, Material, Mesh, Object3D, OrthographicCamera } from 'three';
 
 export const FADE_OPACITY = 0.35;
 export const FADE_SEC = 0.15;
@@ -37,13 +37,23 @@ export class OcclusionFader {
   private readonly entries = new Map<Mesh, Entry>();
   private readonly dir = new Vector3();
   private readonly target = new Vector3();
+  private readonly origin = new Vector3();
+  private readonly toTarget = new Vector3();
 
   update(camera: Camera, root: Object3D, chest: { x: number; y: number; z: number }, dtSec: number): void {
     this.target.set(chest.x, chest.y, chest.z);
-    const origin = camera.position;
-    this.dir.copy(this.target).sub(origin);
-    const dist = this.dir.length();
-    this.dir.normalize();
+    let origin = camera.position;
+    let dist: number;
+    if ((camera as OrthographicCamera).isOrthographicCamera) {
+      // Camera trực giao: mọi tia song song hướng nhìn. Tia xuất phát từ mặt phẳng camera, thẳng hàng với đích.
+      camera.getWorldDirection(this.dir);
+      dist = Math.max(0, this.toTarget.copy(this.target).sub(camera.position).dot(this.dir));
+      origin = this.origin.copy(this.target).addScaledVector(this.dir, -dist);
+    } else {
+      this.dir.copy(this.target).sub(origin);
+      dist = this.dir.length();
+      this.dir.normalize();
+    }
     this.ray.set(origin, this.dir);
     this.ray.far = dist;
     const hits = this.ray.intersectObject(root, true) as Hit<Mesh>[];
@@ -53,7 +63,10 @@ export class OcclusionFader {
       if (!this.entries.has(mesh)) {
         const orig = mesh.material;
         const clone = Array.isArray(orig) ? orig.map((m) => m.clone()) : orig.clone();
-        for (const m of asArr(clone)) m.transparent = true;
+        for (const m of asArr(clone)) {
+          m.transparent = true;
+          m.depthWrite = false; // giữ độ sâu của vật phía sau để viền pixel của nhân vật vẫn hiện xuyên vật che
+        }
         mesh.material = clone;
         this.entries.set(mesh, { orig, clone, opacity: 1 });
       }

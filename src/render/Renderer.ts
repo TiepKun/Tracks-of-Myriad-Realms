@@ -1,5 +1,7 @@
-import { ACESFilmicToneMapping, PCFShadowMap, SRGBColorSpace, WebGLRenderer } from 'three';
+import { NoToneMapping, PCFShadowMap, SRGBColorSpace, WebGLRenderer } from 'three';
 import type { Camera, Scene } from 'three';
+import type { CameraRig } from './CameraRig';
+import { PixelPass } from './PixelPass';
 
 export type Quality = 'balanced' | 'low';
 
@@ -10,16 +12,20 @@ export class Renderer {
   readonly gl: WebGLRenderer;
   scene: Scene | null = null;
   camera: Camera | null = null;
+  /** Có rig thì vẽ qua hậu kỳ pixel (T-101); không có thì vẽ thẳng `camera`. */
+  rig: CameraRig | null = null;
+  private readonly pixel: PixelPass;
   private quality: Quality = 'balanced';
   private frame = 0;
   private last = 0;
   private readonly tickers = new Set<(dt: number) => void>();
 
   constructor(canvas: HTMLCanvasElement) {
-    this.gl = new WebGLRenderer({ canvas, antialias: true });
+    // Không khử răng cưa: cảnh vào render target độ phân giải thấp rồi phóng nearest (T-101).
+    this.gl = new WebGLRenderer({ canvas, antialias: false });
     this.gl.outputColorSpace = SRGBColorSpace;
-    this.gl.toneMapping = ACESFilmicToneMapping;
-    this.gl.toneMappingExposure = 0.95;
+    this.gl.toneMapping = NoToneMapping; // pixel art giữ đúng màu bảng, không ACES
+    this.pixel = new PixelPass(this.gl);
     this.gl.shadowMap.type = PCFShadowMap;
     this.setQuality('balanced');
     window.addEventListener('resize', this.resize);
@@ -34,6 +40,7 @@ export class Renderer {
     this.quality = q;
     this.gl.setPixelRatio(Math.min(window.devicePixelRatio, MAX_DPR[q]));
     this.gl.shadowMap.enabled = q === 'balanced';
+    this.pixel.setOutline(q === 'balanced'); // low bỏ viền
     this.gl.shadowMap.needsUpdate = true;
     // Vật liệu cần biên dịch lại khi bật/tắt bóng.
     this.scene?.traverse((o) => {
@@ -56,7 +63,8 @@ export class Renderer {
       const dt = Math.min((now - this.last) / 1000, 0.1);
       this.last = now;
       for (const t of this.tickers) t(dt);
-      if (this.scene && this.camera) this.gl.render(this.scene, this.camera);
+      if (this.scene && this.rig) this.pixel.render(this.scene, this.rig);
+      else if (this.scene && this.camera) this.gl.render(this.scene, this.camera);
     };
     this.frame = requestAnimationFrame(loop);
   }
@@ -70,6 +78,7 @@ export class Renderer {
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.gl.setSize(w, h, false);
+    this.pixel.resize();
     const cam = this.camera as (Camera & { aspect?: number; updateProjectionMatrix?: () => void }) | null;
     if (cam && cam.aspect !== undefined) {
       cam.aspect = w / h;
@@ -80,6 +89,7 @@ export class Renderer {
   dispose(): void {
     this.stop();
     window.removeEventListener('resize', this.resize);
+    this.pixel.dispose();
     this.gl.dispose();
   }
 }

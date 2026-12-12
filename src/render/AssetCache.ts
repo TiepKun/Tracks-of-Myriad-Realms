@@ -1,4 +1,33 @@
-import { BoxGeometry, BufferGeometry, CylinderGeometry, ConeGeometry, Material, MeshBasicMaterial, MeshToonMaterial, SphereGeometry } from 'three';
+import {
+  BoxGeometry,
+  BufferGeometry,
+  CylinderGeometry,
+  ConeGeometry,
+  DataTexture,
+  Material,
+  MeshBasicMaterial,
+  MeshToonMaterial,
+  NearestFilter,
+  RedFormat,
+  SphereGeometry,
+} from 'three';
+
+/** Bậc sáng của bóng chia bậc (T-101): thấp nhất trong bóng, cao nhất hướng thẳng ánh sáng. */
+export const TOON_STEPS = [0.5, 0.72, 0.86, 1];
+
+// Một gradient dùng chung cho mọi vật liệu toon; sống suốt phiên nên không đi qua đếm tham chiếu của cache.
+let toonGradient: DataTexture | null = null;
+function gradientMap(): DataTexture {
+  if (!toonGradient) {
+    const data = new Uint8Array(TOON_STEPS.map((v) => Math.round(v * 255)));
+    const t = new DataTexture(data, data.length, 1, RedFormat);
+    t.minFilter = t.magFilter = NearestFilter;
+    t.generateMipmaps = false;
+    t.needsUpdate = true;
+    toonGradient = t;
+  }
+  return toonGradient;
+}
 
 type Disposable = { dispose(): void };
 
@@ -50,7 +79,7 @@ export class AssetCache {
   }
   toon(color: number): { key: string; material: Material } {
     const key = `mat:${color.toString(16)}`;
-    return { key, material: this.acquire(key, () => new MeshToonMaterial({ color })) };
+    return { key, material: this.acquire(key, () => new MeshToonMaterial({ color, gradientMap: gradientMap() })) };
   }
 
   /** Vật liệu trong suốt, không đổ sáng (hạt, dải mưa). */
