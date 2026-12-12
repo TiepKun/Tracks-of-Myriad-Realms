@@ -64,6 +64,11 @@ export class MotionRig {
     return this.action;
   }
 
+  /** ms đã chạy của động tác hiện tại (0 khi không có). */
+  get elapsedMs(): number {
+    return this.action ? this.t : 0;
+  }
+
   /** Còn đang chạy một động tác chưa tới khung cuối (động tác giữ khung cuối như Gục không tính khi đã xong). */
   get running(): boolean {
     return this.action !== null && !motionFrameAt(this.action, this.t).done;

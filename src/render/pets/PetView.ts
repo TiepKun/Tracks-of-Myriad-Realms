@@ -1,4 +1,5 @@
-import { Group } from 'three';
+import { Group, MeshBasicMaterial } from 'three';
+import type { Material, Mesh } from 'three';
 import { AssetCache } from '../AssetCache';
 import { PetParts } from './PetModel';
 import type { PetPose } from './PetModel';
@@ -12,6 +13,11 @@ export { GAIT_RATE };
 /** Tốc độ vào/ra nhịp bước (1/s). Dừng hẳn (amp = 0) khi đã đủ nhỏ để hai khung đứng yên giống hệt nhau. */
 const AMP_K = 14;
 const AMP_EPS = 0.02;
+
+/** T-129. Khung Bị đánh nháy trắng trong khung đầu của sheet T-104 B (60 ms). */
+export const FLASH_MS = 60;
+/** Vật liệu nháy trắng dùng chung, chỉ gán tạm lên mesh của đúng thực thể đang bị đánh (không tách mesh, không thêm lượt vẽ). */
+const FLASH_MAT = new MeshBasicMaterial({ color: 0xfffaee });
 
 /** Thuần: cập nhật biên độ bước về đích, trả đúng 0 khi gần 0. */
 export function stepAmp(amp: number, moving: boolean, dt: number): number {
@@ -37,6 +43,8 @@ export class PetView {
   private phase = 0;
   private amp = 0;
   private disposed = false;
+  private flashDone = false;
+  private readonly flashed = new Map<Mesh, Material | Material[]>();
 
   constructor(
     private readonly cache: AssetCache,
@@ -82,6 +90,28 @@ export class PetView {
     return this.motion.current;
   }
 
+  /** Đang nháy trắng (khung Bị đánh). */
+  get flashing(): boolean {
+    return this.flashed.size > 0;
+  }
+
+  /** Bật/tắt nháy: thay vật liệu của mesh đặc bằng vật liệu trắng dùng chung và trả lại khi tắt. Vật liệu trong suốt (quầng) giữ nguyên. */
+  private setFlash(on: boolean): void {
+    if (on === this.flashing) return;
+    if (!on) {
+      for (const [m, mat] of this.flashed) m.material = mat;
+      this.flashed.clear();
+      return;
+    }
+    this.group.traverse((o) => {
+      const m = o as Mesh;
+      const mat = m.material as Material | undefined;
+      if (!m.isMesh || !mat || Array.isArray(mat) || mat.transparent) return;
+      this.flashed.set(m, mat);
+      m.material = FLASH_MAT;
+    });
+  }
+
   /** Chạy khung chuyển động và đi bộ ở vị trí/hướng hiện có (dùng trong sân trận). */
   tick(dt: number): void {
     this.step(dt, false);
@@ -97,6 +127,11 @@ export class PetView {
     this.amp = stepAmp(this.amp, moving, dt);
     if (this.amp > 0) this.phase += dt * GAIT_RATE;
     this.motion.tick(dt * 1000);
+    const hit = this.motion.current === 'bi-danh';
+    if (!hit) this.flashDone = false;
+    const flash = hit && (this.motion.elapsedMs < FLASH_MS || !this.flashDone);
+    if (flash) this.flashDone = true;
+    this.setFlash(flash);
     this.motion.begin();
     this.body.rotation.y = this.facing;
     this.pose(this.phase, this.amp);
@@ -107,6 +142,7 @@ export class PetView {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.setFlash(false);
     this.parts.releaseAll();
     this.group.removeFromParent();
     this.group.clear();

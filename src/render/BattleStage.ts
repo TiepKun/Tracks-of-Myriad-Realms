@@ -7,7 +7,7 @@ import { P } from './palette';
 import { PetView } from './pets/PetView';
 import { stageLayout } from './stage-layout';
 import { attackVfxId } from './vfx-defs';
-import { motionHitMs } from './motion-defs';
+import { motionHitMs, motionTotalMs } from './motion-defs';
 import type { OneShotAction } from './motion-defs';
 import type { VfxLayer } from './Vfx';
 import type { StageLayout } from './stage-layout';
@@ -28,6 +28,8 @@ const BREATH_AMP = 0.025;
 export const BEAT_SEC = 0.6;
 /** Khung chạm của Đánh (T-104 B): VFX và rung của bên bị đánh phát đúng lúc này, tính từ đầu động tác. */
 export const HIT_SEC = motionHitMs('danh') / 1000;
+/** Từ lúc chạm tới khi khung Bị đánh xong: pet hết HP bắt đầu gục sau đó (T-129). */
+export const HURT_SEC = motionTotalMs('bi-danh') / 1000;
 const LUNGE_SEC = HIT_SEC * 2; // lao tới đỉnh đúng lúc chạm
 const SHAKE_SEC = 0.28;
 /** Ốc gục thì thụt vào vỏ và chỉ nghiêng nhẹ thay vì lật ngang (T-104 B, chỉnh theo lưu ý artist). */
@@ -44,6 +46,10 @@ interface Entity {
   /** Góc nghiêng khi gục (rad). */
   downTilt: number;
   down: boolean;
+  /** Trạng thái gục theo bản chụp trận mới nhất; `down` đuổi theo sau cú đánh cuối (T-129). */
+  want: boolean;
+  /** Đang chờ sự kiện hạ gục phát tới: `setView` chưa áp trạng thái gục. */
+  holdDown: boolean;
   facing: number;
   phase: number;
   /** Độ lệch tạm (lao tới, rung) cộng vào vị trí, tính ở khung hiện tại. */
@@ -55,7 +61,7 @@ interface Beat {
   at: number;
   dur: number;
   ent: () => Entity | null;
-  kind: 'lunge' | 'shake' | 'act';
+  kind: 'lunge' | 'shake' | 'act' | 'down';
   /** Với kind 'act': động tác khung T-104 B phát cho thực thể. */
   action?: OneShotAction;
   /** Hướng (đơn vị) và biên độ của độ lệch. */
@@ -104,7 +110,7 @@ export class BattleStage {
     wrap.add(view.group);
     this.group.add(wrap);
     view.update(0, 0, facing, 0, false);
-    return { view, wrap, x, z, tx: x, tz: z, tilt: 0, downTilt: DOWN_TILT[species] ?? Math.PI / 2, down: false, facing, phase: this.pets.size * 1.7, ox: 0, oz: 0 };
+    return { view, wrap, x, z, tx: x, tz: z, tilt: 0, downTilt: DOWN_TILT[species] ?? Math.PI / 2, down: false, want: false, holdDown: false, facing, phase: this.pets.size * 1.7, ox: 0, oz: 0 };
   }
 
   /** Đổi trạng thái gục: ngã dần cùng khung Gục; thực thể vào sân đã gục sẵn thì đặt thẳng khung cuối. */
@@ -117,6 +123,15 @@ export class BattleStage {
         e.tilt = e.downTilt;
       } else e.view.play('guc');
     } else e.view.clearMotion();
+  }
+
+  /** Áp trạng thái gục của bản chụp; nếu cú đánh cuối còn trong lịch phát thì chờ tới sự kiện hạ gục. */
+  private want(e: Entity, down: boolean, fresh: boolean): void {
+    e.want = down;
+    if (fresh || !e.holdDown || !down) {
+      e.holdDown = false;
+      this.setDown(e, down, fresh);
+    }
   }
 
   private dropEntity(e: Entity): void {
@@ -146,7 +161,7 @@ export class BattleStage {
       }
       e.tx = p.x;
       e.tz = p.z;
-      this.setDown(e, s.down, fresh && s.down);
+      this.want(e, s.down, fresh && s.down);
     });
     for (const [uid, e] of this.pets) {
       if (!seen.has(uid)) {
@@ -160,7 +175,7 @@ export class BattleStage {
     }
     const freshEnemy = !this.enemy;
     if (!this.enemy) this.enemy = { species: v.enemy.speciesId, ent: this.newEntity(v.enemy.speciesId, L.enemy.x, L.enemy.z, L.enemyFacing) };
-    this.setDown(this.enemy.ent, v.enemy.down, freshEnemy && v.enemy.down);
+    this.want(this.enemy.ent, v.enemy.down, freshEnemy && v.enemy.down);
 
     const a = v.activeSlot !== null ? L.slots[v.activeSlot] : null;
     this.ring.visible = !!a && !v.slots[v.activeSlot!]?.down;
@@ -178,6 +193,18 @@ export class BattleStage {
     let beat = 0;
     const petAt = (uid: string): Entity | null => this.pets.get(uid) ?? null;
     const enemyEnt = (): Entity | null => this.enemy?.ent ?? null;
+    // Giờ cú đánh cuối trúng từng bên (khóa uid, hoặc 'enemy') để hạ gục đặt ngay sau khung Bị đánh.
+    const lastHit = new Map<string, number>();
+    const hitAt = (key: string, at: number, ent: () => Entity | null): void => {
+      lastHit.set(key, at);
+      this.hit(at, ent);
+    };
+    const downAfterHit = (key: string, ent: Entity | null, fallbackAt: number): void => {
+      if (!ent || ent.down) return;
+      ent.holdDown = true;
+      const h = lastHit.get(key);
+      this.beats.push({ at: h === undefined ? fallbackAt : h + HURT_SEC, dur: 0.001, ent: () => ent, kind: 'down', dx: 0, dz: 0, amp: 0, fired: false });
+    };
     const dir = (from: Vec2Like, to: Vec2Like): { dx: number; dz: number } => {
       const l = Math.hypot(to.x - from.x, to.z - from.z) || 1;
       return { dx: (to.x - from.x) / l, dz: (to.z - from.z) / l };
@@ -189,7 +216,7 @@ export class BattleStage {
         const d = dir(L.slots[e.slot]!, L.enemy);
         this.beats.push({ at, dur: LUNGE_SEC, ent: () => petAt(e.uid), kind: 'lunge', ...d, amp: 0.9, fired: false });
         this.act(at, () => petAt(e.uid), 'danh');
-        this.hit(at + HIT_SEC, enemyEnt);
+        hitAt('enemy', at + HIT_SEC, enemyEnt);
         this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', e.via), L.enemy, at - this.tl + HIT_SEC);
         beat++;
       } else if (e.kind === 'pet-phong-thu') {
@@ -200,11 +227,15 @@ export class BattleStage {
         const d = dir(L.enemy, L.slots[e.slot]!);
         this.beats.push({ at, dur: LUNGE_SEC, ent: enemyEnt, kind: 'lunge', ...d, amp: 1.5, fired: false });
         this.act(at, enemyEnt, 'danh');
-        this.hit(at + HIT_SEC, () => petAt(e.uid));
+        hitAt(e.uid, at + HIT_SEC, () => petAt(e.uid));
         beat++;
       } else if (e.kind === 'phan-don') {
-        this.hit(at, enemyEnt);
+        hitAt('enemy', at, enemyEnt);
         beat++;
+      } else if (e.kind === 'pet-guc') {
+        downAfterHit(e.uid, petAt(e.uid), at);
+      } else if (e.kind === 'dich-guc') {
+        downAfterHit('enemy', enemyEnt(), at);
       } else if (e.kind === 'truot') {
         const d = dir(L.enemy, L.slots[e.slot]!);
         this.beats.push({ at, dur: LUNGE_SEC, ent: enemyEnt, kind: 'lunge', ...d, amp: 1.5, fired: false });
@@ -267,13 +298,21 @@ export class BattleStage {
       e.ox = 0;
       e.oz = 0;
     }
-    this.beats = this.beats.filter((b) => this.tl < b.at + b.dur || (b.kind === 'act' && !b.fired));
+    this.beats = this.beats.filter((b) => this.tl < b.at + b.dur || ((b.kind === 'act' || b.kind === 'down') && !b.fired));
     for (const b of this.beats) {
       if (this.tl < b.at) continue;
       const ent = b.ent();
       if (b.kind === 'act') {
         if (!b.fired && ent && b.action) ent.view.play(b.action);
         b.fired = true; // thực thể đã gỡ hoặc đã gục thì bỏ động tác
+        continue;
+      }
+      if (b.kind === 'down') {
+        if (!b.fired && ent) {
+          ent.holdDown = false;
+          this.setDown(ent, ent.want, false);
+        }
+        b.fired = true;
         continue;
       }
       if (!ent) continue;
@@ -292,13 +331,14 @@ export class BattleStage {
   }
 
   /** Ảnh chụp giá trị thường cho đầu dò e2e. */
-  info(): { ours: number; down: number; enemy: boolean; enemyDown: boolean; ring: number | null; mark: number | null } {
+  info(): { ours: number; down: number; enemy: boolean; enemyDown: boolean; flashing: number; ring: number | null; mark: number | null } {
     const v = this.view;
     return {
       ours: this.pets.size,
       down: [...this.pets.values()].filter((e) => e.down).length,
       enemy: this.enemy !== null,
       enemyDown: this.enemy?.ent.down ?? false,
+      flashing: [...this.pets.values(), ...(this.enemy ? [this.enemy.ent] : [])].filter((e) => e.view.flashing).length,
       ring: this.ring.visible ? (v?.activeSlot ?? null) : null,
       mark: this.mark.visible ? (v?.targetSlot ?? null) : null,
     };

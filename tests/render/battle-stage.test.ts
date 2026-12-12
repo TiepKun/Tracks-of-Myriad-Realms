@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AssetCache } from '../../src/render/AssetCache';
-import { BattleStage } from '../../src/render/BattleStage';
+import { BattleStage, HIT_SEC, HURT_SEC } from '../../src/render/BattleStage';
 import { cameraBasis } from '../../src/render/CameraRig';
 import { clampCenter, stageLayout } from '../../src/render/stage-layout';
 import type { StageView } from '../../src/ui/battle-model';
@@ -75,5 +75,55 @@ describe('T-114 BattleStage', () => {
       st.dispose();
     }
     expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+  });
+});
+
+describe('T-129 gục sau cú đánh cuối, nháy trắng khung Bị đánh', () => {
+  const dead = (): BattleState => battle({ enemy: { speciesId: 'nam-o', hp: 0, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100 } });
+  const ev = [
+    { kind: 'pet-danh', uid: 'a', slot: 0, via: 'danh-thuong', damage: 30, enemyHp: 0, focus: 1 },
+    { kind: 'dich-guc' },
+  ] as unknown as Parameters<BattleStage['play']>[0];
+  const run = (st: BattleStage, from: number, to: number): void => {
+    for (let t = from; t < to - 1e-9; t += 0.01) st.update(0.01);
+  };
+
+  it('địch hết HP chỉ gục sau khung chạm cộng khung Bị đánh; nháy trắng đúng đầu khung Bị đánh', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(battle(), 'a', false));
+    st.play(ev);
+    st.setView(stageView(dead(), 'a', false)); // bản chụp cuối vòng đã có địch gục
+    expect(st.info().enemyDown).toBe(false);
+    run(st, 0, HIT_SEC - 0.02);
+    expect(st.info()).toMatchObject({ enemyDown: false, flashing: 0 });
+    run(st, HIT_SEC - 0.02, HIT_SEC + 0.03);
+    expect(st.info()).toMatchObject({ enemyDown: false, flashing: 1 }); // đang nháy
+    run(st, HIT_SEC + 0.03, HIT_SEC + 0.1);
+    expect(st.info()).toMatchObject({ enemyDown: false, flashing: 0 }); // hết nháy 60 ms, chưa gục
+    run(st, HIT_SEC + 0.1, HIT_SEC + HURT_SEC - 0.03);
+    expect(st.info().enemyDown).toBe(false);
+    run(st, HIT_SEC + HURT_SEC - 0.03, HIT_SEC + HURT_SEC + 0.05);
+    expect(st.info().enemyDown).toBe(true);
+    st.dispose();
+  });
+
+  it('không có sự kiện phát (tải giữa trận) thì áp gục ngay', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(dead(), 'a', false));
+    expect(st.info().enemyDown).toBe(true);
+    st.dispose();
+  });
+
+  it('nháy không đổi số mesh và trả lại vật liệu cũ', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(battle(), 'a', false));
+    const count = (): number => { let n = 0; st.group.traverse((o) => { if ((o as { isMesh?: boolean }).isMesh) n++; }); return n; };
+    const before = count();
+    st.play(ev);
+    run(st, 0, HIT_SEC + 0.03);
+    expect(count()).toBe(before);
+    run(st, HIT_SEC + 0.03, 2);
+    expect(st.info().flashing).toBe(0);
+    st.dispose();
   });
 });
