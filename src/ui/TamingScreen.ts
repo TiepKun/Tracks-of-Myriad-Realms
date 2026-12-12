@@ -3,6 +3,7 @@ import { tamingView } from '../core/state/taming-view';
 import type { DispatchOutcome } from '../game/session';
 import { SPECIES } from '../core/data/species';
 import { button, h } from './dom';
+import { petSprite } from './pet-sprite';
 
 export interface TamingScreenDeps {
   dispatch: (cmd: GameCommand) => Promise<DispatchOutcome>;
@@ -19,7 +20,7 @@ export class TamingScreen {
   readonly el = h('div', 'dc-screen dc-taming');
   private state: GameState;
   private lastActionId: string | undefined;
-  private success: { speciesName: string; feedback: string; successText: string; joinedParty: boolean; uid: string } | null = null;
+  private success: { speciesId: string; speciesName: string; feedback: string; successText: string; joinedParty: boolean; uid: string } | null = null;
   private locked = false;
   private message = '';
   /** Đang hỏi xác nhận rời cuộc gặp (T-056): Esc hoặc nút Rời chỉ mở hỏi, không rời ngay. */
@@ -41,7 +42,7 @@ export class TamingScreen {
         this.message = '';
       } else if (e.kind === 'pet-tamed') {
         this.success = {
-          speciesName: SPECIES[e.speciesId]?.name ?? e.speciesId,
+          speciesId: e.speciesId, speciesName: SPECIES[e.speciesId]?.name ?? e.speciesId,
           feedback: e.feedback, successText: e.successText, joinedParty: e.joinedParty, uid: e.uid,
         };
       } else if (e.kind === 'taming-left') {
@@ -119,11 +120,20 @@ export class TamingScreen {
     this.render();
   }
 
+  /** Tiêu đề kèm ảnh pet pixel 8x (96 px) khi loài đã có sheet T-103. */
+  private head(speciesId: string | null, text: string): HTMLElement {
+    const row = h('div', 'dct-head');
+    const img = speciesId ? petSprite(speciesId, 8) : null;
+    if (img) row.append(img);
+    row.append(h('h1', '', text));
+    return row;
+  }
+
   private render(): void {
     const panel = h('div', 'dct-panel');
     if (this.success) {
       const s = this.success;
-      panel.append(h('h1', '', `${s.speciesName} tin bạn`), h('p', 'dct-feedback is-good', s.feedback), h('p', 'dct-success', s.successText));
+      panel.append(this.head(s.speciesId, `${s.speciesName} tin bạn`), h('p', 'dct-feedback is-good', s.feedback), h('p', 'dct-success', s.successText));
       if (!s.joinedParty) panel.append(h('p', 'dc-sub', 'Đội đã đầy, pet mới nằm trong sổ chờ xếp đội.'));
       const actions = h('div', 'dc-actions');
       const p = this.state.persistent;
@@ -143,7 +153,7 @@ export class TamingScreen {
     const view = tamingView(this.state, undefined, this.lastActionId);
     const pending = this.state.persistent.pendingTaming;
     const name = view?.speciesName ?? (pending ? (SPECIES[pending.speciesId]?.name ?? pending.speciesId) : 'Pet hoang');
-    panel.append(h('h1', '', name));
+    panel.append(this.head(pending?.speciesId ?? null, name));
     if (this.confirmLeave) {
       panel.append(h('p', 'dct-confirm', `Rời đi? ${name} sẽ trở lại hoang dã, lần sau phải đánh lại.`));
       if (this.message) panel.append(h('p', 'dc-msg', this.message));

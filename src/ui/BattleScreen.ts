@@ -7,6 +7,7 @@ import {
   nextUnassigned, petName, setCommand, skillNameOf, slotName, swapPreview, SKILL_BLOCKED_REASON, type Draft,
 } from './battle-model';
 import { button, h } from './dom';
+import { petSprite } from './pet-sprite';
 
 export interface BattleScreenDeps {
   dispatch: (cmd: GameCommand) => Promise<DispatchOutcome>;
@@ -23,7 +24,7 @@ const ACTIONS = [
 
 interface CardRefs {
   root: HTMLElement; mark: HTMLElement; name: HTMLElement; hpText: HTMLElement; hpFill: HTMLElement;
-  focus: HTMLElement; cmd: HTMLElement;
+  focus: HTMLElement; cmd: HTMLElement; sprite: HTMLElement; species: string | null;
 }
 
 /** Màn trận ba ô (T-041). Chỉ đọc `BattleState`; mọi thay đổi đi qua `dispatch(SubmitRound)`. */
@@ -39,6 +40,8 @@ export class BattleScreen {
   private finished = false;
   private readonly logLines: string[] = [];
 
+  private readonly foeSprite = h('span', 'dcb-sprite dcb-foe-sprite');
+  private foeSpecies: string | null = null;
   private readonly foeName = h('b', 'dcb-foe-name');
   private readonly foeHp = h('span', 'dcb-foe-hp');
   private readonly foeFill = h('div', 'dcb-fill');
@@ -65,7 +68,7 @@ export class BattleScreen {
 
     const foe = h('div', 'dcb-foe');
     const foeHead = h('div', 'dcb-foe-head');
-    foeHead.append(this.foeName, this.foeHp, this.round);
+    foeHead.append(this.foeSprite, this.foeName, this.foeHp, this.round);
     const bar = h('div', 'dcb-bar');
     bar.append(this.foeFill);
     foe.append(foeHead, bar);
@@ -75,9 +78,10 @@ export class BattleScreen {
       const root = h('div', 'dcb-card');
       const mark = h('div', 'dcb-card-mark');
       const head = h('div', 'dcb-card-head');
+      const sprite = h('span', 'dcb-sprite dcb-card-sprite');
       const slotLabel = h('span', 'dcb-card-slot', `Ô ${slotName(i)}`);
       const name = h('b', 'dcb-card-name');
-      head.append(slotLabel, name);
+      head.append(sprite, slotLabel, name);
       const hpText = h('div', 'dcb-card-hp');
       const bar = h('div', 'dcb-bar');
       const hpFill = h('div', 'dcb-fill');
@@ -93,7 +97,7 @@ export class BattleScreen {
           this.render();
         }
       });
-      this.cards.push({ root, mark, name, hpText, hpFill, focus, cmd });
+      this.cards.push({ root, mark, name, hpText, hpFill, focus, cmd, sprite, species: null });
       slots.append(root);
     }
 
@@ -245,9 +249,19 @@ export class BattleScreen {
     }
   }
 
+  /** Ảnh pet pixel 4x (48 px). Chỉ dựng lại khi đổi loài, để không nháy mỗi lần vẽ. */
+  private setSprite(host: HTMLElement, current: string | null, next: string | null, store: (v: string | null) => void): void {
+    if (current === next) return;
+    store(next);
+    const img = next ? petSprite(next, 4) : null;
+    host.replaceChildren(...(img ? [img] : []));
+    host.hidden = !img;
+  }
+
   private render(): void {
     const b = this.battle;
     this.foeName.textContent = enemyName(b);
+    this.setSprite(this.foeSprite, this.foeSpecies, b.enemy.speciesId, (v) => (this.foeSpecies = v));
     this.foeHp.textContent = `HP ${b.enemy.hp}/${b.enemy.maxHp}`;
     this.foeFill.style.width = `${pct(b.enemy.hp, b.enemy.maxHp)}%`;
     this.round.textContent = `Vòng ${b.round}`;
@@ -275,6 +289,7 @@ export class BattleScreen {
       c.root.classList.toggle('is-target', targeted);
       c.root.classList.toggle('is-active', !this.ended && uid !== null && uid === this.active);
       c.root.classList.toggle('is-down', !f || f.hp <= 0);
+      this.setSprite(c.sprite, c.species, f?.speciesId ?? null, (v) => (c.species = v));
       c.root.classList.toggle('is-swap', !!uid && !!swap && (uid === swap.initiatorUid || uid === swap.partnerUid));
       c.mark.textContent = targeted ? 'Bị nhắm' : '';
       c.mark.hidden = !targeted;

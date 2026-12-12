@@ -77,3 +77,14 @@
 .dct-success { font-size: 18px; margin: 12px 0; }
 .dc-taming .dc-sub { color: var(--dcb-sub); }
 .dc-taming .dc-msg { color: var(--dcb-danger); }
+
+/* T-111: ảnh pet pixel (T-103 B). Phóng nguyên bội số, không làm mịn. */
+.dc-pet-sprite { image-rendering: pixelated; image-rendering: crisp-edges; display: block; flex: none; }
+.dcb-sprite[hidden] { display: none; }
+.dcb-foe-sprite, .dcb-card-sprite { align-self: center; line-height: 0; }
+.dcb-foe-head { align-items: center; }
+.dcb-card-head { align-items: center; }
+.dcb-card-head .dcb-card-slot { margin-left: auto; order: 3; }
+.dcb-card.is-down .dc-pet-sprite { filter: grayscale(1); }
+.dct-head { display: flex; align-items: center; gap: 20px; margin-bottom: 8px; }
+.dct-head h1 { margin: 0; }
