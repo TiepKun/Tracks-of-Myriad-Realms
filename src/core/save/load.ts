@@ -1,3 +1,4 @@
+import { DUNGEONS } from '../data/dungeons';
 import { speciesHpTable } from '../data/species';
 import { HUNTS } from '../data/traces';
 import type { GameState } from '../state/types';
@@ -17,7 +18,7 @@ export type LoadResult =
  * để không phụ thuộc thứ tự nạp module.
  */
 export function defaultValidateContext(): ValidateContext {
-  return { species: speciesHpTable(), hunts: HUNTS };
+  return { species: speciesHpTable(), hunts: HUNTS, dungeons: DUNGEONS };
 }
 
 /**

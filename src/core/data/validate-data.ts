@@ -1,3 +1,4 @@
+import { DUNGEONS, type DungeonDef } from './dungeons';
 import { ENCOUNTERS } from './encounters';
 import { REGIONS } from './regions';
 import type { RegionDef } from '../world/region';
@@ -82,6 +83,23 @@ export function validateHunts(
   return errors;
 }
 
+/** Kiểm dữ liệu hang (T-136): id khớp khóa, phòng không trùng, phòng boss có thật. */
+export function validateDungeons(dungeons: Readonly<Record<string, DungeonDef>>): string[] {
+  const errors: string[] = [];
+  for (const [key, d] of Object.entries(dungeons)) {
+    if (d.id !== key) errors.push(`dungeon "${key}": id lệch "${d.id}"`);
+    if (d.rooms.length === 0) errors.push(`dungeon "${key}": phải có ít nhất một phòng`);
+    const ids = new Set<string>();
+    for (const r of d.rooms) {
+      if (typeof r.id !== 'string' || r.id === '') errors.push(`dungeon "${key}": phòng thiếu id`);
+      else if (ids.has(r.id)) errors.push(`dungeon "${key}": phòng "${r.id}" trùng`);
+      ids.add(r.id);
+    }
+    if (!ids.has(d.bossRoomId)) errors.push(`dungeon "${key}": bossRoomId "${d.bossRoomId}" không có trong phòng`);
+  }
+  return errors;
+}
+
 /** Kiểm tham chiếu chéo của dữ liệu tĩnh. Trả danh sách lỗi (rỗng = hợp lệ). */
 export function validateData(): string[] {
   const errors: string[] = [];
@@ -137,5 +155,6 @@ export function validateData(): string[] {
   }
   errors.push(...validateTamings(TAMINGS, SPECIES));
   errors.push(...validateHunts(HUNTS, SPECIES, ENCOUNTERS));
+  errors.push(...validateDungeons(DUNGEONS));
   return errors;
 }

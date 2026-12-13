@@ -1,5 +1,6 @@
 import type { PetUid, SpeciesId } from '../ids';
 import { ENCOUNTERS } from '../data/encounters';
+import { DUNGEONS, type DungeonDef } from '../data/dungeons';
 import { HUNTS, type HuntDef } from '../data/traces';
 import type { EncounterDef } from '../data/types';
 import { NPCS } from '../data/npcs';
@@ -7,7 +8,7 @@ import { DEFAULT_OUTFIT, isOutfitId, isOutfitUnlocked } from '../data/outfits';
 import { REGIONS } from '../data/regions';
 import { withLoan } from '../state/npc';
 import { createInitialState, START_REGION_ID } from '../state/initial';
-import type { HeroBody, HeroCalling, PetInstance, TraceState } from '../state/types';
+import type { DungeonProgress, HeroBody, HeroCalling, PetInstance, TraceState } from '../state/types';
 import { getOwn, hasKey, setOwn } from '../util/record';
 import type { SaveLatest } from './types';
 
@@ -18,6 +19,8 @@ export interface ValidateContext {
   encounters?: Readonly<Record<string, EncounterDef>>;
   /** Cuộc săn của Đài Dò Vết để đối chiếu dấu vết (id, điểm gặp, manh mối); mặc định `HUNTS`. */
   hunts?: Readonly<Record<string, HuntDef>>;
+  /** Hang, phòng và Đài để đối chiếu `dungeons` (T-136); mặc định `DUNGEONS`. */
+  dungeons?: Readonly<Record<string, DungeonDef>>;
 }
 
 type Raw = Record<string, unknown>;
@@ -31,13 +34,14 @@ const STATUSES: readonly string[] = ['dang-theo', 'mo-diem-gap', 'xong'] satisfi
 // Khóa đã biết của từng đối tượng. Khóa lạ bị bỏ khi nạp, nên phải được `note` để kích hoạt bản dự phòng.
 const TOP_KEYS = [
   'version', 'savedAt', 'hero', 'regionId', 'checkpointId', 'inventory', 'pets', 'party', 'followerUid',
-  'followerVisible', 'quest', 'claimedRewardIds', 'traces', 'pendingTaming', 'flags',
+  'followerVisible', 'quest', 'claimedRewardIds', 'traces', 'pendingTaming', 'flags', 'dungeons',
 ] as const;
 const HERO_KEYS = ['body', 'calling', 'outfit'] as const;
 const PET_KEYS = ['uid', 'speciesId', 'level', 'hp', 'bond', 'isLoan'] as const;
 const QUEST_KEYS = ['completedSteps', 'openedRoutes'] as const;
 const TRACE_KEYS = ['id', 'speciesId', 'quality', 'clueIds', 'inspectedIds', 'encounterId', 'status'] as const;
 const PENDING_KEYS = ['encounterId', 'speciesId', 'wrongTries'] as const;
+const DUNGEON_KEYS = ['clearedRooms', 'activeBrazier', 'litBraziers', 'bossDefeated'] as const;
 
 /**
  * Sửa nhẹ một bản lưu đã qua `migrate` (nội dung chưa được tin). Không ném lỗi với dữ liệu xấu.
@@ -367,6 +371,65 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     fixedTraces.push({ ...t, clueIds, inspectedIds, status });
   }
 
+  // dungeons (V2, T-136). Mỗi hang chuẩn hóa độc lập theo `DungeonDef`; phòng/Đài không có trong dữ liệu bị lọc,
+  // `activeBrazier` phải thuộc `litBraziers`, `bossDefeated` thì phòng boss phải đã xong. Một lượt, nên chạy lại không đổi gì.
+  const dungeonDefs = ctx.dungeons ?? DUNGEONS;
+  const dungeons: Record<string, DungeonProgress> = {};
+  if (!missing('dungeons')) {
+    if (!isRecord(raw.dungeons)) note('"dungeons" sai kiểu, dùng danh sách rỗng.');
+    else {
+      for (const [dId, d] of Object.entries(raw.dungeons)) {
+        const def = getOwn(dungeonDefs, dId);
+        if (!def) {
+          note(`Bỏ hang "${dId}": không tồn tại.`);
+          continue;
+        }
+        if (!isRecord(d)) {
+          note(`Bỏ tiến trình hang "${dId}": sai kiểu.`);
+          continue;
+        }
+        unknownKeys(d, DUNGEON_KEYS, `hang "${dId}"`);
+        const roomIds = def.rooms.map((r) => r.id);
+        const brazierIds = def.rooms.filter((r) => r.brazier).map((r) => r.id);
+        /** Danh sách id phòng: thiếu/sai kiểu → rỗng; id lạ, không đủ điều kiện (`allowed`) hoặc trùng bị bỏ. */
+        const rooms = (v: unknown, label: string, allowed: readonly string[]): string[] => {
+          if (v === undefined) {
+            note(`Hang "${dId}" thiếu "${label}", dùng danh sách rỗng.`);
+            return [];
+          }
+          if (!Array.isArray(v)) {
+            note(`Hang "${dId}": "${label}" sai kiểu, dùng danh sách rỗng.`);
+            return [];
+          }
+          const out: string[] = [];
+          for (const r of v) {
+            if (!isStr(r) || !allowed.includes(r)) note(`Hang "${dId}": "${label}" có "${String(r)}" không hợp lệ, đã bỏ.`);
+            else if (out.includes(r)) note(`Hang "${dId}": "${label}" có "${r}" trùng, đã bỏ.`);
+            else out.push(r);
+          }
+          return out;
+        };
+        const clearedRooms = rooms(d.clearedRooms, 'clearedRooms', roomIds);
+        const litBraziers = rooms(d.litBraziers, 'litBraziers', brazierIds);
+        let activeBrazier: string | null = null;
+        if (d.activeBrazier === undefined) note(`Hang "${dId}" thiếu "activeBrazier", đặt về null.`);
+        else if (d.activeBrazier !== null) {
+          if (isStr(d.activeBrazier) && litBraziers.includes(d.activeBrazier)) activeBrazier = d.activeBrazier;
+          else note(`Hang "${dId}": "activeBrazier" không thuộc các Đài đã thắp, đặt về null.`);
+        }
+        let bossDefeated = false;
+        if (d.bossDefeated === undefined) note(`Hang "${dId}" thiếu "bossDefeated", đặt về false.`);
+        else if (typeof d.bossDefeated === 'boolean') bossDefeated = d.bossDefeated;
+        else note(`Hang "${dId}": "bossDefeated" sai kiểu, đặt về false.`);
+        if (bossDefeated && !clearedRooms.includes(def.bossRoomId)) {
+          clearedRooms.push(def.bossRoomId);
+          note(`Hang "${dId}": đã thắng boss mà thiếu phòng "${def.bossRoomId}" trong clearedRooms, đã thêm.`);
+        }
+        setOwn(dungeons, dId, { clearedRooms, activeBrazier, litBraziers, bossDefeated });
+      }
+    }
+  }
+
   // Save cũ (trước T-040) đã qua cổng Lối Rễ mà chưa có cờ nhận Bọ Đèn: bù cờ và pet mượn để không kẹt.
   const loanDef = NPCS.diep?.loan;
   let loanFix = { pets, party, flags };
@@ -384,7 +447,7 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
   }
 
   const save: SaveLatest = {
-    version: 1,
+    version: 2,
     savedAt,
     hero,
     regionId,
@@ -399,6 +462,7 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
     traces: fixedTraces,
     pendingTaming,
     flags: loanFix.flags,
+    dungeons,
   };
   return { save, repaired };
 }

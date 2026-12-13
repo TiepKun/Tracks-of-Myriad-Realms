@@ -1,4 +1,5 @@
-import type { EncounterId, SpeciesId } from '../ids';
+import type { DungeonId, EncounterId, SpeciesId } from '../ids';
+import { DUNGEONS, type DungeonDef } from './dungeons';
 import { ENCOUNTERS } from './encounters';
 import { INTENTS } from './intents';
 import { SKILLS } from './skills';
@@ -16,6 +17,8 @@ export interface GameData {
   tamings: Readonly<Record<string, TamingDef>>;
   /** Cuộc săn của Đài Dò Vết (T-078). */
   hunts: Readonly<Record<string, HuntDef>>;
+  /** Hang và phòng (M6, T-136): bản lưu đối chiếu `DungeonProgress` với bảng này. */
+  dungeons: Readonly<Record<DungeonId, DungeonDef>>;
 }
 
 /** Bảng dữ liệu thật của game. */
@@ -26,4 +29,5 @@ export const GAME_DATA: GameData = {
   encounters: ENCOUNTERS,
   tamings: TAMINGS,
   hunts: HUNTS,
+  dungeons: DUNGEONS,
 };

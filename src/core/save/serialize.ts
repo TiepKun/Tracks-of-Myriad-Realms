@@ -3,7 +3,7 @@ import { type SaveLatest } from './types';
 
 /** `savedAt` (ISO) do tầng ngoài truyền vào: core không đọc đồng hồ. */
 export function toSave(state: GameState, savedAt: string): SaveLatest {
-  return { version: 1, savedAt, ...state.persistent };
+  return { version: 2, savedAt, ...state.persistent };
 }
 
 export function serialize(save: SaveLatest): string {

@@ -8,8 +8,10 @@ type Raw = Record<string, unknown>;
 /** Bước `vN → vN+1`. Khóa là N. Thêm phiên bản mới = thêm một dòng vào MIGRATION_STEPS và nâng LATEST_VERSION. */
 export type MigrationSteps = Record<number, (raw: Raw) => Raw>;
 
-// Hiện chỉ có v1, chưa có bước nào.
-export const MIGRATION_STEPS: MigrationSteps = {};
+export const MIGRATION_STEPS: MigrationSteps = {
+  // v1 → v2 (T-136): thêm tiến trình hang, rỗng. `validateSave` không báo sửa vì `dungeons: {}` là hợp lệ.
+  1: (raw) => ({ ...raw, dungeons: {} }),
+};
 
 const isRecord = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
 

@@ -47,7 +47,7 @@ describe('session: ghi thành công', () => {
     expect(session.getState().persistent.inventory['hat-mua']).toBe(1);
     expect(notices.map((n) => n.type)).toEqual(['applied']);
     const saved = JSON.parse(store.data.get(SAVE_KEY) as string);
-    expect(saved.version).toBe(1);
+    expect(saved.version).toBe(2);
     expect(saved.claimedRewardIds).toEqual(['rain-trail-01']);
     expect(saved.session).toBeUndefined();
   });

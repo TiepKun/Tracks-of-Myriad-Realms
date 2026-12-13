@@ -146,7 +146,8 @@ describe('loadGame với file mẫu', () => {
     // So khớp toàn bộ với JSON gốc (trừ version, savedAt), không chỉ vài trường.
     const { version: _v, savedAt: _s, ...expected } = JSON.parse(fixture('v1-hop-le.json')) as Record<string, unknown>;
     // T-125: bản lưu cũ chưa có `hero.outfit`; nạp xong có bộ khởi đầu, không báo sửa (xem t125-outfit.test.ts).
-    expect(r.state.persistent).toEqual({ ...expected, hero: { ...(expected.hero as object), outfit: 'nguoi-lang-thang' } });
+    // T-136: v1 → v2 thêm `dungeons: {}`, cũng không báo sửa (xem t136-dungeons.test.ts).
+    expect(r.state.persistent).toEqual({ ...expected, hero: { ...(expected.hero as object), outfit: 'nguoi-lang-thang' }, dungeons: {} });
     expect(r.state.session.hero).toBeNull();
     expect(store.writes).toEqual([]);
   });

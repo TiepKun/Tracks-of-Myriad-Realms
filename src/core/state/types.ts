@@ -2,7 +2,7 @@ import type { BattleEvent, BattleIntent, BattleState, RoundPlan } from '../comba
 import type { GameData } from '../data/game-data';
 import type { Rng } from '../rng';
 import type { OutfitId } from '../data/outfits';
-import type { EncounterId, ItemId, PetUid, RegionId, RewardId, SpeciesId } from '../ids';
+import type { DungeonId, EncounterId, ItemId, PetUid, RegionId, RewardId, RoomId, SpeciesId } from '../ids';
 
 // Hợp đồng: docs/ARCHITECTURE.md mục 4 và 5.
 export type HeroBody = 'nam' | 'nu';
@@ -38,7 +38,16 @@ export interface QuestState {
   openedRoutes: string[];
 }
 
-/** Phần bền: đúng các trường của SaveV1, trừ `version` và `savedAt` (tầng save thêm). */
+/** Tiến trình một hang (M6 §6, T-136). Mọi id tham chiếu `DUNGEONS` (id hang, id phòng, phòng có Đài). */
+export interface DungeonProgress {
+  clearedRooms: RoomId[];
+  /** Đài Lửa Tinh đang là điểm hồi sinh trong hang; luôn thuộc `litBraziers`. null = chưa có (về cửa phòng 1). */
+  activeBrazier: RoomId | null;
+  litBraziers: RoomId[];
+  bossDefeated: boolean;
+}
+
+/** Phần bền: đúng các trường của SaveV2, trừ `version` và `savedAt` (tầng save thêm). */
 export interface PersistentState {
   hero: Hero | null;
   regionId: RegionId;
@@ -53,6 +62,8 @@ export interface PersistentState {
   traces: TraceState[];
   pendingTaming: { encounterId: string; speciesId: SpeciesId; wrongTries: number } | null;
   flags: string[];
+  /** V2 (T-136): tiến trình từng hang. Hang chưa vào thì chưa có khóa. */
+  dungeons: Record<DungeonId, DungeonProgress>;
 }
 
 /** Phần trong phiên, không ghi ra bản lưu. `battle` chỉ có giữa `StartEncounter` và lúc trận kết thúc. */

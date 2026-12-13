@@ -26,7 +26,7 @@ src/
     trace/              # rollTrace, inspectClue cho dấu hiếm
     world/              # RegionDef, va chạm 2D (tròn vs hộp/tròn), trigger, link vùng
     state/              # GameState, GameCommand, applyCommand, GameEvent
-    save/               # SaveV1, serialize, migrate, validate, SaveStore (port)
+    save/               # SaveV1 (đóng băng), SaveV2 (hiện hành), serialize, migrate, validate, SaveStore (port)
   game/                 # Phiên chơi: giữ GameState, nhận lệnh, gọi applyCommand, ghi save, phát sự kiện. Không three.
                         #   stage-view.ts: kiểu StageView (T-130 G1), phần trạng thái trận mà sân 3D cần; ui dựng, render đọc.
                         #   e2e-params.ts: parseE2eParams (T-130 G5), lọc tham số URL chỉ dành cho e2e.
@@ -111,8 +111,8 @@ interface TraceState {
 
 interface QuestState { completedSteps: string[]; openedRoutes: string[] }
 
-interface SaveV1 {
-  version: 1; savedAt: string;               // ISO, do platform điền
+interface SaveV2 {                          // SaveV1 + `dungeons`; SaveV1 là cùng hình dạng, không có `dungeons`
+  version: 2; savedAt: string;               // ISO, do platform điền
   hero: { body: HeroBody; calling: 'do-dau' | 'cham-thu'; outfit?: OutfitId } | null;   // outfit (T-125): bộ đang mặc, thiếu = 'nguoi-lang-thang'
   regionId: RegionId; checkpointId: string;
   inventory: Record<ItemId, number>;         // hat-mua, khau-phan, ve-do-vet
@@ -124,10 +124,18 @@ interface SaveV1 {
   traces: TraceState[];
   pendingTaming: { encounterId: string; speciesId: SpeciesId; wrongTries: number } | null;
   flags: string[];                           // gồm `tamed:<encounterId>` khi đã thuần hóa
+  dungeons: Record<DungeonId, DungeonProgress>;   // V2 (T-136); hang chưa vào thì chưa có khóa
+}
+
+interface DungeonProgress {
+  clearedRooms: RoomId[];                    // phòng đã xong (phòng boss có trong đây khi bossDefeated)
+  litBraziers: RoomId[];                     // Đài Lửa Tinh đã thắp
+  activeBrazier: RoomId | null;              // điểm hồi sinh trong hang; luôn thuộc litBraziers
+  bossDefeated: boolean;
 }
 ```
 
-`GameState` = `SaveV1` (phần bền) + `session` (phần trong phiên: vị trí nhân vật, `battle: BattleState | null`, nút đang khóa). Chỉ phần bền được ghi.
+`GameState` = `SaveV2` (phần bền) + `session` (phần trong phiên: vị trí nhân vật, `battle: BattleState | null`, nút đang khóa). Chỉ phần bền được ghi.
 
 ## 5. Lệnh và sự kiện
 
@@ -236,12 +244,13 @@ Ca nghiệm thu bắt buộc phải có test: ví dụ Gió Quặt đổi chỗ 
 
 ## 7. Bản lưu
 
-- Một khóa `localStorage`: `dcvg.save`. Ghi toàn bộ snapshot `SaveV1` dạng JSON sau mỗi lệnh có `persist: true`.
+- Một khóa `localStorage`: `dcvg.save`. Ghi toàn bộ snapshot `SaveV2` (`SaveLatest`) dạng JSON sau mỗi lệnh có `persist: true`.
 - `SaveStore.write(json): { ok: true } | { ok: false; reason }` chạy **đồng bộ** (localStorage). `game/` vẫn xử lý lệnh tuần tự (hàng đợi) để sau này đổi sang ghi async không phải sửa luật.
 - Lệnh `persist: true`: `game/` chỉ áp trạng thái mới và phát sự kiện **sau** khi ghi thành công. Ghi lỗi: giữ trạng thái cũ, giữ nguyên `CommandResult` đã tính, hiện **Thử lại**; Thử lại ghi lại đúng kết quả đó (áp cho mọi lệnh, không riêng `RollTrace`). Lệnh `persist: false` áp và phát sự kiện ngay.
 - `migrate(raw: unknown): { ok: true; save: SaveLatest } | { ok: false; reason }`. Mỗi phiên bản mới thêm một bước `vN → vN+1` và test với file mẫu cũ trong `tests/fixtures/saves/`.
 - `validate` sửa nhẹ: HP kẹp về khoảng hợp lệ, ID tham chiếu không tồn tại thì bỏ, `party`/`followerUid` phải thuộc `pets`, follower không được là pet mượn. **Trước khi** bỏ bất cứ gì, chép bản thô sang khóa `dcvg.save.bak`.
 - `version` lớn hơn bản mới nhất mà code biết: từ chối nạp, không ghi đè, báo người chơi cập nhật game.
+- **Bản lưu V2 (T-136, M6 §6):** `LATEST_VERSION = 2`, `SaveLatest = SaveV2`; `SaveV1` giữ lại làm kiểu mô tả bản cũ (không có `dungeons`). `MIGRATION_STEPS[1]` chỉ thêm `dungeons: {}` nên bản V1 hợp lệ tải thành V2 hợp lệ và **không báo sửa** (không sinh `.bak`). Bản build cũ (`latest = 1`) gặp V2 đi đường `phien-ban-moi` đã có: từ chối nạp, giữ nguyên bản lưu. Dữ liệu hang: `core/data/dungeons.ts` (`DUNGEONS: Record<DungeonId, DungeonDef {id, name, rooms: {id, name, brazier}[], bossRoomId}>`; hiện có `hang-re-gai` với 5 phòng `hrg-1-cua-re`, `hrg-2-loi-gai` (Đài), `hrg-3-hanh-lang-gai`, `hrg-4-them-re` (Đài), `hrg-5-long-re` (boss)), nằm trong `GameData.dungeons` và `ValidateContext.dungeons?` (mặc định `DUNGEONS`; `defaultValidateContext()` truyền sẵn); `validateDungeons` trong `validateData`. Id phòng là id ổn định để T-137 dùng làm id vùng. `validateSave` chuẩn hóa từng hang độc lập, một lượt: hang lạ bị bỏ; `clearedRooms` chỉ giữ phòng có thật, `litBraziers` chỉ giữ phòng có thật **và** có Đài; trùng bị loại (giữ thứ tự xuất hiện đầu); `activeBrazier` không thuộc `litBraziers` (chưa thắp hoặc id lạ) thì về `null`, không tự thắp thêm Đài; `bossDefeated` mà thiếu phòng boss trong `clearedRooms` thì thêm phòng boss; sai kiểu hoặc thiếu trường con thì về mặc định; mọi thay đổi đều báo trong `repaired` (nên kích hoạt `.bak`); thiếu hẳn `dungeons` trong bản V2 cũng báo; chạy lại trên kết quả không đổi gì. Cờ `nhan-duoc-cuu` (`FLAG_NHAN_DUOC_CUU`) nằm trong `KNOWN_FLAGS`. Game mới có `dungeons: {}`. Test: `tests/save/t136-dungeons.test.ts`.
 - Tải lại giữa trận: không lưu trận; về `checkpointId` trước trận với HP đã lưu. Tải lại sau chiến thắng: `pendingTaming` mở lại màn thuần hóa.
 
 Quyết định khi làm T-018 (PM duyệt 2026-12-11):

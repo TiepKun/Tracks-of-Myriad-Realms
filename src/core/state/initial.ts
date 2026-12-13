@@ -20,6 +20,7 @@ export function createInitialState(): GameState {
       traces: [],
       pendingTaming: null,
       flags: [],
+      dungeons: {},
     },
     session: { hero: null, battle: null },
   };
