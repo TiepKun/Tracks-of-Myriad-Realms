@@ -1,6 +1,6 @@
 # M6 · Hang Rễ Gai: đặc tả (T-133)
 
-Trạng thái: **PM chốt 2026-12-13**. Nền tảng gồm T-090 §1 và §4, GAME-BRIEF mục M6, quyết định T-090-hang-gai C. Phần hình ảnh chờ người dùng chọn T-093. Tài liệu này dùng để giao việc code M6. Có chỗ khác với tài liệu khác thì theo tài liệu này, rồi sửa tài liệu kia.
+Trạng thái: **PM chốt 2026-12-13**. Nền tảng gồm T-090 §1 và §4, GAME-BRIEF mục M6, quyết định T-090-hang-gai C. Hình ảnh: T-093 B. Tài liệu này dùng để giao việc code M6. Có chỗ khác với tài liệu khác thì theo tài liệu này, rồi sửa tài liệu kia.
 
 ## 0. Phạm vi
 
@@ -106,6 +106,7 @@ Mọi trận M1–M5 phải ra **cùng kết quả và cùng thứ tự sự ki�
   Chưa có loài hệ Gió (để dành cho loài sau). Dạng NG giữ hệ của loài gốc.
 - Đòn của pet có hệ khắc hệ địch: sát thương ×150, làm tròn xuống, tính sau các hệ số hiện có. Không có hệ số giảm khi bị khắc, để luật dễ hiểu.
 - Hệ ghi ở `SpeciesDef.element`. Địch là boss có `element` riêng trong dữ liệu boss.
+- **Hệ khắc và vỡ giáp chỉ bật ở điểm gặp có `EncounterDef.elementCounter: true`** (mọi điểm gặp trong hang). Trận giới sáng M1–M5 giữ nguyên số liệu (PM duyệt quyết định của T-134, 2026-12-13).
 
 ### 3.7 Giáp Gai và boss
 
@@ -178,7 +179,7 @@ Mọi trận M1–M5 phải ra **cùng kết quả và cùng thứ tự sự ki�
 
 ## 7. Hiển thị và UI
 
-Hình ảnh chờ T-093.
+Hình ảnh theo **T-093 B · Rễ Đen Tương Phản Cao** (người dùng chọn 2026-12-13). Bắt buộc: viền/nhấn sáng để sàn, pet và địch không chìm nền tối; Bọ Đèn Nhiễm Gai gọn hơn bản concept; boss to 2–3 lần pet.
 
 - Sân trận 3 ô địch, đặt đối xứng với 3 ô ta. Mỗi địch có thẻ ý định riêng (tên, ô nhắm, diện rộng tô nhiều ô).
 - **Chọn ô địch:** sau khi chọn Đánh hoặc Kỹ năng, dùng ←/→ hoặc chuột chọn ô địch, Enter xác nhận. Chỉ còn một địch thì bỏ qua bước này. Ô đang chọn có vòng sáng như T-114.
