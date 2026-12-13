@@ -1,0 +1,15 @@
+{
+  "id": "T-093",
+  "title": "Mood Hang Rễ Gai (phòng, Ô Gai, Đài Lửa Tinh, Lõi Gai, Nhiễm Gai, Mẹ Rễ Ngược, Nhạn)",
+  "stage": "M6",
+  "kind": "moi-truong",
+  "tier": "codex:astra63",
+  "summary": "Ba mood cho Hang Rễ Gai: mỗi phương án gồm phòng chiến đấu 3 ô ta + 3 ô địch, Nhiễm Gai của Nấm Ô và Bọ Đèn, boss Mẹ Rễ Ngược (còn giáp / vỡ giáp) và NPC Nhạn.",
+  "options": [
+    { "key": "A", "name": "Tím Than Dịu", "images": ["a-preview.png", "a-phong.png", "a-boss.png", "a-nhan.png"], "pros": "An toàn, đọc rõ, gần Trùm Rễ Đêm, Ô Gai dễ thấy", "cons": "Ít kịch tính, boss hơi nhỏ" },
+    { "key": "B", "name": "Rễ Đen Tương Phản Cao", "images": ["b-preview.png", "b-phong.png", "b-boss.png", "b-nhan.png"], "pros": "Kịch tính nhất, boss hai giai đoạn rõ, Đài Lửa nổi", "cons": "Rất tối, sàn dễ chìm, Bọ Đèn Nhiễm Gai mảnh, kém hợp tông tươi sáng" },
+    { "key": "C", "name": "Hang Tinh Thể Rực", "images": ["c-preview.png", "c-phong.png", "c-boss.png", "c-nhan.png"], "pros": "Hợp tông anime tươi sáng, tinh thể đẹp, boss đủ 4 hướng", "cons": "Ít đáng sợ, hơi ngọt, địch đỡ tương phản với sàn tím sáng" }
+  ],
+  "recommended": "C",
+  "round": 1
+}
