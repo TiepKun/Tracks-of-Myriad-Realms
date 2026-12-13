@@ -41,7 +41,7 @@ describe('T-039 session', () => {
     // Đưa tới ngay trước vòng thắng.
     for (let i = 0; i < 30; i++) {
       const b = session.getState().session.battle!;
-      if (b.enemy.hp <= 7) break;
+      if (b.enemies[1]!.hp <= 7) break;
       await session.dispatch({ kind: 'SubmitRound', plan: attackAll(session.getState()) });
     }
     const plan = attackAll(session.getState());
@@ -74,7 +74,7 @@ describe('T-039 session', () => {
     const { store, session } = setup();
     await session.dispatch({ kind: 'StartEncounter', encounterId: 'gap-nam-o' });
     for (let i = 0; i < 30; i++) {
-      if (session.getState().session.battle!.enemy.hp <= 7) break;
+      if (session.getState().session.battle!.enemies[1]!.hp <= 7) break;
       await session.dispatch({ kind: 'SubmitRound', plan: attackAll(session.getState()) });
     }
     store.failNext = 1;

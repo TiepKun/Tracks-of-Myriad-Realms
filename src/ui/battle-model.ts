@@ -1,7 +1,8 @@
 import { INTENTS } from '../core/data/intents';
 import { SKILLS } from '../core/data/skills';
 import { SPECIES } from '../core/data/species';
-import type { BattleEvent, BattleState, Fighter, PetCommand, RoundPlan, Slot } from '../core/combat/types';
+import { livingEnemySlots } from '../core/combat/intent';
+import type { BattleEvent, BattleState, EnemyCombatant, Fighter, PetCommand, RoundPlan, Slot } from '../core/combat/types';
 import type { PetUid } from '../core/ids';
 import type { StageView } from '../game/stage-view';
 export type { StageView, StageSlotView } from '../game/stage-view';
@@ -21,7 +22,20 @@ export function petName(battle: BattleState, uid: PetUid): string {
   const f = battle.fighters[uid];
   return (f && SPECIES[f.speciesId]?.name) || uid;
 }
-export const enemyName = (battle: BattleState): string => SPECIES[battle.enemy.speciesId]?.name ?? battle.enemy.speciesId;
+/**
+ * T-134. Địch hiển thị: tới T-138 (sân ba địch) màn trận chỉ dựng một địch, là địch còn HP trái nhất
+ * (trận một địch: ô giữa); hết địch sống thì địch có mặt trái nhất.
+ */
+export function leadEnemySlot(battle: BattleState): Slot {
+  const alive = livingEnemySlots(battle.enemies)[0];
+  if (alive !== undefined) return alive;
+  return ([0, 1, 2] as const).find((s) => battle.enemies[s] !== null) ?? 1;
+}
+export const leadEnemy = (battle: BattleState): EnemyCombatant => battle.enemies[leadEnemySlot(battle)]!;
+export const enemyName = (battle: BattleState, slot: Slot = leadEnemySlot(battle)): string => {
+  const id = battle.enemies[slot]?.speciesId ?? '';
+  return SPECIES[id]?.name ?? id;
+};
 export const intentName = (id: string): string => INTENTS[id]?.name ?? id;
 export const skillNameOf = (f: Fighter): string => {
   const skillId = SPECIES[f.speciesId]?.skillId;
@@ -69,7 +83,10 @@ export function buildPlan(battle: BattleState, draft: Draft): PlanResult {
   for (const uid of aliveUids(battle)) {
     const c = draft[uid];
     if (!c) return { ok: false, reason: `${petName(battle, uid)} chưa có lệnh.` };
-    commands[uid] = c;
+    // Có từ hai địch sống thì luật bắt chọn ô địch; tới T-138 (UI chọn ô địch) tạm nhắm địch hiển thị.
+    const needsTarget = (c.kind === 'danh-thuong' || c.kind === 'ky-nang') && c.targetEnemySlot === undefined
+      && livingEnemySlots(battle.enemies).length >= 2;
+    commands[uid] = needsTarget ? { ...c, targetEnemySlot: leadEnemySlot(battle) } as PetCommand : c;
   }
   return { ok: true, plan: { round: battle.round, commands } };
 }
@@ -97,9 +114,10 @@ export interface IntentBanner {
   targetSlot: Slot | null;
 }
 export function intentBanner(battle: BattleState): IntentBanner {
-  const def = INTENTS[battle.intent.intentId];
-  const name = intentName(battle.intent.intentId);
-  const t = battle.intent.targetSlot;
+  const intent = leadEnemy(battle).intent;
+  const def = INTENTS[intent.intentId];
+  const name = intentName(intent.intentId);
+  const t = intent.targetSlot;
   const dmg = def && def.power > 0 ? `${def.power} sát thương` : 'không gây sát thương';
   if (def?.effect === 'player-damage-50-next-round') return { text: `${name} · ${dmg} · vòng sau bạn gây ×0,5`, targetSlot: t };
   return { text: t === null ? `${name} · ${dmg}` : `${name} · ${dmg} → ô ${slotName(t)}`, targetSlot: t };
@@ -110,7 +128,7 @@ const times = (pct: number): string => `×${String(pct / 100).replace('.', ',')}
 /** Nhãn hiệu ứng đang áp lên sát thương của người chơi (Xòe Tán, Húc Vỏ); rỗng khi không có. */
 export function effectLabels(battle: BattleState): string[] {
   const out: string[] = [];
-  const { playerDamagePct: p, exposedPct: x } = battle.enemy;
+  const { playerDamagePct: p, exposedPct: x } = leadEnemy(battle);
   if (p !== 100) out.push(`Sát thương của bạn ${times(p)} vòng này`);
   if (x !== 100) out.push(`Địch lộ điểm yếu ${times(x)}`);
   return out;
@@ -146,36 +164,53 @@ export function swapPreview(battle: BattleState, draft: Draft): SwapPreview | nu
 
 /** Câu nhật ký ngắn cho một sự kiện; null nếu sự kiện chỉ phục vụ hiển thị khác (ví dụ ý định mới). */
 export function describeEvent(battle: BattleState, e: BattleEvent): string | null {
-  const foe = enemyName(battle);
+  const foeAt = (slot: Slot): string => enemyName(battle, slot);
   const pet = (uid: PetUid): string => petName(battle, uid);
   switch (e.kind) {
     case 'doi-cho':
       return `${pet(e.initiatorUid)} đổi chỗ với ${pet(e.partnerUid)} (sang ô ${slotName(e.toSlot)}).`;
     case 'pet-danh':
-      return `${pet(e.uid)} ${e.via === 'ky-nang' ? 'dùng kỹ năng' : 'đánh thường'}, gây ${e.damage} sát thương (${foe} còn ${e.enemyHp} HP).`;
+      return `${pet(e.uid)} ${e.via === 'ky-nang' ? 'dùng kỹ năng' : 'đánh thường'}, gây ${e.damage} sát thương${e.elementCounter ? ' (khắc hệ!)' : ''} (${foeAt(e.enemySlot)} còn ${e.enemyHp} HP).`;
     case 'pet-phong-thu': {
       const how = e.via === 'ky-nang' ? 'dùng kỹ năng phòng thủ' : 'phòng thủ';
       const ref = e.reflect > 0 ? `, phản đòn ${e.reflect}` : '';
       return `${pet(e.uid)} ${how}, giảm ${e.reductionPct}% sát thương${ref}.`;
     }
     case 'dich-chuan-bi':
-      return `${foe} chuẩn bị ${intentName(e.intentId)}.`;
+      return `${foeAt(e.enemySlot)} chuẩn bị ${intentName(e.intentId)}.`;
     case 'dich-danh': {
       const cut = e.reductionPct > 0 ? ` (đã giảm ${e.reductionPct}%)` : '';
-      return `${foe} dùng ${intentName(e.intentId)} vào ${pet(e.uid)} ở ô ${slotName(e.slot)}: ${e.damage} sát thương${cut}, còn ${e.hp} HP.`;
+      return `${foeAt(e.enemySlot)} dùng ${intentName(e.intentId)} vào ${pet(e.uid)} ở ô ${slotName(e.slot)}: ${e.damage} sát thương${cut}, còn ${e.hp} HP.`;
     }
     case 'truot':
-      return `${foe} dùng ${intentName(e.intentId)} nhưng trượt ô ${slotName(e.slot)}.`;
+      return `${foeAt(e.enemySlot)} dùng ${intentName(e.intentId)} nhưng trượt ô ${slotName(e.slot)}.`;
     case 'hieu-ung':
       return e.effect === 'giam-sat-thuong-nguoi-choi'
         ? `Vòng sau sát thương của bạn chỉ còn ${e.pct}%.`
-        : `${foe} lộ điểm yếu: vòng sau sát thương của bạn tăng lên ${e.pct}%.`;
+        : `${foeAt(e.enemySlot)} lộ điểm yếu: vòng sau sát thương của bạn tăng lên ${e.pct}%.`;
     case 'phan-don':
-      return `${pet(e.uid)} phản đòn ${e.damage} sát thương (${foe} còn ${e.enemyHp} HP).`;
+      return `${pet(e.uid)} phản đòn ${e.damage} sát thương (${foeAt(e.enemySlot)} còn ${e.enemyHp} HP).`;
     case 'pet-guc':
       return `${pet(e.uid)} gục.`;
     case 'dich-guc':
-      return `${foe} gục.`;
+      return `${foeAt(e.enemySlot)} gục.`;
+    // T-134: câu tối thiểu cho sự kiện M6; T-138 làm lại phần hiển thị.
+    case 'doi-muc-tieu':
+      return `${pet(e.uid)} đổi sang đánh ${foeAt(e.toEnemySlot)} (ô ${slotName(e.toEnemySlot)}).`;
+    case 'mat-giap':
+      return `${foeAt(e.enemySlot)} mất một mảnh Giáp Gai (còn ${e.armor}).`;
+    case 'vo-giap':
+      return `Giáp Gai của ${foeAt(e.enemySlot)} vỡ! Nó choáng và lộ điểm yếu.`;
+    case 'doi-giai-doan':
+      return `${foeAt(e.enemySlot)} đổi sang giai đoạn ${e.phase}, giáp hồi ${e.armor}.`;
+    case 'dich-choang':
+      return `${foeAt(e.enemySlot)} đang choáng, không làm gì.`;
+    case 'o-gai-dat':
+      return `Ô Gai mọc ở ô ${slotName(e.slot)} (${e.rounds} vòng).`;
+    case 'o-gai-dam':
+      return `Ô Gai đâm ${pet(e.uid)} ở ô ${slotName(e.slot)}: ${e.damage} sát thương, còn ${e.hp} HP.`;
+    case 'o-gai-het':
+      return `Ô Gai ở ô ${slotName(e.slot)} tan.`;
     case 'thang':
       return 'Bạn thắng trận!';
     case 'thua':
@@ -201,7 +236,11 @@ export function describeEvents(battle: BattleState, events: readonly BattleEvent
 export function foldEvents(battle: BattleState, events: readonly BattleEvent[]): BattleState {
   const fighters = { ...battle.fighters };
   const slots = [...battle.slots] as BattleState['slots'];
-  const enemy = { ...battle.enemy };
+  const enemies = [...battle.enemies] as BattleState['enemies'];
+  const hurt = (slot: Slot, hp: number): void => {
+    const e = enemies[slot];
+    if (e) enemies[slot] = { ...e, hp };
+  };
   const patch = (uid: PetUid, p: Partial<Fighter>): void => {
     const f = fighters[uid];
     if (f) fighters[uid] = { ...f, ...p };
@@ -214,16 +253,17 @@ export function foldEvents(battle: BattleState, events: readonly BattleEvent[]):
         if (a >= 0 && b >= 0) { slots[a] = e.partnerUid; slots[b] = e.initiatorUid; }
         break;
       }
-      case 'pet-danh': enemy.hp = e.enemyHp; patch(e.uid, { focus: e.focus as Fighter['focus'] }); break;
+      case 'pet-danh': hurt(e.enemySlot, e.enemyHp); patch(e.uid, { focus: e.focus as Fighter['focus'] }); break;
       case 'pet-phong-thu': patch(e.uid, { focus: e.focus as Fighter['focus'] }); break;
       case 'dich-danh': patch(e.uid, { hp: e.hp }); break;
-      case 'phan-don': enemy.hp = e.enemyHp; break;
+      case 'phan-don': hurt(e.enemySlot, e.enemyHp); break;
+      case 'o-gai-dam': patch(e.uid, { hp: e.hp }); break;
       case 'pet-guc': patch(e.uid, { hp: 0 }); break;
-      case 'dich-guc': enemy.hp = 0; break;
+      case 'dich-guc': hurt(e.enemySlot, 0); break;
       default: break;
     }
   }
-  return { ...battle, fighters, slots, enemy };
+  return { ...battle, fighters, slots, enemies };
 }
 
 /** T-114. Dựng `StageView` (kiểu ở tầng game, T-130 G1) từ trạng thái trận. */
@@ -236,7 +276,7 @@ export function stageView(battle: BattleState, active: PetUid | null, ended: boo
   const own = active ? battle.slots.indexOf(active) : -1;
   return {
     slots,
-    enemy: { speciesId: battle.enemy.speciesId, down: battle.enemy.hp <= 0 },
+    enemy: { speciesId: leadEnemy(battle).speciesId, down: leadEnemy(battle).hp <= 0, slot: leadEnemySlot(battle) },
     activeSlot: !ended && own >= 0 ? (own as Slot) : null,
     targetSlot: ended ? null : intentBanner(battle).targetSlot,
   };

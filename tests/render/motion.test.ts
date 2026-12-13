@@ -172,15 +172,15 @@ describe('BattleStage phát khung chuyển động theo sự kiện', () => {
   const battle: BattleState = {
     encounterId: 'gap-nam-o', round: 1, phase: 'lap-lenh', slots: ['a', null, null],
     fighters: { a: { speciesId: 'bo-den', level: 1, hp: 32, maxHp: 32, focus: 0 } },
-    enemy: { speciesId: 'nam-o', hp: 30, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100 },
-    intent: { intentId: 'hat-bao-tu', targetSlot: 0 },
+    enemies: [null, { speciesId: 'nam-o', variant: 'thuong', hp: 30, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100, intent: { intentId: 'hat-bao-tu', targetSlot: 0 } }, null],
+    spikes: { 0: 0, 1: 0, 2: 0 },
   } as unknown as BattleState;
   type Peek = { enemy: { ent: { view: PetView } }; pets: Map<string, { view: PetView }> };
   it('pet đánh: Đánh ngay lúc bắt đầu, địch Bị đánh đúng khung chạm; pet gục thì Gục', () => {
     const cache = new AssetCache();
     const st = new BattleStage(cache, { x: 10, z: 10 }, Math.PI / 4);
     st.setView(stageView(battle, 'a', false));
-    st.play([{ kind: 'pet-danh', uid: 'a', slot: 0, via: 'danh-thuong', damage: 5, enemyHp: 25, focus: 0 }]);
+    st.play([{ kind: 'pet-danh', enemySlot: 1, uid: 'a', slot: 0, via: 'danh-thuong', damage: 5, enemyHp: 25, focus: 0 }]);
     const peek = st as unknown as Peek;
     const pet = peek.pets.get('a')!.view;
     const enemy = peek.enemy.ent.view;

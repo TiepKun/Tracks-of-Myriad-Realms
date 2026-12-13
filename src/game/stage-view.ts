@@ -6,7 +6,8 @@ import type { PetUid } from '../core/ids';
 export interface StageSlotView { uid: PetUid; speciesId: string; down: boolean }
 export interface StageView {
   slots: [StageSlotView | null, StageSlotView | null, StageSlotView | null];
-  enemy: { speciesId: string; down: boolean };
+  /** Địch đang dựng (tới T-138 chỉ một): `slot` là ô địch của nó; sự kiện của ô địch khác không diễn trên sân. */
+  enemy: { speciesId: string; down: boolean; slot?: Slot };
   activeSlot: Slot | null;
   targetSlot: Slot | null;
 }

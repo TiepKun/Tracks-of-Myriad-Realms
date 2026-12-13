@@ -1,3 +1,4 @@
+import { HANG_ENCOUNTERS } from './hang-re-gai';
 import type { EncounterDef } from './types';
 
 const CU_LOOP = ['lang-gio', 'vo-canh', 'gio-quat'];
@@ -17,4 +18,5 @@ export const ENCOUNTERS: Record<string, EncounterDef> = {
     id: 'gap-oc', speciesId: 'oc-bac-thang', regionId: 'loi-re', anchorId: 'gap-oc',
     enemyHp: 38, intentLoop: ['gom-suc', 'quet-vo', 'huc-vo'], tameable: true, requiresFlags: [],
   },
+  ...HANG_ENCOUNTERS, // T-134: điểm gặp tạm của Hang Rễ Gai, T-137 dựng phòng
 };

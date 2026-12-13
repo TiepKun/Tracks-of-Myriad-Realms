@@ -7,19 +7,19 @@ describe('fixture khớp bảng GDD', () => {
     const s = SPECIES['nam-o']!;
     expect(s.hpByLevel).toEqual([30, 36]);
     expect(s.basicPower).toBe(6);
-    expect(SKILLS[s.skillId]!.reductionPctByLevel).toEqual([50, 75]);
+    expect(SKILLS[s.skillId!]!.reductionPctByLevel).toEqual([50, 75]);
   });
   it('Bọ Đèn', () => {
     const s = SPECIES['bo-den']!;
     expect(s.hpByLevel).toEqual([32]);
     expect(s.basicPower).toBe(7);
-    expect(SKILLS[s.skillId]!.powerByLevel).toEqual([10]);
+    expect(SKILLS[s.skillId!]!.powerByLevel).toEqual([10]);
   });
   it('Cú La Bàn và vòng ý định', () => {
     const s = SPECIES['cu-la-ban']!;
     expect(s.hpByLevel).toEqual([36, 42]);
     expect(s.basicPower).toBe(8);
-    expect(SKILLS[s.skillId]!.powerByLevel).toEqual([12, 15]);
+    expect(SKILLS[s.skillId!]!.powerByLevel).toEqual([12, 15]);
     const loop = CU_LA_BAN_INTENT_LOOP.map((id) => INTENTS[id]!);
     expect(loop.map((i) => i.power)).toEqual([0, 6, 12]);
     expect(loop.map((i) => i.name)).toEqual(['Lắng Gió', 'Vỗ Cánh', 'Gió Quặt']);

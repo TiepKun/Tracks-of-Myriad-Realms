@@ -1,0 +1,1282 @@
+[
+ {
+  "name": "gap-nam-o/nam-o-lv1/danh",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 12
+  },
+  "events": 24,
+  "hash": "a2fb0aeff0ce0a78"
+ },
+ {
+  "name": "gap-nam-o/nam-o-lv1/thu",
+  "phase": "thua",
+  "round": 20,
+  "hp": {
+   "a": 0
+  },
+  "events": 71,
+  "hash": "f006c2a4d453c374"
+ },
+ {
+  "name": "gap-nam-o/nam-o-lv1/xen-ke",
+  "phase": "thang",
+  "round": 13,
+  "hp": {
+   "a": 9
+  },
+  "events": 45,
+  "hash": "b14edb89801bb98a"
+ },
+ {
+  "name": "gap-nam-o/nam-o-lv1/ky-nang",
+  "phase": "thang",
+  "round": 9,
+  "hp": {
+   "a": 18
+  },
+  "events": 31,
+  "hash": "436f3a1db84309c7"
+ },
+ {
+  "name": "gap-nam-o/nam-o-lv1/doi-cho",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 12
+  },
+  "events": 24,
+  "hash": "a2fb0aeff0ce0a78"
+ },
+ {
+  "name": "gap-nam-o/nam-o-lv2/danh",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 18
+  },
+  "events": 24,
+  "hash": "7b41c15f7fde35ac"
+ },
+ {
+  "name": "gap-nam-o/nam-o-lv2/thu",
+  "phase": "thua",
+  "round": 24,
+  "hp": {
+   "a": 0
+  },
+  "events": 85,
+  "hash": "5b77bc33ffc7a880"
+ },
+ {
+  "name": "gap-nam-o/nam-o-lv2/xen-ke",
+  "phase": "thang",
+  "round": 13,
+  "hp": {
+   "a": 21
+  },
+  "events": 45,
+  "hash": "a0daa97c44e59686"
+ },
+ {
+  "name": "gap-nam-o/nam-o-lv2/ky-nang",
+  "phase": "thang",
+  "round": 9,
+  "hp": {
+   "a": 32
+  },
+  "events": 31,
+  "hash": "8679687b75666ce9"
+ },
+ {
+  "name": "gap-nam-o/nam-o-lv2/doi-cho",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 18
+  },
+  "events": 24,
+  "hash": "7b41c15f7fde35ac"
+ },
+ {
+  "name": "gap-nam-o/bo-den/danh",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 20
+  },
+  "events": 21,
+  "hash": "84f0627036c97030"
+ },
+ {
+  "name": "gap-nam-o/bo-den/thu",
+  "phase": "thua",
+  "round": 22,
+  "hp": {
+   "a": 0
+  },
+  "events": 78,
+  "hash": "8b60a3d0b8e87ff7"
+ },
+ {
+  "name": "gap-nam-o/bo-den/xen-ke",
+  "phase": "thang",
+  "round": 8,
+  "hp": {
+   "a": 17
+  },
+  "events": 28,
+  "hash": "92fc4f8c6aeff124"
+ },
+ {
+  "name": "gap-nam-o/bo-den/ky-nang",
+  "phase": "thang",
+  "round": 5,
+  "hp": {
+   "a": 20
+  },
+  "events": 17,
+  "hash": "dcd144552053774c"
+ },
+ {
+  "name": "gap-nam-o/bo-den/doi-cho",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 20
+  },
+  "events": 21,
+  "hash": "84f0627036c97030"
+ },
+ {
+  "name": "gap-nam-o/oc/danh",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 26
+  },
+  "events": 21,
+  "hash": "99363f51a33f3737"
+ },
+ {
+  "name": "gap-nam-o/oc/thu",
+  "phase": "thua",
+  "round": 26,
+  "hp": {
+   "a": 0
+  },
+  "events": 92,
+  "hash": "07b1548e6b3b0797"
+ },
+ {
+  "name": "gap-nam-o/oc/xen-ke",
+  "phase": "thang",
+  "round": 8,
+  "hp": {
+   "a": 23
+  },
+  "events": 31,
+  "hash": "83adbc00df01c62f"
+ },
+ {
+  "name": "gap-nam-o/oc/ky-nang",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 29
+  },
+  "events": 25,
+  "hash": "7fb669a37f55eb54"
+ },
+ {
+  "name": "gap-nam-o/oc/doi-cho",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 26
+  },
+  "events": 21,
+  "hash": "99363f51a33f3737"
+ },
+ {
+  "name": "gap-nam-o/trio/danh",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 30,
+   "b": 26,
+   "c": 38
+  },
+  "events": 14,
+  "hash": "8fdb81db067df933"
+ },
+ {
+  "name": "gap-nam-o/trio/thu",
+  "phase": "lap-lenh",
+  "round": 41,
+  "hp": {
+   "a": 3,
+   "b": 0,
+   "c": 38
+  },
+  "events": 203,
+  "hash": "d6c8683ccc1657e7"
+ },
+ {
+  "name": "gap-nam-o/trio/xen-ke",
+  "phase": "thang",
+  "round": 4,
+  "hp": {
+   "a": 30,
+   "b": 26,
+   "c": 38
+  },
+  "events": 21,
+  "hash": "3eead34aad8c70b6"
+ },
+ {
+  "name": "gap-nam-o/trio/ky-nang",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 30,
+   "b": 26,
+   "c": 38
+  },
+  "events": 14,
+  "hash": "a1e0ef39a752ed44"
+ },
+ {
+  "name": "gap-nam-o/trio/doi-cho",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 24,
+   "b": 32,
+   "c": 38
+  },
+  "events": 14,
+  "hash": "194dba973983fd96"
+ },
+ {
+  "name": "gap-nam-o/trio-yeu/danh",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 9,
+   "b": 0,
+   "c": 12
+  },
+  "events": 15,
+  "hash": "f5a9e22f20bfec44"
+ },
+ {
+  "name": "gap-nam-o/trio-yeu/thu",
+  "phase": "thua",
+  "round": 18,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 0
+  },
+  "events": 80,
+  "hash": "196dbecaa89361b3"
+ },
+ {
+  "name": "gap-nam-o/trio-yeu/xen-ke",
+  "phase": "thang",
+  "round": 4,
+  "hp": {
+   "a": 9,
+   "b": 0,
+   "c": 12
+  },
+  "events": 21,
+  "hash": "de382e8d9ccb4964"
+ },
+ {
+  "name": "gap-nam-o/trio-yeu/ky-nang",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 9,
+   "b": 0,
+   "c": 12
+  },
+  "events": 15,
+  "hash": "be03e1b2dd7ddcf0"
+ },
+ {
+  "name": "gap-nam-o/trio-yeu/doi-cho",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 3,
+   "b": 5,
+   "c": 12
+  },
+  "events": 14,
+  "hash": "8a1893745741d2ee"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv1/danh",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "2d6cd2a582ed134a"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv1/thu",
+  "phase": "thua",
+  "round": 11,
+  "hp": {
+   "a": 0
+  },
+  "events": 34,
+  "hash": "97e9fe446dbc6e22"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv1/xen-ke",
+  "phase": "thua",
+  "round": 9,
+  "hp": {
+   "a": 0
+  },
+  "events": 28,
+  "hash": "bcf6470ebfe70af5"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv1/ky-nang",
+  "phase": "thua",
+  "round": 8,
+  "hp": {
+   "a": 0
+  },
+  "events": 25,
+  "hash": "dbc1907b58ea12e1"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv1/doi-cho",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "2d6cd2a582ed134a"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv2/danh",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "88c4f5a5adb36c66"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv2/thu",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 37,
+  "hash": "3b176106e640b001"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv2/xen-ke",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 37,
+  "hash": "3fb85bbafab3f89d"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv2/ky-nang",
+  "phase": "thua",
+  "round": 11,
+  "hp": {
+   "a": 0
+  },
+  "events": 34,
+  "hash": "b89d968f7e9edf82"
+ },
+ {
+  "name": "gap-cu-la-ban/nam-o-lv2/doi-cho",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "88c4f5a5adb36c66"
+ },
+ {
+  "name": "gap-cu-la-ban/bo-den/danh",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "c16c35f7fcc8c3a8"
+ },
+ {
+  "name": "gap-cu-la-ban/bo-den/thu",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 37,
+  "hash": "f04dc1ac119186c6"
+ },
+ {
+  "name": "gap-cu-la-ban/bo-den/xen-ke",
+  "phase": "thua",
+  "round": 9,
+  "hp": {
+   "a": 0
+  },
+  "events": 28,
+  "hash": "d3232efb51829161"
+ },
+ {
+  "name": "gap-cu-la-ban/bo-den/ky-nang",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "c6205bfa9a3412f3"
+ },
+ {
+  "name": "gap-cu-la-ban/bo-den/doi-cho",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "c16c35f7fcc8c3a8"
+ },
+ {
+  "name": "gap-cu-la-ban/oc/danh",
+  "phase": "thua",
+  "round": 8,
+  "hp": {
+   "a": 0
+  },
+  "events": 25,
+  "hash": "efde1d010f581018"
+ },
+ {
+  "name": "gap-cu-la-ban/oc/thu",
+  "phase": "thua",
+  "round": 14,
+  "hp": {
+   "a": 0
+  },
+  "events": 43,
+  "hash": "462382adafc95802"
+ },
+ {
+  "name": "gap-cu-la-ban/oc/xen-ke",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 39,
+  "hash": "07d476f1d8c8b914"
+ },
+ {
+  "name": "gap-cu-la-ban/oc/ky-nang",
+  "phase": "thua",
+  "round": 9,
+  "hp": {
+   "a": 0
+  },
+  "events": 31,
+  "hash": "402e99b35af264a6"
+ },
+ {
+  "name": "gap-cu-la-ban/oc/doi-cho",
+  "phase": "thua",
+  "round": 8,
+  "hp": {
+   "a": 0
+  },
+  "events": 25,
+  "hash": "efde1d010f581018"
+ },
+ {
+  "name": "gap-cu-la-ban/trio/danh",
+  "phase": "thang",
+  "round": 4,
+  "hp": {
+   "a": 30,
+   "b": 14,
+   "c": 38
+  },
+  "events": 19,
+  "hash": "8d8471bae192588b"
+ },
+ {
+  "name": "gap-cu-la-ban/trio/thu",
+  "phase": "thua",
+  "round": 36,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 0
+  },
+  "events": 146,
+  "hash": "f72e0e9383d592af"
+ },
+ {
+  "name": "gap-cu-la-ban/trio/xen-ke",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 30,
+   "b": 8,
+   "c": 38
+  },
+  "events": 33,
+  "hash": "e316b7dff68067a0"
+ },
+ {
+  "name": "gap-cu-la-ban/trio/ky-nang",
+  "phase": "thang",
+  "round": 5,
+  "hp": {
+   "a": 30,
+   "b": 14,
+   "c": 38
+  },
+  "events": 24,
+  "hash": "5dab3ef8dc75684f"
+ },
+ {
+  "name": "gap-cu-la-ban/trio/doi-cho",
+  "phase": "thang",
+  "round": 4,
+  "hp": {
+   "a": 12,
+   "b": 32,
+   "c": 38
+  },
+  "events": 20,
+  "hash": "f2bafa0ce7dae8d0"
+ },
+ {
+  "name": "gap-cu-la-ban/trio-yeu/danh",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 6
+  },
+  "events": 25,
+  "hash": "131b306751986dba"
+ },
+ {
+  "name": "gap-cu-la-ban/trio-yeu/thu",
+  "phase": "thua",
+  "round": 11,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 0
+  },
+  "events": 45,
+  "hash": "4920880b7036a6e9"
+ },
+ {
+  "name": "gap-cu-la-ban/trio-yeu/xen-ke",
+  "phase": "thua",
+  "round": 9,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 0
+  },
+  "events": 38,
+  "hash": "b47eb7551cc1991a"
+ },
+ {
+  "name": "gap-cu-la-ban/trio-yeu/ky-nang",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 0
+  },
+  "events": 26,
+  "hash": "3fafa279ab8aaee2"
+ },
+ {
+  "name": "gap-cu-la-ban/trio-yeu/doi-cho",
+  "phase": "thang",
+  "round": 5,
+  "hp": {
+   "a": 0,
+   "b": 5,
+   "c": 12
+  },
+  "events": 23,
+  "hash": "34b1346d16090262"
+ },
+ {
+  "name": "gap-oc/nam-o-lv1/danh",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "6502b284238015c9"
+ },
+ {
+  "name": "gap-oc/nam-o-lv1/thu",
+  "phase": "thua",
+  "round": 11,
+  "hp": {
+   "a": 0
+  },
+  "events": 37,
+  "hash": "c19f242b912fed53"
+ },
+ {
+  "name": "gap-oc/nam-o-lv1/xen-ke",
+  "phase": "thua",
+  "round": 9,
+  "hp": {
+   "a": 0
+  },
+  "events": 31,
+  "hash": "370ba8963265afb4"
+ },
+ {
+  "name": "gap-oc/nam-o-lv1/ky-nang",
+  "phase": "thua",
+  "round": 8,
+  "hp": {
+   "a": 0
+  },
+  "events": 26,
+  "hash": "daa5fbeb7d47f5e8"
+ },
+ {
+  "name": "gap-oc/nam-o-lv1/doi-cho",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "6502b284238015c9"
+ },
+ {
+  "name": "gap-oc/nam-o-lv2/danh",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "c4f2322943e78234"
+ },
+ {
+  "name": "gap-oc/nam-o-lv2/thu",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 41,
+  "hash": "8d3181fe1a2b0337"
+ },
+ {
+  "name": "gap-oc/nam-o-lv2/xen-ke",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 41,
+  "hash": "f048c1c6a0acd4a4"
+ },
+ {
+  "name": "gap-oc/nam-o-lv2/ky-nang",
+  "phase": "thang",
+  "round": 11,
+  "hp": {
+   "a": 1
+  },
+  "events": 34,
+  "hash": "2dee2eb453cd7ccf"
+ },
+ {
+  "name": "gap-oc/nam-o-lv2/doi-cho",
+  "phase": "thua",
+  "round": 6,
+  "hp": {
+   "a": 0
+  },
+  "events": 19,
+  "hash": "c4f2322943e78234"
+ },
+ {
+  "name": "gap-oc/bo-den/danh",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 8
+  },
+  "events": 18,
+  "hash": "735df50aa5a6a92a"
+ },
+ {
+  "name": "gap-oc/bo-den/thu",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 41,
+  "hash": "cef4f857a8a9d3b9"
+ },
+ {
+  "name": "gap-oc/bo-den/xen-ke",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 8
+  },
+  "events": 23,
+  "hash": "f27e6bff0d0a36d1"
+ },
+ {
+  "name": "gap-oc/bo-den/ky-nang",
+  "phase": "thang",
+  "round": 5,
+  "hp": {
+   "a": 14
+  },
+  "events": 15,
+  "hash": "ee729ce784724f02"
+ },
+ {
+  "name": "gap-oc/bo-den/doi-cho",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 8
+  },
+  "events": 18,
+  "hash": "735df50aa5a6a92a"
+ },
+ {
+  "name": "gap-oc/oc/danh",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 14
+  },
+  "events": 18,
+  "hash": "803c7b4038311631"
+ },
+ {
+  "name": "gap-oc/oc/thu",
+  "phase": "thua",
+  "round": 14,
+  "hp": {
+   "a": 0
+  },
+  "events": 47,
+  "hash": "881caf84dfd7085a"
+ },
+ {
+  "name": "gap-oc/oc/xen-ke",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 17
+  },
+  "events": 24,
+  "hash": "bc9cd9c5e151652f"
+ },
+ {
+  "name": "gap-oc/oc/ky-nang",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 11
+  },
+  "events": 24,
+  "hash": "67b58b837bd5091e"
+ },
+ {
+  "name": "gap-oc/oc/doi-cho",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 14
+  },
+  "events": 18,
+  "hash": "803c7b4038311631"
+ },
+ {
+  "name": "gap-oc/trio/danh",
+  "phase": "thang",
+  "round": 2,
+  "hp": {
+   "a": 30,
+   "b": 32,
+   "c": 38
+  },
+  "events": 10,
+  "hash": "2b28a57f88bf062f"
+ },
+ {
+  "name": "gap-oc/trio/thu",
+  "phase": "thua",
+  "round": 36,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 0
+  },
+  "events": 158,
+  "hash": "b4bd279ee69f64e6"
+ },
+ {
+  "name": "gap-oc/trio/xen-ke",
+  "phase": "thang",
+  "round": 4,
+  "hp": {
+   "a": 30,
+   "b": 20,
+   "c": 38
+  },
+  "events": 19,
+  "hash": "4f6ecf84400dd3cd"
+ },
+ {
+  "name": "gap-oc/trio/ky-nang",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 30,
+   "b": 26,
+   "c": 38
+  },
+  "events": 14,
+  "hash": "3409d95770fe7864"
+ },
+ {
+  "name": "gap-oc/trio/doi-cho",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 24,
+   "b": 32,
+   "c": 38
+  },
+  "events": 13,
+  "hash": "4664895dcaefde00"
+ },
+ {
+  "name": "gap-oc/trio-yeu/danh",
+  "phase": "thang",
+  "round": 2,
+  "hp": {
+   "a": 9,
+   "b": 5,
+   "c": 12
+  },
+  "events": 10,
+  "hash": "2b28a57f88bf062f"
+ },
+ {
+  "name": "gap-oc/trio-yeu/thu",
+  "phase": "thua",
+  "round": 11,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 0
+  },
+  "events": 48,
+  "hash": "2e84dc8fa3a951f2"
+ },
+ {
+  "name": "gap-oc/trio-yeu/xen-ke",
+  "phase": "thang",
+  "round": 4,
+  "hp": {
+   "a": 3,
+   "b": 0,
+   "c": 12
+  },
+  "events": 19,
+  "hash": "c7b3e6ef4a36c8d5"
+ },
+ {
+  "name": "gap-oc/trio-yeu/ky-nang",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 9,
+   "b": 0,
+   "c": 12
+  },
+  "events": 15,
+  "hash": "dcde3c29ca2f0817"
+ },
+ {
+  "name": "gap-oc/trio-yeu/doi-cho",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 3,
+   "b": 5,
+   "c": 12
+  },
+  "events": 13,
+  "hash": "f0e575d401fb9b9a"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv1/danh",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 6
+  },
+  "events": 18,
+  "hash": "7a2d662a2f32c376"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv1/thu",
+  "phase": "thua",
+  "round": 11,
+  "hp": {
+   "a": 0
+  },
+  "events": 34,
+  "hash": "97e9fe446dbc6e22"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv1/xen-ke",
+  "phase": "thua",
+  "round": 9,
+  "hp": {
+   "a": 0
+  },
+  "events": 28,
+  "hash": "245ff8666502096c"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv1/ky-nang",
+  "phase": "thua",
+  "round": 8,
+  "hp": {
+   "a": 0
+  },
+  "events": 25,
+  "hash": "5d6c94d125e30470"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv1/doi-cho",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 6
+  },
+  "events": 18,
+  "hash": "7a2d662a2f32c376"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv2/danh",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 12
+  },
+  "events": 18,
+  "hash": "c0cc25bee3f68e2d"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv2/thu",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 37,
+  "hash": "3b176106e640b001"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv2/xen-ke",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 37,
+  "hash": "c4da429665cd8602"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv2/ky-nang",
+  "phase": "thang",
+  "round": 11,
+  "hp": {
+   "a": 1
+  },
+  "events": 33,
+  "hash": "889ab19e875497fa"
+ },
+ {
+  "name": "cu-la-ban-thu/nam-o-lv2/doi-cho",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 12
+  },
+  "events": 18,
+  "hash": "c0cc25bee3f68e2d"
+ },
+ {
+  "name": "cu-la-ban-thu/bo-den/danh",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 8
+  },
+  "events": 18,
+  "hash": "c12f65de8a8393c4"
+ },
+ {
+  "name": "cu-la-ban-thu/bo-den/thu",
+  "phase": "thua",
+  "round": 12,
+  "hp": {
+   "a": 0
+  },
+  "events": 37,
+  "hash": "f04dc1ac119186c6"
+ },
+ {
+  "name": "cu-la-ban-thu/bo-den/xen-ke",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 8
+  },
+  "events": 21,
+  "hash": "1e99019f1aa65937"
+ },
+ {
+  "name": "cu-la-ban-thu/bo-den/ky-nang",
+  "phase": "thang",
+  "round": 5,
+  "hp": {
+   "a": 14
+  },
+  "events": 15,
+  "hash": "480d319c1d572e9e"
+ },
+ {
+  "name": "cu-la-ban-thu/bo-den/doi-cho",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 8
+  },
+  "events": 18,
+  "hash": "c12f65de8a8393c4"
+ },
+ {
+  "name": "cu-la-ban-thu/oc/danh",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 14
+  },
+  "events": 18,
+  "hash": "a4dc3371ebbdf04a"
+ },
+ {
+  "name": "cu-la-ban-thu/oc/thu",
+  "phase": "thua",
+  "round": 14,
+  "hp": {
+   "a": 0
+  },
+  "events": 43,
+  "hash": "462382adafc95802"
+ },
+ {
+  "name": "cu-la-ban-thu/oc/xen-ke",
+  "phase": "thang",
+  "round": 8,
+  "hp": {
+   "a": 14
+  },
+  "events": 27,
+  "hash": "652d326698282edc"
+ },
+ {
+  "name": "cu-la-ban-thu/oc/ky-nang",
+  "phase": "thang",
+  "round": 7,
+  "hp": {
+   "a": 11
+  },
+  "events": 23,
+  "hash": "5163e02490a1ab8a"
+ },
+ {
+  "name": "cu-la-ban-thu/oc/doi-cho",
+  "phase": "thang",
+  "round": 6,
+  "hp": {
+   "a": 14
+  },
+  "events": 18,
+  "hash": "a4dc3371ebbdf04a"
+ },
+ {
+  "name": "cu-la-ban-thu/trio/danh",
+  "phase": "thang",
+  "round": 2,
+  "hp": {
+   "a": 30,
+   "b": 32,
+   "c": 38
+  },
+  "events": 10,
+  "hash": "b92725e233307704"
+ },
+ {
+  "name": "cu-la-ban-thu/trio/thu",
+  "phase": "thua",
+  "round": 36,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 0
+  },
+  "events": 146,
+  "hash": "f72e0e9383d592af"
+ },
+ {
+  "name": "cu-la-ban-thu/trio/xen-ke",
+  "phase": "thang",
+  "round": 4,
+  "hp": {
+   "a": 30,
+   "b": 20,
+   "c": 38
+  },
+  "events": 18,
+  "hash": "63bbea416d5bf6c6"
+ },
+ {
+  "name": "cu-la-ban-thu/trio/ky-nang",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 30,
+   "b": 26,
+   "c": 38
+  },
+  "events": 13,
+  "hash": "ef73a07492aa39d0"
+ },
+ {
+  "name": "cu-la-ban-thu/trio/doi-cho",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 24,
+   "b": 32,
+   "c": 38
+  },
+  "events": 13,
+  "hash": "d9e51bd8ac2f5895"
+ },
+ {
+  "name": "cu-la-ban-thu/trio-yeu/danh",
+  "phase": "thang",
+  "round": 2,
+  "hp": {
+   "a": 9,
+   "b": 5,
+   "c": 12
+  },
+  "events": 10,
+  "hash": "b92725e233307704"
+ },
+ {
+  "name": "cu-la-ban-thu/trio-yeu/thu",
+  "phase": "thua",
+  "round": 11,
+  "hp": {
+   "a": 0,
+   "b": 0,
+   "c": 0
+  },
+  "events": 45,
+  "hash": "4920880b7036a6e9"
+ },
+ {
+  "name": "cu-la-ban-thu/trio-yeu/xen-ke",
+  "phase": "thang",
+  "round": 4,
+  "hp": {
+   "a": 3,
+   "b": 0,
+   "c": 12
+  },
+  "events": 18,
+  "hash": "b5f795d51fc40a62"
+ },
+ {
+  "name": "cu-la-ban-thu/trio-yeu/ky-nang",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 9,
+   "b": 0,
+   "c": 12
+  },
+  "events": 14,
+  "hash": "55e36a77df4b478d"
+ },
+ {
+  "name": "cu-la-ban-thu/trio-yeu/doi-cho",
+  "phase": "thang",
+  "round": 3,
+  "hp": {
+   "a": 3,
+   "b": 5,
+   "c": 12
+  },
+  "events": 13,
+  "hash": "d05b0b0a1f4a51af"
+ }
+]

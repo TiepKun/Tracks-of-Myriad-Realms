@@ -3,7 +3,7 @@ import type { PetUid } from '../core/ids';
 import type { GameCommand, GameEvent, GameState } from '../core/state/types';
 import type { DispatchOutcome } from '../game/session';
 import {
-  aliveUids, buildPlan, canUseSkill, commandLabel, cycleUid, describeEvents, effectLabels, enemyName, foldEvents, intentBanner,
+  aliveUids, buildPlan, canUseSkill, commandLabel, cycleUid, describeEvents, effectLabels, enemyName, foldEvents, intentBanner, leadEnemy,
   nextUnassigned, petName, setCommand, skillNameOf, slotName, stageView, submitIntent, submitLabel, swapPreview, SKILL_BLOCKED_REASON, type Draft, type StageView,
 } from './battle-model';
 import { button, h } from './dom';
@@ -294,9 +294,10 @@ export class BattleScreen {
   private render(): void {
     const b = this.battle;
     this.foeName.textContent = enemyName(b);
-    this.setSprite(this.foeSprite, this.foeSpecies, b.enemy.speciesId, (v) => (this.foeSpecies = v));
-    this.foeHp.textContent = `HP ${b.enemy.hp}/${b.enemy.maxHp}`;
-    this.foeFill.style.width = `${pct(b.enemy.hp, b.enemy.maxHp)}%`;
+    const foe = leadEnemy(b);
+    this.setSprite(this.foeSprite, this.foeSpecies, foe.speciesId, (v) => (this.foeSpecies = v));
+    this.foeHp.textContent = `HP ${foe.hp}/${foe.maxHp}`;
+    this.foeFill.style.width = `${pct(foe.hp, foe.maxHp)}%`;
     this.round.textContent = `Vòng ${b.round}`;
 
     const banner = intentBanner(b);

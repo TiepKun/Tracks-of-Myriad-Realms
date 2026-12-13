@@ -81,6 +81,8 @@ export class BattleStage {
   private readonly cache: AssetCache;
   private readonly pets = new Map<string, Entity>();
   private enemy: { species: string; ent: Entity } | null = null;
+  /** Ô địch của địch đang dựng (T-134); undefined = không lọc. */
+  private enemySlot: number | undefined;
   private view: StageView | null = null;
   private clock = 0;
   private tl = 0;
@@ -174,6 +176,7 @@ export class BattleStage {
         this.pets.delete(uid);
       }
     }
+    this.enemySlot = v.enemy.slot;
     if (this.enemy && this.enemy.species !== v.enemy.speciesId) {
       this.dropEntity(this.enemy.ent);
       this.enemy = null;
@@ -218,33 +221,37 @@ export class BattleStage {
       return { dx: (to.x - from.x) / l, dz: (to.z - from.z) / l };
     };
     // Ô đầu vòng: pet đổi chỗ trong vòng thì sự kiện vẫn dùng slot sau hoán đổi nên lấy vị trí từ sự kiện.
+    // T-134. Sân chỉ dựng một địch (T-138 làm ba): sự kiện của địch ở ô khác không diễn lên thực thể này.
+    const mine = (enemySlot: number): boolean => this.enemySlot === undefined || this.enemySlot === enemySlot;
     for (const e of events) {
       const at = base + beat * BEAT_SEC;
       if (e.kind === 'pet-danh') {
         const d = dir(L.slots[e.slot]!, L.enemy);
         this.beats.push({ at, dur: LUNGE_SEC, ent: () => petAt(e.uid), kind: 'lunge', ...d, amp: 0.9, fired: false });
         this.act(at, () => petAt(e.uid), 'danh');
-        hitAt('enemy', at + HIT_SEC, enemyEnt);
-        this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', e.via), L.enemy, at - this.tl + HIT_SEC);
+        if (mine(e.enemySlot)) {
+          hitAt('enemy', at + HIT_SEC, enemyEnt);
+          this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', e.via), L.enemy, at - this.tl + HIT_SEC);
+        }
         beat++;
       } else if (e.kind === 'pet-phong-thu') {
         // Kỹ năng phòng thủ (Tán Che): dải kỹ năng ngay tại ô của pet.
         if (e.via === 'ky-nang') this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', 'ky-nang'), L.slots[e.slot]!, at - this.tl);
         beat++;
-      } else if (e.kind === 'dich-danh') {
+      } else if (e.kind === 'dich-danh' && mine(e.enemySlot)) {
         const d = dir(L.enemy, L.slots[e.slot]!);
         this.beats.push({ at, dur: LUNGE_SEC, ent: enemyEnt, kind: 'lunge', ...d, amp: 1.5, fired: false });
         this.act(at, enemyEnt, 'danh');
         hitAt(e.uid, at + HIT_SEC, () => petAt(e.uid));
         beat++;
-      } else if (e.kind === 'phan-don') {
+      } else if (e.kind === 'phan-don' && mine(e.enemySlot)) {
         hitAt('enemy', at, enemyEnt);
         beat++;
       } else if (e.kind === 'pet-guc') {
         downAfterHit(e.uid, petAt(e.uid), at);
-      } else if (e.kind === 'dich-guc') {
+      } else if (e.kind === 'dich-guc' && mine(e.enemySlot)) {
         downAfterHit('enemy', enemyEnt(), at);
-      } else if (e.kind === 'truot') {
+      } else if (e.kind === 'truot' && mine(e.enemySlot)) {
         const d = dir(L.enemy, L.slots[e.slot]!);
         this.beats.push({ at, dur: LUNGE_SEC, ent: enemyEnt, kind: 'lunge', ...d, amp: 1.5, fired: false });
         this.act(at, enemyEnt, 'danh');

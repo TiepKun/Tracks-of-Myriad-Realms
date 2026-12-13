@@ -1,12 +1,26 @@
 import type { PetUid } from '../ids';
-import type { IntentDef, SkillDef, Slot, SpeciesDef } from '../data/types';
-import { announceIntent } from './intent';
+import { elementBeats } from '../data/elements';
+import { enemyDefsOf, type EnemyDefs } from '../data/enemies';
+import type { EncounterEnemyDef, IntentDef, SkillDef, Slot, SpeciesDef } from '../data/types';
+import { CHOANG_INTENT_ID } from '../data/intents';
+import { announceIntent, intentSlots, livingEnemySlots } from './intent';
 import type {
-  BattleEvent, BattleState, Fighter, GameData, PetCommand, ResolveResult, RoundPlan,
+  BattleEvent, BattleIntent, BattleState, EnemyCombatant, EnemySlots, Fighter, GameData, PetCommand, ResolveResult, RoundPlan,
 } from './types';
 
 const SLOTS: readonly Slot[] = [0, 1, 2];
 const GUARD_PCT = 50;
+/** Ô Gai (M6 §3.5): số vòng khi đặt hoặc làm mới, và phần trăm HP tối đa mất mỗi vòng ở bước Ô Gai. */
+const SPIKE_ROUNDS = 2;
+const SPIKE_HP_PCT = 10;
+/** Phần trăm sát thương mỗi ô của ý định diện rộng (M6 §3.4). */
+const AREA_PCT = { 'hai-o': 60, 'ca-hang': 40 } as const;
+/** Hệ khắc (M6 §3.6) và vỡ giáp (M6 §3.7). */
+const ELEMENT_PCT = 150;
+const BREAK_EXPOSED_PCT = 150;
+const BREAK_EXPOSED_ROUNDS = 2;
+/** Giai đoạn hai khi HP ≤ 50% (một lần). */
+const PHASE_HP_PCT = 50;
 
 const own = <T>(rec: Readonly<Record<string, T>>, k: string): T | undefined =>
   Object.hasOwn(rec, k) ? rec[k] : undefined;
@@ -49,12 +63,21 @@ function fighterOf(battle: BattleState, uid: PetUid): Fighter | undefined {
   return own(battle.fighters, uid);
 }
 
+const isSlot = (v: unknown): v is Slot => v === 0 || v === 1 || v === 2;
+
+/** Vòng ý định đang dùng của địch: giai đoạn hai dùng `phase2IntentLoop` nếu có. */
+function loopOf(def: EncounterEnemyDef, e: EnemyCombatant): readonly string[] {
+  return e.phase === 2 && def.phase2IntentLoop !== undefined ? def.phase2IntentLoop : def.intentLoop;
+}
+
 interface Checked {
-  intent: IntentDef;
-  loop: readonly string[];
+  defs: EnemyDefs;
+  elementCounter: boolean;
   /** uid pet đứng ô ở thứ tự trái → phải, chỉ pet còn HP. */
   aliveUids: PetUid[];
   swap: { uid: PetUid; withSlot: Slot } | null;
+  /** Ô địch sống lúc đầu vòng. */
+  aliveEnemies: Slot[];
 }
 
 /** Bước 1: kiểm. Trả chuỗi lý do tiếng Việt, hoặc dữ liệu đã tra để các bước sau dùng. */
@@ -65,13 +88,21 @@ function check(battle: BattleState, plan: RoundPlan, data: GameData): string | C
   }
   const encounter = own(data.encounters, battle.encounterId);
   if (encounter === undefined) return `Điểm gặp "${battle.encounterId}" không có trong dữ liệu.`;
-  const loop = encounter.intentLoop;
-  if (loop.length === 0) return 'Điểm gặp chưa có chu kỳ ý định.';
-  const intent = own(data.intents, battle.intent.intentId);
-  if (intent === undefined) return `Ý định "${battle.intent.intentId}" không có trong dữ liệu.`;
-  if (own(data.species, battle.enemy.speciesId) === undefined) {
-    return `Loài đối thủ "${battle.enemy.speciesId}" không có trong dữ liệu.`;
+  const defs = enemyDefsOf(encounter);
+  if (!Array.isArray(battle.enemies) || battle.enemies.length !== 3) return 'Trận thiếu ba ô địch.';
+  for (const s of SLOTS) {
+    const e = battle.enemies[s];
+    if (e === null || e === undefined) continue;
+    const def = defs[s];
+    if (def === null) return `Địch ở ô ${s + 1} không có trong dữ liệu điểm gặp.`;
+    if (loopOf(def, e).length === 0) return 'Điểm gặp chưa có chu kỳ ý định.';
+    if (e.intent.intentId !== CHOANG_INTENT_ID && own(data.intents, e.intent.intentId) === undefined) {
+      return `Ý định "${e.intent.intentId}" không có trong dữ liệu.`;
+    }
+    if (own(data.species, e.speciesId) === undefined) return `Loài đối thủ "${e.speciesId}" không có trong dữ liệu.`;
   }
+  const aliveEnemies = livingEnemySlots(battle.enemies);
+  if (aliveEnemies.length === 0) return 'Không còn địch nào còn HP.';
 
   const aliveUids: PetUid[] = [];
   for (const slot of SLOTS) {
@@ -94,15 +125,18 @@ function check(battle: BattleState, plan: RoundPlan, data: GameData): string | C
     if (cmd === undefined) return `Pet "${uid}" chưa có lệnh.`;
     if (!isCommand(cmd)) return `Lệnh của pet "${uid}" không hợp lệ.`;
     const f = fighterOf(battle, uid)!;
+    let attacks = false;
     if (cmd.kind === 'ky-nang') {
       if (f.focus < 1) return `Pet "${uid}" chưa đủ Tập trung để dùng kỹ năng.`;
       const sp: SpeciesDef | undefined = own(data.species, f.speciesId);
-      const skill: SkillDef | undefined = sp && own(data.skills, sp.skillId);
+      const skill: SkillDef | undefined = sp?.skillId === undefined ? undefined : own(data.skills, sp.skillId);
       if (skill === undefined) return `Kỹ năng của pet "${uid}" không có trong dữ liệu.`;
       const table = skill.kind === 'damage' ? skill.powerByLevel : skill.reductionPctByLevel;
       if (byLevel(table, f.level) === undefined) return `Kỹ năng "${skill.id}" thiếu số liệu theo cấp.`;
+      attacks = skill.kind === 'damage';
     } else if (cmd.kind === 'danh-thuong') {
       if (own(data.species, f.speciesId) === undefined) return `Loài "${f.speciesId}" không có trong dữ liệu.`;
+      attacks = true;
     } else if (cmd.kind === 'doi-cho') {
       if (swap !== null) return 'Mỗi vòng chỉ được đổi chỗ một lần.';
       const w = cmd.withSlot;
@@ -115,19 +149,31 @@ function check(battle: BattleState, plan: RoundPlan, data: GameData): string | C
       if (pf.hp <= 0) return 'Không thể đổi chỗ với pet đã gục.';
       swap = { uid, withSlot: w };
     }
+    // Chọn mục tiêu (M6 §3.3): bắt buộc khi có từ hai địch sống; có thì phải là địch đang sống.
+    // Pet khởi xướng đổi chỗ mất lệnh nên không cần mục tiêu.
+    if (attacks && cmd.kind !== 'phong-thu' && cmd.kind !== 'doi-cho') {
+      const t = cmd.targetEnemySlot;
+      if (t !== undefined) {
+        if (!isSlot(t)) return `Ô địch của pet "${uid}" không hợp lệ.`;
+        if (!aliveEnemies.includes(t)) return `Địch ở ô ${t + 1} không còn để đánh.`;
+      } else if (aliveEnemies.length >= 2) {
+        return `Pet "${uid}" chưa chọn địch để đánh.`;
+      }
+    }
   }
-  return { intent, loop, aliveUids, swap };
+  return { defs, elementCounter: encounter.elementCounter === true, aliveUids, swap, aliveEnemies };
 }
 
 /**
- * Giải quyết một vòng (ARCHITECTURE mục 6). Hàm thuần: không đổi `battle` hay `plan`, không dùng rng.
+ * Giải quyết một vòng (ARCHITECTURE mục 6, M6 §3.2). Hàm thuần: không đổi `battle` hay `plan`, không dùng rng.
+ * Thứ tự: đổi chỗ → Ô Gai → lệnh pet trái → phải → địch còn HP trái → phải → kiểm thắng/thua → công bố ý định mới.
  * Gửi lại cùng kế hoạch lên trạng thái kết quả bị từ chối (vòng đã đổi hoặc trận đã kết thúc).
  */
 export function resolveRound(battle: BattleState, plan: RoundPlan, data: GameData): ResolveResult {
   // 1. Kiểm
   const checked = check(battle, plan, data);
   if (typeof checked === 'string') return fail(checked);
-  const { intent, loop, swap } = checked;
+  const { defs, elementCounter, swap, aliveEnemies } = checked;
 
   const events: BattleEvent[] = [];
   const slots: BattleState['slots'] = [battle.slots[0], battle.slots[1], battle.slots[2]];
@@ -137,8 +183,36 @@ export function resolveRound(battle: BattleState, plan: RoundPlan, data: GameDat
       value: { ...battle.fighters[uid]! }, writable: true, enumerable: true, configurable: true,
     });
   }
-  const enemy = { ...battle.enemy };
+  const cloneEnemy = (e: EnemyCombatant | null): EnemyCombatant | null =>
+    e === null ? null : {
+      ...e,
+      intent: { ...e.intent, ...(e.intent.targetSlots === undefined ? {} : { targetSlots: [...e.intent.targetSlots] }) },
+    };
+  const enemies: EnemySlots = [cloneEnemy(battle.enemies[0]), cloneEnemy(battle.enemies[1]), cloneEnemy(battle.enemies[2])];
+  const spikes: BattleState['spikes'] = { 0: battle.spikes[0], 1: battle.spikes[1], 2: battle.spikes[2] };
   const fighter = (uid: PetUid): Fighter => own(fighters, uid)!;
+  const foe = (s: Slot): EnemyCombatant => enemies[s]!;
+  const anyEnemyAlive = (): boolean => livingEnemySlots(enemies).length > 0;
+  const anyPetAlive = (): boolean => SLOTS.some((s) => { const u = slots[s]; return u !== null && fighter(u).hp > 0; });
+
+  // Theo dõi theo ô địch trong vòng này.
+  const broken = new Set<Slot>(); // vỡ giáp vòng này → choáng và lộ điểm yếu từ vòng sau
+  const shifted = new Set<Slot>(); // đổi giai đoạn vòng này → vòng ý định mới bắt đầu từ đầu
+  const nextPlayerDamage = new Map<Slot, number>();
+  const nextExposed = new Map<Slot, number>();
+
+  /** Sau khi địch mất HP mà còn sống: đổi giai đoạn một lần khi HP ≤ 50% (M6 §3.7). */
+  const checkPhase = (s: Slot): void => {
+    const e = foe(s);
+    const def = defs[s];
+    if (e.hp <= 0 || e.phase !== 1 || def?.phase2IntentLoop === undefined) return;
+    if (e.hp * 100 > e.maxHp * PHASE_HP_PCT) return;
+    e.phase = 2;
+    e.armor = def.armor ?? 0;
+    e.loopIndex = 0;
+    shifted.add(s);
+    events.push({ kind: 'doi-giai-doan', enemySlot: s, phase: 2, armor: e.armor });
+  };
 
   // 2. Đổi chỗ trước; pet khởi xướng mất lượt, pet kia giữ lệnh.
   if (swap !== null) {
@@ -150,10 +224,55 @@ export function resolveRound(battle: BattleState, plan: RoundPlan, data: GameDat
     events.push({ kind: 'doi-cho', initiatorUid: swap.uid, partnerUid, fromSlot: from, toSlot: to });
   }
 
-  // 3. Lệnh còn lại theo ô trái → giữa → phải (sau hoán đổi). Lệnh gắn với PetUid.
-  const guards = new Map<PetUid, Guard>();
+  // 3. Ô Gai (sau đổi chỗ, để né được bằng đổi chỗ): pet còn HP trên ô có gai mất 10% HP tối đa, rồi gai bớt một vòng.
   for (const slot of SLOTS) {
-    if (enemy.hp <= 0) break;
+    if (spikes[slot] <= 0) continue;
+    const uid = slots[slot];
+    const f = uid === null ? undefined : own(fighters, uid);
+    if (uid !== null && f !== undefined && f.hp > 0) {
+      const damage = Math.max(1, Math.floor((f.maxHp * SPIKE_HP_PCT) / 100));
+      f.hp = Math.max(0, f.hp - damage);
+      events.push({ kind: 'o-gai-dam', uid, slot, damage, hp: f.hp });
+      if (f.hp <= 0) events.push({ kind: 'pet-guc', uid, slot });
+    }
+    spikes[slot] -= 1;
+    if (spikes[slot] === 0) events.push({ kind: 'o-gai-het', slot });
+  }
+
+  // 4. Lệnh còn lại theo ô trái → giữa → phải (sau hoán đổi). Lệnh gắn với PetUid.
+  const guards = new Map<PetUid, Guard>();
+  /** Đòn của pet vào địch: chọn mục tiêu, tính sát thương (hệ khắc), giáp, giai đoạn. */
+  const hitEnemy = (uid: PetUid, slot: Slot, via: 'danh-thuong' | 'ky-nang', power: number, wanted: Slot | undefined): void => {
+    const f = fighter(uid);
+    let target: Slot = wanted ?? aliveEnemies[0]!;
+    if (foe(target).hp <= 0) {
+      const next = livingEnemySlots(enemies)[0]!;
+      events.push({ kind: 'doi-muc-tieu', uid, slot, fromEnemySlot: target, toEnemySlot: next });
+      target = next;
+    }
+    const e = foe(target);
+    let damage = petDamage(power, e.exposedPct, e.playerDamagePct);
+    const counter = elementCounter && elementBeats(data.species[f.speciesId]?.element, data.species[e.speciesId]?.element);
+    if (counter) damage = Math.floor((damage * ELEMENT_PCT) / 100);
+    e.hp = Math.max(0, e.hp - damage);
+    events.push({
+      kind: 'pet-danh', uid, slot, enemySlot: target, via, damage, enemyHp: e.hp, focus: f.focus,
+      ...(counter ? { elementCounter: true as const } : {}),
+    });
+    if (e.hp <= 0) { events.push({ kind: 'dich-guc', enemySlot: target }); return; }
+    if (counter && e.armor !== undefined && e.armor > 0) {
+      e.armor -= 1;
+      events.push({ kind: 'mat-giap', enemySlot: target, armor: e.armor });
+      if (e.armor === 0) {
+        broken.add(target);
+        events.push({ kind: 'vo-giap', enemySlot: target });
+      }
+    }
+    checkPhase(target);
+  };
+
+  for (const slot of SLOTS) {
+    if (!anyEnemyAlive()) break;
     const uid = slots[slot];
     if (uid === null || uid === swap?.uid) continue;
     const f = fighter(uid);
@@ -161,20 +280,16 @@ export function resolveRound(battle: BattleState, plan: RoundPlan, data: GameDat
     const cmd = own(plan.commands, uid)!;
     const sp = data.species[f.speciesId]!;
     if (cmd.kind === 'danh-thuong') {
-      const damage = petDamage(sp.basicPower, enemy.exposedPct, enemy.playerDamagePct);
-      enemy.hp = Math.max(0, enemy.hp - damage);
       f.focus = Math.min(2, f.focus + 1) as Fighter['focus'];
-      events.push({ kind: 'pet-danh', uid, slot, via: 'danh-thuong', damage, enemyHp: enemy.hp, focus: f.focus });
+      hitEnemy(uid, slot, 'danh-thuong', sp.basicPower, cmd.targetEnemySlot);
     } else if (cmd.kind === 'phong-thu') {
       guards.set(uid, { reductionPct: GUARD_PCT, reflect: 0 });
       events.push({ kind: 'pet-phong-thu', uid, slot, via: 'phong-thu', reductionPct: GUARD_PCT, reflect: 0, focus: f.focus });
     } else if (cmd.kind === 'ky-nang') {
-      const skill = data.skills[sp.skillId]!;
+      const skill = data.skills[sp.skillId!]!;
       f.focus = (f.focus - 1) as Fighter['focus'];
       if (skill.kind === 'damage') {
-        const damage = petDamage(byLevel(skill.powerByLevel, f.level)!, enemy.exposedPct, enemy.playerDamagePct);
-        enemy.hp = Math.max(0, enemy.hp - damage);
-        events.push({ kind: 'pet-danh', uid, slot, via: 'ky-nang', damage, enemyHp: enemy.hp, focus: f.focus });
+        hitEnemy(uid, slot, 'ky-nang', byLevel(skill.powerByLevel, f.level)!, cmd.targetEnemySlot);
       } else {
         const reductionPct = byLevel(skill.reductionPctByLevel, f.level)!;
         const reflect = byLevel(skill.reflectByLevel, f.level) ?? 0;
@@ -182,68 +297,103 @@ export function resolveRound(battle: BattleState, plan: RoundPlan, data: GameDat
         events.push({ kind: 'pet-phong-thu', uid, slot, via: 'ky-nang', reductionPct, reflect, focus: f.focus });
       }
     }
-    if (enemy.hp <= 0) events.push({ kind: 'dich-guc' });
   }
 
-  // Hiệu ứng sinh ra ở vòng này, có tác dụng từ vòng kế tiếp.
-  let nextPlayerDamagePct = 100;
-  let nextExposedPct = 100;
-
-  // 4. Địch thi triển ý định vào ô đã khóa (nếu còn sống).
-  if (enemy.hp > 0) {
-    const target = battle.intent.targetSlot;
-    if (intent.power <= 0) events.push({ kind: 'dich-chuan-bi', intentId: intent.id });
-    if (intent.power > 0 && target !== null) {
-      const uid = slots[target];
-      const f = uid === null ? undefined : own(fighters, uid);
-      if (uid === null || f === undefined || f.hp <= 0) {
-        events.push({ kind: 'truot', intentId: intent.id, slot: target });
-      } else {
+  // 5. Địch còn HP thi triển ý định đã khóa, theo ô địch trái → phải, vào ô ta đã khóa.
+  for (const es of SLOTS) {
+    if (!anyPetAlive()) break; // cả đội đã gục (Ô Gai hoặc đòn trước): không đánh thêm
+    const e = enemies[es];
+    if (e === null || e.hp <= 0) continue;
+    if (e.intent.intentId === CHOANG_INTENT_ID) {
+      events.push({ kind: 'dich-choang', enemySlot: es });
+      continue;
+    }
+    const intent: IntentDef = data.intents[e.intent.intentId]!;
+    const targets = intentSlots(e.intent);
+    const area = intent.area ?? 'don';
+    if (intent.power <= 0) events.push({ kind: 'dich-chuan-bi', enemySlot: es, intentId: intent.id });
+    if (intent.power > 0) {
+      const power = area === 'don' ? intent.power : Math.max(1, Math.floor((intent.power * AREA_PCT[area]) / 100));
+      for (const target of targets) {
+        if (e.hp <= 0) break; // phản đòn đã hạ địch giữa chừng
+        const uid = slots[target];
+        const f = uid === null ? undefined : own(fighters, uid);
+        if (uid === null || f === undefined || f.hp <= 0) {
+          events.push({ kind: 'truot', enemySlot: es, intentId: intent.id, slot: target });
+          continue;
+        }
         const guard = guards.get(uid);
         const reductionPct = guard?.reductionPct ?? 0;
-        const damage = enemyDamage(intent.power, reductionPct);
+        const damage = enemyDamage(power, reductionPct);
         f.hp = Math.max(0, f.hp - damage);
         events.push({
-          kind: 'dich-danh', intentId: intent.id, uid, slot: target,
-          power: intent.power, reductionPct, damage, hp: f.hp,
+          kind: 'dich-danh', enemySlot: es, intentId: intent.id, uid, slot: target,
+          power, reductionPct, damage, hp: f.hp,
         });
         if (reductionPct > 0 && intent.exposesOnBlocked !== undefined) {
-          nextExposedPct = intent.exposesOnBlocked;
-          events.push({ kind: 'hieu-ung', intentId: intent.id, effect: 'lo-diem-yeu', pct: nextExposedPct });
+          nextExposed.set(es, intent.exposesOnBlocked);
+          events.push({ kind: 'hieu-ung', enemySlot: es, intentId: intent.id, effect: 'lo-diem-yeu', pct: intent.exposesOnBlocked });
         }
         if (f.hp <= 0) {
           events.push({ kind: 'pet-guc', uid, slot: target });
         } else if (guard !== undefined && guard.reflect > 0) {
-          enemy.hp = Math.max(0, enemy.hp - guard.reflect);
-          events.push({ kind: 'phan-don', uid, slot: target, damage: guard.reflect, enemyHp: enemy.hp });
-          if (enemy.hp <= 0) events.push({ kind: 'dich-guc' });
+          e.hp = Math.max(0, e.hp - guard.reflect);
+          events.push({ kind: 'phan-don', enemySlot: es, uid, slot: target, damage: guard.reflect, enemyHp: e.hp });
+          if (e.hp <= 0) events.push({ kind: 'dich-guc', enemySlot: es });
+          else checkPhase(es);
         }
       }
     }
+    if (e.hp <= 0) continue;
     if (intent.effect === 'player-damage-50-next-round') {
-      nextPlayerDamagePct = 50;
-      events.push({ kind: 'hieu-ung', intentId: intent.id, effect: 'giam-sat-thuong-nguoi-choi', pct: 50 });
+      nextPlayerDamage.set(es, 50);
+      events.push({ kind: 'hieu-ung', enemySlot: es, intentId: intent.id, effect: 'giam-sat-thuong-nguoi-choi', pct: 50 });
+    } else if (intent.effect === 'o-gai') {
+      for (const target of targets) {
+        spikes[target] = SPIKE_ROUNDS;
+        events.push({ kind: 'o-gai-dat', enemySlot: es, slot: target, rounds: SPIKE_ROUNDS });
+      }
     }
   }
 
-  // 5. Kết vòng: thắng trước thua.
-  const base = { encounterId: battle.encounterId };
-  if (enemy.hp <= 0) {
+  // 6. Kết vòng: thắng trước thua.
+  const base = { encounterId: battle.encounterId, spikes };
+  if (!anyEnemyAlive()) {
     events.push({ kind: 'thang' });
-    return { ok: true, battle: { ...base, round: battle.round, phase: 'thang', slots, fighters, enemy, intent: { ...battle.intent } }, events };
+    return { ok: true, battle: { ...base, round: battle.round, phase: 'thang', slots, fighters, enemies }, events };
   }
-  if (!SLOTS.some((s) => { const u = slots[s]; return u !== null && fighter(u).hp > 0; })) {
+  if (!anyPetAlive()) {
     events.push({ kind: 'thua' });
-    return { ok: true, battle: { ...base, round: battle.round, phase: 'thua', slots, fighters, enemy, intent: { ...battle.intent } }, events };
+    return { ok: true, battle: { ...base, round: battle.round, phase: 'thua', slots, fighters, enemies }, events };
   }
 
-  enemy.playerDamagePct = nextPlayerDamagePct;
-  enemy.exposedPct = nextExposedPct;
-  enemy.loopIndex = (battle.enemy.loopIndex + 1) % loop.length;
-  const nextIntent = own(data.intents, loop[enemy.loopIndex]!);
-  if (nextIntent === undefined) return fail(`Ý định "${loop[enemy.loopIndex]}" không có trong dữ liệu.`);
-  const announced = announceIntent(slots, fighters, nextIntent);
+  // 7. Hết hạn hiệu ứng của vòng này, công bố ý định mới cho từng địch còn HP (khóa ô nhắm).
   const round = battle.round + 1;
-  events.push({ kind: 'y-dinh-moi', round, intentId: announced.intentId, targetSlot: announced.targetSlot, loopIndex: enemy.loopIndex });
-  return { ok: true, battle: { ...base, round, phase: 'lap-lenh', slots, fighters, enemy, intent: announced }, events };
+  for (const es of SLOTS) {
+    const e = enemies[es];
+    if (e === null || e.hp <= 0) continue;
+    e.playerDamagePct = nextPlayerDamage.get(es) ?? 100;
+    let exposed = nextExposed.get(es) ?? 100;
+    if (e.armor !== undefined) {
+      e.exposedRounds = broken.has(es) ? BREAK_EXPOSED_ROUNDS : Math.max(0, (e.exposedRounds ?? 0) - 1);
+      if (e.exposedRounds > 0) exposed = Math.max(exposed, BREAK_EXPOSED_PCT);
+    }
+    e.exposedPct = exposed;
+
+    const loop = loopOf(defs[es]!, e);
+    if (!shifted.has(es)) e.loopIndex = (e.loopIndex + 1) % loop.length;
+    const nextIntent = own(data.intents, loop[e.loopIndex]!);
+    if (nextIntent === undefined) return fail(`Ý định "${loop[e.loopIndex]}" không có trong dữ liệu.`);
+    // Vỡ giáp: bỏ ý định kế tiếp, thay bằng choáng (M6 §3.7).
+    const announced: BattleIntent = broken.has(es)
+      ? { intentId: CHOANG_INTENT_ID, targetSlot: null }
+      : announceIntent(slots, fighters, nextIntent);
+    e.intent = announced;
+    events.push({
+      kind: 'y-dinh-moi', enemySlot: es, round, intentId: announced.intentId, targetSlot: announced.targetSlot,
+      ...(announced.targetSlots === undefined ? {} : { targetSlots: announced.targetSlots }),
+      loopIndex: e.loopIndex,
+    });
+  }
+  return { ok: true, battle: { ...base, round, phase: 'lap-lenh', slots, fighters, enemies }, events };
 }

@@ -11,8 +11,8 @@ const battle = (over: Partial<BattleState> = {}): BattleState => ({
     a: { speciesId: 'bo-den', level: 1, hp: 32, maxHp: 32, focus: 0 },
     b: { speciesId: 'nam-o', level: 1, hp: 30, maxHp: 30, focus: 1 },
   },
-  enemy: { speciesId: 'nam-o', hp: 30, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100 },
-  intent: { intentId: 'hat-bao-tu', targetSlot: 1 },
+  enemies: [null, { speciesId: 'nam-o', variant: 'thuong', hp: 30, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100, intent: { intentId: 'hat-bao-tu', targetSlot: 1 } }, null],
+  spikes: { 0: 0, 1: 0, 2: 0 },
   ...over,
 });
 
@@ -54,32 +54,33 @@ describe('setCommand / buildPlan', () => {
 
 describe('lời tiếng Việt', () => {
   it('biểu ngữ ý định', () => {
-    expect(intentBanner(battle()).text).toBe('Hất Bào Tử · 6 sát thương → ô Giữa');
-    expect(intentBanner(battle({ intent: { intentId: 'xoe-tan', targetSlot: null } })).text).toBe('Xòe Tán · không gây sát thương · vòng sau bạn gây ×0,5');
+    const b = battle();
+    expect(intentBanner(b).text).toBe('Hất Bào Tử · 6 sát thương → ô Giữa');
+    expect(intentBanner(battle({ enemies: [null, { ...b.enemies[1]!, intent: { intentId: 'xoe-tan', targetSlot: null } }, null] })).text).toBe('Xòe Tán · không gây sát thương · vòng sau bạn gây ×0,5');
   });
   it('mô tả từng loại sự kiện', () => {
     const b = battle();
-    expect(describeEvent(b, { kind: 'pet-danh', uid: 'a', slot: 0, via: 'danh-thuong', damage: 7, enemyHp: 23, focus: 1 }))
+    expect(describeEvent(b, { kind: 'pet-danh', enemySlot: 1, uid: 'a', slot: 0, via: 'danh-thuong', damage: 7, enemyHp: 23, focus: 1 }))
       .toBe('Bọ Đèn đánh thường, gây 7 sát thương (Nấm Ô còn 23 HP).');
     expect(describeEvent(b, { kind: 'doi-cho', initiatorUid: 'a', partnerUid: 'b', fromSlot: 0, toSlot: 1 }))
       .toBe('Bọ Đèn đổi chỗ với Nấm Ô (sang ô Giữa).');
-    expect(describeEvent(b, { kind: 'dich-danh', intentId: 'hat-bao-tu', uid: 'b', slot: 1, power: 6, reductionPct: 50, damage: 3, hp: 27 }))
+    expect(describeEvent(b, { kind: 'dich-danh', enemySlot: 1, intentId: 'hat-bao-tu', uid: 'b', slot: 1, power: 6, reductionPct: 50, damage: 3, hp: 27 }))
       .toContain('giảm 50%');
-    expect(describeEvent(b, { kind: 'truot', intentId: 'hat-bao-tu', slot: 2 })).toContain('trượt');
-    expect(describeEvent(b, { kind: 'phan-don', uid: 'a', slot: 0, damage: 4, enemyHp: 10 })).toContain('phản đòn 4');
+    expect(describeEvent(b, { kind: 'truot', enemySlot: 1, intentId: 'hat-bao-tu', slot: 2 })).toContain('trượt');
+    expect(describeEvent(b, { kind: 'phan-don', enemySlot: 1, uid: 'a', slot: 0, damage: 4, enemyHp: 10 })).toContain('phản đòn 4');
     expect(describeEvent(b, { kind: 'pet-guc', uid: 'a', slot: 0 })).toBe('Bọ Đèn gục.');
-    expect(describeEvent(b, { kind: 'y-dinh-moi', round: 2, intentId: 'xoe-tan', targetSlot: null, loopIndex: 0 })).toBeNull();
-    expect(describeEvents(b, [{ kind: 'dich-guc' }, { kind: 'thang' }])).toEqual(['Nấm Ô gục.', 'Bạn thắng trận!']);
+    expect(describeEvent(b, { kind: 'y-dinh-moi', enemySlot: 1, round: 2, intentId: 'xoe-tan', targetSlot: null, loopIndex: 0 })).toBeNull();
+    expect(describeEvents(b, [{ kind: 'dich-guc', enemySlot: 1 }, { kind: 'thang' }])).toEqual(['Nấm Ô gục.', 'Bạn thắng trận!']);
   });
   it('foldEvents cập nhật HP, Tập trung và vị trí', () => {
     const f = foldEvents(battle(), [
       { kind: 'doi-cho', initiatorUid: 'a', partnerUid: 'b', fromSlot: 0, toSlot: 1 },
-      { kind: 'pet-danh', uid: 'b', slot: 0, via: 'danh-thuong', damage: 7, enemyHp: 0, focus: 2 },
-      { kind: 'dich-guc' },
-      { kind: 'dich-danh', intentId: 'hat-bao-tu', uid: 'a', slot: 1, power: 6, reductionPct: 0, damage: 6, hp: 26 },
+      { kind: 'pet-danh', enemySlot: 1, uid: 'b', slot: 0, via: 'danh-thuong', damage: 7, enemyHp: 0, focus: 2 },
+      { kind: 'dich-guc', enemySlot: 1 },
+      { kind: 'dich-danh', enemySlot: 1, intentId: 'hat-bao-tu', uid: 'a', slot: 1, power: 6, reductionPct: 0, damage: 6, hp: 26 },
     ]);
     expect(f.slots).toEqual(['b', 'a', null]);
-    expect(f.enemy.hp).toBe(0);
+    expect(f.enemies[1]!.hp).toBe(0);
     expect(f.fighters.b?.focus).toBe(2);
     expect(f.fighters.a?.hp).toBe(26);
   });
@@ -102,9 +103,9 @@ describe('xem trước đổi chỗ và nhãn hiệu ứng (T-052)', () => {
   it('effectLabels chỉ hiện khi khác 100', () => {
     const b = battle();
     expect(effectLabels(b)).toEqual([]);
-    const xt = battle({ enemy: { ...b.enemy, playerDamagePct: 50 } });
+    const xt = battle({ enemies: [null, { ...b.enemies[1]!, playerDamagePct: 50 }, null] });
     expect(effectLabels(xt)).toEqual(['Sát thương của bạn ×0,5 vòng này']);
-    const hv = battle({ enemy: { ...b.enemy, exposedPct: 150 } });
+    const hv = battle({ enemies: [null, { ...b.enemies[1]!, exposedPct: 150 }, null] });
     expect(effectLabels(hv)).toEqual(['Địch lộ điểm yếu ×1,5']);
   });
 });

@@ -16,8 +16,8 @@ const battle = (over: Partial<BattleState> = {}): BattleState => ({
     b: { speciesId: 'nam-o', level: 1, hp: 0, maxHp: 30, focus: 1 },
     c: { speciesId: 'cu-la-ban', level: 1, hp: 30, maxHp: 36, focus: 0 },
   },
-  enemy: { speciesId: 'nam-o', hp: 30, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100 },
-  intent: { intentId: 'hat-bao-tu', targetSlot: 2 },
+  enemies: [null, { speciesId: 'nam-o', variant: 'thuong', hp: 30, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100, intent: { intentId: 'hat-bao-tu', targetSlot: 2 } }, null],
+  spikes: { 0: 0, 1: 0, 2: 0 },
   ...over,
 });
 
@@ -79,10 +79,10 @@ describe('T-114 BattleStage', () => {
 });
 
 describe('T-129 gục sau cú đánh cuối, nháy trắng khung Bị đánh', () => {
-  const dead = (): BattleState => battle({ enemy: { speciesId: 'nam-o', hp: 0, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100 } });
+  const dead = (): BattleState => battle({ enemies: [null, { speciesId: 'nam-o', variant: 'thuong', hp: 0, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100, intent: { intentId: 'hat-bao-tu', targetSlot: 2 } }, null] });
   const ev = [
-    { kind: 'pet-danh', uid: 'a', slot: 0, via: 'danh-thuong', damage: 30, enemyHp: 0, focus: 1 },
-    { kind: 'dich-guc' },
+    { kind: 'pet-danh', enemySlot: 1, uid: 'a', slot: 0, via: 'danh-thuong', damage: 30, enemyHp: 0, focus: 1 },
+    { kind: 'dich-guc', enemySlot: 1 },
   ] as unknown as Parameters<BattleStage['play']>[0];
   const run = (st: BattleStage, from: number, to: number): void => {
     for (let t = from; t < to - 1e-9; t += 0.01) st.update(0.01);
@@ -157,7 +157,7 @@ describe('T-129 gục sau cú đánh cuối, nháy trắng khung Bị đánh', (
     st.setView(stageView(battle(), 'a', false));
     const downBefore = st.info().down;
     const hitEv = [
-      { kind: 'dich-danh', uid: 'a', slot: 0, damage: 32 },
+      { kind: 'dich-danh', enemySlot: 1, uid: 'a', slot: 0, damage: 32 },
       { kind: 'pet-guc', uid: 'a', slot: 0 },
     ] as unknown as Parameters<BattleStage['play']>[0];
     st.play(hitEv);
@@ -174,8 +174,8 @@ describe('T-129 gục sau cú đánh cuối, nháy trắng khung Bị đánh', (
     const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
     st.setView(stageView(battle(), 'a', false));
     const round1 = [
-      { kind: 'pet-danh', uid: 'a', slot: 0, via: 'danh-thuong', damage: 5, enemyHp: 25, focus: 1 },
-      { kind: 'pet-danh', uid: 'c', slot: 2, via: 'danh-thuong', damage: 5, enemyHp: 20, focus: 1 },
+      { kind: 'pet-danh', enemySlot: 1, uid: 'a', slot: 0, via: 'danh-thuong', damage: 5, enemyHp: 25, focus: 1 },
+      { kind: 'pet-danh', enemySlot: 1, uid: 'c', slot: 2, via: 'danh-thuong', damage: 5, enemyHp: 20, focus: 1 },
     ] as unknown as Parameters<BattleStage['play']>[0];
     st.play(round1);
     run(st, 0, 0.5); // người chơi chốt vòng hai ngay khi giao diện đổi vòng
@@ -202,8 +202,8 @@ describe('T-129 gục sau cú đánh cuối, nháy trắng khung Bị đánh', (
 });
 
 describe('T-132 tua nhanh sân trận', () => {
-  const dead = (): BattleState => battle({ enemy: { speciesId: 'nam-o', hp: 0, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100 } });
-  const hit = (via = 'danh-thuong'): unknown => ({ kind: 'pet-danh', uid: 'a', slot: 0, via, damage: 10, enemyHp: 20, focus: 1 });
+  const dead = (): BattleState => battle({ enemies: [null, { speciesId: 'nam-o', variant: 'thuong', hp: 0, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100, intent: { intentId: 'hat-bao-tu', targetSlot: 2 } }, null] });
+  const hit = (via = 'danh-thuong'): unknown => ({ kind: 'pet-danh', enemySlot: 1, uid: 'a', slot: 0, via, damage: 10, enemyHp: 20, focus: 1 });
   const round = (...e: unknown[]): Parameters<BattleStage['play']>[0] => e as unknown as Parameters<BattleStage['play']>[0];
   type Meshy = { isMesh?: boolean; material: unknown };
   const mats = (st: BattleStage): Map<Meshy, unknown> => {
@@ -219,7 +219,7 @@ describe('T-132 tua nhanh sân trận', () => {
     const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
     st.setView(stageView(battle(), 'a', false));
     const orig = mats(st);
-    st.play(round(hit(), hit(), { kind: 'dich-guc' }));
+    st.play(round(hit(), hit(), { kind: 'dich-guc', enemySlot: 1 }));
     st.setView(stageView(dead(), 'a', false));
     st.update(HIT_SEC + 0.03); // giữa lúc nháy
     expect(st.busy).toBe(true);
@@ -235,7 +235,7 @@ describe('T-132 tua nhanh sân trận', () => {
   it('pet gục ở vòng cuối: đã nằm ở khung cuối sau tua', () => {
     const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
     st.setView(stageView(battle({ fighters: { ...battle().fighters, b: { speciesId: 'nam-o', level: 1, hp: 5, maxHp: 30, focus: 1 } } }), 'a', false));
-    st.play(round({ kind: 'dich-danh', intentId: 'hat-bao-tu', uid: 'b', slot: 1, power: 6, reductionPct: 0, damage: 5, hp: 0 }, { kind: 'pet-guc', uid: 'b', slot: 1 }));
+    st.play(round({ kind: 'dich-danh', enemySlot: 1, intentId: 'hat-bao-tu', uid: 'b', slot: 1, power: 6, reductionPct: 0, damage: 5, hp: 0 }, { kind: 'pet-guc', uid: 'b', slot: 1 }));
     st.setView(stageView(battle(), 'a', false)); // b hp 0
     expect(st.info().down).toBe(0); // gục chờ tới cú đánh cuối
     st.fastForward();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveRound } from '../../src/core/combat';
 import { CU_LA_BAN_THU, TEST_DATA } from '../fixtures/encounters';
-import { ATK, atRound, data, GUARD, ok, pet, plan, resolveFrozen, SKILL, start, swapWith, withFocus } from './util';
+import { ATK, atRound, data, foe, GUARD, ok, pet, plan, resolveFrozen, SKILL, start, swapWith, withFocus, withFoe } from './util';
 
 describe('ca bắt buộc 1: Gió Quặt và đổi chỗ', () => {
   // Cú 72 HP, vòng 3 báo Gió Quặt (12) vào ô giữa. Nấm Ô Lv.1 (30 HP) ở trái, Bọ Đèn yếu máu (5 HP) ở giữa.
@@ -10,7 +10,7 @@ describe('ca bắt buộc 1: Gió Quặt và đổi chỗ', () => {
 
   it('báo trước: ý định khóa vào ô giữa', () => {
     const b = setup();
-    expect(b.intent).toEqual({ intentId: 'gio-quat', targetSlot: 1 });
+    expect(foe(b).intent).toEqual({ intentId: 'gio-quat', targetSlot: 1 });
   });
 
   it('Nấm Ô đổi với Bọ Đèn: Nấm Ô mất lượt, nhận 12 ở ô giữa; Bọ Đèn làm lệnh ở ô trái', () => {
@@ -18,13 +18,13 @@ describe('ca bắt buộc 1: Gió Quặt và đổi chỗ', () => {
     expect(r.battle.slots).toEqual(['den', 'nam', null]);
     expect(r.events).toEqual([
       { kind: 'doi-cho', initiatorUid: 'nam', partnerUid: 'den', fromSlot: 0, toSlot: 1 },
-      { kind: 'pet-danh', uid: 'den', slot: 0, via: 'danh-thuong', damage: 7, enemyHp: 65, focus: 1 },
-      { kind: 'dich-danh', intentId: 'gio-quat', uid: 'nam', slot: 1, power: 12, reductionPct: 0, damage: 12, hp: 18 },
-      { kind: 'y-dinh-moi', round: 4, intentId: 'lang-gio', targetSlot: null, loopIndex: 0 },
+      { kind: 'pet-danh', uid: 'den', slot: 0, enemySlot: 1, via: 'danh-thuong', damage: 7, enemyHp: 65, focus: 1 },
+      { kind: 'dich-danh', enemySlot: 1, intentId: 'gio-quat', uid: 'nam', slot: 1, power: 12, reductionPct: 0, damage: 12, hp: 18 },
+      { kind: 'y-dinh-moi', enemySlot: 1, round: 4, intentId: 'lang-gio', targetSlot: null, loopIndex: 0 },
     ]);
     expect(r.battle.fighters['nam']).toMatchObject({ hp: 18, focus: 0 }); // mất lượt: không hồi Tập trung
     expect(r.battle.fighters['den']).toMatchObject({ hp: 5, focus: 1 });
-    expect(r.battle.enemy.hp).toBe(65);
+    expect(foe(r.battle).hp).toBe(65);
     expect(r.battle.round).toBe(4);
   });
 
@@ -41,20 +41,20 @@ describe('ca bắt buộc 2: Phòng thủ trước Húc Vỏ (Ốc, Nấm Ô Lv.
     // Vòng 1 (Gom Sức) và 2 (Quệt Vỏ): đánh thường hai lần. Ốc 38 → 26. Nấm Ô nhận 6 ở vòng 2.
     b = ok(resolveFrozen(b, plan(1, { nam: ATK }))).battle;
     b = ok(resolveFrozen(b, plan(2, { nam: ATK }))).battle;
-    expect(b.enemy.hp).toBe(26);
+    expect(foe(b).hp).toBe(26);
     expect(b.fighters['nam']!.hp).toBe(24);
-    expect(b.intent).toEqual({ intentId: 'huc-vo', targetSlot: 0 }); // ô giữa trống → ô còn HP đầu tiên từ trái
+    expect(foe(b).intent).toEqual({ intentId: 'huc-vo', targetSlot: 0 }); // ô giữa trống → ô còn HP đầu tiên từ trái
     // Vòng 3: Phòng thủ.
     const r3 = ok(resolveFrozen(b, plan(3, { nam: GUARD })));
     expect(r3.events).toContainEqual({
-      kind: 'dich-danh', intentId: 'huc-vo', uid: 'nam', slot: 0, power: 12, reductionPct: 50, damage: 6, hp: 18,
+      kind: 'dich-danh', enemySlot: 1, intentId: 'huc-vo', uid: 'nam', slot: 0, power: 12, reductionPct: 50, damage: 6, hp: 18,
     });
-    expect(r3.events).toContainEqual({ kind: 'hieu-ung', intentId: 'huc-vo', effect: 'lo-diem-yeu', pct: 150 });
-    expect(r3.battle.enemy.exposedPct).toBe(150);
+    expect(r3.events).toContainEqual({ kind: 'hieu-ung', enemySlot: 1, intentId: 'huc-vo', effect: 'lo-diem-yeu', pct: 150 });
+    expect(foe(r3.battle).exposedPct).toBe(150);
     // Vòng 4: đánh thường gây 9.
     const r4 = ok(resolveFrozen(r3.battle, plan(4, { nam: ATK })));
-    expect(r4.events[0]).toEqual({ kind: 'pet-danh', uid: 'nam', slot: 0, via: 'danh-thuong', damage: 9, enemyHp: 17, focus: 2 });
-    expect(r4.battle.enemy.exposedPct).toBe(100); // hết hạn
+    expect(r4.events[0]).toEqual({ kind: 'pet-danh', uid: 'nam', slot: 0, enemySlot: 1, via: 'danh-thuong', damage: 9, enemyHp: 17, focus: 2 });
+    expect(foe(r4.battle).exposedPct).toBe(100); // hết hạn
     // Vòng 5: lại 6.
     const r5 = ok(resolveFrozen(r4.battle, plan(5, { nam: ATK })));
     expect(r5.events[0]).toMatchObject({ kind: 'pet-danh', damage: 6 });
@@ -64,7 +64,7 @@ describe('ca bắt buộc 2: Phòng thủ trước Húc Vỏ (Ốc, Nấm Ô Lv.
     const b = atRound(start('gap-oc', [pet('nam', 'nam-o'), null, null]), 3);
     const r = ok(resolveFrozen(b, plan(3, { nam: ATK })));
     expect(r.events).toContainEqual(expect.objectContaining({ kind: 'dich-danh', damage: 12, reductionPct: 0 }));
-    expect(r.battle.enemy.exposedPct).toBe(100);
+    expect(foe(r.battle).exposedPct).toBe(100);
   });
 });
 
@@ -83,7 +83,7 @@ describe('ca bắt buộc 3: bài cân bằng Nấm Ô Lv.2 một mình thắng 
     expect(CU_LA_BAN_THU.enemyHp).toBe(36);
     let b = start('cu-la-ban-thu', [pet('nam', 'nam-o', 2), null, null], TEST_DATA);
     expect(b.fighters['nam']!.hp).toBe(36);
-    expect(b.enemy.hp).toBe(36);
+    expect(foe(b).hp).toBe(36);
     const seq = [ATK, ATK, SKILL, ATK, ATK, SKILL, ATK, ATK];
     const hpAfter: number[] = [];
     let last: ReturnType<typeof ok> | undefined;
@@ -95,7 +95,7 @@ describe('ca bắt buộc 3: bài cân bằng Nấm Ô Lv.2 một mình thắng 
     expect(hpAfter).toEqual([36, 30, 27, 27, 21, 18, 18, 18]);
     expect(b.phase).toBe('thang');
     expect(b.round).toBe(8);
-    expect(b.enemy.hp).toBe(0);
+    expect(foe(b).hp).toBe(0);
     expect(b.fighters['nam']!.hp).toBe(18);
     expect(last!.events.map((e) => e.kind)).toEqual(['pet-danh', 'dich-guc', 'thang']); // Cú không ra đòn
   });
@@ -109,12 +109,11 @@ describe('ca bắt buộc 4: gửi cùng RoundPlan hai lần chỉ xử lý mộ
     const second = resolveFrozen(first.battle, p);
     expect(second.ok).toBe(false);
     if (!second.ok) expect(second.reason).toMatch(/vòng/i);
-    expect(first.battle.enemy.hp).toBe(24); // chỉ trừ một lần
+    expect(foe(first.battle).hp).toBe(24); // chỉ trừ một lần
   });
 
   it('vòng thắng: lần hai bị từ chối vì trận đã kết thúc, HP không trừ thêm', () => {
-    const b = { ...start('gap-nam-o', [pet('nam', 'nam-o'), null, null]) };
-    b.enemy = { ...b.enemy, hp: 6 };
+    const b = withFoe(start('gap-nam-o', [pet('nam', 'nam-o'), null, null]), { hp: 6 });
     const p = plan(1, { nam: ATK });
     const first = ok(resolveFrozen(b, p));
     expect(first.battle.phase).toBe('thang');
@@ -138,14 +137,14 @@ describe('ca bắt buộc 5: phản đòn Vỏ Xoắn hạ địch ở bước 4
   it('địch còn 3 HP, Ốc Lv.1 (phản 4) nhận đòn qua Vỏ Xoắn: địch gục ở bước 4, vòng kết thúc thắng', () => {
     // Ốc ở ô giữa (hp 38), Nấm Ô ở ô trái chỉ còn 1 HP. Cú Vỗ Cánh (6) khóa ô giữa (trúng Ốc, không đụng Nấm Ô).
     const b0 = atRound(start('gap-cu-la-ban', [pet('nam', 'nam-o', 1, 1), pet('oc', 'oc-bac-thang', 1, 38), null]), 2);
-    const b = withFocus({ ...b0, enemy: { ...b0.enemy, hp: 3 } }, 'oc', 1);
+    const b = withFocus(withFoe(b0, { hp: 3 }), 'oc', 1);
     const r = ok(resolveFrozen(b, plan(2, { nam: GUARD, oc: SKILL })));
     expect(r.events).toEqual([
       { kind: 'pet-phong-thu', uid: 'nam', slot: 0, via: 'phong-thu', reductionPct: 50, reflect: 0, focus: 0 },
       { kind: 'pet-phong-thu', uid: 'oc', slot: 1, via: 'ky-nang', reductionPct: 50, reflect: 4, focus: 0 },
-      { kind: 'dich-danh', intentId: 'vo-canh', uid: 'oc', slot: 1, power: 6, reductionPct: 50, damage: 3, hp: 35 },
-      { kind: 'phan-don', uid: 'oc', slot: 1, damage: 4, enemyHp: 0 },
-      { kind: 'dich-guc' },
+      { kind: 'dich-danh', enemySlot: 1, intentId: 'vo-canh', uid: 'oc', slot: 1, power: 6, reductionPct: 50, damage: 3, hp: 35 },
+      { kind: 'phan-don', enemySlot: 1, uid: 'oc', slot: 1, damage: 4, enemyHp: 0 },
+      { kind: 'dich-guc', enemySlot: 1 },
       { kind: 'thang' },
     ]);
     expect(r.battle.phase).toBe('thang');
@@ -154,7 +153,7 @@ describe('ca bắt buộc 5: phản đòn Vỏ Xoắn hạ địch ở bước 4
   it('cả đội chỉ còn một pet sắp gục vẫn thắng nếu phản đòn hạ địch', () => {
     // Ốc 5 HP nhận 3 (giảm 50% của 6) còn 2 → còn sống nên phản được; xác nhận thắng chứ không thua.
     const b0 = atRound(start('gap-cu-la-ban', [pet('oc', 'oc-bac-thang', 1, 5), null, null]), 2);
-    const b = withFocus({ ...b0, enemy: { ...b0.enemy, hp: 4 } }, 'oc', 1);
+    const b = withFocus(withFoe(b0, { hp: 4 }), 'oc', 1);
     const r = ok(resolveFrozen(b, plan(2, { oc: SKILL })));
     expect(r.battle.phase).toBe('thang');
     expect(r.battle.fighters['oc']!.hp).toBe(2);
@@ -166,7 +165,7 @@ describe('ca bắt buộc 5: phản đòn Vỏ Xoắn hạ địch ở bước 4
     const r = ok(resolveFrozen(b, plan(3, { oc: SKILL }))); // Gió Quặt 12 × 50% = 6 > 3 HP
     expect(r.events.some((e) => e.kind === 'phan-don')).toBe(false);
     expect(r.battle.phase).toBe('thua');
-    expect(r.battle.enemy.hp).toBe(72);
+    expect(foe(r.battle).hp).toBe(72);
   });
 });
 
@@ -182,7 +181,7 @@ describe('ca bắt buộc 6: pet gục bỏ lệnh', () => {
 
   it('địch gục giữa bước 3: lệnh chưa chạy của pet sau bị hủy, địch không ra đòn', () => {
     const b0 = start('gap-nam-o', [pet('a', 'nam-o'), pet('b', 'bo-den'), pet('c', 'nam-o')]);
-    const b = { ...b0, enemy: { ...b0.enemy, hp: 7 } }; // a đánh 6 (còn 1), b đánh 7 hạ gục, c bị hủy
+    const b = withFoe(b0, { hp: 7 }); // a đánh 6 (còn 1), b đánh 7 hạ gục, c bị hủy
     const r = ok(resolveFrozen(b, plan(1, { a: ATK, b: ATK, c: ATK })));
     expect(r.battle.phase).toBe('thang');
     expect(r.events.map((e) => e.kind)).toEqual(['pet-danh', 'pet-danh', 'dich-guc', 'thang']);
@@ -196,7 +195,7 @@ describe('ca bắt buộc 6: pet gục bỏ lệnh', () => {
     const r = ok(resolveFrozen(b0, plan(2, { nam: ATK, den: ATK })));
     expect(r.battle.fighters['den']!.hp).toBe(0);
     expect(r.battle.phase).toBe('lap-lenh');
-    expect(r.battle.intent).toEqual({ intentId: 'gio-quat', targetSlot: 0 }); // ô giữa gục → ô trái
+    expect(foe(r.battle).intent).toEqual({ intentId: 'gio-quat', targetSlot: 0 }); // ô giữa gục → ô trái
     expect(resolveFrozen(r.battle, plan(3, { nam: ATK, den: ATK })).ok).toBe(false);
     expect(resolveRound(r.battle, plan(3, { nam: ATK }), data).ok).toBe(true);
   });

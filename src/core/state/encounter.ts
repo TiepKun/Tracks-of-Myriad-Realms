@@ -80,7 +80,8 @@ export function startEncounter(state: GameState, cmd: StartEncounterCommand, dat
   return {
     ok: true,
     persist: false, // không ghi: tải lại giữa trận đứng ở điểm gặp với HP đã lưu (checkpoint trước trận)
-    events: [{ kind: 'encounter-started', encounterId: enc.id, intent: made.battle.intent }],
+    // `intent` là ý định của địch chính (trái nhất).
+    events: [{ kind: 'encounter-started', encounterId: enc.id, intent: made.battle.enemies.find((e) => e !== null)!.intent }],
     state: { ...state, session: { ...state.session, battle: made.battle } },
   };
 }

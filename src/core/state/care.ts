@@ -104,7 +104,7 @@ export function upgradePreview(state: GameState, uid: PetUid, data: GameData): U
   const hasNext = (sp?.hpByLevel.length ?? 0) >= next && pet.level < MAX_PET_LEVEL;
   const maxAfter = hasNext ? (maxHpAt(pet.speciesId, next, data) ?? maxNow) : maxNow;
   const hpAfter = Math.min(maxAfter, pet.hp + (maxAfter - maxNow));
-  const skillDef = sp ? getOwn(data.skills, sp.skillId) : undefined;
+  const skillDef = sp?.skillId !== undefined ? getOwn(data.skills, sp.skillId) : undefined;
   let skill: UpgradePreview['skill'] = null;
   if (skillDef) {
     const arr = skillDef.kind === 'guard' ? skillDef.reductionPctByLevel : skillDef.powerByLevel;

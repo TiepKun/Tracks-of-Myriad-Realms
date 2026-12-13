@@ -1,0 +1,47 @@
+import type { EncounterDef } from './types';
+
+// T-134. Điểm gặp tạm của Hang Rễ Gai (docs/design/M6-hang-re-gai.md §2 và §3.7) để test luật nhiều địch, Ô Gai,
+// hệ khắc và Giáp Gai. Số liệu là số tạm: T-137 dựng phòng, vật neo `regionId`/`anchorId` và cân bằng.
+// Quái Nhiễm Gai lấy HP loài gốc ×120/100. Quái Nhiễm Gai và boss không thuần hóa được. Bật `elementCounter`.
+
+const NAM_O_NG = {
+  speciesId: 'nam-o', variant: 'nhiem-gai' as const, hp: 36, intentLoop: ['bao-tu-gai', 'xoe-tan', 'hat-bao-tu'],
+};
+const BO_DEN_NG = {
+  speciesId: 'bo-den', variant: 'nhiem-gai' as const, hp: 38, intentLoop: ['tia-gai', 'quet-sang-gai', 'lang-gio'],
+};
+
+export const HANG_ENCOUNTERS: Record<string, EncounterDef> = {
+  // Phòng 1 · Cửa Rễ: hai Nấm Ô Nhiễm Gai ở ô trái và phải.
+  'hang-cua-re': {
+    id: 'hang-cua-re', speciesId: 'nam-o', regionId: 'hang-cua-re', anchorId: 'gap-hang-cua-re',
+    enemyHp: 36, intentLoop: NAM_O_NG.intentLoop, tameable: false, requiresFlags: [], elementCounter: true,
+    enemies: [NAM_O_NG, null, NAM_O_NG],
+  },
+  // Phòng 2 · Lõi Gai: một Lõi không đánh, mỗi vòng đặt Ô Gai.
+  'hang-loi-gai': {
+    id: 'hang-loi-gai', speciesId: 'loi-gai', regionId: 'hang-loi-gai', anchorId: 'gap-hang-loi-gai',
+    enemyHp: 24, intentLoop: ['gai-o-trai', 'gai-o-giua', 'gai-o-phai'], tameable: false, requiresFlags: [],
+    elementCounter: true,
+    enemies: [null, {
+      speciesId: 'loi-gai', variant: 'nhiem-gai', hp: 24, armor: 0, intentLoop: ['gai-o-trai', 'gai-o-giua', 'gai-o-phai'],
+    }, null],
+  },
+  // Phòng 3 · Hành Lang Gai: Bọ Đèn NG, Nấm Ô NG, Bọ Đèn NG.
+  'hang-hanh-lang': {
+    id: 'hang-hanh-lang', speciesId: 'bo-den', regionId: 'hang-hanh-lang', anchorId: 'gap-hang-hanh-lang',
+    enemyHp: 38, intentLoop: BO_DEN_NG.intentLoop, tameable: false, requiresFlags: [], elementCounter: true,
+    enemies: [BO_DEN_NG, NAM_O_NG, BO_DEN_NG],
+  },
+  // Phòng 5 · Lòng Rễ: Mẹ Rễ Ngược (hệ Đá), hai mảnh giáp, hai giai đoạn.
+  'hang-me-re': {
+    id: 'hang-me-re', speciesId: 'me-re-nguoc', regionId: 'hang-long-re', anchorId: 'gap-hang-me-re',
+    enemyHp: 120, intentLoop: ['ruoc-re', 'gai-tran', 'dap-re'], tameable: false, requiresFlags: [],
+    elementCounter: true,
+    enemies: [null, {
+      speciesId: 'me-re-nguoc', variant: 'boss', hp: 120, armor: 2,
+      intentLoop: ['ruoc-re', 'gai-tran', 'dap-re'],
+      phase2IntentLoop: ['quet-re', 'gai-tran', 'dap-re'],
+    }, null],
+  },
+};

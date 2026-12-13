@@ -1,11 +1,13 @@
 import { ENCOUNTERS } from './encounters';
 import { REGIONS } from './regions';
 import type { RegionDef } from '../world/region';
-import { INTENTS } from './intents';
+import { CHOANG_INTENT_ID, INTENTS } from './intents';
 import { SKILLS } from './skills';
 import { SPECIES } from './species';
 import { TAMINGS } from './taming';
 import { HUNTS, type HuntDef } from './traces';
+import { ELEMENT_BEATS } from './elements';
+import { enemyDefsOf } from './enemies';
 import type { EncounterDef, SpeciesDef, TamingDef } from './types';
 import { getOwn, hasKey } from '../util/record';
 
@@ -91,11 +93,38 @@ export function validateData(): string[] {
   }
   for (const [key, i] of Object.entries(INTENTS)) {
     if (i.id !== key) errors.push(`intent "${key}": id lệch "${i.id}"`);
+    if (i.area !== undefined && i.area !== 'don' && i.preferSlot === null) errors.push(`intent "${key}": ý định diện rộng cần preferSlot`);
+    if (i.effect === 'o-gai' && i.preferSlot === null) errors.push(`intent "${key}": Ô Gai cần ô nhắm (preferSlot)`);
+  }
+  if (!INTENTS[CHOANG_INTENT_ID]) errors.push(`intent "${CHOANG_INTENT_ID}" thiếu (boss vỡ giáp dùng)`);
+  for (const [key, e] of Object.entries(ENCOUNTERS)) {
+    if (e.enemies === undefined) continue;
+    const defs = enemyDefsOf(e);
+    const lead = defs.find((d) => d !== null);
+    if (!lead) errors.push(`encounter "${key}": enemies không có địch nào`);
+    else if (lead.speciesId !== e.speciesId || lead.hp !== e.enemyHp || lead.intentLoop.join() !== e.intentLoop.join()) {
+      errors.push(`encounter "${key}": speciesId/enemyHp/intentLoop phải khớp địch chính (ô trái nhất có địch)`);
+    }
+    for (const [i, d] of defs.entries()) {
+      if (d === null) continue;
+      const where = `encounter "${key}" ô địch ${i + 1}`;
+      if (!SPECIES[d.speciesId]) errors.push(`${where}: speciesId "${d.speciesId}" không tồn tại`);
+      if (!Number.isInteger(d.hp) || d.hp <= 0) errors.push(`${where}: hp phải là số nguyên dương`);
+      if (d.armor !== undefined && (!Number.isInteger(d.armor) || d.armor < 0)) errors.push(`${where}: armor không hợp lệ`);
+      if (d.variant !== undefined && d.variant !== 'thuong' && e.tameable) errors.push(`${where}: dạng ${d.variant} không thuần hóa được`);
+      for (const loop of [d.intentLoop, d.phase2IntentLoop]) {
+        if (loop === undefined) continue;
+        if (loop.length === 0) errors.push(`${where}: vòng ý định rỗng`);
+        for (const id of loop) if (!INTENTS[id]) errors.push(`${where}: intent "${id}" không tồn tại`);
+      }
+    }
   }
   for (const [key, sp] of Object.entries(SPECIES)) {
     if (sp.id !== key) errors.push(`species "${key}": id lệch "${sp.id}"`);
     if (!positive(sp.hpByLevel)) errors.push(`species "${key}": hpByLevel phải dương`);
-    if (!SKILLS[sp.skillId]) errors.push(`species "${key}": skillId "${sp.skillId}" không tồn tại`);
+    if (sp.skillId !== undefined && !SKILLS[sp.skillId]) errors.push(`species "${key}": skillId "${sp.skillId}" không tồn tại`);
+    if (sp.skillId === undefined && sp.tamingId !== undefined) errors.push(`species "${key}": có tamingId mà không có skillId`);
+    if (sp.element !== undefined && !(sp.element in ELEMENT_BEATS)) errors.push(`species "${key}": hệ "${sp.element}" không tồn tại`);
   }
   for (const [key, e] of Object.entries(ENCOUNTERS)) {
     if (e.id !== key) errors.push(`encounter "${key}": id lệch "${e.id}"`);

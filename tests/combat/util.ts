@@ -3,7 +3,7 @@ import { ENCOUNTERS } from '../../src/core/data/encounters';
 import type { GameData } from '../../src/core/data/game-data';
 import { createBattle, GAME_DATA, announceIntent, resolveRound } from '../../src/core/combat';
 import type {
-  BattleEvent, BattleState, CombatPet, PetCommand, ResolveResult, RoundPlan,
+  BattleEvent, BattleState, CombatPet, EnemyCombatant, PetCommand, ResolveResult, RoundPlan,
 } from '../../src/core/combat';
 
 export { GAME_DATA };
@@ -37,7 +37,21 @@ export function atRound(b: BattleState, round: number): BattleState {
   const loop = ENCOUNTERS[b.encounterId]!.intentLoop;
   const loopIndex = (round - 1) % loop.length;
   const intent = announceIntent(b.slots, b.fighters, GAME_DATA.intents[loop[loopIndex]!]!);
-  return { ...b, round, enemy: { ...b.enemy, loopIndex }, intent };
+  return { ...withFoe(b, { loopIndex, intent }), round };
+}
+
+/** Địch ở ô `slot` (mặc định ô giữa: trận một địch M1–M5). */
+export function foe(b: BattleState, slot: 0 | 1 | 2 = 1): EnemyCombatant {
+  const e = b.enemies[slot];
+  if (e === null) throw new Error(`Ô địch ${slot} trống`);
+  return e;
+}
+
+/** Bản sao `b` với địch ở ô `slot` (mặc định ô giữa) được vá thêm `patch`. */
+export function withFoe(b: BattleState, patch: Partial<EnemyCombatant>, slot: 0 | 1 | 2 = 1): BattleState {
+  const enemies = [...b.enemies] as BattleState['enemies'];
+  enemies[slot] = { ...foe(b, slot), ...patch };
+  return { ...b, enemies };
 }
 
 export const plan = (round: number, commands: Record<string, PetCommand>): RoundPlan => ({ round, commands });
