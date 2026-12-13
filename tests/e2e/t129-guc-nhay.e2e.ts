@@ -46,7 +46,9 @@ test('trận: nháy trắng khi trúng đòn, địch gục sau cú đánh cuố
   await startNamOBattle(page);
   await installFrameLog(page);
   await fightAll(page, 30);
-  await page.waitForTimeout(1500); // kết quả DOM hiện ngay khi vòng giải xong, sân còn đang diễn đòn cuối rồi ngã
+  // Kết quả DOM hiện ngay khi vòng giải xong, sân còn đang diễn các vòng xếp hàng (T-131) rồi đòn cuối và ngã: chờ tới khi địch gục.
+  await page.waitForFunction(() => (window as unknown as { __dcvgProbe: () => { stage: { enemyDown: boolean } | null } }).__dcvgProbe().stage?.enemyDown === true, undefined, { timeout: 10_000 });
+  await page.waitForTimeout(300);
   const f = await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames);
   const log = f.log;
   const k = log.findIndex((r) => r[1]); // khung đầu tiên địch gục

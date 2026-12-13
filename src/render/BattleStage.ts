@@ -81,6 +81,8 @@ export class BattleStage {
   private view: StageView | null = null;
   private clock = 0;
   private tl = 0;
+  /** Giờ (dòng thời gian sân) mà hành động kế tiếp được phép bắt đầu: vòng mới xếp hàng sau đuôi vòng trước (T-131). */
+  private queueEnd = 0;
   private beats: Beat[] = [];
   private disposed = false;
   private readonly ring: Group;
@@ -191,6 +193,9 @@ export class BattleStage {
     if (this.disposed) return;
     const L = this.layout;
     let beat = 0;
+    // T-131. Người chơi chốt vòng mới ngay khi giao diện đổi vòng, lúc sân còn đang diễn vòng trước. Xếp vòng mới sau đuôi
+    // vòng trước: nếu chạy chồng, đòn dở của vòng trước chạm vào bên đã chịu cú đánh cuối và đẩy nháy trắng sát lúc gục.
+    const base = Math.max(this.tl, this.queueEnd);
     const petAt = (uid: string): Entity | null => this.pets.get(uid) ?? null;
     const enemyEnt = (): Entity | null => this.enemy?.ent ?? null;
     // Giờ cú đánh cuối trúng từng bên (khóa uid, hoặc 'enemy') để hạ gục đặt ngay sau khung Bị đánh.
@@ -211,7 +216,7 @@ export class BattleStage {
     };
     // Ô đầu vòng: pet đổi chỗ trong vòng thì sự kiện vẫn dùng slot sau hoán đổi nên lấy vị trí từ sự kiện.
     for (const e of events) {
-      const at = this.tl + beat * BEAT_SEC;
+      const at = base + beat * BEAT_SEC;
       if (e.kind === 'pet-danh') {
         const d = dir(L.slots[e.slot]!, L.enemy);
         this.beats.push({ at, dur: LUNGE_SEC, ent: () => petAt(e.uid), kind: 'lunge', ...d, amp: 0.9, fired: false });
@@ -243,6 +248,7 @@ export class BattleStage {
         beat++;
       }
     }
+    if (beat > 0) this.queueEnd = base + beat * BEAT_SEC;
   }
 
   /** Phát một động tác khung T-104 B cho thực thể tại thời điểm `at` của dòng thời gian sân. */
@@ -331,11 +337,13 @@ export class BattleStage {
   }
 
   /** Ảnh chụp giá trị thường cho đầu dò e2e. */
-  info(): { ours: number; down: number; enemy: boolean; enemyDown: boolean; flashing: number; ring: number | null; mark: number | null } {
+  info(): { ours: number; down: number; downSettled: number; busy: boolean; enemy: boolean; enemyDown: boolean; flashing: number; ring: number | null; mark: number | null } {
     const v = this.view;
     return {
       ours: this.pets.size,
       down: [...this.pets.values()].filter((e) => e.down).length,
+      busy: this.busy,
+      downSettled: [...this.pets.values()].filter((e) => e.down && e.view.downSettled && Math.abs(e.tilt - e.downTilt) < 0.02).length,
       enemy: this.enemy !== null,
       enemyDown: this.enemy?.ent.down ?? false,
       flashing: [...this.pets.values(), ...(this.enemy ? [this.enemy.ent] : [])].filter((e) => e.view.flashing).length,

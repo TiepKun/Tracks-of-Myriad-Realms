@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AssetCache } from '../../src/render/AssetCache';
-import { BattleStage, HIT_SEC, HURT_SEC } from '../../src/render/BattleStage';
+import { BEAT_SEC, BattleStage, HIT_SEC, HURT_SEC } from '../../src/render/BattleStage';
 import { cameraBasis } from '../../src/render/CameraRig';
 import { clampCenter, stageLayout } from '../../src/render/stage-layout';
 import type { StageView } from '../../src/game/stage-view';
@@ -167,6 +167,36 @@ describe('T-129 gục sau cú đánh cuối, nháy trắng khung Bị đánh', (
     expect(st.info().down).toBe(downBefore);
     run(st, HIT_SEC + HURT_SEC - 0.03, HIT_SEC + HURT_SEC + 0.05);
     expect(st.info().down).toBe(downBefore + 1);
+    st.dispose();
+  });
+
+  it('T-131: vòng chốt khi vòng trước còn diễn xếp hàng sau đuôi, không có đòn dở chạm địch sát lúc gục', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(battle(), 'a', false));
+    const round1 = [
+      { kind: 'pet-danh', uid: 'a', slot: 0, via: 'danh-thuong', damage: 5, enemyHp: 25, focus: 1 },
+      { kind: 'pet-danh', uid: 'c', slot: 2, via: 'danh-thuong', damage: 5, enemyHp: 20, focus: 1 },
+    ] as unknown as Parameters<BattleStage['play']>[0];
+    st.play(round1);
+    run(st, 0, 0.5); // người chơi chốt vòng hai ngay khi giao diện đổi vòng
+    st.play(ev);
+    st.setView(stageView(dead(), 'a', false));
+    const flashStarts: number[] = [];
+    let downAt: number | null = null;
+    let prevFlash = 0;
+    for (let t = 0.5; t < 4 && downAt === null; t += 0.005) {
+      st.update(0.005);
+      const i = st.info();
+      if (i.flashing > 0 && prevFlash === 0) flashStarts.push(t);
+      prevFlash = i.flashing;
+      if (i.enemyDown) downAt = t;
+    }
+    expect(downAt).not.toBeNull();
+    // Ba đòn lên địch (hai của vòng trước, một của vòng sau) nối nhau cách một nhịp, đòn cuối là cú hạ gục.
+    expect(flashStarts.length).toBeGreaterThanOrEqual(2);
+    for (let i = 1; i < flashStarts.length; i++) expect(flashStarts[i]! - flashStarts[i - 1]!).toBeGreaterThanOrEqual(BEAT_SEC - 0.02);
+    // Từ cú chạm cuối tới lúc gục đủ khung Bị đánh.
+    expect(downAt! - flashStarts[flashStarts.length - 1]!).toBeGreaterThanOrEqual(HURT_SEC - 0.02);
     st.dispose();
   });
 });

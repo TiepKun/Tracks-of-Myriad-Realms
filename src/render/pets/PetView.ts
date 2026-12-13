@@ -90,6 +90,11 @@ export class PetView {
     return this.motion.current;
   }
 
+  /** Đã ở khung cuối của Gục (T-131: đầu dò e2e kiểm đơn vị gục đã diễn hết khung). */
+  get downSettled(): boolean {
+    return this.motion.current === 'guc' && !this.motion.running;
+  }
+
   /** Đang nháy trắng (khung Bị đánh). */
   get flashing(): boolean {
     return this.flashed.size > 0;

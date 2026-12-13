@@ -70,7 +70,8 @@ test('Tủ đồ: bộ khóa không chọn được; thuần hóa pet đầu ti�
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
   await expect(card(page, 'non-tan-rung')).toHaveAttribute('aria-pressed', 'true');
-  expect(await outfitProbe(page)).toMatchObject({ worn: 'non-tan-rung', model: 'non-tan-rung' });
+  // Mô hình trong cảnh đổi ở khung vẽ kế tiếp sau lệnh (T-131: chờ thay vì đọc ngay).
+  await expect.poll(() => outfitProbe(page)).toMatchObject({ worn: 'non-tan-rung', model: 'non-tan-rung' });
   expect(await savedOutfit(page)).toBe('non-tan-rung');
   await page.screenshot({ path: '.playwright-mcp/T-125-tu-do-mo.png' });
   await page.keyboard.press('KeyT'); // T cũng đóng
@@ -86,7 +87,7 @@ test('Tủ đồ: bộ khóa không chọn được; thuần hóa pet đầu ti�
   await page.keyboard.press('KeyT');
   await card(page, 'nguoi-lang-thang').click();
   await expect(card(page, 'nguoi-lang-thang')).toHaveAttribute('aria-pressed', 'true');
-  expect(await outfitProbe(page)).toMatchObject({ worn: 'nguoi-lang-thang', model: 'nguoi-lang-thang' });
+  await expect.poll(() => outfitProbe(page)).toMatchObject({ worn: 'nguoi-lang-thang', model: 'nguoi-lang-thang' });
   expect(await savedOutfit(page)).toBe('nguoi-lang-thang');
   await page.getByRole('button', { name: 'Đóng' }).click();
   await expectScreen(page, 'kham-pha');

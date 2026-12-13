@@ -11,8 +11,12 @@ const TRIO: SavedPet[] = [
   { uid: 'pet:cu-1', speciesId: 'cu-la-ban', level: 1, hp: 30, bond: 0, isLoan: false },
 ];
 
-type Stage = { ours: number; down: number; enemy: boolean; ring: number | null; mark: number | null } | null;
+type Stage = { ours: number; down: number; busy: boolean; enemy: boolean; ring: number | null; mark: number | null } | null;
 const stageOf = async (page: Page): Promise<Stage> => ((await probe(page)) as unknown as { stage: Stage }).stage;
+
+// T-131: màn kết quả hiện ngay khi vòng giải xong còn sân diễn vòng cuối theo hàng đợi. Chờ sân diễn hết rồi mới rời trận,
+// để hai trận so sánh tài nguyên đều đã vẽ đủ dải hiệu ứng của mình (texture nạp lên GPU lúc dải vẽ lần đầu).
+const settle = (page: Page): Promise<void> => expect.poll(async () => (await stageOf(page))?.busy, { timeout: 10_000 }).toBe(false);
 
 test('sân trận có đủ ba pet ta và địch, vòng sáng và dấu nhắm khớp thẻ, gỡ sạch khi rời trận', async ({ page }) => {
   await seedSave(page, petSave(TRIO, [TRIO[0]!.uid, TRIO[1]!.uid, TRIO[2]!.uid]), 'Lối Rễ');
@@ -57,6 +61,7 @@ test('sân trận có đủ ba pet ta và địch, vòng sáng và dấu nhắm 
   }
   await expect(page.locator('.dcb-result')).toBeVisible();
   expect((await stageOf(page))?.ours).toBe(3); // còn sân cho tới khi bấm Tiếp tục
+  await settle(page);
   await page.keyboard.press('Enter');
   await expectScreen(page, 'thuan-hoa');
   expect(await stageOf(page)).toBeNull();
@@ -72,6 +77,7 @@ test('sân trận có đủ ba pet ta và địch, vòng sáng và dấu nhắm 
   await page.waitForTimeout(1200);
   expect((await stageOf(page))?.ours).toBe(3);
   await fightAll(page);
+  await settle(page);
   await page.keyboard.press('Enter');
   await expectScreen(page, 'thuan-hoa');
   expect(await stageOf(page)).toBeNull();
