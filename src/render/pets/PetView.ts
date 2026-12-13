@@ -95,6 +95,11 @@ export class PetView {
     return this.motion.current === 'guc' && !this.motion.running;
   }
 
+  /** Còn một động tác một lần đang chạy dở (Đánh/Bị đánh/Gục chưa tới khung cuối). */
+  get acting(): boolean {
+    return this.motion.running;
+  }
+
   /** Đang nháy trắng (khung Bị đánh). */
   get flashing(): boolean {
     return this.flashed.size > 0;

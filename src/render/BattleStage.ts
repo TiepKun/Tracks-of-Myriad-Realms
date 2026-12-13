@@ -32,6 +32,9 @@ export const HIT_SEC = motionHitMs('danh') / 1000;
 export const HURT_SEC = motionTotalMs('bi-danh') / 1000;
 const LUNGE_SEC = HIT_SEC * 2; // lao tới đỉnh đúng lúc chạm
 const SHAKE_SEC = 0.28;
+/** Bước mô phỏng khi tua (giây) và số bước tối đa (chống vòng lặp vô hạn). */
+const FF_STEP = 0.05;
+const FF_MAX_STEPS = 400;
 /** Ốc gục thì thụt vào vỏ và chỉ nghiêng nhẹ thay vì lật ngang (T-104 B, chỉnh theo lưu ý artist). */
 const DOWN_TILT: Readonly<Record<string, number>> = { 'oc-bac-thang': 0.3 };
 
@@ -352,9 +355,31 @@ export class BattleStage {
     };
   }
 
-  /** Còn chuyển động theo lịch (để e2e/VFX biết khi nào đứng yên). */
+  /** Còn chuyển động theo lịch (để e2e/VFX/giao diện biết khi nào sân diễn xong): beat chưa hết, hàng đợi chưa tới đuôi, hoặc còn khung/nháy. */
   get busy(): boolean {
-    return this.beats.length > 0;
+    if (this.beats.length > 0 || this.tl < this.queueEnd) return true;
+    const ents: Entity[] = [...this.pets.values()];
+    if (this.enemy) ents.push(this.enemy.ent);
+    return ents.some((e) => e.view.acting || e.view.flashing);
+  }
+
+  /**
+   * T-132. Tua nhanh phần còn lại của lịch diễn tới đuôi hàng đợi: chạy mọi beat/khung/nháy còn lại (mỗi beat đúng một lần,
+   * cùng thứ tự), áp gục ở khung cuối, đặt pet về ô đích và kết thúc VFX. Không bỏ sự kiện, không đổi trạng thái luật.
+   */
+  fastForward(): void {
+    if (this.disposed) return;
+    for (let i = 0; i < FF_MAX_STEPS && this.busy; i++) this.update(FF_STEP);
+    const ents: Entity[] = [...this.pets.values()];
+    if (this.enemy) ents.push(this.enemy.ent);
+    for (const e of ents) {
+      e.x = e.tx;
+      e.z = e.tz;
+      if (e.down) e.tilt = e.downTilt;
+    }
+    this.queueEnd = Math.min(this.queueEnd, this.tl);
+    this.vfx?.flush();
+    this.apply(0);
   }
 
   private ownGeo<T extends BufferGeometry>(g: T): T {

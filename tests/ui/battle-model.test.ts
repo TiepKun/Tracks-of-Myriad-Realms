@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleState } from '../../src/core/combat/types';
 import {
-  buildPlan, cycleUid, describeEvent, describeEvents, effectLabels, foldEvents, intentBanner, nextUnassigned, setCommand, swapPreview,
+  buildPlan, cycleUid, describeEvent, describeEvents, effectLabels, foldEvents, intentBanner, nextUnassigned, setCommand, submitIntent, submitLabel, swapPreview,
 } from '../../src/ui/battle-model';
 
 const battle = (over: Partial<BattleState> = {}): BattleState => ({
@@ -106,5 +106,20 @@ describe('xem trước đổi chỗ và nhãn hiệu ứng (T-052)', () => {
     expect(effectLabels(xt)).toEqual(['Sát thương của bạn ×0,5 vòng này']);
     const hv = battle({ enemy: { ...b.enemy, exposedPct: 150 } });
     expect(effectLabels(hv)).toEqual(['Địch lộ điểm yếu ×1,5']);
+  });
+});
+
+describe('T-132 nút Chốt vòng theo trạng thái sân', () => {
+  it('sân bận: tua, và chốt luôn khi đủ lệnh; sân rảnh: chốt', () => {
+    expect(submitIntent(true, true)).toEqual({ fastForward: true, submit: true });
+    expect(submitIntent(true, false)).toEqual({ fastForward: true, submit: false });
+    expect(submitIntent(false, true)).toEqual({ fastForward: false, submit: true });
+    expect(submitIntent(false, false)).toEqual({ fastForward: false, submit: true });
+  });
+  it('nhãn: Đang diễn… khi sân bận, Đang xử lý khi đã gửi lệnh', () => {
+    expect(submitLabel(false, true)).toContain('Đang diễn…');
+    expect(submitLabel(false, false)).toBe('Chốt vòng (Enter)');
+    expect(submitLabel(true, true)).toBe('Đang xử lý...');
+    expect(submitLabel(false, true, false)).toBe('Đang diễn… (Enter: tua)');
   });
 });

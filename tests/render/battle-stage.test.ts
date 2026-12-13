@@ -200,3 +200,74 @@ describe('T-129 gục sau cú đánh cuối, nháy trắng khung Bị đánh', (
     st.dispose();
   });
 });
+
+describe('T-132 tua nhanh sân trận', () => {
+  const dead = (): BattleState => battle({ enemy: { speciesId: 'nam-o', hp: 0, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100 } });
+  const hit = (via = 'danh-thuong'): unknown => ({ kind: 'pet-danh', uid: 'a', slot: 0, via, damage: 10, enemyHp: 20, focus: 1 });
+  const round = (...e: unknown[]): Parameters<BattleStage['play']>[0] => e as unknown as Parameters<BattleStage['play']>[0];
+  type Meshy = { isMesh?: boolean; material: unknown };
+  const mats = (st: BattleStage): Map<Meshy, unknown> => {
+    const m = new Map<Meshy, unknown>();
+    st.group.traverse((o) => {
+      const x = o as unknown as Meshy;
+      if (x.isMesh) m.set(x, x.material);
+    });
+    return m;
+  };
+
+  it('sau tua: hết bận, không mesh giữ vật liệu nháy, địch gục ở khung cuối', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(battle(), 'a', false));
+    const orig = mats(st);
+    st.play(round(hit(), hit(), { kind: 'dich-guc' }));
+    st.setView(stageView(dead(), 'a', false));
+    st.update(HIT_SEC + 0.03); // giữa lúc nháy
+    expect(st.busy).toBe(true);
+    expect(st.info().flashing).toBeGreaterThan(0);
+    st.fastForward();
+    expect(st.busy).toBe(false);
+    const i = st.info();
+    expect(i).toMatchObject({ busy: false, flashing: 0, enemyDown: true });
+    for (const [m, mat] of mats(st)) expect(orig.get(m) ?? mat).toBe(mat);
+    st.dispose();
+  });
+
+  it('pet gục ở vòng cuối: đã nằm ở khung cuối sau tua', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(battle({ fighters: { ...battle().fighters, b: { speciesId: 'nam-o', level: 1, hp: 5, maxHp: 30, focus: 1 } } }), 'a', false));
+    st.play(round({ kind: 'dich-danh', intentId: 'hat-bao-tu', uid: 'b', slot: 1, power: 6, reductionPct: 0, damage: 5, hp: 0 }, { kind: 'pet-guc', uid: 'b', slot: 1 }));
+    st.setView(stageView(battle(), 'a', false)); // b hp 0
+    expect(st.info().down).toBe(0); // gục chờ tới cú đánh cuối
+    st.fastForward();
+    expect(st.info()).toMatchObject({ busy: false, down: 1, downSettled: 1 });
+    st.dispose();
+  });
+
+  it('không phát beat hai lần: tua rồi chạy tiếp không sinh nháy hay VFX lại', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(battle(), 'a', false));
+    st.play(round(hit(), hit()));
+    st.fastForward();
+    let flashes = 0;
+    for (let i = 0; i < 100; i++) {
+      st.update(0.02);
+      flashes += st.info().flashing;
+    }
+    expect(flashes).toBe(0);
+    expect(st.busy).toBe(false);
+    st.fastForward(); // tua khi rảnh không làm gì
+    expect(st.busy).toBe(false);
+    st.dispose();
+  });
+
+  it('tua rồi xếp vòng mới: vòng mới bắt đầu ngay (không còn nợ hàng đợi)', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(battle(), 'a', false));
+    st.play(round(hit(), hit(), hit()));
+    st.fastForward();
+    st.play(round(hit()));
+    st.update(HIT_SEC + 0.03);
+    expect(st.info().flashing).toBeGreaterThan(0); // đòn của vòng mới chạm sau ~HIT_SEC, không trễ thêm 1,8 s
+    st.dispose();
+  });
+});

@@ -136,6 +136,11 @@ export class VfxLayer {
     this.cache.release(`vfx:${p.def.id}`);
   }
 
+  /** Kết thúc ngay mọi dải một lần (kể cả đang chờ trễ). Dải lặp giữ nguyên. T-132 (tua sân trận). */
+  flush(): void {
+    for (const p of [...this.plays]) if (!p.def.loop) this.finish(p);
+  }
+
   active(): number {
     return this.plays.size;
   }

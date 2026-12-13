@@ -241,3 +241,15 @@ export function stageView(battle: BattleState, active: PetUid | null, ended: boo
     targetSlot: ended ? null : intentBanner(battle).targetSlot,
   };
 }
+
+/** T-132. Việc làm khi bấm Chốt vòng/Enter: sân đang diễn thì tua trước, rồi chốt ngay nếu đã đủ lệnh; sân rảnh thì chốt. */
+export function submitIntent(stageBusy: boolean, ready: boolean): { fastForward: boolean; submit: boolean } {
+  return stageBusy ? { fastForward: true, submit: ready } : { fastForward: false, submit: true };
+}
+
+/** T-132. Nhãn và trạng thái nút chốt. Sân bận mà chưa đủ lệnh: nút khóa như cũ (Enter vẫn tua). */
+export function submitLabel(locked: boolean, stageBusy: boolean, ready = true): string {
+  if (locked) return 'Đang xử lý...';
+  if (!stageBusy) return 'Chốt vòng (Enter)';
+  return ready ? 'Đang diễn… (Enter: tua và chốt)' : 'Đang diễn… (Enter: tua)';
+}

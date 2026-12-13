@@ -4,7 +4,7 @@ import type { GameCommand, GameEvent, GameState } from '../core/state/types';
 import type { DispatchOutcome } from '../game/session';
 import {
   aliveUids, buildPlan, canUseSkill, commandLabel, cycleUid, describeEvents, effectLabels, enemyName, foldEvents, intentBanner,
-  nextUnassigned, petName, setCommand, skillNameOf, slotName, stageView, swapPreview, SKILL_BLOCKED_REASON, type Draft, type StageView,
+  nextUnassigned, petName, setCommand, skillNameOf, slotName, stageView, submitIntent, submitLabel, swapPreview, SKILL_BLOCKED_REASON, type Draft, type StageView,
 } from './battle-model';
 import { button, h } from './dom';
 import { petSprite } from './pet-sprite';
@@ -17,6 +17,10 @@ export interface BattleScreenDeps {
   onView?: (view: StageView) => void;
   /** T-114/T-112. Sự kiện một vòng vừa giải quyết. */
   onRound?: (events: readonly BattleEvent[]) => void;
+  /** T-132. Sân 3D còn đang diễn vòng trước. */
+  stageBusy?: () => boolean;
+  /** T-132. Tua nhanh phần còn lại của sân tới khung cuối. */
+  onFastForward?: () => void;
 }
 
 const ACTIONS = [
@@ -64,6 +68,8 @@ export class BattleScreen {
   private readonly resultText = h('p', 'dcb-result-text');
   private readonly resultBtn: HTMLButtonElement;
   private readonly onKey = (e: KeyboardEvent): void => this.handleKey(e);
+  private lastBusy = false;
+  private readonly busyTimer: number;
 
   constructor(battle: BattleState, private readonly deps: BattleScreenDeps) {
     this.battle = battle;
@@ -105,7 +111,7 @@ export class BattleScreen {
       slots.append(root);
     }
 
-    this.submit = button('Chốt vòng (Enter)', 'dc-btn primary dcb-submit', () => this.submitRound());
+    this.submit = button('Chốt vòng (Enter)', 'dc-btn primary dcb-submit', () => this.pressSubmit());
     const bottom = h('div', 'dcb-bottom');
     const submitRow = h('div', 'dcb-submit-row');
     submitRow.append(this.note, this.submit);
@@ -124,6 +130,18 @@ export class BattleScreen {
     dock.append(this.preview, this.actionBar, slots, bottom, this.result);
     this.el.append(top, logBox, dock);
     window.addEventListener('keydown', this.onKey);
+    this.render();
+    this.busyTimer = window.setInterval(() => this.syncBusy(), 60);
+  }
+
+  private get stageBusy(): boolean {
+    return this.deps.stageBusy?.() ?? false;
+  }
+
+  /** T-132. Nhãn nút theo trạng thái sân; chỉ vẽ lại khi trạng thái đổi. */
+  private syncBusy(): void {
+    const busy = this.stageBusy;
+    if (busy === this.lastBusy) return;
     this.render();
   }
 
@@ -152,6 +170,7 @@ export class BattleScreen {
 
   dispose(): void {
     window.removeEventListener('keydown', this.onKey);
+    window.clearInterval(this.busyTimer);
     this.el.remove();
   }
 
@@ -193,6 +212,15 @@ export class BattleScreen {
     } else {
       this.choose({ kind });
     }
+  }
+
+  /** T-132. Bấm Chốt/Enter: sân đang diễn thì tua trước (và chốt luôn nếu đã đủ lệnh); sân rảnh thì chốt. */
+  private pressSubmit(): void {
+    if (this.locked || this.ended) return;
+    const intent = submitIntent(this.stageBusy, aliveUids(this.battle).every((u) => this.draft[u]));
+    if (intent.fastForward) this.deps.onFastForward?.();
+    if (intent.submit) this.submitRound();
+    else this.render();
   }
 
   private submitRound(): void {
@@ -250,7 +278,7 @@ export class BattleScreen {
       this.render();
     } else if (e.code === 'Enter' || e.code === 'NumpadEnter') {
       e.preventDefault();
-      if (!e.repeat) this.submitRound();
+      if (!e.repeat) this.pressSubmit();
     }
   }
 
@@ -320,7 +348,9 @@ export class BattleScreen {
     const alive = aliveUids(b);
     const ready = alive.every((u) => this.draft[u]);
     this.submit.disabled = this.locked || this.ended !== null || !ready;
-    this.submit.textContent = this.locked ? 'Đang xử lý...' : 'Chốt vòng (Enter)';
+    this.lastBusy = this.stageBusy;
+    this.submit.textContent = submitLabel(this.locked, this.lastBusy, ready);
+    this.submit.classList.toggle('is-playing', this.lastBusy && !this.locked);
     const who = this.active ? `Đang chọn lệnh cho ${petName(b, this.active)} (Tab hoặc ←/→ đổi pet).` : '';
     this.note.textContent = this.message || (this.ended ? '' : who);
     this.note.classList.toggle('is-warn', this.message !== '');

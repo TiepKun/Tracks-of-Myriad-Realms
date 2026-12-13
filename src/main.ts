@@ -404,6 +404,8 @@ function openBattle(state: GameState): void {
     dispatch: dispatchCmd,
     onView: (v) => stage?.setView(v),
     onRound: (events) => stage?.play(events),
+    stageBusy: () => stage?.busy ?? false,
+    onFastForward: () => stage?.fastForward(),
     onDone: () => {
       closeStage();
       battleScreen = null;
