@@ -1,5 +1,5 @@
 import { ENCOUNTERS } from '../core/data/encounters';
-import { FLAG_CHI_CONG_XONG, FLAG_MO_LUONG_MUA } from '../core/data/flags';
+import { FLAG_BAC_BAI_DA, FLAG_CHI_CONG_XONG, FLAG_MO_LUONG_MUA } from '../core/data/flags';
 import { FLAG_NANG_CAP_DAU, TICKET_REWARD_ID } from '../core/data/npcs';
 import { SPECIES } from '../core/data/species';
 import { traceView } from '../core/state/trace-view';
@@ -132,7 +132,7 @@ export function mapNodeLine(n: MapNode): string {
 /**
  * Các nút bản đồ đã tới, suy từ bản lưu (không thêm trường nào vào bản lưu). Vùng hiện tại và điểm hồi luôn tính;
  * mỗi vùng khác tính khi có dấu vết đã đi qua: điểm gặp của vùng đã thuần hóa (`tamed:<id>`), manh mối đã xem
- * (Lối Rễ), luồng mưa đã mở, hay Chỉ Cổng đã dùng (cần tới Bãi Đá và Đài). Một lần ghé mà không làm gì thì chưa ghi nhận.
+ * (Lối Rễ), luồng mưa đã mở, Chỉ Cổng đã dùng (cần tới Bãi Đá và Đài), hay Dựng Bậc / Hạt Mưa trên gờ (Bãi Đá). Một lần ghé mà không làm gì thì chưa ghi nhận.
  */
 export function visitedNodes(p: PersistentState): MapNodeId[] {
   const seen = new Set<MapNodeId>(['tram']);
@@ -148,6 +148,8 @@ export function visitedNodes(p: PersistentState): MapNodeId[] {
     add('bai-da');
     add('dai');
   }
+  // Dựng Bậc ở Gờ Đá (cờ bậc) hay đã nhặt Hạt Mưa trên gờ: chỉ có thể xảy ra ở Bãi Đá (T-130 G3).
+  if (p.flags.includes(FLAG_BAC_BAI_DA) || p.claimedRewardIds.includes('go-da-hat-mua')) add('bai-da');
   if (seen.has('bai-da')) {
     add('loi-re'); // chỉ tới Bãi Đá được qua Lối Rễ
     add('mua-nguoc'); // và qua đường mưa ngược

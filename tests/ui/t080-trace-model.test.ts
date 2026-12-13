@@ -116,6 +116,12 @@ describe('T-113 vùng đã tới (suy từ bản lưu, không thêm trường)',
     const m = mapModel(withState(0, [], { ...AT_TRAM, flags: ['mo-luong-mua', 'chi-cong-xong'] }));
     expect(m.nodes.find((n) => n.id === 'bien-treo')).toMatchObject({ visited: false, status: 'chua-toi' });
   });
+  it('G3: cờ bậc Gờ Đá hoặc thưởng Hạt Mưa trên gờ tính là đã tới Bãi Đá', () => {
+    const want = ['tram', 'loi-re', 'mua-nguoc', 'bai-da'];
+    expect(visited({ flags: ['bac:bai-da-go'] })).toEqual(want);
+    expect(visited({ claimedRewardIds: ['go-da-hat-mua'] })).toEqual(want);
+    expect(visited({ claimedRewardIds: [] })).toEqual(['tram']);
+  });
   it('idempotent: cùng bản lưu cho cùng kết quả, không đổi bản lưu', () => {
     const st = withState(0, [], { flags: ['tamed:gap-nam-o', 'chi-cong-xong'], regionId: 'loi-re' });
     const before = JSON.stringify(st);
