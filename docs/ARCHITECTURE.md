@@ -158,48 +158,71 @@ Chống trùng nằm trong luật, không nằm trong UI:
 
 ## 6. Combat ba ô
 
+Từ T-134 (M6) trận có **ba ô địch**. Trận một địch (M1–M5) là trường hợp riêng: địch đứng ô giữa, cho cùng kết quả và cùng chuỗi sự kiện như trước (kiểm bằng `tests/combat/t134-compat.test.ts`: 120 kịch bản so với bản vàng sinh từ bộ giải quyết cũ, chỉ khác trường mới `enemySlot`). Luật đầy đủ: `docs/design/M6-hang-re-gai.md` mục 3.
+
 ```ts
+type Slot = 0 | 1 | 2;                       // trái, giữa, phải (cả ô ta lẫn ô địch)
+interface BattleIntent { intentId: string; targetSlot: Slot | null;   // đã khóa khi công bố
+                         targetSlots?: Slot[] }                        // chỉ có ở ý định diện rộng (hai-o, ca-hang)
+interface EnemyCombatant {
+  speciesId: SpeciesId; variant: 'thuong' | 'nhiem-gai' | 'boss';
+  hp: number; maxHp: number; loopIndex: number;
+  playerDamagePct: number;                   // 100 thường, 50 sau Xòe Tán
+  exposedPct: number;                        // 100 thường, 150 sau Húc Vỏ bị chặn hoặc sau khi vỡ giáp
+  intent: BattleIntent;                      // ý định đã khóa cho vòng này
+  armor?: number; phase?: 1 | 2; exposedRounds?: number;   // chỉ địch có Giáp Gai / hai giai đoạn
+}
 interface BattleState {
   encounterId: string; round: number;        // bắt đầu 1
   phase: 'lap-lenh' | 'thang' | 'thua';
   slots: [PetUid | null, PetUid | null, PetUid | null];
   fighters: Record<PetUid, { speciesId: SpeciesId; level: number; hp: number; maxHp: number; focus: 0 | 1 | 2 }>;   // speciesId/level để tra đòn, kỹ năng theo cấp (T-038)
-  enemy: { speciesId: SpeciesId; hp: number; maxHp: number; loopIndex: number;
-           playerDamagePct: number;          // 100 thường, 50 sau Xòe Tán
-           exposedPct: number };             // 100 thường, 150 sau Húc Vỏ bị chặn
-  intent: { intentId: string; targetSlot: Slot | null };   // đã khóa khi công bố
+  enemies: [EnemyCombatant | null, EnemyCombatant | null, EnemyCombatant | null];   // địch gục giữ ô với hp 0
+  spikes: Record<Slot, number>;              // số vòng Ô Gai còn lại trên từng ô ta
 }
-type PetCommand = { kind: 'danh-thuong' } | { kind: 'ky-nang' } | { kind: 'phong-thu' } | { kind: 'doi-cho'; withSlot: Slot };
+type PetCommand = { kind: 'danh-thuong'; targetEnemySlot?: Slot } | { kind: 'ky-nang'; targetEnemySlot?: Slot }
+                | { kind: 'phong-thu' } | { kind: 'doi-cho'; withSlot: Slot };
 interface RoundPlan { round: number; commands: Record<PetUid, PetCommand> }
 
 resolveRound(battle: BattleState, plan: RoundPlan, data: GameData):
   { ok: true; battle: BattleState; events: BattleEvent[] } | { ok: false; reason: string }
 ```
 
-`GameData` gộp các bảng dữ liệu (species, skills, intents, encounters, tamings) và sống ở `src/core/data/game-data.ts`; combat và thuần hóa nhận nó qua tham số. Cấp vượt độ dài bảng theo cấp thì lấy phần tử cuối. Khi `phase` thành `thang`/`thua`, `round`, `loopIndex`, `intent` giữ nguyên.
+`GameData` gộp các bảng dữ liệu (species, skills, intents, encounters, tamings) và sống ở `src/core/data/game-data.ts`; combat và thuần hóa nhận nó qua tham số. Cấp vượt độ dài bảng theo cấp thì lấy phần tử cuối. Khi `phase` thành `thang`/`thua`, `round`, `loopIndex`, `intent` của từng địch giữ nguyên.
 
-`resolveRound` là hàm thuần. Cùng đầu vào cho cùng đầu ra. Thứ tự một vòng:
+Dữ liệu điểm gặp: `EncounterDef.enemies?: [EncounterEnemyDef | null, ×3]` (`speciesId`, `variant?`, `hp`, `intentLoop`, `armor?`, `phase2IntentLoop?`). Không khai `enemies` thì dựng một địch ô giữa từ `speciesId`, `enemyHp`, `intentLoop`. Có `enemies` thì ba trường đó phải khớp địch trái nhất (`validateData` kiểm). `EncounterDef.elementCounter?: true` bật luật hệ khắc và vỡ giáp cho trận đó (mặc định tắt, nên trận M1–M5 không đổi). Loài thêm `SpeciesDef.element?` (`mam`, `da`, `hon`, `di-tinh`, `gio`); `skillId` thành tùy chọn cho thực thể chỉ làm địch (Lõi Gai, Mẹ Rễ Ngược).
 
-1. **Kiểm.** `battle.phase === 'lap-lenh'` và `plan.round === battle.round` (gửi lặp hoặc gửi sau khi trận đã kết thúc bị từ chối). Mỗi pet còn HP có đúng một lệnh. Tối đa một `doi-cho`, ô đích có pet còn HP và khác ô mình. `ky-nang` cần Tập trung ≥ 1.
+`resolveRound` là hàm thuần. Cùng đầu vào cho cùng đầu ra, không dùng rng. Thứ tự một vòng:
+
+1. **Kiểm.** `battle.phase === 'lap-lenh'` và `plan.round === battle.round` (gửi lặp hoặc gửi sau khi trận đã kết thúc bị từ chối). Mỗi pet còn HP có đúng một lệnh. Tối đa một `doi-cho`, ô đích có pet còn HP và khác ô mình. `ky-nang` cần Tập trung ≥ 1. Lệnh đánh (`danh-thuong`, `ky-nang` kiểu sát thương) có `targetEnemySlot` thì ô đó phải có địch còn HP; **có từ hai địch sống mà thiếu `targetEnemySlot` thì lệnh không hợp lệ**; một địch sống thì bỏ được.
 2. **Đổi chỗ trước.** Hoán đổi hai pet. Pet khởi xướng mất lượt. Pet kia giữ lệnh của nó.
-3. **Lệnh còn lại** theo ô trái → giữa → phải sau hoán đổi. Lệnh gắn với `PetUid`. Sau mỗi hành động kiểm HP; địch về 0 thì dừng cả vòng, `phase = 'thang'` (`resolveRound` không tạo `pendingTaming`; `applyCommand(SubmitRound)` làm việc đó).
-4. **Địch thi triển ý định** vào `intent.targetSlot` đã khóa, đánh pet đang đứng ở ô đó sau hoán đổi. Ô không có pet còn HP thì đòn trượt (sự kiện `truot`); về lý thuyết không xảy ra vì pet chỉ gục ở bước này và đổi chỗ luôn giữa hai pet còn sống. `targetSlot` null thì không đánh ai, chỉ áp `effect`. Vỏ Xoắn phản đòn sau khi nhận đòn nếu pet còn HP và `power > 0`.
-5. **Kết vòng.** Kiểm thắng trước (phản đòn có thể hạ địch) → `phase = 'thang'`. Rồi kiểm thua: cả đội gục → `phase = 'thua'`. Còn không: hết hạn các hiệu ứng của vòng này, `round + 1`, `loopIndex = (loopIndex + 1) % intentLoop.length`, công bố ý định mới.
+3. **Ô Gai.** Mỗi ô ta có gai (`spikes[slot] > 0`): pet còn HP đứng đó mất `max(1, floor(maxHp × 10 / 100))` HP (`o-gai-dam`, có thể `pet-guc`), rồi gai bớt một vòng (về 0 thì `o-gai-het`). Đặt sau đổi chỗ nên gai nằm trên ô: pet đổi ra thì không mất, pet đổi vào thì mất. Cả đội gục ở bước này thì vòng kết thúc `thua`, địch không ra đòn.
+4. **Lệnh còn lại** theo ô trái → giữa → phải sau hoán đổi. Lệnh gắn với `PetUid`. Đòn đánh vào `targetEnemySlot` (hoặc địch sống duy nhất). Mục tiêu đã gục trước lượt pet thì pet đánh địch sống trái nhất và phát `doi-muc-tieu` (tất định). Mọi địch về 0 thì dừng cả vòng, `phase = 'thang'` (`resolveRound` không tạo `pendingTaming`; `applyCommand(SubmitRound)` làm việc đó).
+5. **Địch còn HP thi triển ý định** theo ô địch trái → phải, mỗi địch vào các ô ta đã khóa của nó. Ô không có pet còn HP thì đòn trượt (`truot`). `targetSlot` null thì không đánh ai, chỉ áp `effect`. Vỏ Xoắn phản đòn vào chính địch vừa đánh nếu pet còn HP và `power > 0`. Địch đang `choang` chỉ phát `dich-choang`. Dừng khi cả đội đã gục.
+6. **Kết vòng.** Kiểm thắng trước (mọi địch gục, kể cả do phản đòn) → `phase = 'thang'`. Rồi kiểm thua: cả đội gục → `phase = 'thua'`. Còn không: hết hạn hiệu ứng của vòng này, `round + 1`, mỗi địch còn HP: `loopIndex = (loopIndex + 1) % độ dài vòng ý định` (vòng giai đoạn 2 nếu `phase === 2`), công bố ý định mới và khóa ô. Địch gục không công bố.
 
-**Công bố ý định:** lấy `IntentDef` tại `loopIndex`. `preferSlot` null → `targetSlot` null. Nếu ô `preferSlot` có pet còn HP thì nhắm ô đó, nếu không nhắm ô còn HP đầu tiên từ trái. Ô khóa không đổi trong vòng.
+**Công bố ý định:** lấy `IntentDef` tại `loopIndex`. `preferSlot` null → `targetSlot` null. Nếu ô `preferSlot` có pet còn HP thì nhắm ô đó, nếu không nhắm ô còn HP đầu tiên từ trái. Ô khóa không đổi trong vòng. Ý định diện rộng khóa thêm `targetSlots`: `hai-o` là ô nhắm cùng ô kề phải (ô phải thì lấy ô kề trái), `ca-hang` là cả ba ô.
 
 **Sát thương** (chỉ khi `power > 0`, số nguyên):
 
-- Địch đánh pet: `max(1, floor(power × (100 − giảm) / 100))`. `giảm` chỉ tính của **chính pet đứng ở ô bị đánh** trong vòng này, lấy mức cao nhất: Phòng thủ 50, Tán Che theo cấp, Vỏ Xoắn 50.
-- Pet đánh địch: `max(1, floor(power × exposedPct × playerDamagePct / 10000))`.
+- Địch đánh pet: `max(1, floor(power × (100 − giảm) / 100))`. Ý định diện rộng: `power` thay bằng `max(1, floor(power × 60 / 100))` (`hai-o`) hoặc `× 40` (`ca-hang`) rồi mới giảm, mỗi ô riêng. `giảm` chỉ tính của **chính pet đứng ở ô bị đánh** trong vòng này, lấy mức cao nhất: Phòng thủ 50, Tán Che theo cấp, Vỏ Xoắn 50.
+- Pet đánh địch: `max(1, floor(power × exposedPct × playerDamagePct / 10000))`, rồi nếu điểm gặp có `elementCounter` và hệ của pet khắc hệ của địch thì `floor(× 150 / 100)`. Vòng khắc: Mầm › Đá › Hồn › Dị Tinh › Gió › Mầm (`src/core/data/elements.ts`).
 - Phản đòn Vỏ Xoắn: số cố định theo cấp, không nhân hệ số nào.
+- Ô Gai: xem bước 3.
 
-**Hiệu ứng theo vòng:**
+**Hiệu ứng theo vòng** (mỗi địch có hiệu ứng riêng):
 
-- Xòe Tán (`effect`): đặt `playerDamagePct = 50` cho **vòng kế tiếp**, về 100 khi vòng đó kết thúc. Xòe Tán có `power 0`, nên Phòng thủ ở vòng đó không có tác dụng gì.
-- Húc Vỏ "bị chặn" = đòn trúng pet, `power > 0` và `giảm > 0`. Khi đó `exposedPct = exposesOnBlocked` (150) cho **mọi đòn của người chơi ở vòng kế tiếp**, về 100 khi vòng đó kết thúc.
+- Xòe Tán (`effect`): đặt `playerDamagePct = 50` của địch đó cho **vòng kế tiếp**, về 100 khi vòng đó kết thúc. Xòe Tán có `power 0`, nên Phòng thủ ở vòng đó không có tác dụng gì.
+- Húc Vỏ "bị chặn" = đòn trúng pet, `power > 0` và `giảm > 0`. Khi đó `exposedPct = exposesOnBlocked` (150) của địch đó cho **mọi đòn của người chơi ở vòng kế tiếp**, về 100 khi vòng đó kết thúc.
+- `effect: 'o-gai'`: đặt `spikes[ô] = 2` cho mỗi ô ý định đã khóa (làm mới, không cộng dồn), phát `o-gai-dat`. Chạy sau phần sát thương của ý định.
+- Giáp Gai (địch có `armor`, chỉ khi điểm gặp bật `elementCounter`): mỗi đòn pet khắc hệ địch còn sống bớt 1 mảnh (`mat-giap`). Về 0 thì `vo-giap`: ý định **công bố cho vòng kế** bị thay bằng `choang` (ý định đã khóa cho vòng này vẫn chạy), và địch chịu ×150 trong 2 vòng kế (`exposedRounds`). Giáp không tự hồi.
+- Giai đoạn: địch có `phase2IntentLoop` mà HP ≤ 50% maxHp lần đầu (sau đòn pet hoặc phản đòn) thì `doi-giai-doan`: `phase = 2`, `armor` hồi về giá trị khai báo, `loopIndex = 0`, vòng ý định kế tiếp lấy từ `phase2IntentLoop`. Chỉ một lần.
 
 **Tập trung** riêng từng pet, 0–2, bắt đầu 0. Đánh thường +1 (kẹp 2). Kỹ năng −1. Pet gục bỏ lệnh chưa chạy.
+
+**Sự kiện** thêm ở T-134: mọi sự kiện của địch mang `enemySlot`; mới có `doi-muc-tieu`, `mat-giap`, `vo-giap`, `doi-giai-doan`, `dich-choang`, `o-gai-dat`, `o-gai-dam`, `o-gai-het`; `pet-danh` có `elementCounter: true` khi đòn khắc hệ; `y-dinh-moi` có `targetSlots` khi diện rộng. Sự kiện `encounter-started` (state) mang ý định của địch trái nhất.
+
+**Lớp trên (tạm tới T-138):** `ui/battle-model.ts` dựng `leadEnemySlot`/`leadEnemy` (địch sống trái nhất) cho thẻ ý định, thanh HP và `StageView.enemy` (có `slot`); sân 3D chỉ dựng một địch và bỏ qua sự kiện của địch ô khác; `buildPlan` tự thêm `targetEnemySlot` = địch hiển thị khi có từ hai địch sống. Sân ba địch, chọn ô địch và hiển thị Ô Gai, giáp, hệ là T-138.
 
 ### Chỗ lệch giữa GDD và GAME-BRIEF (PM đã giải quyết theo GAME-BRIEF)
 
