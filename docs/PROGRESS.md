@@ -1,8 +1,7 @@
 # Tiến độ Dấu Chân Vạn Giới
 
-**Mốc hiện tại** · M5 · Hoàn thiện demo theo pixel 2.5D. **Tạm dừng 2026-12-12** theo yêu cầu người dùng.
-**Bước tiếp theo** · (1) `git pull`, sync-status; (2) T-110 + T-111 đã commit nhưng chưa e2e: chạy `npm run e2e`, đo FPS Metal, xem ảnh Trạm/Lối Rễ/pet/trận, sửa nếu lỗi; (3) T-112 hiệu ứng T-107 A, T-113 bản đồ T-108 B + dữ liệu vùng đã tới; (4) reviewer trước khi đóng M5. Hỏi duyệt ở ba nơi: chat PM kèm ảnh, dashboard, chat Claude dự án. Hình ảnh dùng codex:astra63.
-
+**Mốc hiện tại** · M5 đã đóng 2026-12-13 (reviewer T-127 ĐẠT CÓ ĐIỀU KIỆN, đã sửa hết ở T-130–T-132). Kế tiếp: M6 · Hang Rễ Gai.
+**Bước tiếp theo** · (1) `git pull`, sync-status; (2) M6: T-093 mood Hang Rễ Gai + Nhiễm Gai (artist astra63, hỏi duyệt ở ba nơi kèm ảnh) → việc code M6 (dungeon dựng tay lần đầu, vào lại xếp ngẫu nhiên; đặt cờ vao-hang-re-gai khi vào để mở Trùm Rễ Đêm); (3) việc ưu tiên thấp T-036, T-063. Hết usage tuần → đưa prompt khởi động cho Claude Duet.
 ## Checklist
 
 - [x] M0 · Chốt engine và camera, viết ARCHITECTURE, scaffold repo, đề xuất hình ảnh đầu tiên.
@@ -10,7 +9,8 @@
 - [x] M2 · Giải quyết vòng theo ba ô, kiểm thử đổi chỗ, thắng và thuần hóa Nấm Ô.
 - [x] M3 · Gọi một pet theo chân, cho ăn/nâng Lv. 2, dùng Che Mưa và thử đủ ba pet ra sân.
 - [x] M4 · Hai dạng dấu vết dẫn tới cùng cuộc gặp Cú La Bàn. Dấu vết giữ qua tải lại và thua trận.
-- [ ] M5 · Mở lối tắt của Ốc, hoàn tất demo, kiểm tra trình duyệt và đo hiệu năng.
+- [x] M5 · Pixel 2.5D, nhân vật nam/nữ, 4 pet, sân trận 3D, VFX, khung chuyển động, trang phục, bản đồ M, lối tắt Gờ Đá của Ốc. Đóng 2026-12-13.
+- [ ] M6 · Hang Rễ Gai (dungeon tím đen, lần đầu dựng tay, vào lại xếp ngẫu nhiên).
 
 ## Nhật ký
 
@@ -42,6 +42,7 @@
 | T-082 | Xong 2026-12-12 (tester) | Playtest e2e M4 trên production: tests/e2e/m4-flow.e2e.ts (6 ca): nhánh dấu mờ và rõ (ép rng bằng cách cố định Date.now trước khi tải: seed 1 → 62 mờ, seed 2 → 73 rõ), bấm Dò vết liên tục, thua trước Cú rồi tải lại, ba pet đấu Cú 72 HP + tải lại giữa chờ thuần hóa + Dời mảnh quặng + Chỉ Cổng + bản đồ + kết demo + tải lại, FPS trận Cú | `npx playwright test m4-flow`: 6/6 qua (1,2 phút). `npm run e2e` toàn bộ: 55/55 qua (13,1 phút; load trung bình 8–11 khi chạy, không có ca hết hạn). Không tìm thấy lỗi game. FPS trận Cú 3 pet 1280×720 10 s: Apple M4 Metal (DCVG_GPU=1) 60,0 FPS, median 16,7 ms, p95 16,7 ms, max 16,8 ms; SwiftShader mặc định 43,8 FPS, median 16,7 ms, p95 33,4 ms, max 100 ms (máy: Apple M4 ×10, 16 GB, darwin 25.2.0) |
 | T-083, T-096…T-099, M4 đóng | Xong 2026-12-12 | Reviewer: ĐẠT, không lỗi chặn. Sửa trước khi đóng: validate dấu vết theo HUNTS (id lạ, manh mối đổi tên, clueIds rỗng không còn kẹt); kết demo trả pet mượn (sự kiện loans-returned, Diệp không cho mượn lại); lý do hết vé, ghim Điểm gặp ở Bãi Đá; ARCHITECTURE | worktree HEAD 68095b7 sạch: 615 test, build qua (PM kiểm); e2e m4-flow + t080 + t081 11/11. Để sau: T-100 e2e ép nhánh bằng cấy bản lưu; discardPending khi ghi lỗi cho quay lại (rủi ro thấp) |
 | Đợt 2026-12-12 (T-090…T-095, T-055, T-053, T-100) | Xong / tạm dừng | Thiết kế lại V2 được duyệt: pixel 2.5D dạng 3D lọc pixel (T-091 v2 A), bản đồ các tầng (T-092 C), lộ trình M5 demo → M6 Hang Rễ Gai → M7 Tiên Giới, thu phục A, Hang Gai C, giới thêm để hậu truyện. GAME-BRIEF/GDD/CLAUDE.md cập nhật. Dọn toast Diệp, encounter-preview, seed e2e. T-101 mở rồi tạm dừng | worktree HEAD sạch 612 test; npm run e2e 57/57 (13,9 phút). Codex: sol61 6, sol62 4 |
+| M5 đóng | 2026-12-13 | T-101…T-132: render pixel 2.5D, T-075 C nam/nữ, T-076 C Ốc, T-104 B chuyển động, T-105 C trang phục + Tủ đồ, T-107/T-120 VFX, T-108 B bản đồ, T-114 sân trận, T-128 Gờ Đá; reviewer T-127 → T-130/T-131 (lỗi chồng vòng ở sân trận) /T-132 (tua sân) | Worktree sạch 30eafb9+: npm run check 765 test qua; npm run e2e 91 qua 1 bỏ qua (22,2 phút); Metal 60 FPS đi bộ + trận (M4, 1280×720) |
 
 ## Đo hiệu năng M1
 
@@ -103,3 +104,5 @@ Sau M1 còn: e2e chỉ chạy SwiftShader, chưa Firefox/Safari; chế độ ch�
 
 
 T-082 (e2e M4, bản production): không có lỗi game, không có lỗi chặn. Trận Cú 72 HP với Nấm Ô Lv. 2 + hai Bọ Đèn mượn thắng sau 5 vòng chốt (chiến thuật đơn giản Kỹ năng/Đánh thường). Chưa kiểm chứng: (1) rng dò vết ép bằng Date.now cố định + SeededRng(Date.now()), nên ca phụ thuộc việc dò vết là lần gọi rng đầu của phiên; nếu sau này có lệnh gọi rng sớm hơn thì đổi seed (1 → mờ, 2 → rõ) hoặc dùng cấy bản lưu; (2) tỉ lệ 70/30 thật chưa lấy mẫu qua trình duyệt (chỉ có test đơn vị); (3) chưa đi tuyến liền mạch từ Trạm qua Lối Rễ tới Bãi Đá sau khi dò vết thật (ca cấy bản lưu tại Bãi Đá; tuyến đi bộ đã có ở t079); (4) màn kết demo chụp 1280×720 và 1920×1080 nhưng chưa kiểm tràn khung tự động; (5) FPS đo một lần mỗi cấu hình, headless, chưa đo trận Cú ở 1920×1080; SwiftShader p95 33,4 ms vượt mục tiêu 22 ms như các mốc trước (mốc sàn, không phải kết luận GPU).
+
+Sau M5 còn (không chặn): Dựng Bậc chỉ chặn nhặt thưởng ở tầng game (core không biết vị trí); khung Bị đánh/Gục trên trang phục mới mới có test đơn vị; Trùm Rễ Đêm chưa xem trên nền hang tím; chưa đo 1920×1080, chế độ low, SwiftShader sau T-118; FPS Metal bị trần vsync 60 Hz; nguyên nhân lần t132 5480 ms (nghi tải máy) chưa xác minh.
