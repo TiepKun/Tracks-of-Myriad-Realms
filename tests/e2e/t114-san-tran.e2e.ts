@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { expectScreen, petSave, probe, seedSave, startNamOBattle } from './helpers';
+import { expectScreen, fightAll, petSave, probe, seedSave, startNamOBattle } from './helpers';
 import type { SavedPet } from './helpers';
 
 // T-114: sân trận 3D trên bản production. Cảnh có đủ ba pet ta và địch, vòng sáng/dấu nhắm theo state, gỡ sạch khi rời trận.
@@ -60,9 +60,22 @@ test('sân trận có đủ ba pet ta và địch, vòng sáng và dấu nhắm 
   await page.keyboard.press('Enter');
   await expectScreen(page, 'thuan-hoa');
   expect(await stageOf(page)).toBeNull();
-  const after = (await probe(page)).rendererInfo;
-  // Không rò: số geometry/texture không phình so với trước trận (mô hình pet trả về cache).
-  expect(after.geometries).toBeLessThanOrEqual(idle.geometries + 12);
-  // Dải VFX (T-112) nạp sẵn nên lên GPU lần phát đầu và giữ suốt phiên: tối đa 9 dải.
-  expect(after.textures).toBeLessThanOrEqual(idle.textures + 9 + 2);
+  const after1 = (await probe(page)).rendererInfo;
+  // Rò tài nguyên: trận 1 nạp mô hình pet và dải VFX một lần (giữ suốt phiên, không tính là rò). Trận 2 cùng cảnh phải trả
+  // đúng số geometry/texture của sau trận 1 (sai số 0): mỗi lần dựng sân phải dispose hết phần của mình.
+  expect(after1.geometries).toBeGreaterThanOrEqual(idle.geometries);
+  await page.keyboard.press('Escape'); // rời cuộc gặp: Nấm Ô trở lại hoang dã, đánh lại được
+  await page.keyboard.press('Enter');
+  await expectScreen(page, 'kham-pha');
+  await page.keyboard.press('KeyE');
+  await expectScreen(page, 'tran');
+  await page.waitForTimeout(1200);
+  expect((await stageOf(page))?.ours).toBe(3);
+  await fightAll(page);
+  await page.keyboard.press('Enter');
+  await expectScreen(page, 'thuan-hoa');
+  expect(await stageOf(page)).toBeNull();
+  const after2 = (await probe(page)).rendererInfo;
+  expect(after2.geometries).toBe(after1.geometries);
+  expect(after2.textures).toBe(after1.textures);
 });
