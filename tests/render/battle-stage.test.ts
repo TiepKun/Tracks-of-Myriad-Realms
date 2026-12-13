@@ -114,16 +114,59 @@ describe('T-129 gục sau cú đánh cuối, nháy trắng khung Bị đánh', (
     st.dispose();
   });
 
-  it('nháy không đổi số mesh và trả lại vật liệu cũ', () => {
+  type Meshy = { isMesh?: boolean; material: unknown };
+  const snapshot = (st: BattleStage): Map<Meshy, unknown> => {
+    const m = new Map<Meshy, unknown>();
+    st.group.traverse((o) => {
+      const x = o as unknown as Meshy;
+      if (x.isMesh) m.set(x, x.material);
+    });
+    return m;
+  };
+  const changed = (snap: Map<Meshy, unknown>): number => [...snap].filter(([m, mat]) => m.material !== mat).length;
+
+  it('nháy không đổi số mesh và trả lại đúng vật liệu gốc khi hết nháy', () => {
     const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
     st.setView(stageView(battle(), 'a', false));
-    const count = (): number => { let n = 0; st.group.traverse((o) => { if ((o as { isMesh?: boolean }).isMesh) n++; }); return n; };
-    const before = count();
+    const snap = snapshot(st);
     st.play(ev);
     run(st, 0, HIT_SEC + 0.03);
-    expect(count()).toBe(before);
+    expect(snapshot(st).size).toBe(snap.size);
+    expect(changed(snap)).toBeGreaterThan(0); // đang nháy: có mesh mang vật liệu nháy
     run(st, HIT_SEC + 0.03, 2);
     expect(st.info().flashing).toBe(0);
+    expect(changed(snap)).toBe(0); // identity: đúng vật liệu gốc
+    st.dispose();
+    expect(changed(snap)).toBe(0);
+  });
+
+  it('dispose sân giữa lúc nháy trả đúng vật liệu gốc, không mesh nào giữ vật liệu nháy', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(battle(), 'a', false));
+    const snap = snapshot(st);
+    st.play(ev);
+    run(st, 0, HIT_SEC + 0.03);
+    expect(st.info().flashing).toBe(1);
+    expect(changed(snap)).toBeGreaterThan(0);
+    st.dispose();
+    expect(changed(snap)).toBe(0);
+  });
+
+  it('địch đánh hạ pet ta: pet-guc chỉ gục sau khung chạm cộng khung Bị đánh', () => {
+    const st = new BattleStage(new AssetCache(), { x: 18, z: 9 }, YAW);
+    st.setView(stageView(battle(), 'a', false));
+    const downBefore = st.info().down;
+    const hitEv = [
+      { kind: 'dich-danh', uid: 'a', slot: 0, damage: 32 },
+      { kind: 'pet-guc', uid: 'a', slot: 0 },
+    ] as unknown as Parameters<BattleStage['play']>[0];
+    st.play(hitEv);
+    const aDown = battle({ fighters: { ...battle().fighters, a: { speciesId: 'bo-den', level: 1, hp: 0, maxHp: 32, focus: 0 } } });
+    st.setView(stageView(aDown, 'c', false));
+    run(st, 0, HIT_SEC + HURT_SEC - 0.03);
+    expect(st.info().down).toBe(downBefore);
+    run(st, HIT_SEC + HURT_SEC - 0.03, HIT_SEC + HURT_SEC + 0.05);
+    expect(st.info().down).toBe(downBefore + 1);
     st.dispose();
   });
 });
