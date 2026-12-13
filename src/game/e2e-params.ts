@@ -1,0 +1,38 @@
+import { isOutfitId } from '../core/data/outfits';
+import type { OutfitId } from '../core/data/outfits';
+import type { HeroBody } from '../core/state/types';
+
+// T-130 G5. Tham số URL chỉ dành cho e2e: hàm thuần nhận chuỗi search. Chỉ có hiệu lực khi `e2e=1`; bản thường
+// (không có `e2e=1`) bỏ qua mọi thứ. Giá trị đến từ URL nên không tin: fx kiểm bằng `isFx` do bên gọi cấp (bảng VFX tra
+// bằng khóa riêng), các giá trị khác đối chiếu danh sách cố định.
+
+export type HeroAct = 'danh' | 'bi-danh' | 'guc';
+
+export interface E2eParams {
+  seed: number | null;
+  still: boolean;
+  hero: HeroBody | null;
+  outfit: OutfitId | null;
+  fx: string | null;
+  heroAct: HeroAct | null;
+}
+
+const NONE: E2eParams = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null };
+
+export function parseE2eParams(search: string, isFx: (id: string) => boolean): E2eParams {
+  const q = new URLSearchParams(search);
+  if (q.get('e2e') !== '1') return { ...NONE };
+  const seedRaw = q.get('seed');
+  const hero = q.get('hero');
+  const outfit = q.get('outfit');
+  const fx = q.get('fx');
+  const act = q.get('heroAct');
+  return {
+    seed: seedRaw !== null && /^\d+$/.test(seedRaw) ? Number(seedRaw) >>> 0 : null,
+    still: q.get('still') === '1',
+    hero: hero === 'nam' || hero === 'nu' ? hero : null,
+    outfit: isOutfitId(outfit) ? outfit : null,
+    fx: fx !== null && isFx(fx) ? fx : null,
+    heroAct: act === 'danh' || act === 'bi-danh' || act === 'guc' ? act : null,
+  };
+}

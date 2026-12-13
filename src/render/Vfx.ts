@@ -1,5 +1,6 @@
 import { Mesh, MeshBasicMaterial, NearestFilter, PlaneGeometry, SRGBColorSpace, TextureLoader, Group, Vector3 } from 'three';
 import type { Camera, Texture } from 'three';
+import { getOwn } from '../core/util/record';
 import { AssetCache } from './AssetCache';
 import { FRAME_TEXELS, VFX, totalMs, vfxFrame } from './vfx-defs';
 import type { VfxDef } from './vfx-defs';
@@ -84,7 +85,7 @@ export class VfxLayer {
 
   /** Phát dải `id` với anchor tại (x, z) mặt đất, trễ `delaySec`. Trả false nếu không có dải. */
   play(id: string, at: { x: number; z: number }, delaySec = 0): boolean {
-    const def = VFX[id];
+    const def = getOwn(VFX, id);
     if (this.disposed || !def) return false;
     const src = this.cache.acquire(`vfx:${id}`, () => this.makeTexture(id));
     const map = src.clone();
@@ -146,7 +147,7 @@ export class VfxLayer {
 
   /** Thời lượng một dải (ms), 0 nếu không có. */
   static duration(id: string): number {
-    const d = VFX[id];
+    const d = getOwn(VFX, id);
     return d ? totalMs(d) : 0;
   }
 

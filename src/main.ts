@@ -8,6 +8,7 @@ import { SeededRng } from './core/rng';
 import { planBoot } from './game/boot';
 import { createSession } from './game/session';
 import type { Session } from './game/session';
+import { parseE2eParams } from './game/e2e-params';
 import { commandFor, findInteractable } from './game/interact';
 import { LocalStorageSaveStore } from './platform/LocalStorageSaveStore';
 import { Hud } from './ui/Hud';
@@ -32,7 +33,7 @@ import { REGIONS } from './core/data/regions';
 import { ENCOUNTERS } from './core/data/encounters';
 import { SPECIES } from './core/data/species';
 import { getOwn } from './core/util/record';
-import { isOutfitId } from './core/data/outfits';
+import { VFX } from './render/vfx-defs';
 import type { OutfitId } from './core/data/outfits';
 import { heroOutfit, outfitRows } from './core/state/outfit';
 import type { Interactable } from './core/world/region';
@@ -216,6 +217,8 @@ const hud = new Hud();
 const ITEM_NAMES: Record<string, string> = { 'hat-mua': 'Hạt Mưa', 'khau-phan': 'Khẩu Phần', 've-do-vet': 'Vé Dò Vết' };
 let session: Session | null = null;
 let battleScreen: BattleScreen | null = null;
+/** Đổi vùng hiển thị hoãn tới khi màn kết quả trận đóng (T-130 G4). */
+let pendingRegion: { id: string; spawn?: string } | null = null;
 let tamingScreen: TamingScreen | null = null;
 let partyScreen: PartyScreen | null = null;
 let outfitScreen: OutfitScreen | null = null;
@@ -230,38 +233,24 @@ const banner = new SaveErrorBanner({
 });
 uiRoot.append(hud.el, banner.el);
 const store = new LocalStorageSaveStore();
-// Chỉ khi `?e2e=1&seed=<số nguyên>`: ép seed để e2e tất định. Bản thường luôn dùng đồng hồ.
-const e2eSeed = ((): number | null => {
-  const q = new URLSearchParams(window.location.search);
-  const raw = q.get('seed');
-  return q.get('e2e') === '1' && raw !== null && /^\d+$/.test(raw) ? Number(raw) >>> 0 : null;
-})();
-// Chỉ khi `?e2e=1`: `fx=<id dải>` phát lặp dải đó cạnh nhân vật, `heroAct=<danh|bi-danh|guc>` lặp động tác khung của nhân vật.
-// Dùng để chụp ảnh các cảnh chưa có đường chơi thật (T-124). Bản thường không bao giờ bật.
-const e2eDemo = ((): { fx: string | null; act: 'danh' | 'bi-danh' | 'guc' | null } => {
-  const q = new URLSearchParams(window.location.search);
-  if (q.get('e2e') !== '1') return { fx: null, act: null };
-  const a = q.get('heroAct');
-  return { fx: q.get('fx'), act: a === 'danh' || a === 'bi-danh' || a === 'guc' ? a : null };
-})();
-if (e2eDemo.fx) {
-  const id = e2eDemo.fx;
+// T-130 G5: mọi tham số e2e (seed, still, hero, outfit, fx, heroAct) đọc ở một hàm thuần, chỉ có hiệu lực khi `?e2e=1`.
+const e2e = parseE2eParams(window.location.search, (id) => Object.hasOwn(VFX, id));
+const e2eSeed = e2e.seed;
+// `fx=<id dải>` phát lặp dải đó cạnh nhân vật, `heroAct=<danh|bi-danh|guc>` lặp động tác khung của nhân vật (chụp ảnh cảnh chưa có đường chơi thật, T-124).
+if (e2e.fx) {
+  const id = e2e.fx;
   window.setInterval(() => {
     if (!uiBlocking) vfx.play(id, { x: pos.x + 1.2, z: pos.z });
   }, 1400);
 }
-if (e2eDemo.act) {
-  const a = e2eDemo.act;
+if (e2e.heroAct) {
+  const a = e2e.heroAct;
   window.setInterval(() => {
     if (!uiBlocking) hero.play(a);
   }, 1500);
 }
-// Chỉ khi `?e2e=1&outfit=<id bộ>`: ép bộ trang phục ở render (xem thử bộ còn khóa như Trùm Rễ Đêm). Không ghi bản lưu.
-const e2eOutfit = ((): OutfitId | null => {
-  const q = new URLSearchParams(window.location.search);
-  const v = q.get('outfit');
-  return q.get('e2e') === '1' && isOutfitId(v) ? v : null;
-})();
+// `outfit=<id bộ>`: ép bộ trang phục ở render (xem thử bộ còn khóa như Trùm Rễ Đêm). Không ghi bản lưu.
+const e2eOutfit: OutfitId | null = e2e.outfit;
 const newRng = (): SeededRng => new SeededRng(e2eSeed ?? (Date.now() >>> 0)); // main được dùng đồng hồ
 const nowIso = (): string => new Date().toISOString();
 
@@ -302,9 +291,15 @@ function attach(s: Session): void {
     current?.setTraces(n.state.persistent.traces);
     for (const e of n.events) {
       if (e.kind === 'region-entered') {
-        loadRegion(e.regionId, e.spawnId);
-        uiBlocking = false;
-        hud.setVisible(true);
+        if (battleScreen) {
+          // T-130 G4: thua trận về Trạm. Màn kết quả còn mở nên giữ sân 3D và vùng hiển thị để khung gục vòng cuối chiếu hết;
+          // trạng thái core đã đổi, phần hiển thị đổi vùng khi màn kết quả đóng (onDone).
+          pendingRegion = { id: e.regionId, spawn: e.spawnId };
+        } else {
+          loadRegion(e.regionId, e.spawnId);
+          uiBlocking = false;
+          hud.setVisible(true);
+        }
       } else if (e.kind === 'reward-claimed') {
         showToast(uiRoot, `+${e.amount} ${ITEM_NAMES[e.itemId] ?? e.itemId}`);
       } else if (e.kind === 'npc-talked') {
@@ -349,8 +344,7 @@ function attach(s: Session): void {
 function showHeroSelect(s: Session): void {
   uiBlocking = true;
   hud.setVisible(false);
-  const q = new URLSearchParams(window.location.search);
-  const e2eBody: HeroBody | null = q.get('e2e') === '1' && (q.get('hero') === 'nu' || q.get('hero') === 'nam') ? (q.get('hero') as HeroBody) : null; // T-118: e2e chọn sẵn
+  const e2eBody: HeroBody | null = e2e.hero; // T-118: e2e chọn sẵn
   const hs = new HeroSelect({
     ...(e2eBody ? { initialBody: e2eBody } : {}),
     onStart: (body: HeroBody, calling: HeroCalling) => {
@@ -414,6 +408,12 @@ function openBattle(state: GameState): void {
       closeStage();
       battleScreen = null;
       uiBlocking = false;
+      if (pendingRegion) {
+        const r = pendingRegion;
+        pendingRegion = null;
+        loadRegion(r.id, r.spawn);
+        hud.setVisible(true);
+      }
       openTamingIfPending();
     },
   });
