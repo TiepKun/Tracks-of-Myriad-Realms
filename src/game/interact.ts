@@ -5,6 +5,7 @@ import { FLAG_D03 } from '../core/data/npcs';
 import { ABILITY_FLAGS } from '../core/state/field';
 import type { GameCommand, PersistentState, PetInstance, TraceState } from '../core/state/types';
 import { clueView, huntClueByAnchor } from '../core/state/trace-clues';
+import { groundHeight } from '../core/world/ground';
 import { getOwn } from '../core/util/record';
 import type { Interactable, RegionDef } from '../core/world/region';
 
@@ -90,6 +91,13 @@ function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[],
   }
 }
 
+/** Vật gắn gờ đá (`onLedge`) chỉ dùng được khi nhân vật đứng trên mặt gờ (T-130 N1). Vật khác luôn đúng. */
+export function standingOk(region: RegionDef, i: Interactable, pos: { x: number; z: number }, flags: readonly string[]): boolean {
+  if (i.onLedge === undefined) return true;
+  const ledge = (region.ledges ?? []).find((l) => l.id === i.onLedge);
+  return !!ledge && groundHeight(region, pos.x, pos.z, flags) >= ledge.h - 1e-6;
+}
+
 /** Interactable gần nhất trong khoảng `radius + reach` (mét) quanh `pos`, kèm nhãn gợi ý. */
 export function findInteractable(
   region: RegionDef,
@@ -104,6 +112,7 @@ export function findInteractable(
     if (i.kind === 'clue' && huntClueByAnchor(i.id) && clueView(ctx?.traces ?? [], i.id) === 'an') continue;
     // Vật chỉ hiện khi đã có cờ (phần thưởng trên gờ đá, T-128): chưa có cờ thì không gợi ý.
     if (i.kind === 'clue' && ctx && i.requiresFlags?.some((f) => !ctx.flags.includes(f))) continue;
+    if (!standingOk(region, i, pos, ctx?.flags ?? [])) continue;
     const dist = Math.hypot(i.x - pos.x, i.z - pos.z);
     if (dist > i.radius + reach) continue;
     if (!best || dist < best.dist) best = { interactable: i, hint: hintFor(region, i, claimedRewardIds, ctx), dist };
@@ -112,7 +121,8 @@ export function findInteractable(
 }
 
 /** Lệnh cho interactable; null với loại chưa có hành động (T-019 trở đi). */
-export function commandFor(i: Interactable, ctx?: FieldCtx): GameCommand | null {
+export function commandFor(i: Interactable, ctx?: FieldCtx, at?: { region: RegionDef; pos: { x: number; z: number } }): GameCommand | null {
+  if (at && !standingOk(at.region, i, at.pos, ctx?.flags ?? [])) return null;
   if (i.kind === 'clue') {
     const ref = huntClueByAnchor(i.id);
     if (ref) return { kind: 'InspectTraceClue', clueId: ref.clueId };

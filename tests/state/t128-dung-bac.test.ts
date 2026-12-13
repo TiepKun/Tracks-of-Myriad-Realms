@@ -114,4 +114,15 @@ describe('T-128 gờ đá: va chạm, độ cao, gợi ý', () => {
     expect(findInteractable(region, { x: 24, z: 30.8 }, [], undefined, withOc)?.interactable.id).not.toBe('hat-tren-go'); // chưa có bậc: không gợi ý vật trên gờ
     expect(findInteractable(region, { x: 24, z: 30.8 }, [], undefined, done)?.hint).toBe('E · Nhặt Hạt Mưa');
   });
+  it('N1: đứng dưới đất cạnh gờ (4 phía) thì không có gợi ý Hạt Mưa và lệnh bị từ chối', () => {
+    const base = { flags: [...FLAGS, FLAG], pets: [] as PetInstance[], followerUid: null, followerVisible: false };
+    const hat = region.interactables.find((i) => i.id === 'hat-tren-go')!;
+    // Gờ tâm (24; 31), 6 x 4: quanh gờ, cách mép khoảng 0,3 m.
+    for (const p of [{ x: 24, z: 28.7 }, { x: 20.7, z: 31 }, { x: 27.3, z: 31 }, { x: 24, z: 33.3 }]) {
+      expect(groundHeight(region, p.x, p.z, base.flags)).toBeLessThan(0.9);
+      expect(findInteractable(region, p, [], undefined, base)?.interactable.id).not.toBe('hat-tren-go');
+      expect(commandFor(hat, base, { region, pos: p })).toBeNull();
+    }
+    expect(commandFor(hat, base, { region, pos: { x: 24, z: 30.8 } })).toEqual({ kind: 'InspectClue', clueId: 'hat-tren-go' });
+  });
 });

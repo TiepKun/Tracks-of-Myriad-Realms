@@ -569,7 +569,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   const cmd: GameCommand | null =
-    nearest.kind === 'encounter' ? { kind: 'StartEncounter', encounterId: nearest.id } : commandFor(nearest, session.getState().persistent);
+    nearest.kind === 'encounter' ? { kind: 'StartEncounter', encounterId: nearest.id } : commandFor(nearest, session.getState().persistent, { region: current.def, pos });
   if (!cmd) return;
   busy = true;
   void session.dispatch(cmd).finally(() => {
