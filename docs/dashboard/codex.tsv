@@ -52,3 +52,6 @@ bat_dau	ket_thuc	viec	tang	model	de_bai	ma_thoat	tok_vao	tok_cache	tok_ra
 2026-12-13T03:03:21	2026-12-13T03:05:15	T-120	astra63	gpt-6.3-astra	.codex-tasks/T-120.md	0	195783	177024	4312
 2026-12-13T03:03:21	2026-12-13T03:06:33	T-105	astra63	gpt-6.3-astra	.codex-tasks/T-105.md	0	280974	257920	5396
 2026-12-13T03:03:21	2026-12-13T03:06:50	T-104	astra63	gpt-6.3-astra	.codex-tasks/T-104.md	0	583502	553856	7224
+2026-12-13T16:16:45	2026-12-13T16:20:29	T-093	astra63	gpt-6.3-astra	.codex-tasks/T-093-b.md	0	400959	361728	6967
+2026-12-13T16:16:45	2026-12-13T16:20:44	T-093	astra63	gpt-6.3-astra	.codex-tasks/T-093-c.md	0	526428	497152	7061
+2026-12-13T16:16:45	2026-12-13T16:20:56	T-093	astra63	gpt-6.3-astra	.codex-tasks/T-093-a.md	0	522203	494080	8063
