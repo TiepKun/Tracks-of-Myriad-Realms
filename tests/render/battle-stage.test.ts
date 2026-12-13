@@ -3,7 +3,7 @@ import { AssetCache } from '../../src/render/AssetCache';
 import { BattleStage, HIT_SEC, HURT_SEC } from '../../src/render/BattleStage';
 import { cameraBasis } from '../../src/render/CameraRig';
 import { clampCenter, stageLayout } from '../../src/render/stage-layout';
-import type { StageView } from '../../src/ui/battle-model';
+import type { StageView } from '../../src/game/stage-view';
 import { stageView } from '../../src/ui/battle-model';
 import type { BattleState } from '../../src/core/combat/types';
 

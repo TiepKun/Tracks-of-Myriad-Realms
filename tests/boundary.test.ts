@@ -75,6 +75,23 @@ describe('ranh giới core/game', () => {
   }
 });
 
+// T-130 G1. render và ui ngang hàng: không import nhau (kiểu dùng chung nằm ở src/game).
+describe('ranh giới render/ui', () => {
+  const crossImports = (text: string, other: 'render' | 'ui'): string[] =>
+    [...stripComments(text).matchAll(IMPORT_RE)].map((m) => m[1] as string).filter((spec) => spec.startsWith('.') && spec.split('/').includes(other));
+  for (const [dir, other] of [['render', 'ui'], ['ui', 'render']] as const) {
+    it(`src/${dir} không import src/${other}`, () => {
+      const bad: string[] = [];
+      for (const f of listSources(join(root, 'src', dir))) for (const v of crossImports(readFileSync(f, 'utf8'), other)) bad.push(`${f}: ${v}`);
+      expect(bad).toEqual([]);
+    });
+  }
+  it('bắt import chéo (test âm)', () => {
+    expect(crossImports(`import type { X } from '../ui/battle-model';`, 'ui')).toEqual(['../ui/battle-model']);
+    expect(crossImports(`import type { X } from '../game/stage-view';`, 'ui')).toEqual([]);
+  });
+});
+
 describe('findViolations (test âm)', () => {
   it('bắt import three', () => {
     expect(findViolations(`import * as T from 'three';`, 'core')).not.toEqual([]);

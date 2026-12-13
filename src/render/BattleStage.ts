@@ -1,7 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
 import type { BufferGeometry, Material } from 'three';
 import type { BattleEvent } from '../core/combat/types';
-import type { StageView } from '../ui/battle-model';
+import type { StageView } from '../game/stage-view';
 import { AssetCache } from './AssetCache';
 import { P } from './palette';
 import { PetView } from './pets/PetView';

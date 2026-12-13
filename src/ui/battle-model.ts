@@ -3,6 +3,8 @@ import { SKILLS } from '../core/data/skills';
 import { SPECIES } from '../core/data/species';
 import type { BattleEvent, BattleState, Fighter, PetCommand, RoundPlan, Slot } from '../core/combat/types';
 import type { PetUid } from '../core/ids';
+import type { StageView } from '../game/stage-view';
+export type { StageView, StageSlotView } from '../game/stage-view';
 
 // Phần thuần của màn trận (T-041): dựng RoundPlan từ lựa chọn và đổi BattleEvent thành câu tiếng Việt.
 // Không đụng DOM nên test được bằng vitest.
@@ -224,15 +226,7 @@ export function foldEvents(battle: BattleState, events: readonly BattleEvent[]):
   return { ...battle, fighters, slots, enemy };
 }
 
-/** T-114. Phần của trạng thái trận mà sân 3D cần (chỉ đọc): pet từng ô, địch, ô đang chọn lệnh, ô bị ý định địch nhắm. */
-export interface StageSlotView { uid: PetUid; speciesId: string; down: boolean }
-export interface StageView {
-  slots: [StageSlotView | null, StageSlotView | null, StageSlotView | null];
-  enemy: { speciesId: string; down: boolean };
-  activeSlot: Slot | null;
-  targetSlot: Slot | null;
-}
-
+/** T-114. Dựng `StageView` (kiểu ở tầng game, T-130 G1) từ trạng thái trận. */
 export function stageView(battle: BattleState, active: PetUid | null, ended: boolean): StageView {
   const slots = [0, 1, 2].map((i) => {
     const uid = battle.slots[i];
