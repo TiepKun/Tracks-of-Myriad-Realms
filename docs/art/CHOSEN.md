@@ -28,3 +28,4 @@
 | T-104-khung-chuyen-dong | B · Chắc gọn (4 khung, b-khung.json) | 2026-12-13 | Người dùng chọn trên thẻ duyệt trong chat dự án Claude |
 | T-105-trang-phuc | C · Đổi dáng (Nón Tán Rừng + Trùm Rễ Đêm; lưu ý artist: mũ trùm che mặt, bộ hang cần viền sáng hơn) | 2026-12-13 | Người dùng chọn trên thẻ duyệt trong chat dự án Claude |
 | T-120-vfx-oc | B · Xoắn ốc tinh thể (b-vo-xoan.png, b-dung-bac-oc.png) | 2026-12-13 | Người dùng chọn trên thẻ duyệt trong chat dự án Claude |
+| T-093-hang-re-gai | B · Rễ Đen Tương Phản Cao (lưu ý khi dựng: viền/nhấn sáng để sàn, pet, địch không chìm nền tối; Bọ Đèn Nhiễm Gai gọn lại cho đỡ rối; boss to hơn) | 2026-12-13 | Người dùng chọn trong chat PM |
