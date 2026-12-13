@@ -32,6 +32,8 @@ export interface Interactable {
   z: number;
   radius: number;
   requiresFlags?: string[];
+  /** Với chướng ngại dựng bậc: gờ đá mà nó mở. Cờ đặt khi mở lấy từ `Ledge.flag` của gờ này (T-130 G2). */
+  opensLedge?: string;
   /** Chỉ dùng được khi nhân vật đứng trên gờ đá này (id trong `ledges`, T-130 N1). */
   onLedge?: string;
   /** Với `field-obstacle` và `observatory`: khả năng ngoài trận mở được chướng ngại (khớp `SpeciesDef.fieldAbilityId`). */

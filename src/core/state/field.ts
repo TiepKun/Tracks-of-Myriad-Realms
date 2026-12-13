@@ -1,8 +1,9 @@
 import { FLAG_D03 } from '../data/npcs';
-import { FLAG_BAC_BAI_DA, FLAG_CHI_CONG_XONG, FLAG_MO_LUONG_MUA } from '../data/flags';
+import { FLAG_CHI_CONG_XONG, FLAG_MO_LUONG_MUA } from '../data/flags';
 import type { GameData } from '../data/game-data';
 import { REGIONS } from '../data/regions';
 import { getOwn } from '../util/record';
+import type { Interactable, RegionDef } from '../world/region';
 import { busyReason } from './encounter';
 import type { CommandResult, GameEvent, GameState, PersistentState, PetInstance, UseFieldAbilityCommand } from './types';
 
@@ -11,7 +12,13 @@ import type { CommandResult, GameEvent, GameState, PersistentState, PetInstance,
 const fail = (reason: string): CommandResult => ({ ok: false, reason });
 
 /** Cờ mà khả năng ngoài trận đặt khi mở chướng ngại. */
-export const ABILITY_FLAGS: Readonly<Record<string, string>> = { 'che-mua': FLAG_MO_LUONG_MUA, 'chi-cong': FLAG_CHI_CONG_XONG, 'dung-bac': FLAG_BAC_BAI_DA };
+export const ABILITY_FLAGS: Readonly<Record<string, string>> = { 'che-mua': FLAG_MO_LUONG_MUA, 'chi-cong': FLAG_CHI_CONG_XONG };
+
+/** Cờ đặt khi mở chướng ngại: với chướng ngại mở gờ đá (`opensLedge`) là `Ledge.flag` của gờ đó (T-130 G2), còn lại theo khả năng. */
+export function obstacleFlag(region: Pick<RegionDef, 'ledges'> | undefined, i: Interactable): string | undefined {
+  if (i.opensLedge !== undefined) return region?.ledges?.find((l) => l.id === i.opensLedge)?.flag;
+  return i.abilityId === undefined ? undefined : getOwn(ABILITY_FLAGS, i.abilityId);
+}
 
 const NEED_FOLLOWER: Readonly<Record<string, string>> = {
   'che-mua': 'Cần Nấm Ô đi theo để che mưa.',
@@ -29,7 +36,7 @@ export function useFieldAbility(state: GameState, cmd: UseFieldAbilityCommand, d
     ? region?.interactables.find((i) => i.id === cmd.obstacleId && (i.kind === 'field-obstacle' || i.kind === 'observatory'))
     : undefined;
   if (!obstacle || obstacle.abilityId === undefined) return fail('Không có chướng ngại này ở vùng hiện tại.');
-  const flag = getOwn(ABILITY_FLAGS, obstacle.abilityId);
+  const flag = obstacleFlag(region, obstacle);
   if (flag === undefined) return fail('Chướng ngại này chưa có cách mở.');
   if (p.flags.includes(flag)) {
     // Đã mở: không lỗi, không ghi, không phát sự kiện lặp.

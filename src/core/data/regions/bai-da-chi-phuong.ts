@@ -40,7 +40,7 @@ export const BAI_DA_CHI_PHUONG: RegionDef = {
     { id: 'gap-cu-la-ban', kind: 'encounter', x: 22, z: 16, radius: 2.5 },
     { id: 'dai-quan-sat', kind: 'observatory', x: 32, z: 8.5, radius: 1.5, abilityId: 'chi-cong' },
     // T-128: chân bậc của Gờ Đá (Ốc Bậc Thang dựng bậc ở đây) và Hạt Mưa trên mặt gờ.
-    { id: 'go-da', kind: 'field-obstacle', x: 24, z: 35.4, radius: 1.5, abilityId: 'dung-bac' },
+    { id: 'go-da', kind: 'field-obstacle', x: 24, z: 35.4, radius: 1.5, abilityId: 'dung-bac', opensLedge: 'go-da' },
     { id: 'hat-tren-go', kind: 'clue', x: 24, z: 30.8, radius: 1.2, requiresFlags: ['bac:bai-da-go'], onLedge: 'go-da' },
   ],
   links: [{ gateId: 'cong-loi-re-bac', toRegion: 'loi-re', toSpawn: 'tu-bai-da' }],

@@ -9,6 +9,7 @@ import type { GameState, PetInstance } from '../../src/core/state/types';
 import { stepHero } from '../../src/core/world/move';
 import { groundHeight } from '../../src/core/world/ground';
 import { validateRegions } from '../../src/core/world/validate';
+import { obstacleFlag } from '../../src/core/state/field';
 import { commandFor, findInteractable } from '../../src/game/interact';
 import { loan, ok, reason, run, stateWith } from '../helpers/t039';
 
@@ -108,9 +109,9 @@ describe('T-128 gờ đá: va chạm, độ cao, gợi ý', () => {
     expect(commandFor(go, base)).toBeNull();
     const withOc = { ...base, pets: [oc()], followerUid: 'pet:oc-1', followerVisible: true };
     expect(findInteractable(region, { x: go.x, z: go.z }, [], undefined, withOc)?.hint).toBe('E · Dựng Bậc');
-    expect(commandFor(go, withOc)).toEqual(cmd);
+    expect(commandFor(go, withOc, { region })).toEqual(cmd);
     const done = { ...withOc, flags: [...FLAGS, FLAG] };
-    expect(commandFor(go, done)).toBeNull();
+    expect(commandFor(go, done, { region })).toBeNull();
     expect(findInteractable(region, { x: 24, z: 30.8 }, [], undefined, withOc)?.interactable.id).not.toBe('hat-tren-go'); // chưa có bậc: không gợi ý vật trên gờ
     expect(findInteractable(region, { x: 24, z: 30.8 }, [], undefined, done)?.hint).toBe('E · Nhặt Hạt Mưa');
   });
@@ -124,5 +125,11 @@ describe('T-128 gờ đá: va chạm, độ cao, gợi ý', () => {
       expect(commandFor(hat, base, { region, pos: p })).toBeNull();
     }
     expect(commandFor(hat, base, { region, pos: { x: 24, z: 30.8 } })).toEqual({ kind: 'InspectClue', clueId: 'hat-tren-go' });
+  });
+  it('G2: cờ Dựng Bậc suy từ Ledge.flag của gờ chướng ngại mở', () => {
+    const go = region.interactables.find((i) => i.id === 'go-da')!;
+    expect(obstacleFlag(region, go)).toBe(region.ledges![0]!.flag);
+    const alt = { ...region, ledges: [{ ...region.ledges![0]!, flag: 'bac:khac' }] };
+    expect(obstacleFlag(alt, go)).toBe('bac:khac'); // đổi cờ ở gờ thì cờ đặt đổi theo
   });
 });

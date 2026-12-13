@@ -33,6 +33,16 @@ describe('validateRegions bắt lỗi', () => {
     r['bai-da-chi-phuong']!.interactables.find((i) => i.id === 'hat-tren-go')!.onLedge = 'khong-co';
     expect(validateRegions(r).join('\n')).toContain('khong-co');
   });
+  it('gờ đá không có chướng ngại nào mở được', () => {
+    const r = clone();
+    delete r['bai-da-chi-phuong']!.interactables.find((i) => i.id === 'go-da')!.opensLedge;
+    expect(validateRegions(r).join('\n')).toContain('không có khả năng nào đặt được cờ');
+  });
+  it('chướng ngại mở gờ không tồn tại', () => {
+    const r = clone();
+    r['bai-da-chi-phuong']!.interactables.find((i) => i.id === 'go-da')!.opensLedge = 'khong-co';
+    expect(validateRegions(r).join('\n')).toContain('khong-co');
+  });
   it('ID đối tượng trùng', () => {
     const r = clone();
     r['loi-re']!.interactables.push({ id: 'rain-trail-01', kind: 'clue', x: 20, z: 50, radius: 1 });

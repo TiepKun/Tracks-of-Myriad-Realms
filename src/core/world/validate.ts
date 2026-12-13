@@ -58,6 +58,12 @@ export function validateRegions(regions: Record<RegionId, RegionDef>): string[] 
     for (const c of r.colliders)
       if (c.ledgeId !== undefined && !ledgeIds.has(c.ledgeId)) errors.push(`${tag}: vật cản thuộc gờ đá "${c.ledgeId}" không tồn tại`);
     for (const i of r.interactables)
+      if (i.opensLedge !== undefined && (!ledgeIds.has(i.opensLedge) || i.abilityId === undefined))
+        errors.push(`${tag}: chướng ngại "${i.id}" mở gờ đá "${i.opensLedge}" không hợp lệ (gờ không tồn tại hoặc thiếu abilityId)`);
+    for (const l of r.ledges ?? [])
+      if (!r.interactables.some((i) => i.opensLedge === l.id && i.abilityId !== undefined))
+        errors.push(`${tag}: gờ đá "${l.id}" không có khả năng nào đặt được cờ "${l.flag}"`);
+    for (const i of r.interactables)
       if (i.onLedge !== undefined && !ledgeIds.has(i.onLedge)) errors.push(`${tag}: đối tượng "${i.id}" đứng trên gờ đá "${i.onLedge}" không tồn tại`);
     for (const i of r.interactables)
       if ((i.kind === 'field-obstacle' || i.kind === 'observatory') && (typeof i.abilityId !== 'string' || i.abilityId === ''))

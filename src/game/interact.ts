@@ -2,7 +2,7 @@ import { CLUE_REWARDS } from '../core/data/rewards';
 import { REGIONS } from '../core/data/regions';
 import { SPECIES } from '../core/data/species';
 import { FLAG_D03 } from '../core/data/npcs';
-import { ABILITY_FLAGS } from '../core/state/field';
+import { obstacleFlag } from '../core/state/field';
 import type { GameCommand, PersistentState, PetInstance, TraceState } from '../core/state/types';
 import { clueView, huntClueByAnchor } from '../core/state/trace-clues';
 import { groundHeight } from '../core/world/ground';
@@ -40,10 +40,10 @@ export interface FieldCtx {
 type FieldAction = { kind: 'use'; verb: string } | { kind: 'call'; uid: string; name: string };
 
 /** Việc E làm được ở chướng ngại: dùng khả năng, gọi pet đi theo, hoặc không có gì (chỉ hiện tên). */
-function fieldAction(i: Interactable, ctx: FieldCtx | undefined): FieldAction | null {
+function fieldAction(i: Interactable, ctx: FieldCtx | undefined, region?: RegionDef): FieldAction | null {
   const ability = i.abilityId;
   if (!ctx || ability === undefined) return null;
-  const flag = getOwn(ABILITY_FLAGS, ability);
+  const flag = obstacleFlag(region, i);
   if (flag === undefined || ctx.flags.includes(flag) || !ctx.flags.includes(FLAG_D03)) return null;
   const fits = (uid: string): boolean => {
     const pet = ctx.pets.find((x) => x.uid === uid && !x.isLoan);
@@ -80,9 +80,9 @@ function hintFor(region: RegionDef, i: Interactable, claimed: readonly string[],
       return 'E · Dò vết';
     case 'field-obstacle':
     case 'observatory': {
-      const a = fieldAction(i, ctx);
+      const a = fieldAction(i, ctx, region);
       if (a) return a.kind === 'use' ? `E · ${a.verb}` : `E · Gọi ${a.name}`;
-      const done = ctx !== undefined && i.abilityId !== undefined && ctx.flags.includes(getOwn(ABILITY_FLAGS, i.abilityId) ?? '');
+      const done = ctx !== undefined && ctx.flags.includes(obstacleFlag(region, i) ?? '');
       return (done ? DONE_LABELS[i.id] : undefined) ?? LABELS[i.id] ?? i.id;
     }
     default:
@@ -121,8 +121,8 @@ export function findInteractable(
 }
 
 /** Lệnh cho interactable; null với loại chưa có hành động (T-019 trở đi). */
-export function commandFor(i: Interactable, ctx?: FieldCtx, at?: { region: RegionDef; pos: { x: number; z: number } }): GameCommand | null {
-  if (at && !standingOk(at.region, i, at.pos, ctx?.flags ?? [])) return null;
+export function commandFor(i: Interactable, ctx?: FieldCtx, at?: { region: RegionDef; pos?: { x: number; z: number } }): GameCommand | null {
+  if (at?.pos && !standingOk(at.region, i, at.pos, ctx?.flags ?? [])) return null;
   if (i.kind === 'clue') {
     const ref = huntClueByAnchor(i.id);
     if (ref) return { kind: 'InspectTraceClue', clueId: ref.clueId };
@@ -131,7 +131,7 @@ export function commandFor(i: Interactable, ctx?: FieldCtx, at?: { region: Regio
   if (i.kind === 'gate') return { kind: 'UseGate', gateId: i.id };
   if (i.kind === 'npc') return { kind: 'TalkToNpc', npcId: i.id };
   if (i.kind === 'field-obstacle' || i.kind === 'observatory') {
-    const a = fieldAction(i, ctx);
+    const a = fieldAction(i, ctx, at?.region);
     if (!a) return null;
     return a.kind === 'use' ? { kind: 'UseFieldAbility', obstacleId: i.id } : { kind: 'SetFollower', uid: a.uid };
   }
