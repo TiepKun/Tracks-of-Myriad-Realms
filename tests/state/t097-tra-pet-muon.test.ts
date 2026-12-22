@@ -5,7 +5,8 @@ import { fromSave, serialize, toSave } from '../../src/core/save/serialize';
 import { validateSave } from '../../src/core/save/validate';
 import { returnLoans } from '../../src/core/state/field';
 import type { GameState, PetInstance } from '../../src/core/state/types';
-import { loan, ok, run, stateWith } from '../helpers/t039';
+import { loan, ok, reason, run, stateWith } from '../helpers/t039';
+import { afterTaming } from '../helpers/t057';
 
 // T-097: Chỉ Cổng là kết demo, trả mọi pet mượn trong cùng kết quả (GAME-BRIEF dòng 43).
 
@@ -105,5 +106,33 @@ describe('T-097 kết demo trả pet mượn', () => {
     const v = validateSave(m.save, { species: speciesHpTable() });
     expect(v.repaired).toEqual([]);
     expect(fromSave(v.save).pets.some((x) => x.isLoan)).toBe(false);
+  });
+});
+
+describe('T-154 duyệt vòng 2: D03 trả Bọ Đèn theo cùng luật điền ô với Chỉ Cổng', () => {
+  const talk = (st: GameState) => ok(st, { kind: 'TalkToNpc', npcId: 'diep' });
+  const withParty = (st: GameState, party: GameState['persistent']['party']): GameState => ({ ...st, persistent: { ...st.persistent, party } });
+
+  it('ô của Bọ Đèn được điền bằng pet sở hữu chưa ra sân, giữ vị trí ô (trước đây Nấm Ô chỉ vào ô trái khi cả đội rỗng)', () => {
+    // Người chơi dùng Xếp đội bỏ Nấm Ô khỏi đội, Bọ Đèn ở ô giữa.
+    const r = talk(withParty(afterTaming(), [null, 'loan:bo-den-1', null]));
+    const p = r.state.persistent;
+    expect(p.pets.map((x) => x.uid)).toEqual(['pet:gap-nam-o']);
+    expect(p.party).toEqual([null, 'pet:gap-nam-o', null]);
+    expect(p.flags).toContain('d03-ve-tram');
+    expect(r.events[0]).toMatchObject({ kind: 'npc-talked', returnedUids: ['loan:bo-den-1'] });
+  });
+
+  it('luồng thường không đổi: Nấm Ô đang ra sân thì ô Bọ Đèn để trống; Bọ Đèn ô trái, Nấm Ô ở sổ thì Nấm Ô vào ô trái', () => {
+    expect(talk(afterTaming()).state.persistent.party).toEqual([null, 'pet:gap-nam-o', null]);
+    expect(talk(withParty(afterTaming(), ['loan:bo-den-1', null, null])).state.persistent.party).toEqual(['pet:gap-nam-o', null, null]);
+  });
+
+  it('trước D03 chỉ sở hữu được Nấm Ô: Che Mưa bị từ chối, nên chưa tới được Ốc (sau luồng mưa) hay Cú (Bãi Đá)', () => {
+    const s = stateWith([loan(1), nam()], {
+      regionId: 'loi-re', flags: ['nhan-bo-den', 'tamed:gap-nam-o'], followerUid: 'pet:gap-nam-o', followerVisible: true,
+      party: ['loan:bo-den-1', 'pet:gap-nam-o', null],
+    });
+    expect(reason(s, { kind: 'UseFieldAbility', obstacleId: 'ria-luong-mua' })).toContain('Diệp');
   });
 });

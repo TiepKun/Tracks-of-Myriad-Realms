@@ -13,7 +13,7 @@ export const ENCOUNTERS: Record<string, EncounterDef> = {
     id: 'gap-cu-la-ban', speciesId: 'cu-la-ban', regionId: 'bai-da-chi-phuong', anchorId: 'gap-cu-la-ban',
     enemyHp: 72, intentLoop: CU_LOOP, tameable: true, requiresFlags: [],
   },
-  // T-154: điểm gặp Ốc ở hốc rễ phía đông Lối Rễ, sau luồng mưa (vật neo `gap-oc` cần cờ mo-luong-mua).
+  // T-154: điểm gặp Ốc ở hốc rễ góc vách đông Lối Rễ, trên lối sau luồng mưa (vật neo `gap-oc` cần cờ mo-luong-mua).
   'gap-oc': {
     id: 'gap-oc', speciesId: 'oc-bac-thang', regionId: 'loi-re', anchorId: 'gap-oc',
     enemyHp: 38, intentLoop: ['gom-suc', 'quet-vo', 'huc-vo'], tameable: true, requiresFlags: [],

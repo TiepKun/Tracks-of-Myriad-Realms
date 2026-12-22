@@ -11,6 +11,7 @@ import { SPECIES } from '../data/species';
 import { getOwn } from '../util/record';
 import { healAll } from './care';
 import { busyReason, tamedFlag } from './encounter';
+import { returnLoans } from './field';
 import type { CommandResult, GameEvent, GameState, PersistentState, PetInstance, TalkToNpcCommand } from './types';
 
 const fail = (reason: string): CommandResult => ({ ok: false, reason });
@@ -131,13 +132,16 @@ function diepAfterFirstLoan(state: GameState, npcId: string, data: GameData): Co
 
 function homecoming(state: GameState, npcId: string, data: GameData): CommandResult {
   const p = state.persistent;
-  const returnedUids = p.pets.filter((x) => x.isLoan).map((x) => x.uid);
-  const pets = p.pets.filter((x) => !x.isLoan);
-  const party = p.party.map((u) => (u !== null && returnedUids.includes(u) ? null : u)) as PersistentState['party'];
-  if (party.every((u) => u === null) && pets.some((x) => x.uid === D03_PET_UID)) party[0] = D03_PET_UID;
+  // T-154 (duyệt vòng 2): trả pet mượn theo cùng luật với Chỉ Cổng (`returnLoans`): ô của pet mượn điền bằng pet sở hữu
+  // chưa ra sân, đội không để rỗng. Trước D03 chỉ sở hữu được Nấm Ô (Ốc và Cú nằm sau luồng mưa, Che Mưa cần D03).
+  const back = returnLoans(p);
+  const returnedUids = back.uids;
+  const party: PersistentState['party'] = [...back.persistent.party];
+  // Bản lưu không còn pet mượn mà đội rỗng (returnLoans không đụng tới): giữ lưới an toàn cũ, Nấm Ô vào ô trái.
+  if (party.every((u) => u === null) && back.persistent.pets.some((x) => x.uid === D03_PET_UID)) party[0] = D03_PET_UID;
   const reward = getOwn(REWARDS, D03_REWARD_ID);
   const claim = reward !== undefined && !p.claimedRewardIds.includes(D03_REWARD_ID);
-  const healed = healAll({ ...p, pets, party }, data);
+  const healed = healAll({ ...back.persistent, party }, data);
   const events: GameEvent[] = [
     talked(npcId, D03_LINES, returnedUids.length > 0 ? { returnedUids } : {}),
     { kind: 'party-healed' },

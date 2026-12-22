@@ -3,8 +3,8 @@ import type { Page } from '@playwright/test';
 import { expectScreen, fightAll, hud, petSave, probe, readSave, seedSave, waitNearest, walkPath, walkTo } from './helpers';
 import type { SavedPet } from './helpers';
 
-// T-154 (duyệt T-137): (1) Ốc Bậc Thang có đường chơi thật: hốc rễ phía đông Lối Rễ, sau luồng mưa, trước Khe Gai;
-// gặp, thắng, thuần hóa, đánh lại bị từ chối. (2) Đài Lửa Tinh "Về cửa hang": menu đóng ngay, không dựng lại menu rỗng.
+// T-154 (duyệt T-137): (1) Ốc Bậc Thang có đường chơi thật: hốc rễ góc vách đông Lối Rễ, sau luồng mưa, trước Khe Gai;
+// gặp, thắng, thuần hóa, đánh lại bị từ chối. Duyệt vòng 2: gợi ý hiện khi chỉ đi dọc lối chính (không đi thẳng tới vật neo). (2) Đài Lửa Tinh "Về cửa hang": menu đóng ngay, không dựng lại menu rỗng.
 // (3) Duyệt vòng 1: đường chơi mặc định từ đội đầy Bọ Đèn, Ốc và Cú chỉ vào sổ, Chỉ Cổng điền ô trống, vào hang đủ ba pet.
 // Tọa độ lấy từ src/core/data/regions/loi-re.ts, bai-da-chi-phuong.ts và hang-re-gai.ts.
 
@@ -13,7 +13,8 @@ const BO1: SavedPet = { uid: 'loan:bo-den-1', speciesId: 'bo-den', level: 1, hp:
 const BO2: SavedPet = { uid: 'loan:bo-den-2', speciesId: 'bo-den', level: 1, hp: 32, bond: 0, isLoan: true };
 /** Trước kết demo: đã qua luồng mưa, đang mượn hai Bọ Đèn, chưa có Ốc, chưa Chỉ Cổng. */
 const PRE_DEMO_FLAGS = ['nhan-bo-den', 'tamed:gap-nam-o', 'd03-ve-tram', 'mo-luong-mua', 'muon-doi-san'];
-const OC_ANCHOR = { x: 46, z: 10 };
+/** Đi dọc lối chính sau vách mưa (z 2,5) từ tu-bai-da (48; 2,5) về phía vách mưa; vật neo gap-oc ở (42; 5), không đi tới đó. */
+const MAIN_PATH_WEST = { x: 30, z: 2.5 };
 const CU: SavedPet = { uid: 'pet:gap-cu-la-ban', speciesId: 'cu-la-ban', level: 1, hp: 36, bond: 0, isLoan: false };
 /** Bãi Đá: từ spawn tu-loi-re (10; 20) tới Đài Quan Sát (như t081-chi-cong). */
 const TO_DAI = [{ x: 10, z: 18 }, { x: 28, z: 17 }, { x: 28, z: 10 }, { x: 31, z: 10 }];
@@ -29,12 +30,14 @@ test('Ốc ở hốc rễ Lối Rễ (trước kết demo): gặp, thắng, thu�
   test.setTimeout(180_000);
   const errors = trackErrors(page);
   await seedSave(page, petSave([NAM, BO1, BO2], [NAM.uid, BO1.uid, BO2.uid], { regionId: 'bai-da-chi-phuong', flags: PRE_DEMO_FLAGS }), 'Bãi Đá Chỉ Phương');
-  // Bãi Đá → cổng tây → Lối Rễ (tu-bai-da 48; 2,5), đi xuống hốc rễ phía đông.
+  // Bãi Đá → cổng tây → Lối Rễ (tu-bai-da 48; 2,5), đi dọc lối chính về phía vách mưa: gợi ý Ốc tự hiện.
   await walkTo(page, { x: 3.5, z: 20 }, { stopWhenNearest: 'cong-loi-re-bac' });
   await waitNearest(page, 'cong-loi-re-bac');
   await page.keyboard.press('KeyE');
   await expect(hud(page).region).toHaveText('Lối Rễ');
-  await walkTo(page, OC_ANCHOR, { stopWhenNearest: 'gap-oc' });
+  expect((await probe(page)).nearest).toBeNull(); // điểm xuất hiện ngoài tầm gợi ý của Ốc
+  const met = await walkTo(page, MAIN_PATH_WEST, { stopWhenNearest: 'gap-oc' });
+  expect(Math.abs(met.hero.z - 2.5)).toBeLessThan(0.6); // vẫn đang trên lối chính
   await waitNearest(page, 'gap-oc');
   await expect(hud(page).hint).toHaveText('E · Tiếp cận');
   await page.screenshot({ path: '.playwright-mcp/T-154-oc-hoc-re.png' });
@@ -128,7 +131,7 @@ test('đường chơi mặc định: Ốc thuần hóa khi đội đầy Bọ Đ
   await waitNearest(page, 'cong-loi-re-bac');
   await page.keyboard.press('KeyE');
   await expect(hud(page).region).toHaveText('Lối Rễ');
-  await walkTo(page, OC_ANCHOR, { stopWhenNearest: 'gap-oc' });
+  await walkTo(page, MAIN_PATH_WEST, { stopWhenNearest: 'gap-oc' });
   await waitNearest(page, 'gap-oc');
   await page.keyboard.press('KeyE');
   await expectScreen(page, 'tran');

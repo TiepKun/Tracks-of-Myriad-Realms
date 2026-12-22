@@ -12,8 +12,8 @@ import type { PetInstance } from '../../src/core/state/types';
 import { kinds, ok, playOut, reason, start, stateWith } from '../helpers/t039';
 
 // T-154 (duyệt T-137, M6 §3.7 "Nấm Ô Lv. 2 + Cú + một pet nữa"): Ốc Bậc Thang có đường chơi thật trước Khe Gai.
-// Vật neo `gap-oc` ở hốc rễ phía đông Lối Rễ, sau luồng mưa (GDD D04: "Hốc rễ cạnh lối chính có cuộc săn Ốc"),
-// giữa lối sau vách mưa và Khe Gai. Thắng mới thuần hóa, đánh lại bị từ chối, như gap-nam-o / gap-cu-la-ban.
+// Vật neo `gap-oc` ở hốc rễ góc vách đông Lối Rễ, sau luồng mưa (GDD D04: "Hốc rễ cạnh lối chính có cuộc săn Ốc"),
+// trên lối duy nhất từ vách mưa sang Bãi Đá và Khe Gai (duyệt vòng 2). Thắng mới thuần hóa, đánh lại bị từ chối, như gap-nam-o / gap-cu-la-ban.
 
 const LOI_RE = REGIONS['loi-re']!;
 const anchorOf = (id: string) => LOI_RE.interactables.find((i) => i.id === id);
@@ -31,8 +31,13 @@ function hits(c: Collider, x: number, z: number, r: number): boolean {
   return Math.hypot(ox, oz) < r;
 }
 
-/** BFS lưới 0,5 m trên mặt phẳng: nút đi được khi nhân vật không chạm collider đang đóng (theo cờ) và trong biên. */
-function reachable(reg: RegionDef, from: { x: number; z: number }, flags: readonly string[]): (p: { x: number; z: number }) => boolean {
+/**
+ * BFS lưới 0,5 m trên mặt phẳng: nút đi được khi nhân vật không chạm collider đang đóng (theo cờ), trong biên, và không
+ * nằm trong vùng `cut` (nếu có; dùng để coi tầm gợi ý E của một vật là vật cản).
+ */
+function reachable(
+  reg: RegionDef, from: { x: number; z: number }, flags: readonly string[], cut?: (x: number, z: number) => boolean,
+): (p: { x: number; z: number }) => boolean {
   const s = 0.5;
   const R = HERO_RADIUS;
   const nx = Math.floor(reg.size.w / s);
@@ -42,6 +47,7 @@ function reachable(reg: RegionDef, from: { x: number; z: number }, flags: readon
     const x = i * s;
     const z = j * s;
     if (x < R || z < R || x > reg.size.w - R || z > reg.size.d - R) return false;
+    if (cut?.(x, z)) return false;
     return !solid.some((c) => hits(c, x, z, R));
   };
   const near = (p: { x: number; z: number }): Array<[number, number]> => {
@@ -106,6 +112,35 @@ describe('T-154 dữ liệu: vật neo gap-oc', () => {
     // Đứng tại vật neo thì gợi ý là tiếp cận Ốc.
     const c: FieldCtx = { flags: [FLAG_MO_LUONG_MUA], pets: [], followerUid: null, followerVisible: false };
     expect(findInteractable(LOI_RE, { x: a.x, z: a.z }, [], undefined, c)).toMatchObject({ interactable: { id: 'gap-oc' }, hint: 'E · Tiếp cận' });
+  });
+
+  it('duyệt vòng 2: không đi lướt qua được, mọi đường từ phía vách mưa sang cổng Bãi Đá hoặc Khe Gai đều qua tầm gợi ý E của Ốc', () => {
+    // GDD D04: "Hốc rễ cạnh lối chính". Ốc là tùy chọn, không có câu dẫn, nên vật neo phải nằm trên đường mọi người chơi
+    // đi qua: lối duy nhất sau vách mưa sang phía đông (Bãi Đá có Cú và Chỉ Cổng, Khe Gai sau kết demo).
+    const REACH = 2.5;
+    const a = anchorOf('gap-oc')!;
+    const inE = (x: number, z: number): boolean => Math.hypot(x - a.x, z - a.z) <= a.radius + REACH;
+    const flags = [FLAG_MO_LUONG_MUA, FLAG_CHI_CONG_XONG];
+    for (const sp of ['tu-tram', 'sau-luong-mua']) {
+      const from = LOI_RE.spawns[sp]!;
+      const open = reachable(LOI_RE, from, flags);
+      const cut = reachable(LOI_RE, from, flags, inE);
+      for (const id of ['cong-bai-da', 'khe-gai']) {
+        expect(open(anchorOf(id)!), `${sp} → ${id} (đối chứng)`).toBe(true);
+        expect(cut(anchorOf(id)!), `${sp} → ${id} mà không qua tầm E của Ốc`).toBe(false);
+      }
+    }
+    // Đường thẳng dọc lối sau vách mưa (z 2,5) từ chỗ qua vách tới cổng Bãi Đá: có một đoạn gợi ý là Ốc.
+    const c: FieldCtx = { flags, pets: [], followerUid: null, followerVisible: false };
+    const seen: number[] = [];
+    for (let x = 24; x <= 56; x += 0.25) {
+      const f = findInteractable(LOI_RE, { x, z: 2.5 }, [], undefined, c);
+      if (f?.interactable.id === 'gap-oc') {
+        expect(f.hint).toBe('E · Tiếp cận');
+        seen.push(x);
+      }
+    }
+    expect(seen.length, 'đi dọc z 2,5 không lần nào thấy gợi ý Ốc').toBeGreaterThan(0);
   });
 });
 
