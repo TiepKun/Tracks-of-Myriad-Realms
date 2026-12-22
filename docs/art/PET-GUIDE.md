@@ -1,6 +1,6 @@
 # Hướng dẫn thiết kế pet
 
-Đề bài chung cho `@artist` và Codex khi thiết kế pet, và tiêu chí PM dùng để duyệt. Dashboard hiển thị file này. Camera đã chốt (T-001, 2026-12-11): **2.5D góc 3/4 nhìn từ trên, cố định**. Mọi phương án phải đọc được ở góc này; mặt bên chỉ để tham khảo.
+Đề bài chung cho `@artist` và Codex khi thiết kế pet, và tiêu chí PM dùng để duyệt. Camera đã chốt (T-001, 2026-12-11): **2.5D góc 3/4 nhìn từ trên, cố định**. Mọi phương án phải đọc được ở góc này; mặt bên chỉ để tham khảo.
 
 ## 1. Đọc được từ xa
 
@@ -52,4 +52,4 @@ Thiết kế gốc của dự án. Không ghép hay sửa từ sinh vật của 
 5. Bản thu nhỏ 64 px trên nền cảnh của vùng.
 6. Một câu về cảm giác và tính cách.
 
-Ảnh xuất ra SVG hoặc PNG (tối đa 1600 px cạnh dài, dưới 1,5 MB) trong `docs/art/proposals/<ID>-<tên>/`, kèm `proposal.json` để dashboard hiện và để duyệt (xem `docs/art/README.md`).
+Ảnh xuất ra SVG hoặc PNG (tối đa 1600 px cạnh dài, dưới 1,5 MB) trong `docs/art/proposals/<ID>-<tên>/`, kèm `proposal.json` để gửi duyệt trong chat (xem `docs/art/README.md`).

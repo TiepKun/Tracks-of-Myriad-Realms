@@ -19,7 +19,7 @@ function run(stdin: string) {
     encoding: 'utf8',
     env: { PATH: process.env.PATH ?? '', HOME: home, CLAUDE_PROJECT_DIR: project },
   });
-  const dir = join(project, 'docs', 'dashboard', 'activity');
+  const dir = join(project, '.claude', 'activity');
   const files = existsSync(dir) ? readdirSync(dir) : [];
   const lines = files.flatMap((f) => readFileSync(join(dir, f), 'utf8').split('\n').filter(Boolean));
   return { status: res.status, lines };

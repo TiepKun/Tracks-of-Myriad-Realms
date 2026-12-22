@@ -1,7 +1,7 @@
 # Tiến độ Dấu Chân Vạn Giới
 
 **Mốc hiện tại** · M6 · Hang Rễ Gai. **Tạm dừng 2026-12-18** theo yêu cầu người dùng (hết usage tuần). Đặc tả: docs/design/M6-hang-re-gai.md. Hình: T-093 B.
-**Bước tiếp theo** · (1) `git pull`, `scripts/dashboard/sync-status.sh`; (2) chạy lại `npm run check` + `npm run e2e` trên main (đã gộp T-134 luật nhiều địch + T-136 bản lưu V2, kết quả e2e lần trước bị mất); (3) giao lại T-135 reviewer (luật combat + bản lưu V2); (4) artist làm tiếp T-139 VFX hang (thư mục dở chưa commit), có ảnh thì hỏi ở ba nơi; (5) T-137 dữ liệu 5 phòng + cân bằng boss (hiện thắng ~5 vòng, cần 8–12); rồi T-138, T-140, T-141.
+**Bước tiếp theo** · (1) `scripts/team/status.sh`; (2) chạy lại `npm run check` + `npm run e2e` trên main (đã gộp T-134 luật nhiều địch + T-136 bản lưu V2, kết quả e2e lần trước bị mất); (3) giao lại T-135 reviewer (luật combat + bản lưu V2); (4) artist làm tiếp T-139 VFX hang (thư mục dở chưa commit), có ảnh thì hỏi trong chat dự án; (5) T-137 dữ liệu 5 phòng + cân bằng boss (hiện thắng ~5 vòng, cần 8–12); rồi T-138, T-140, T-141.
 ## Checklist
 
 - [x] M0 · Chốt engine và camera, viết ARCHITECTURE, scaffold repo, đề xuất hình ảnh đầu tiên.

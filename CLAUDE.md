@@ -87,28 +87,25 @@ Giao việc cho subagent bằng một đoạn mô tả tự đủ: mục tiêu, 
 - Mỗi model còn giữ một danh sách việc cá nhân trong phiên của nó (công cụ TodoWrite / checklist) và ghi kết quả về `docs/TODO.md` trước khi trả lời.
 - PM giữ `docs/PROGRESS.md` (mốc, nhật ký, lỗi còn lại) đồng bộ với TODO cuối mỗi đợt; có thể giao `@docs` ghi.
 
-## Dashboard và duyệt thiết kế
+## Báo kết quả và duyệt trong chat
 
-Người dùng theo dõi đội và duyệt hình ảnh trên dashboard của dự án trong Claude app, đọc từ GitHub. Chi tiết: `docs/dashboard/README.md`.
+**Dashboard đã bỏ (người dùng yêu cầu 2026-12-23).** Mọi kết quả và mọi việc cần duyệt gửi thẳng vào **chat dự án "Game Studio" trong Claude app** (thread đang điều khiển việc trên máy này). Người dùng trả lời ở đó, rồi đội làm tiếp trên máy.
 
-- Hook trong `.claude/settings.json` tự ghi mọi lệnh, việc giao subagent và file sửa vào `docs/dashboard/activity/`. Không tắt hook. Không gõ khóa hay token thẳng vào lệnh (repo public).
-- `artist` trình mỗi đề xuất kèm `proposal.json` (định dạng trong `docs/art/README.md`) và theo `docs/art/PET-GUIDE.md` với việc pet.
-- PM chạy `scripts/dashboard/publish.sh` cuối mỗi đợt và ngay sau khi có đề xuất mới. Đầu mỗi đợt, PM `git pull` để nhận lựa chọn duyệt ghi về `docs/art/CHOSEN.md` và `docs/TODO.md`.
-- **Một nguồn sự thật, ba nơi khớp nhau** (máy, GitHub, dashboard/Claude web). Trước **mỗi** báo cáo cho người dùng, PM chạy `scripts/dashboard/sync-status.sh` và chỉ báo "đang chờ bạn" những gì script liệt kê. Câu trả lời trên dashboard chưa ghi về `CHOSEN.md` thì ghi ngay. Sau mỗi thay đổi TODO/PROGRESS hay đề xuất mới thì đẩy lên (publish) trong cùng đợt, không để máy lệch GitHub. Có nhiều phiên PM (máy, Desktop, Remote Control) thì việc phiên khác đang giữ ghi rõ trong dòng TODO, phiên này không giao trùng.
+1. **Khi nào gửi:** xong một việc hoặc một đợt, có ảnh hay kết quả đáng xem, bị chặn, hoặc cần người dùng chọn. Không gửi tiến độ lặt vặt.
+2. **Gửi bằng cách nào:**
+   - Phiên có công cụ của chat dự án thì tự đăng, kèm ảnh.
+   - Phiên PM trong VS Code không có công cụ đó: gọi `ListAgents`, rồi `SendMessage` cho phiên trên máy này đang giữ thread dự án. Tin tự đủ: ID việc, kết quả hoặc câu hỏi, từng phương án và khuyến nghị, đường dẫn ảnh trong repo. Phiên đó đăng lên chat và chuyển nguyên văn câu trả lời về.
+   - Không thấy phiên nào giữ thread thì hỏi ngay trong chat của phiên PM (AskUserQuestion) và nói rõ là chưa gửi được lên chat dự án.
+3. **Câu hỏi duyệt:** thẻ chọn, thường 3 phương án kèm khuyến nghị, **kèm ảnh PNG** của từng phương án. Người dùng chọn "Khác" mà chưa rõ thì hỏi lại. Không hỏi hai lần cùng một việc.
+4. **Chờ:** không làm phần phụ thuộc câu trả lời cho tới khi người dùng chọn. Việc độc lập vẫn làm. Lựa chọn thiết kế nhận qua phiên giữ thread phải kèm nguyên văn lời người dùng. Việc không đảo ngược được (xóa, đổi dịch vụ ngoài, tốn thêm tiền) chỉ làm khi người dùng xác nhận trực tiếp với phiên sẽ làm việc đó.
+5. **Ghi lại:** lựa chọn hình ảnh vào `docs/art/CHOSEN.md` (khóa theo tên thư mục đề xuất) và dòng việc trong `docs/TODO.md`.
+6. **Máy và GitHub khớp nhau:** `scripts/team/status.sh` trước mỗi báo cáo (chỉ báo "đang chờ bạn" những gì script liệt kê); `scripts/team/push.sh` sau khi đổi TODO, PROGRESS hoặc có đề xuất mới. Có nhiều phiên PM thì ghi rõ trong dòng TODO việc phiên nào đang giữ, không giao trùng.
 
-### Hỏi người dùng và chờ trả lời (bắt buộc)
-
-**Từ 2026-12-23 (người dùng yêu cầu): không gửi việc cần duyệt qua dashboard nữa.** Hỏi thẳng trong chat Claude (web/app) của phiên PM: thẻ chọn AskUserQuestion, thường 3 phương án kèm khuyến nghị, **kèm ảnh** PNG của từng phương án trong tin nhắn (link raw GitHub sau khi đẩy lên). Người dùng tự xem và duyệt ở đó. Không dùng `ask.sh`, không chờ bằng `wait.sh`. Dashboard chỉ để theo dõi tiến độ. Nếu dashboard vẫn tự hiện thẻ từ `proposal.json` thì cũng không chờ câu trả lời ở đó.
-
-1. **Đề xuất hình ảnh:** artist trình `proposal.json` + PNG. PM đẩy lên (`publish.sh`) để có link ảnh, rồi hỏi trong chat.
-2. **Câu hỏi khác** (thiết kế, phạm vi, việc không đảo ngược được): hỏi trong chat như trên.
-3. Không làm tiếp phần phụ thuộc câu trả lời cho tới khi người dùng chọn. Việc độc lập vẫn làm được.
-4. Người dùng chọn "Khác" mà ghi chú chưa rõ thì hỏi lại trong chat.
-5. Ghi lựa chọn vào `docs/art/CHOSEN.md` (đề xuất hình ảnh, khóa theo tên thư mục) và dòng việc trong `docs/TODO.md`, rồi `publish.sh`.
+`artist` vẫn trình mỗi đề xuất kèm `proposal.json` (`docs/art/README.md`), theo `docs/art/PET-GUIDE.md` với việc pet. Hook vẫn ghi lệnh và token vào `.claude/activity/` (chỉ ở máy, không đưa lên GitHub). Không gõ khóa hay token thẳng vào lệnh.
 
 ### Mức dùng gói Claude (5 giờ và tuần)
 
-`.claude/statusline.py` ghi mức dùng vào `.claude/usage-limits.json`. Hook `usage_guard.py` chặn lệnh mới khi cửa sổ 5 giờ hoặc tuần đạt **95%**, và in lệnh `ask.sh` hỏi người dùng: "Chạy hết usage" hay "Tạm dừng đợi reset". Ghi việc dở vào TODO rồi hỏi người dùng trong chat (từ 2026-12-23 không dùng `ask.sh`/`wait.sh` hook in ra). Chọn tạm dừng thì chạy nền `scripts/approvals/sleep-until.sh <giờ reset>` rồi làm tiếp. Không ai tự bấm reset mức dùng trong cài đặt tài khoản.
+`.claude/statusline.py` ghi mức dùng vào `.claude/usage-limits.json` (chỉ khi chạy `claude` trong terminal; tiện ích VS Code có thể không ghi). Hook `usage_guard.py` chặn lệnh mới khi cửa sổ 5 giờ hoặc tuần đạt **95%**. Khi bị chặn: ghi việc dở vào TODO, hỏi người dùng trong chat dự án "Chạy hết usage" hay "Tạm dừng đợi reset", chờ trả lời, rồi ghi lựa chọn bằng `scripts/approvals/answer-usage.sh`. Chọn tạm dừng thì chạy nền `scripts/approvals/sleep-until.sh <giờ reset>` rồi làm tiếp. Không ai tự bấm reset mức dùng trong cài đặt tài khoản.
 
 ## Đọc theo việc đang làm
 

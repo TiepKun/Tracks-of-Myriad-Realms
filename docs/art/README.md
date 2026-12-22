@@ -1,12 +1,12 @@
 # Hình ảnh
 
 - `PET-GUIDE.md`: cách thiết kế pet và tiêu chí duyệt. Đọc trước mọi việc pet.
-- `proposals/<ID>-<tên>/`: đề xuất của `@artist` (dựng bởi Codex). Mỗi thư mục có `README.md` (ưu nhược, chi phí, khuyến nghị), ảnh, và `proposal.json` cho dashboard.
+- `proposals/<ID>-<tên>/`: đề xuất của `@artist` (dựng bởi Codex). Mỗi thư mục có `README.md` (ưu nhược, chi phí, khuyến nghị), ảnh, và `proposal.json` mô tả các phương án.
 - `CHOSEN.md`: phương án đã chọn, ngày chọn và lý do. Chỉ phương án ở đây mới được đưa vào game.
 
 ## `proposal.json`
 
-Dashboard trong Claude app đọc file này để hiện ảnh và tạo thẻ duyệt. Đường dẫn ảnh tính từ thư mục đề xuất. Ảnh là SVG, PNG, JPG hoặc WebP, tối đa 1600 px cạnh dài, dưới 1,5 MB.
+PM đọc file này để gửi ảnh và thẻ chọn vào chat dự án. Đường dẫn ảnh tính từ thư mục đề xuất. Ảnh là SVG, PNG, JPG hoặc WebP, tối đa 1600 px cạnh dài, dưới 1,5 MB.
 
 ```json
 {
@@ -25,15 +25,15 @@ Dashboard trong Claude app đọc file này để hiện ảnh và tạo thẻ d
 }
 ```
 
-- `stage`: mốc M0–M5, để dashboard xếp ảnh theo giai đoạn.
+- `stage`: mốc của đề xuất, ví dụ M6.
 - `kind`: `pet`, `nhan-vat`, `ban-do`, `hud`, `moi-truong` hoặc `khac`.
 - `round`: vòng sửa. Vòng sửa mới tạo thư mục mới `<ID>-<tên>-v2` với `round: 2`.
 
 ## Duyệt
 
-Người dùng duyệt trên dashboard của dự án trong Claude app. Lựa chọn được ghi về repo:
+Người dùng duyệt trong chat dự án. PM ghi lựa chọn về repo:
 
 - Chọn: thêm một dòng vào `CHOSEN.md` (`| T-006 | B · Tán xòe ba tầng | 2026-12-11 | lý do |`) và đổi việc `@pm` "Chọn phương án T-006" trong `docs/TODO.md` sang `[x]`.
 - Làm lại: thêm vào Hộp thư đến của `docs/TODO.md` một việc `@pm` "Làm lại T-006: <góp ý>".
 
-PM ở máy kéo (`git pull`) đầu mỗi đợt để thấy các lựa chọn này.
+PM chạy `scripts/team/push.sh` sau khi ghi.

@@ -31,7 +31,7 @@ src/
   main.ts      Nối mọi thứ
 tests/         Vitest cho core, game và ranh giới import
 docs/          Tài liệu thiết kế, tiến độ, việc chung, đề xuất hình ảnh
-scripts/       Script Codex và dashboard
+scripts/       Script Codex, duyệt và đồng bộ trạng thái
 ```
 
 Quy tắc chính: `core` và `game` không import `three`, `render`, `ui`, `platform`. Test ranh giới được chạy tự động trong `npm test`.
@@ -70,7 +70,7 @@ Việc trong `docs/TODO.md` → `dev` (hoặc tầng cao hơn) làm → `tester`
 
 ### Chu trình hình ảnh
 
-`artist` trình 2–3 phương án trong `docs/art/proposals/<ID-việc>/` kèm `proposal.json` → PM đẩy lên dashboard (`scripts/dashboard/publish.sh`) → người dùng duyệt trên dashboard → lựa chọn ghi vào `docs/art/CHOSEN.md` → `dev` mới tích hợp. Không đưa vào game phương án chưa có trong `CHOSEN.md`.
+`artist` trình 2–3 phương án trong `docs/art/proposals/<ID-việc>/` kèm `proposal.json` → PM gửi ảnh và thẻ chọn vào chat dự án → người dùng chọn trong chat → lựa chọn ghi vào `docs/art/CHOSEN.md` → `dev` mới tích hợp. Không đưa vào game phương án chưa có trong `CHOSEN.md`.
 
 ## Tài liệu
 
@@ -82,10 +82,9 @@ Việc trong `docs/TODO.md` → `dev` (hoặc tầng cao hơn) làm → `tester`
 - [docs/art/PET-GUIDE.md](docs/art/PET-GUIDE.md): cách thiết kế pet.
 - [docs/ASSET-SOURCES.md](docs/ASSET-SOURCES.md): nguồn và giấy phép asset.
 - [docs/team/KICKOFF.md](docs/team/KICKOFF.md): cài đặt đội model và prompt khởi động.
-- [docs/dashboard/README.md](docs/dashboard/README.md): dashboard theo dõi đội.
 
 ## Ghi chú repo public
 
 - Repo này công khai. Không ghi khóa API, token, mật khẩu hay thông tin cá nhân vào mã, tài liệu hoặc lệnh.
-- Hook trong `.claude/` ghi nhật ký lệnh vào `docs/dashboard/activity/`. Hook che các mẫu khóa phổ biến, nhưng vẫn đừng gõ bí mật thẳng vào lệnh.
+- Hook trong `.claude/` ghi nhật ký lệnh vào `.claude/activity/`, chỉ ở máy. Hook che các mẫu khóa phổ biến, nhưng vẫn đừng gõ bí mật thẳng vào lệnh.
 - File `.claude/settings.local.json` và thư mục `.codex-tasks/` nằm trong `.gitignore`, không đưa lên repo.

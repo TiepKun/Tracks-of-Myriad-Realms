@@ -12,3 +12,5 @@ playwright-report/
 .claude/usage-state.json
 .claude/usage-limits.json
 .claude/approvals/
+.claude/activity/
+.claude/worktrees/

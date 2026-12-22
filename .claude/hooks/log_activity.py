@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Ghi lệnh và việc giao subagent vào docs/dashboard/activity/<YYYY-MM>.jsonl.
+"""Ghi lệnh và việc giao subagent vào .claude/activity/<YYYY-MM>.jsonl
+(chỉ ở máy, git bỏ qua).
 
 Claude Code gọi script này qua hook (xem .claude/settings.json). Script đọc JSON
 từ stdin và không bao giờ chặn công cụ: lỗi gì cũng thoát 0.
-Repo là public: lệnh được che các chuỗi giống khóa/token trước khi ghi.
+Lệnh vẫn được che các chuỗi giống khóa/token trước khi ghi.
 
 Token: khi Stop (phiên chính) và SubagentStop (subagent), script đọc phần mới của
 transcript, cộng message.usage theo model (bỏ dòng lặp cùng message.id) và ghi
@@ -202,7 +203,7 @@ def main():
             root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ""
             if root and path.startswith(root.rstrip("/") + "/"):
                 path = path[len(root):].lstrip("/")
-            if path.startswith("docs/dashboard/activity/"):
+            if path.startswith(".claude/activity/"):
                 return
             rec["file"] = clean(path, 200)
         else:
@@ -237,7 +238,7 @@ def main():
     if not lines:
         return
     month = datetime.date.today().strftime("%Y-%m")
-    out_dir = os.path.join(root, "docs", "dashboard", "activity")
+    out_dir = os.path.join(root, ".claude", "activity")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, month + ".jsonl"), "a", encoding="utf-8") as f:
         for line in lines:

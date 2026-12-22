@@ -69,11 +69,9 @@ PY
 )"
 echo "Token Codex: vào $tok_in (cache $tok_cache), ra $tok_out" >&2
 printf '%s\t%s\t%s\t%s\t%s\texit=%s\n' "$start" "$task_id" "$tier${effort:+@$effort}" "$model" "$task_file" "$code" >> "$root/.codex-tasks/log.tsv"
-# Bản sao cho dashboard (được commit): docs/dashboard/codex.tsv
-mkdir -p "$root/docs/dashboard"
-tsv="$root/docs/dashboard/codex.tsv"
+# Bảng token theo lần gọi, chỉ ở máy (git bỏ qua): .claude/activity/codex.tsv
+mkdir -p "$root/.claude/activity"
+tsv="$root/.claude/activity/codex.tsv"
 [ -f "$tsv" ] || printf 'bat_dau\tket_thuc\tviec\ttang\tmodel\tde_bai\tma_thoat\ttok_vao\ttok_cache\ttok_ra\n' > "$tsv"
-# File cũ có 7 cột: thêm tên 3 cột token vào dòng đầu (dòng cũ để trống token).
-head -n1 "$tsv" | grep -q tok_vao || { { printf 'bat_dau\tket_thuc\tviec\ttang\tmodel\tde_bai\tma_thoat\ttok_vao\ttok_cache\ttok_ra\n'; tail -n +2 "$tsv"; } > "$tsv.tmp" && mv "$tsv.tmp" "$tsv"; }
 printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$start" "$(date +%Y-%m-%dT%H:%M:%S)" "$task_id" "$tier${effort:+@$effort}" "$model" "$task_file" "$code" "$tok_in" "$tok_cache" "$tok_out" >> "$tsv"
 exit "$code"
