@@ -88,3 +88,39 @@
 .dcb-card.is-down .dc-pet-sprite { filter: grayscale(1); }
 .dct-head { display: flex; align-items: center; gap: 20px; margin-bottom: 8px; }
 .dct-head h1 { margin: 0; }
+
+/* T-138: sân ba địch, chọn ô địch, Ô Gai, giáp, hệ. Màu theo T-148 C (cam đỏ, Ô Gai hồng tinh thể). */
+.dcb-top { position: relative; }
+.dcb-top .dcb-round { align-self: flex-end; margin: 0; }
+.dcb-foes { display: flex; justify-content: center; gap: 8px; }
+.dcb-foes.is-multi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dcb-top:has(.dcb-foes.is-multi) { width: min(960px, calc(100% - 32px)); }
+.dcb-foes:not(.is-multi) .dcb-foe { width: 100%; }
+.dcb-foes.is-multi .dcb-foe { min-width: 0; padding: 6px 10px; }
+.dcb-foes.is-multi .dcb-foe-name { font-size: 18px; }
+.dcb-foe { position: relative; }
+.dcb-foe[hidden] { display: none; }
+.dcb-foe.is-down { opacity: .5; filter: grayscale(.8); }
+.dcb-foe.is-pickable { cursor: pointer; }
+.dcb-foe.is-pick { border-color: var(--dcb-active); box-shadow: 0 0 0 3px var(--dcb-active), 0 0 18px 4px #ffd54a99; }
+.dcb-foe.is-counter .dcb-elem { background: var(--dcb-good); color: #20300c; }
+.dcb-foe-head { flex-wrap: wrap; gap: 8px; }
+.dcb-foe-hp { margin-left: auto; }
+.dcb-foe-armor { margin-top: 4px; font-size: 14px; font-weight: 700; color: #ffb3f2; letter-spacing: .04em; }
+.dcb-foe-intent { margin-top: 6px; background: var(--dcb-danger-bg); border: 2px solid var(--dcb-danger); border-radius: 10px; padding: 4px 8px; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.dcb-foe-intent.is-area { border-color: #ff9a3c; }
+.dcb-foe-effects { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.dcb-foe-effects .dcb-effect { font-size: 13px; padding: 2px 8px; }
+.dcb-foe-armor[hidden], .dcb-foe-intent[hidden], .dcb-foe-effects[hidden], .dcb-foe-callout[hidden], .dcb-elem[hidden], .dcb-card-spike[hidden], .dcb-intent[hidden] { display: none; }
+.dcb-foe-callout { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); z-index: 3; white-space: nowrap; background: #ff4925; color: #fff3d6; border: 2px solid #0b0813; border-radius: 10px; padding: 2px 12px; font-size: 18px; font-weight: 800; animation: dcb-callout 1.6s ease-out forwards; pointer-events: none; }
+@keyframes dcb-callout { 0% { transform: translate(-50%, 6px) scale(.7); opacity: 0; } 15% { transform: translate(-50%, 0) scale(1.1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -10px) scale(1); opacity: 0; } }
+.dcb-elem { display: inline-block; border-radius: 8px; padding: 0 8px; font-size: 13px; font-weight: 700; background: #5a4636; color: #fff3d6; }
+.dcb-elem.is-mam { background: #6fae2f; color: #1e2f0c; }
+.dcb-elem.is-da { background: #c58a4a; color: #2b1a0a; }
+.dcb-elem.is-hon { background: #b08ae0; color: #241238; }
+.dcb-elem.is-di-tinh { background: #f821b6; color: #fff3f9; }
+.dcb-elem.is-gio { background: #ffd54a; color: #2b1d0e; }
+.dcb-card-spike { align-self: flex-start; background: #f821b6; color: #fff3f9; border: 2px solid #0b0813; border-radius: 8px; padding: 0 10px; font-size: 14px; font-weight: 800; }
+.dcb-card-head .dcb-elem { order: 4; }
+.dc-battle.is-picking .dcb-card { opacity: .8; }
+.dc-battle:has(.dcb-foes.is-multi) .dcb-logbox { top: 220px; }

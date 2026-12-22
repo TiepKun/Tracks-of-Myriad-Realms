@@ -221,9 +221,11 @@ export async function fightAll(page: Page, maxRounds = 30, onRound?: () => Promi
     if (await page.locator('.dcb-result').isVisible()) break;
     const label = await page.locator('.dcb-round').textContent();
     if (onRound) await onRound();
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 9; i++) {
       if (await page.locator('.dcb-submit').isEnabled()) break;
       await page.keyboard.press((await page.locator('.dcb-act.is-dim').count()) ? 'Digit1' : 'Digit2');
+      // T-138. Trận từ hai địch sống: sau Đánh/Kỹ năng có bước chọn ô địch, Enter nhận ô mặc định.
+      if (await page.locator('.dc-battle.is-picking').count()) await page.keyboard.press('Enter');
     }
     await expect(page.locator('.dcb-submit')).toBeEnabled();
     await page.keyboard.press('Enter');
@@ -268,4 +270,37 @@ export async function withFollowerSamples<T>(page: Page, fn: () => Promise<T>): 
     }
   })();
   try { return { result: await fn(), dists }; } finally { run = false; await sampler; }
+}
+
+/** T-138. Đếm lượt vẽ GL (gọi trước page.goto). Dùng cùng `drawsPerFrame`. */
+export async function installDrawCounter(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __draws: number; __frames: number };
+    w.__draws = 0;
+    w.__frames = 0;
+    const count = (name: string): void => {
+      const proto = WebGL2RenderingContext.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
+      const orig = proto[name]!;
+      proto[name] = function (this: unknown, ...a: unknown[]) {
+        w.__draws++;
+        return orig.apply(this, a);
+      };
+    };
+    for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) count(n);
+    const tick = (): void => {
+      w.__frames++;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/** Lượt vẽ GL trung bình mỗi khung trong 1,5 giây. */
+export async function drawsPerFrame(page: Page): Promise<number> {
+  const read = (): Promise<{ d: number; f: number }> =>
+    page.evaluate(() => ({ d: (window as never as { __draws: number }).__draws, f: (window as never as { __frames: number }).__frames }));
+  const a = await read();
+  await page.waitForTimeout(1500);
+  const b = await read();
+  return Math.round(((b.d - a.d) / Math.max(1, b.f - a.f)) * 10) / 10;
 }

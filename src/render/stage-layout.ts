@@ -12,8 +12,8 @@ export const HERO_SIDE = -3.7;
 export const FOCUS_BACK = 0.4;
 export const STAGE_MARGIN = 5;
 /** T-138. Boss Mẹ Rễ Ngược to hơn pet 2–3 lần, lùi ra sau để không đè hàng ta. */
-export const BOSS_SCALE = 2.4;
-export const BOSS_BACK = 0.8;
+export const BOSS_SCALE = 2.0;
+export const BOSS_BACK = 0.3;
 
 export interface StageLayout {
   center: Vec2Like;

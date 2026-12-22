@@ -29,6 +29,41 @@ describe('PetView', () => {
     });
   }
 
+  // T-138. Biến thể Nhiễm Gai, Lõi Gai và boss: cùng luật đứng yên, dispose sạch, màu khác bản thường.
+  const colors = (v: PetView): string => {
+    const out: string[] = [];
+    v.group.traverse((o) => {
+      const m = (o as unknown as { material?: { color?: { getHexString(): string } } }).material;
+      if (m?.color) out.push(m.color.getHexString());
+    });
+    return out.sort().join(',');
+  };
+  const variants: Array<[string, 'thuong' | 'nhiem-gai' | 'boss']> = [['nam-o', 'nhiem-gai'], ['bo-den', 'nhiem-gai'], ['loi-gai', 'nhiem-gai'], ['me-re-nguoc', 'boss']];
+  for (const [id, variant] of variants) {
+    it(`${id} (${variant}): đứng yên hai khung giống nhau, dispose sạch cache`, () => {
+      const cache = new AssetCache();
+      const v = new PetView(cache, id, variant);
+      v.update(3, 4, 1, 0.016, false);
+      const a = snapshot(v);
+      v.update(3, 4, 1, 0.5, false);
+      expect(snapshot(v)).toEqual(a);
+      v.setArmor(2);
+      v.setArmor(0);
+      v.setArmor(null);
+      v.dispose();
+      expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+    });
+  }
+  it('Nhiễm Gai đổi bảng màu so với bản thường', () => {
+    const cache = new AssetCache();
+    const a = new PetView(cache, 'nam-o');
+    const b = new PetView(cache, 'nam-o', 'nhiem-gai');
+    expect(colors(b)).not.toEqual(colors(a));
+    a.dispose();
+    b.dispose();
+    expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+  });
+
   it('stepAmp không phụ thuộc cách chia dt và về đúng 0 khi dừng', () => {
     let one = stepAmp(0, true, 0.2);
     let two = stepAmp(stepAmp(0, true, 0.1), true, 0.1);

@@ -1,9 +1,11 @@
 import type { BattleEvent, BattleState, PetCommand } from '../core/combat/types';
 import type { PetUid } from '../core/ids';
+import type { Slot } from '../core/combat/types';
 import type { GameCommand, GameEvent, GameState } from '../core/state/types';
 import type { DispatchOutcome } from '../game/session';
 import {
-  aliveUids, buildPlan, canUseSkill, commandLabel, cycleUid, describeEvents, effectLabels, endNote, enemyName, foldEvents, intentBanner, leadEnemy,
+  aliveUids, armorView, buildPlan, canUseSkill, commandLabel, counterPreview, cycleTarget, cycleUid, defaultTarget, describeEvents, effectLabels, ELEMENT_LABEL, elementOf,
+  elementsShown, endNote, enemyIntentView, foeLabel, foesTitle, foldEvents, intentBanner, needsTargetPick, roundCallouts, spikeBadge, threatSlots,
   nextUnassigned, petName, setCommand, skillNameOf, slotName, stageView, submitIntent, submitLabel, swapPreview, SKILL_BLOCKED_REASON, type Draft, type EndNote, type StageView,
 } from './battle-model';
 import { button, h } from './dom';
@@ -30,8 +32,13 @@ const ACTIONS = [
   { key: 'doi-cho', label: 'Đổi chỗ' },
 ] as const;
 
+interface FoeRefs {
+  root: HTMLElement; sprite: HTMLElement; name: HTMLElement; elem: HTMLElement; hp: HTMLElement; fill: HTMLElement;
+  armor: HTMLElement; intent: HTMLElement; effects: HTMLElement; callout: HTMLElement; species: string | null;
+}
+
 interface CardRefs {
-  root: HTMLElement; mark: HTMLElement; name: HTMLElement; hpText: HTMLElement; hpFill: HTMLElement;
+  root: HTMLElement; mark: HTMLElement; elem: HTMLElement; spike: HTMLElement; name: HTMLElement; hpText: HTMLElement; hpFill: HTMLElement;
   focus: HTMLElement; cmd: HTMLElement; sprite: HTMLElement; species: string | null;
 }
 
@@ -41,18 +48,19 @@ export class BattleScreen {
   private battle: BattleState;
   private draft: Draft = {};
   private active: PetUid | null;
-  private mode: 'lenh' | 'o-doi' = 'lenh';
+  private mode: 'lenh' | 'o-doi' | 'muc-tieu' = 'lenh';
+  /** T-138. Bước chọn ô địch sau Đánh/Kỹ năng. */
+  private pick: { kind: 'danh-thuong' | 'ky-nang'; slot: Slot } | null = null;
+  private readonly callouts = new Map<Slot, string>();
+  private calloutTimer = 0;
   private locked = false;
   private message = '';
   private ended: { result: 'thang' | 'thua'; taming: boolean; note: EndNote } | null = null;
   private finished = false;
   private readonly logLines: string[] = [];
 
-  private readonly foeSprite = h('span', 'dcb-sprite dcb-foe-sprite');
-  private foeSpecies: string | null = null;
-  private readonly foeName = h('b', 'dcb-foe-name');
-  private readonly foeHp = h('span', 'dcb-foe-hp');
-  private readonly foeFill = h('div', 'dcb-fill');
+  private readonly foes: FoeRefs[] = [];
+  private readonly foesBox = h('div', 'dcb-foes');
   private readonly round = h('span', 'dcb-round');
   private readonly intent = h('div', 'dcb-intent');
   private readonly log = h('div', 'dcb-log');
@@ -74,40 +82,64 @@ export class BattleScreen {
   constructor(battle: BattleState, private readonly deps: BattleScreenDeps) {
     this.battle = battle;
     this.active = nextUnassigned(battle, {}, null);
-    this.logLines.push(`Bạn gặp ${enemyName(battle)}. Hãy chọn lệnh cho từng pet.`);
+    this.logLines.push(`Bạn gặp ${foesTitle(battle)}. Hãy chọn lệnh cho từng pet.`);
 
-    const foe = h('div', 'dcb-foe');
-    const foeHead = h('div', 'dcb-foe-head');
-    foeHead.append(this.foeSprite, this.foeName, this.foeHp, this.round);
-    const bar = h('div', 'dcb-bar');
-    bar.append(this.foeFill);
-    foe.append(foeHead, bar);
+    for (let i = 0; i < 3; i++) {
+      const root = h('div', 'dcb-foe');
+      root.dataset.slot = String(i);
+      const head = h('div', 'dcb-foe-head');
+      const sprite = h('span', 'dcb-sprite dcb-foe-sprite');
+      const name = h('b', 'dcb-foe-name');
+      const elem = h('span', 'dcb-elem');
+      const hp = h('span', 'dcb-foe-hp');
+      head.append(sprite, name, elem, hp);
+      const bar = h('div', 'dcb-bar');
+      const fill = h('div', 'dcb-fill');
+      bar.append(fill);
+      const armor = h('div', 'dcb-foe-armor');
+      const intent = h('div', 'dcb-foe-intent');
+      const effects = h('div', 'dcb-foe-effects');
+      const callout = h('div', 'dcb-foe-callout');
+      root.append(head, bar, armor, intent, effects, callout);
+      const slot = i as Slot;
+      root.addEventListener('click', () => this.confirmTarget(slot));
+      root.addEventListener('mouseenter', () => {
+        if (this.mode === 'muc-tieu' && this.pick && this.pick.slot !== slot && (this.battle.enemies[slot]?.hp ?? 0) > 0) {
+          this.pick = { ...this.pick, slot };
+          this.render();
+        }
+      });
+      this.foes.push({ root, sprite, name, elem, hp, fill, armor, intent, effects, callout, species: null });
+    }
 
     const slots = h('div', 'dcb-slots');
     for (let i = 0; i < 3; i++) {
       const root = h('div', 'dcb-card');
       const mark = h('div', 'dcb-card-mark');
+      const elem = h('span', 'dcb-elem');
+      const spike = h('div', 'dcb-card-spike');
       const head = h('div', 'dcb-card-head');
       const sprite = h('span', 'dcb-sprite dcb-card-sprite');
       const slotLabel = h('span', 'dcb-card-slot', `Ô ${slotName(i)}`);
       const name = h('b', 'dcb-card-name');
-      head.append(sprite, slotLabel, name);
+      head.append(sprite, slotLabel, name, elem);
       const hpText = h('div', 'dcb-card-hp');
       const bar = h('div', 'dcb-bar');
       const hpFill = h('div', 'dcb-fill');
       bar.append(hpFill);
       const focus = h('div', 'dcb-card-focus');
       const cmd = h('div', 'dcb-card-cmd');
-      root.append(mark, head, hpText, bar, focus, cmd);
+      root.append(mark, spike, head, hpText, bar, focus, cmd);
       root.addEventListener('click', () => {
         const uid = this.battle.slots[i];
         if (uid && !this.locked && !this.ended && (this.battle.fighters[uid]?.hp ?? 0) > 0) {
           this.active = uid;
           this.mode = 'lenh';
+          this.pick = null;
           this.render();
         }
       });
-      this.cards.push({ root, mark, name, hpText, hpFill, focus, cmd, sprite, species: null });
+      this.cards.push({ root, mark, elem, spike, name, hpText, hpFill, focus, cmd, sprite, species: null });
       slots.append(root);
     }
 
@@ -123,7 +155,7 @@ export class BattleScreen {
 
     this.logToggle = button('Nhật ký (L)', 'dcb-log-toggle', () => this.toggleLog());
     const top = h('div', 'dcb-top');
-    top.append(foe, this.intent, this.effects);
+    top.append(this.round, this.foesBox, this.intent, this.effects);
     const logBox = h('div', 'dcb-logbox');
     logBox.append(this.log, this.logToggle);
     const dock = h('div', 'dcb-dock');
@@ -152,6 +184,7 @@ export class BattleScreen {
       if (e.kind === 'round-resolved') {
         this.logLines.push(`Vòng ${e.round}`, ...describeEvents(this.battle, e.events as BattleEvent[]));
         this.deps.onRound?.(e.events as BattleEvent[]);
+        this.showCallouts(roundCallouts(e.events as BattleEvent[]));
         this.battle = foldEvents(this.battle, e.events);
         advanced = true;
       } else if (e.kind === 'battle-ended') {
@@ -162,6 +195,7 @@ export class BattleScreen {
     if (state.session.battle) this.battle = state.session.battle;
     this.draft = {};
     this.mode = 'lenh';
+    this.pick = null;
     this.message = '';
     this.locked = false;
     this.active = nextUnassigned(this.battle, this.draft, null);
@@ -171,7 +205,26 @@ export class BattleScreen {
   dispose(): void {
     window.removeEventListener('keydown', this.onKey);
     window.clearInterval(this.busyTimer);
+    window.clearTimeout(this.calloutTimer);
     this.el.remove();
+  }
+
+  /** T-138. Chữ nổi trên thẻ địch (Khắc hệ!, Vỡ giáp!, Giai đoạn 2!) hiện khoảng 1,6 giây. */
+  private showCallouts(list: Array<{ enemySlot: Slot; text: string }>): void {
+    if (list.length === 0) return;
+    this.callouts.clear();
+    for (const c of list) this.callouts.set(c.enemySlot, this.callouts.has(c.enemySlot) ? `${this.callouts.get(c.enemySlot)} ${c.text}` : c.text);
+    window.clearTimeout(this.calloutTimer);
+    this.calloutTimer = window.setTimeout(() => {
+      this.callouts.clear();
+      if (!this.finished) this.render();
+    }, 1600);
+  }
+
+  private confirmTarget(slot: Slot): void {
+    if (this.mode !== 'muc-tieu' || !this.pick || this.locked || this.ended) return;
+    if ((this.battle.enemies[slot]?.hp ?? 0) <= 0) return;
+    this.choose({ kind: this.pick.kind, targetEnemySlot: slot });
   }
 
   private toggleLog(): void {
@@ -193,12 +246,14 @@ export class BattleScreen {
     if (!r.ok) {
       this.message = r.reason;
       this.mode = 'lenh';
+      this.pick = null;
       this.render();
       return;
     }
     this.draft = r.draft;
     this.message = '';
     this.mode = 'lenh';
+    this.pick = null;
     this.active = nextUnassigned(this.battle, this.draft, this.active) ?? this.active;
     this.render();
   }
@@ -209,6 +264,21 @@ export class BattleScreen {
       this.mode = 'o-doi';
       this.message = 'Chọn ô để đổi chỗ (phím 1–3, Esc để hủy).';
       this.render();
+    } else if (kind === 'danh-thuong' || kind === 'ky-nang') {
+      const f = this.battle.fighters[this.active];
+      if (kind === 'ky-nang' && f && !canUseSkill(f)) {
+        this.message = SKILL_BLOCKED_REASON;
+        this.mode = 'lenh';
+        this.pick = null;
+        this.render();
+      } else if (needsTargetPick(this.battle, this.active, kind)) {
+        this.mode = 'muc-tieu';
+        this.pick = { kind, slot: defaultTarget(this.battle, this.draft, this.active) };
+        this.message = '';
+        this.render();
+      } else {
+        this.choose({ kind });
+      }
     } else {
       this.choose({ kind });
     }
@@ -256,6 +326,27 @@ export class BattleScreen {
       if (!e.repeat) this.toggleLog();
       return;
     }
+    if (this.mode === 'muc-tieu' && this.pick) {
+      if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        this.pick = { ...this.pick, slot: cycleTarget(this.battle, this.pick.slot, e.code === 'ArrowLeft' ? -1 : 1) };
+        this.render();
+        return;
+      }
+      if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+        e.preventDefault();
+        if (!e.repeat) this.confirmTarget(this.pick.slot);
+        return;
+      }
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        this.mode = 'lenh';
+        this.pick = null;
+        this.render();
+        return;
+      }
+      if (e.code === 'Tab') this.pick = null; // rơi xuống nhánh đổi pet bên dưới
+    }
     const digit = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
     if (digit) {
       e.preventDefault();
@@ -293,23 +384,58 @@ export class BattleScreen {
 
   private render(): void {
     const b = this.battle;
-    this.foeName.textContent = enemyName(b);
-    const foe = leadEnemy(b);
-    this.setSprite(this.foeSprite, this.foeSpecies, foe.speciesId, (v) => (this.foeSpecies = v));
-    this.foeHp.textContent = `HP ${foe.hp}/${foe.maxHp}`;
-    this.foeFill.style.width = `${pct(foe.hp, foe.maxHp)}%`;
     this.round.textContent = `Vòng ${b.round}`;
+    const present = ([0, 1, 2] as const).filter((s) => b.enemies[s] !== null);
+    const multi = present.length >= 2;
+    const picking = this.mode === 'muc-tieu' && this.pick !== null;
+    const elems = elementsShown(b);
+    this.foesBox.classList.toggle('is-multi', multi);
+    this.foesBox.replaceChildren(...present.map((s) => this.foes[s]!.root));
+    for (const s of present) {
+      const e = b.enemies[s]!;
+      const r = this.foes[s]!;
+      const down = e.hp <= 0;
+      this.setSprite(r.sprite, r.species, e.speciesId, (v) => (r.species = v));
+      r.name.textContent = foeLabel(b, s);
+      const el = elems ? elementOf(e.speciesId) : undefined;
+      r.elem.textContent = el ? ELEMENT_LABEL[el] : '';
+      r.elem.className = el ? `dcb-elem is-${el}` : 'dcb-elem';
+      r.elem.hidden = !el;
+      r.hp.textContent = `HP ${e.hp}/${e.maxHp}`;
+      r.fill.style.width = `${pct(e.hp, e.maxHp)}%`;
+      const arm = down ? null : armorView(b, s);
+      r.armor.hidden = !arm;
+      r.armor.textContent = arm ? `${'◆'.repeat(arm.armor)}${'◇'.repeat(arm.max - arm.armor)} Giáp Gai ${arm.armor}/${arm.max}` : '';
+      const iv = multi && !this.ended ? enemyIntentView(b, s) : null;
+      r.intent.hidden = !iv;
+      r.intent.textContent = iv ? iv.text : '';
+      r.intent.classList.toggle('is-area', !!iv?.isArea);
+      const fxs = multi && !this.ended && !down ? effectLabels(b, s) : [];
+      r.effects.replaceChildren(...fxs.map((t) => h('span', 'dcb-effect', t)));
+      r.effects.hidden = fxs.length === 0;
+      const call = this.callouts.get(s);
+      r.callout.textContent = call ?? '';
+      r.callout.hidden = !call;
+      r.root.classList.toggle('is-down', down);
+      r.root.classList.toggle('is-pick', picking && this.pick!.slot === s && !down);
+      r.root.classList.toggle('is-pickable', picking && !down);
+      const counter = picking && this.active && !down && this.pick ? counterPreview(b, this.active, s) : false;
+      r.root.classList.toggle('is-counter', counter);
+      if (counter) r.elem.textContent = `${r.elem.textContent} · Khắc hệ`;
+    }
 
     const banner = intentBanner(b);
     this.intent.textContent = this.ended ? 'Trận đã kết thúc.' : `Ý định địch: ${banner.text}`;
     this.intent.classList.toggle('is-over', this.ended !== null);
+    this.intent.hidden = multi && !this.ended;
+    const threat = this.ended ? [] : threatSlots(b);
 
     this.log.replaceChildren(...this.logLines.slice(this.logOpen ? -40 : -4).map((t) => h('div', t.startsWith('Vòng ') ? 'dcb-log-round' : 'dcb-log-line', t)));
     this.log.classList.toggle('is-open', this.logOpen);
     this.log.scrollTop = this.log.scrollHeight;
     this.logToggle.textContent = this.logOpen ? 'Thu gọn (L)' : 'Nhật ký (L)';
 
-    const fx = this.ended ? [] : effectLabels(b);
+    const fx = this.ended || multi ? [] : effectLabels(b);
     this.effects.replaceChildren(...fx.map((t) => h('span', 'dcb-effect', t)));
     this.effects.hidden = fx.length === 0;
     const swap = this.ended ? null : swapPreview(b, this.draft);
@@ -319,7 +445,7 @@ export class BattleScreen {
     this.cards.forEach((c, i) => {
       const uid = b.slots[i] ?? null;
       const f = uid ? b.fighters[uid] : undefined;
-      const targeted = !this.ended && banner.targetSlot === i;
+      const targeted = !this.ended && (multi ? threat.includes(i as Slot) : banner.targetSlot === i);
       c.root.classList.toggle('is-target', targeted);
       c.root.classList.toggle('is-active', !this.ended && uid !== null && uid === this.active);
       c.root.classList.toggle('is-down', !f || f.hp <= 0);
@@ -327,6 +453,13 @@ export class BattleScreen {
       c.root.classList.toggle('is-swap', !!uid && !!swap && (uid === swap.initiatorUid || uid === swap.partnerUid));
       c.mark.textContent = targeted ? 'Bị nhắm' : '';
       c.mark.hidden = !targeted;
+      const sp = this.ended ? null : spikeBadge(b, i as Slot);
+      c.spike.textContent = sp ?? '';
+      c.spike.hidden = !sp;
+      const pel = elems && f ? elementOf(f.speciesId) : undefined;
+      c.elem.textContent = pel ? ELEMENT_LABEL[pel] : '';
+      c.elem.className = pel ? `dcb-elem is-${pel}` : 'dcb-elem';
+      c.elem.hidden = !pel;
       if (!uid || !f) {
         c.name.textContent = 'Ô trống';
         c.hpText.textContent = '';
@@ -341,10 +474,11 @@ export class BattleScreen {
       c.hpFill.classList.toggle('is-low', f.hp > 0 && f.hp * 4 <= f.maxHp);
       c.focus.textContent = `${'●'.repeat(f.focus)}${'○'.repeat(2 - f.focus)} Tập trung ${f.focus}/2`;
       c.cmd.textContent = f.hp <= 0 ? 'Đã gục'
-        : swap && uid === swap.initiatorUid ? swap.initiatorNote : `Lệnh: ${commandLabel(this.draft[uid])}`;
+        : swap && uid === swap.initiatorUid ? swap.initiatorNote : `Lệnh: ${commandLabel(this.draft[uid], b)}`;
     });
 
-    this.deps.onView?.(stageView(b, this.active, this.ended !== null));
+    this.el.classList.toggle('is-picking', picking);
+    this.deps.onView?.(stageView(b, this.active, this.ended !== null, picking ? this.pick!.slot : null));
     this.renderActions();
     const alive = aliveUids(b);
     const ready = alive.every((u) => this.draft[u]);
@@ -352,7 +486,8 @@ export class BattleScreen {
     this.lastBusy = this.stageBusy;
     this.submit.textContent = submitLabel(this.locked, this.lastBusy, ready);
     this.submit.classList.toggle('is-playing', this.lastBusy && !this.locked);
-    const who = this.active ? `Đang chọn lệnh cho ${petName(b, this.active)} (Tab hoặc ←/→ đổi pet).` : '';
+    const pickWho = picking && this.active ? `Chọn địch cho ${petName(b, this.active)}: ←/→ hoặc bấm thẻ địch, Enter xác nhận, Esc quay lại.` : '';
+    const who = pickWho || (this.active ? `Đang chọn lệnh cho ${petName(b, this.active)} (Tab hoặc ←/→ đổi pet).` : '');
     this.note.textContent = this.message || (this.ended ? '' : who);
     this.note.classList.toggle('is-warn', this.message !== '');
     this.actionBar.hidden = this.ended !== null;
@@ -363,7 +498,7 @@ export class BattleScreen {
       this.resultText.textContent =
         this.ended.result === 'thua'
           ? note.lose.text
-          : this.ended.taming ? `${enemyName(b)} không còn sức chống cự. Hãy xem nó cần gì.` : [`Bạn đã thắng ${enemyName(b)}.`, note.winExtra].filter(Boolean).join(' ');
+          : this.ended.taming ? `${foesTitle(b)} không còn sức chống cự. Hãy xem nó cần gì.` : [`Bạn đã thắng ${foesTitle(b)}.`, note.winExtra].filter(Boolean).join(' ');
       this.resultBtn.textContent = this.ended.result === 'thua' ? note.lose.button : this.ended.taming ? 'Tới thuần hóa (Enter)' : 'Tiếp tục (Enter)';
       queueMicrotask(() => this.resultBtn.focus());
     }
@@ -374,7 +509,15 @@ export class BattleScreen {
     const f = this.active ? b.fighters[this.active] : undefined;
     const own = this.active ? b.slots.indexOf(this.active) : -1;
     const btns: HTMLButtonElement[] = [];
-    if (this.mode === 'o-doi') {
+    if (this.mode === 'muc-tieu' && this.pick) {
+      for (const s of livingSlots(b)) {
+        const btn = button(`◀▶ ${foeLabel(b, s)} (ô ${slotName(s)})`, 'dc-btn dcb-act', () => this.confirmTarget(s));
+        btn.classList.toggle('is-chosen', this.pick.slot === s);
+        btn.addEventListener('mouseenter', () => { if (this.pick && this.pick.slot !== s) { this.pick = { ...this.pick, slot: s }; this.render(); } });
+        btns.push(btn);
+      }
+      btns.push(button('Quay lại (Esc)', 'dc-btn dcb-act', () => { this.mode = 'lenh'; this.pick = null; this.message = ''; this.render(); }));
+    } else if (this.mode === 'o-doi') {
       for (let i = 0; i < 3; i++) {
         const other = b.slots[i];
         const ok = i !== own && !!other && (b.fighters[other]?.hp ?? 0) > 0;
@@ -402,6 +545,10 @@ export class BattleScreen {
     }
     this.actionBar.replaceChildren(...btns);
   }
+}
+
+function livingSlots(b: BattleState): Slot[] {
+  return ([0, 1, 2] as const).filter((s) => (b.enemies[s]?.hp ?? 0) > 0);
 }
 
 function pct(v: number, max: number): number {
