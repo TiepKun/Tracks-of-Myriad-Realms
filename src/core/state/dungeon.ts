@@ -53,10 +53,14 @@ export function isRoomCleared(p: Pick<PersistentState, 'dungeons'>, ref: RoomRef
   return progressOf(p, ref.dungeon.id).clearedRooms.includes(ref.room.id);
 }
 
-/** Cửa từ `fromRegionId` sang `toRegionId` là cửa đi tiếp (phòng i → phòng i + 1) mà phòng hiện tại chưa xong. */
+/**
+ * Cửa từ `fromRegionId` sang `toRegionId` là cửa đi tiếp (phòng i → phòng i + 1) mà phòng hiện tại chưa xong.
+ * Phòng không có trận chặn cửa (Thềm Rễ) không bao giờ khóa: suy từ dữ liệu phòng, không phụ thuộc bản lưu, nên tiến
+ * trình hang mất hay lệch (bản lưu hỏng) cũng không kẹt người chơi trong phòng đó (T-154).
+ */
 export function doorLocked(p: Pick<PersistentState, 'dungeons'>, fromRegionId: RegionId, toRegionId: RegionId, dungeons: Dungeons): boolean {
   const from = roomOf(fromRegionId, dungeons);
-  if (!from) return false;
+  if (!from || from.room.encounterId === undefined) return false;
   const next = from.dungeon.rooms[from.index + 1];
   return next !== undefined && next.id === toRegionId && !isRoomCleared(p, from);
 }

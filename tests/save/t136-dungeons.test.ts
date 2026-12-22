@@ -190,11 +190,20 @@ describe('T-136 validate dungeons', () => {
     idempotent(r);
   });
 
-  it('bossDefeated đã có phòng 5: không báo gì; bossDefeated false mà có phòng 5: giữ nguyên', () => {
+  // T-154: phòng boss đã xong mà bossDefeated=false là trạng thái kẹt (trận boss bị chặn vì phòng đã xong, clearRoom
+  // thoát sớm nên bossDefeated không bao giờ thành true). Sửa thành bossDefeated=true và báo.
+  it('bossDefeated đã có phòng 5: không báo gì; bossDefeated false mà có phòng 5: sửa thành true, báo, idempotent', () => {
     expect(validate({ [HANG]: progress({ clearedRooms: [ROOM_HRG_LONG_RE], bossDefeated: true }) }).repaired).toEqual([]);
-    const r = validate({ [HANG]: progress({ clearedRooms: [ROOM_HRG_LONG_RE], bossDefeated: false }) });
-    expect(r.repaired).toEqual([]);
-    expect(r.save.dungeons[HANG]?.bossDefeated).toBe(false);
+    const r = validate({ [HANG]: progress({ clearedRooms: [ROOM_HRG_CUA_RE, ROOM_HRG_LONG_RE], bossDefeated: false }) });
+    expect(r.save.dungeons[HANG]).toMatchObject({ clearedRooms: [ROOM_HRG_CUA_RE, ROOM_HRG_LONG_RE], bossDefeated: true });
+    expect(r.repaired).toHaveLength(1);
+    expect(r.repaired[0]).toContain(ROOM_HRG_LONG_RE);
+    expect(r.repaired[0]).toContain('bossDefeated');
+    idempotent(r);
+  });
+
+  it('validateSave ghi version = LATEST_VERSION', () => {
+    expect(validate({}).save.version).toBe(LATEST_VERSION);
   });
 
   it('phần tử trùng bị loại, giữ thứ tự xuất hiện đầu', () => {
