@@ -17,7 +17,7 @@ export class Hud {
   private readonly seeds = h('div', 'dc-hud-seeds');
   private readonly hint = h('div', 'dc-hud-hint');
   private readonly kit = h('div', 'dc-hud-kit');
-  private readonly keys = h('div', 'dc-hud-keys', 'P Đội · M Bản đồ · T Tủ đồ · R Gọi pet');
+  private readonly keys = h('div', 'dc-hud-keys', 'Shift Chạy · P Đội · M Bản đồ · T Tủ đồ · R Gọi pet');
 
   constructor() {
     for (const k of KIT) {

@@ -289,3 +289,29 @@ describe('T-152 PetView theo khung', () => {
     });
   }
 });
+
+import { KeyInput } from '../../src/render/Input';
+
+describe('T-152 KeyInput chạy bằng Shift', () => {
+  const key = (type: string, code: string): Event => Object.assign(new Event(type, { cancelable: true }), { code });
+  it('Shift bật chạy, nhả và blur tắt, Shift không bị preventDefault', () => {
+    const w = new EventTarget();
+    const input = new KeyInput(w as unknown as Window);
+    expect(input.running()).toBe(false);
+    const down = key('keydown', 'ShiftLeft');
+    w.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(false);
+    expect(input.running()).toBe(true);
+    w.dispatchEvent(key('keyup', 'ShiftLeft'));
+    expect(input.running()).toBe(false);
+    w.dispatchEvent(key('keydown', 'ShiftRight'));
+    expect(input.running()).toBe(true);
+    w.dispatchEvent(new Event('blur'));
+    expect(input.running()).toBe(false);
+    const wasd = key('keydown', 'KeyD');
+    w.dispatchEvent(wasd);
+    expect(wasd.defaultPrevented).toBe(true);
+    expect(input.read().right).toBe(true);
+    input.dispose();
+  });
+});

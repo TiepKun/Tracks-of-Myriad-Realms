@@ -57,6 +57,7 @@ import { VfxLayer } from './render/Vfx';
 import { setStill, stillFromSearch } from './render/still';
 
 const HERO_SPEED = 5; // m/s
+const HERO_RUN_SPEED = 7; // m/s, giữ Shift (T-152, GDD-NARRATIVE: tăng tốc bằng Shift). Bước chạy 7×0,36 = 2,52 m ≈ bước đi 5×0,48 = 2,4 m nên chân không trượt.
 
 setStill(stillFromSearch(window.location.search));
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -197,7 +198,8 @@ renderer.onTick((dt) => {
   }
   const dir = screenToWorldDir(inputToDir(input.read()), rig.yaw); // phím theo màn hình -> hướng thế giới (T-109)
   const persistent = session?.getState().persistent;
-  pos = stepHero(pos, dir, HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
+  const running = input.running();
+  pos = stepHero(pos, dir, running ? HERO_RUN_SPEED : HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
   current.update(dt);
   hero.setPosition(pos.x, pos.z, heroY);
   const before = trail.position;
@@ -211,7 +213,7 @@ renderer.onTick((dt) => {
   if (followerView) followerView.group.position.y = followerY;
   const walking = dir.x !== 0 || dir.z !== 0;
   if (walking) hero.setFacing(Math.atan2(dir.x, dir.z));
-  hero.update(dt, walking);
+  hero.update(dt, walking, walking && running);
   const found = persistent ? findInteractable(current.def, pos, persistent.claimedRewardIds, undefined, persistent) : null;
   nearest = found?.interactable ?? null;
   hud.setHint(found ? found.hint : null);
