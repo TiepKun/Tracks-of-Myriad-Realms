@@ -5,6 +5,7 @@ import type { RegionDef } from '../../world/region';
 // Nhánh phụ: túi đất phía đông sau vách thứ hai, chứa dấu rain-trail-02.
 // Vách luồng mưa ngược (T-058) ở z 5, ngay sau điểm gặp Nấm Ô; vùng rộng 60 m để M4 có chỗ phía đông.
 // Khe Gai (T-137) ở rìa đông sau vách mưa, dẫn vào Hang Rễ Gai.
+// Hốc rễ của Ốc Bậc Thang (T-154, GDD D04) ở khoảng trống phía đông sau vách mưa, giữa lối sau vách và Khe Gai.
 // Rễ cây (circle) nằm sát lối đi để có thể che nhân vật ở góc 3/4 (T-013).
 export const LOI_RE: RegionDef = {
   id: 'loi-re',
@@ -43,6 +44,9 @@ export const LOI_RE: RegionDef = {
     { id: 'cong-bai-da', kind: 'gate', x: 56, z: 2.5, radius: 1.5, requiresFlags: ['mo-luong-mua'] },
     // T-137 (M6 §1): Khe Gai ở rìa đông, phía nam cổng Bãi Đá, vào Hang Rễ Gai. Chỉ mở sau kết demo (Chỉ Cổng).
     { id: 'khe-gai', kind: 'gate', x: 57.5, z: 14, radius: 1.5, requiresFlags: ['chi-cong-xong'] },
+    // T-154: điểm gặp Ốc Bậc Thang ở hốc rễ phía đông, sau luồng mưa (tới được sau Che Mưa, trước kết demo và Khe Gai).
+    // Không phải collider nên không chặn lối; tầm E không chồng vật nào, không chạm điểm xuất hiện nào.
+    { id: 'gap-oc', kind: 'encounter', x: 46, z: 10, radius: 2.5, requiresFlags: ['mo-luong-mua'] },
   ],
   links: [
     { gateId: 'cong-tram', toRegion: 'tram-giao-gioi', toSpawn: 'tu-loi-re' },
