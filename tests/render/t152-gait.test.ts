@@ -95,13 +95,10 @@ describe('T-152 khóa tư thế', () => {
     expect(RUN_TRIM.nam).toEqual({ stride: 1, lean: 1 });
   });
 
-  it('khung nghỉ: idle khung 0 là nghỉ, và tư thế nghỉ thuần chiếm ≥ 510 ms (bảo vệ e2e t124)', () => {
+  it('khung nghỉ: idle khung 0 là nghỉ; rise và wrist khớp nguồn T-150 B', () => {
     expect(HERO_IDLE_KEYS[0]).toEqual({ rise: 0, wrist: 0 });
-    let rest = 0;
-    HERO_IDLE_KEYS.forEach((k, i) => {
-      if (k.rise === 0 && k.wrist === 0) rest += HERO_GAIT_MS.idle[i]!;
-    });
-    expect(rest).toBeGreaterThanOrEqual(510);
+    expect(HERO_IDLE_KEYS.map((k) => k.rise)).toEqual([0, 0, 0, 1, 1, 1, 0, 0, -1, -1, -1, 0]);
+    expect(HERO_IDLE_KEYS.map((k) => k.wrist)).toEqual([0, 0, 1, 1, 1, 1, 1, 0, 0, -1, -1, -1]);
   });
 
   it('pet: mỗi kênh đủ 16 (đi) / 12 (idle) khung, idle khung 0 là nghỉ', () => {
@@ -212,7 +209,7 @@ describe('T-152 HeroView theo khung', () => {
     });
   }
 
-  it('Nữ chạy không duỗi dài hơn Nam theo hướng nhìn (sau khi chuẩn hóa theo cỡ người)', () => {
+  it('Nữ chạy không duỗi dài hơn Nam, và RUN_TRIM thật sự thu gọn (≥ 5% so với không thu gọn)', () => {
     const depth = (b: 'nam' | 'nu'): number => {
       const v = new HeroView(new AssetCache(), b);
       v.setFacing(0);
@@ -227,7 +224,15 @@ describe('T-152 HeroView theo khung', () => {
       v.dispose();
       return max;
     };
-    expect(depth('nu')).toBeLessThanOrEqual(depth('nam') * 1.15);
+    const trimmed = depth('nu');
+    expect(trimmed).toBeLessThanOrEqual(depth('nam') * 1.15);
+    const saved = { ...RUN_TRIM.nu };
+    (RUN_TRIM as { nu: { stride: number; lean: number } }).nu = { stride: 1, lean: 1 };
+    try {
+      expect(trimmed).toBeLessThan(depth('nu') * 0.95);
+    } finally {
+      (RUN_TRIM as { nu: { stride: number; lean: number } }).nu = saved;
+    }
   });
 
   it('idleBob: khung 0 bằng nghỉ, khung 4 khác; cờ still luôn nghỉ', () => {

@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { hud, petSave, probe } from './helpers';
+import { SAVE_KEY, hud, petSave, probe } from './helpers';
 import type { SavedPet } from './helpers';
 
 // T-152: nhịp di chuyển T-151 C trên bản production: người theo phương án B (đứng 12, đi 16, chạy 14 khung),
@@ -23,7 +23,7 @@ const withFollower = (p: SavedPet, body: 'nam' | 'nu' = 'nam'): string =>
 async function open(page: Page, query: string, save: string): Promise<void> {
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
-  }, ['dcvg.save', save]);
+  }, [SAVE_KEY, save]);
   await page.goto(`/?e2e=1${query}`);
   await expect(hud(page).region).toHaveText('Lối Rễ');
 }

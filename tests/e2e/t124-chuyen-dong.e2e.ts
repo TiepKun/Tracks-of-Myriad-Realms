@@ -47,7 +47,7 @@ test('Dựng Bậc của Ốc phát dải dung-bac-oc ngoài cảnh rồi gỡ',
 });
 
 test('nhân vật đánh: khung chạm (140 ms) đổi tư thế, hết đòn về nghỉ', async ({ page }) => {
-  await open(page, '&heroAct=danh', petSave([NAM], [NAM.uid, null, null]));
+  await open(page, '&heroAct=danh&gaitFrame=0', petSave([NAM], [NAM.uid, null, null]));
   // Đòn lặp mỗi 1,5 s: chụp liên tiếp, tư thế nghỉ là ảnh xuất hiện nhiều nhất, ảnh khác là đang trong đòn.
   const clip = { x: 540, y: 220, width: 200, height: 260 };
   const shots: Buffer[] = [];

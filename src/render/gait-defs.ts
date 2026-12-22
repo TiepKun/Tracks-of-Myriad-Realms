@@ -104,10 +104,10 @@ export interface HeroIdleKey {
   wrist: number;
 }
 
-/** Đứng yên 12 khung. Khung nghỉ (rise = 0, wrist = 0) chiếm trên nửa chu kỳ để ảnh nghỉ vẫn là ảnh gặp nhiều nhất (e2e t124). */
-export const HERO_IDLE_KEYS: readonly HeroIdleKey[] = [
-  [0, 0], [0, 0], [0, 0], [1, 1], [1, 1], [1, 1], [0, 0], [0, 0], [-1, 0], [-1, -1], [-1, -1], [0, 0],
-].map(([rise, wrist]) => ({ rise: rise ?? 0, wrist: wrist ?? 0 }));
+/** Đứng yên 12 khung, đúng phương án B của T-150 (build_nguoi.py, idle với spring=False). */
+const IDLE_RISE = [0, 0, 0, 1, 1, 1, 0, 0, -1, -1, -1, 0];
+const IDLE_WRIST = [0, 0, 1, 1, 1, 1, 1, 0, 0, -1, -1, -1];
+export const HERO_IDLE_KEYS: readonly HeroIdleKey[] = IDLE_RISE.map((rise, i) => ({ rise, wrist: IDLE_WRIST[i]! }));
 
 // ---- Đổi texel sang mét/rad trên mô hình 3D (điểm khởi đầu, chỉnh khi so GIF).
 export const T_M = 0.057;

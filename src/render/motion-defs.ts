@@ -3,6 +3,8 @@
 // tư thế từng khung là khóa tư thế (stepped, giữ nguyên trong khung) bám nhịp sheet. Chạy theo ms nên không phụ thuộc FPS.
 // Thuần dữ liệu và hàm, không import engine.
 
+// Lưu ý (T-152): nhịp 'idle' của MotionRig không còn chạy ở runtime; đứng yên do gait-defs.ts và GaitClock đảm nhiệm.
+// Bảng idle bên dưới chỉ còn để test T-104 cũ đối chiếu.
 export type MotionAction = 'idle' | 'di' | 'danh' | 'bi-danh' | 'guc';
 export type OneShotAction = 'danh' | 'bi-danh' | 'guc';
 
