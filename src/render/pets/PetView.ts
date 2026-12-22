@@ -14,6 +14,7 @@ import type { OneShotAction } from '../motion-defs';
 /** Giữ lại cho test T-124: nhịp 480 ms của T-104 B. Từ T-152 dáng đi dùng GaitClock (16 khung, 600 ms theo T-150 A). */
 export { GAIT_RATE };
 /** Tốc độ vào/ra nhịp bước (1/s). Dừng hẳn (amp = 0) khi đã đủ nhỏ để hai khung đứng yên giống hệt nhau. */
+const WALK_REF_SPEED = 5; // m/s, tốc độ đi mà nhịp 600 ms hợp
 const AMP_K = 14;
 const AMP_EPS = 0.02;
 
@@ -139,19 +140,21 @@ export class PetView {
 
   /** Chạy khung chuyển động và đi bộ ở vị trí/hướng hiện có (dùng trong sân trận). */
   tick(dt: number): void {
-    this.step(dt, false);
+    this.step(dt, false, 1);
   }
 
-  update(x: number, z: number, facing: number, dt: number, moving: boolean): void {
+  /** `speed` (m/s, T-152): tốc độ thật của pet; nhịp đi 600 ms hợp tốc độ đi 5 m/s, nhanh hơn thì nhịp nhanh theo để chân không trượt. */
+  update(x: number, z: number, facing: number, dt: number, moving: boolean, speed = WALK_REF_SPEED): void {
     this.group.position.set(x, 0, z);
     this.facing = facing;
-    this.step(dt, moving);
+    this.step(dt, moving, Math.max(1, speed / WALK_REF_SPEED));
   }
 
-  private step(dt: number, moving: boolean): void {
+  private step(dt: number, moving: boolean, rate: number): void {
     this.amp = stepAmp(this.amp, moving, dt);
-    const g: PetGait | null = this.amp > 0 ? 'di' : this.idle && !isStill() ? 'idle' : null;
-    const sample = this.clock.tick(dt * 1000, g);
+    const acting = this.motion.current !== null; // đang có động tác một lần: không chạy nhịp idle chồng lên
+    const g: PetGait | null = this.amp > 0 ? 'di' : this.idle && !isStill() && !acting ? 'idle' : null;
+    const sample = this.clock.tick(dt * 1000 * (g === 'di' ? rate : 1), g);
     this.lastGait = sample && { g: sample.gait, f: sample.frame };
     this.motion.tick(dt * 1000);
     const hit = this.motion.current === 'bi-danh';

@@ -124,7 +124,7 @@ export class HeroView {
   update(dt: number, moving: boolean, running = false): void {
     this.amp = stepAmp(this.amp, moving, dt);
     if (moving) this.run = running;
-    const g: HeroGait | null = this.amp > 0 ? (this.run ? 'chay' : 'di') : this.idle && !isStill() ? 'idle' : null;
+    const g: HeroGait | null = this.amp > 0 ? (this.run ? 'chay' : 'di') : this.idle && !isStill() && !this.motion?.current ? 'idle' : null;
     const sample = this.clock.tick(dt * 1000, g);
     this.lastGait = sample && { g: sample.gait, f: sample.frame };
     this.motion?.tick(dt * 1000);

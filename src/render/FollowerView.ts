@@ -29,8 +29,8 @@ export class FollowerView {
   }
 
   /** Đặt vị trí/hướng và nhịp bước (chỉ hiển thị). Đứng yên thì không nhún để giữ khóa pixel. */
-  update(x: number, z: number, facing: number, dt: number, moving: boolean): void {
-    this.view.update(x, z, facing, dt, moving);
+  update(x: number, z: number, facing: number, dt: number, moving: boolean, speed?: number): void {
+    this.view.update(x, z, facing, dt, moving, speed);
   }
 
   dispose(): void {

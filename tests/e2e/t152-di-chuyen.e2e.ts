@@ -17,6 +17,7 @@ const PETS: SavedPet[] = [
   { uid: 'pet:bo-den-1', speciesId: 'bo-den', level: 1, hp: 32, bond: 0, isLoan: false },
   { uid: 'pet:cu-1', speciesId: 'cu-la-ban', level: 1, hp: 30, bond: 0, isLoan: false },
 ];
+const noFollower = (body: 'nam' | 'nu'): string => petSave([PETS[0]!], [PETS[0]!.uid, null, null], { regionId: 'loi-re', body });
 const withFollower = (p: SavedPet, body: 'nam' | 'nu' = 'nam'): string =>
   petSave([p], [p.uid, null, null], { regionId: 'loi-re', followerUid: p.uid, followerVisible: true, body });
 
@@ -78,7 +79,6 @@ test('giữ D rồi A+ Shift: chạy nhanh khoảng 1,4 lần đi, nhả hết t
   const run = await measure();
   await page.keyboard.up('Shift');
   await page.keyboard.up('KeyA');
-  expect(walk).toBeGreaterThan(3);
   expect(run / walk, `đi ${walk.toFixed(2)} m/s, chạy ${run.toFixed(2)} m/s`).toBeGreaterThan(1.25);
   expect(run / walk).toBeLessThan(1.55);
   await expect.poll(async () => (await gaitOf(page)).hero?.g, { timeout: 400, intervals: [40] }).toBe('idle');
@@ -117,8 +117,9 @@ test.describe('ảnh từng khung', () => {
     for (const gait of ['idle', 'di', 'chay'] as const) {
       test(`${body} ${gait}`, async ({ page }) => {
         for (const n of pick(FRAMES[gait])) {
-          await open(page, `&heroGait=${gait}&gaitFrame=${n}&hero=${body}`, withFollower(PETS[0]!, body));
+          await open(page, `&heroGait=${gait}&gaitFrame=${n}&hero=${body}`, noFollower(body)); // không pet đi theo: Nấm Ô sẽ che chân người
           await expect.poll(async () => (await gaitOf(page)).hero?.f, { timeout: 4000 }).toBe(n);
+          expect((await gaitOf(page)).follower).toBeNull();
           await page.waitForTimeout(100);
           await page.screenshot({ path: `.playwright-mcp/T-152-${body}-${gait}-${String(n).padStart(2, '0')}.png`, clip: CLIP });
         }

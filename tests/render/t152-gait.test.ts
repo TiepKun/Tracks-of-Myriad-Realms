@@ -295,6 +295,30 @@ describe('T-152 PetView theo khung', () => {
   }
 });
 
+describe('T-152 review vòng 2', () => {
+  it('pet chạy 10 m/s: nhịp nhanh gấp đôi so với 5 m/s', () => {
+    const run = (speed: number): number => {
+      const v = new PetView(new AssetCache(), 'nam-o');
+      let steps = 0;
+      let last = -1;
+      for (let i = 0; i < 200; i++) {
+        v.update(0, 0, 0, 0.016, true, speed);
+        if (v.gait && v.gait.f === 0 && last !== 0) steps++;
+        last = v.gait?.f ?? -1;
+      }
+      return steps;
+    };
+    expect(run(10)).toBeGreaterThanOrEqual(run(5) * 2 - 1);
+  });
+  it('đang Gục: không chạy nhịp idle', () => {
+    const v = new HeroView(new AssetCache(), 'nam');
+    v.update(0.016, false);
+    v.play('guc');
+    v.update(0.016, false);
+    expect(v.gait).toBeNull();
+  });
+});
+
 import { KeyInput } from '../../src/render/Input';
 
 describe('T-152 KeyInput chạy bằng Shift', () => {

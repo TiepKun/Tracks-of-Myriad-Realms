@@ -212,7 +212,7 @@ renderer.onTick((dt) => {
   const flags = persistent?.flags ?? [];
   heroY = easeY(heroY, groundHeight(current.def, pos.x, pos.z, flags), dt);
   followerY = easeY(followerY, groundHeight(current.def, fp.x, fp.z, flags), dt);
-  followerView?.update(fp.x, fp.z, trail.facing, dt, e2e.heroGait ? e2e.heroGait !== 'idle' : followerMoving); // heroGait (e2e) ép cả pet đi/đứng tại chỗ
+  followerView?.update(fp.x, fp.z, trail.facing, dt, e2e.heroGait ? e2e.heroGait !== 'idle' : followerMoving, dt > 0 ? Math.hypot(fp.x - before.x, fp.z - before.z) / dt : undefined); // heroGait (e2e) ép cả pet đi/đứng tại chỗ
   if (followerView) followerView.group.position.y = followerY;
   const walking = dir.x !== 0 || dir.z !== 0;
   if (walking) hero.setFacing(Math.atan2(dir.x, dir.z));
