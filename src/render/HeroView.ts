@@ -2,7 +2,10 @@ import { Group } from 'three';
 import { AssetCache } from './AssetCache';
 import { PetParts } from './pets/PetModel';
 import type { PetPose } from './pets/PetModel';
-import { stepAmp, GAIT_RATE } from './pets/PetView';
+import { stepAmp } from './pets/PetView';
+import { GaitClock, HERO_GAIT_MS } from './gait-defs';
+import type { HeroGait } from './gait-defs';
+import { isStill } from './still';
 import { MotionRig } from './motion';
 import type { OneShotAction } from './motion-defs';
 import { buildHero } from './hero-models';
@@ -25,8 +28,10 @@ export class HeroView {
   private current: HeroBodyId | null = null;
   private currentOutfit: OutfitId = DEFAULT_OUTFIT;
   private facing = 0;
-  private phase = 0;
+  private readonly clock = new GaitClock<HeroGait>(HERO_GAIT_MS);
+  private run = false;
   private amp = 0;
+  private lastGait: { g: HeroGait; f: number } | null = null;
   private disposed = false;
 
   constructor(
@@ -63,16 +68,24 @@ export class HeroView {
       if (m.isMesh) m.castShadow = true;
     });
     this.amp = 0;
-    this.pose(0, 0);
+    this.pose(null);
     this.body.rotation.y = this.facing;
     this.motion = new MotionRig(this.act, body);
-    this.motion.idleBob = this.idle;
     this.motion.setUnits(this.pose.units);
   }
 
   set idleBob(v: boolean) {
     this.idle = v;
-    if (this.motion) this.motion.idleBob = v;
+  }
+
+  /** Dáng và khung nhịp hiện tại (null = tư thế nghỉ cố định). Dùng cho đầu dò e2e. */
+  get gait(): { g: HeroGait; f: number } | null {
+    return this.lastGait;
+  }
+
+  /** Ghim khung nhịp (chỉ e2e). */
+  pinFrame(f: number | null): void {
+    this.clock.pin = f;
   }
 
   /** Động tác một lần theo khung T-104 B: Đánh, Bị đánh, Gục (giữ khung cuối). */
@@ -107,13 +120,16 @@ export class HeroView {
     this.body.rotation.y = rad;
   }
 
-  /** Nhịp bước theo thời gian thật; `moving` false → về tư thế nghỉ rồi đứng yên hẳn. */
-  update(dt: number, moving: boolean): void {
+  /** Nhịp theo thời gian thật (T-152): đi 16 khung, chạy 14 khung, đứng yên 12 khung. `moving` false → về tư thế nghỉ rồi đứng yên hẳn. */
+  update(dt: number, moving: boolean, running = false): void {
     this.amp = stepAmp(this.amp, moving, dt);
-    if (this.amp > 0) this.phase += dt * GAIT_RATE;
+    if (moving) this.run = running;
+    const g: HeroGait | null = this.amp > 0 ? (this.run ? 'chay' : 'di') : this.idle && !isStill() ? 'idle' : null;
+    const sample = this.clock.tick(dt * 1000, g);
+    this.lastGait = sample && { g: sample.gait, f: sample.frame };
     this.motion?.tick(dt * 1000);
     this.motion?.begin();
-    this.pose(this.phase, this.amp);
+    this.pose(sample && { gait: sample.gait, frame: sample.frame, amp: sample.gait === 'idle' ? 1 : this.amp });
     this.body.rotation.y = this.facing;
     this.motion?.apply(this.facing, dt * 1000, moving);
   }

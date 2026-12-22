@@ -20,6 +20,14 @@ export class FollowerView {
     this.view.idleBob = v;
   }
 
+  get gait(): { g: string; f: number } | null {
+    return this.view.gait;
+  }
+
+  pinFrame(f: number | null): void {
+    this.view.pinFrame(f);
+  }
+
   /** Đặt vị trí/hướng và nhịp bước (chỉ hiển thị). Đứng yên thì không nhún để giữ khóa pixel. */
   update(x: number, z: number, facing: number, dt: number, moving: boolean): void {
     this.view.update(x, z, facing, dt, moving);

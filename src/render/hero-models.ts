@@ -1,6 +1,20 @@
 import { Group, Vector3 } from 'three';
 import { PetParts, withUnits } from './pets/PetModel';
 import type { PetPose } from './pets/PetModel';
+import {
+  ARM_RAD,
+  BOB_M,
+  HERO_IDLE_KEYS,
+  HERO_KEYS,
+  LEAN_RAD,
+  LIFT_M,
+  RISE_SH,
+  RISE_SY,
+  RUN_ARM_BIAS,
+  RUN_TRIM,
+  T_M,
+  WRIST_RAD,
+} from './gait-defs';
 import { DEFAULT_OUTFIT } from '../core/data/outfits';
 import type { OutfitId } from '../core/data/outfits';
 
@@ -62,22 +76,44 @@ const grp = (parent: Group, x: number, y: number, z: number): Group => {
   return g;
 };
 
-/** Pose dùng chung: chân và tay đưa ngược pha, thân nhún; một vòng chân = bốn khung "Đi" của T-104 B (480 ms). Về đúng 0 khi amp = 0. */
-function walkPose(L: Limbs, legSwing: number, armSwing: number, bob: number, body: Group): PetPose {
-  const pose: PetPose = (phase, amp) => {
-    if (amp === 0) {
-      body.position.set(0, 0, 0);
-      body.rotation.set(0, 0, 0);
-      L.torso.position.y = 0;
-      for (const g of [L.legL, L.legR, L.armL, L.armR]) g.rotation.set(0, 0, 0);
+/**
+ * Pose dùng chung theo khung T-150 B (T-152): đi 16 khung, chạy 14 khung, đứng yên 12 khung. Chỉ biến đổi nhóm có sẵn
+ * (thân, bốn chi, cả `body`) nên không thêm mesh. Về đúng tư thế nghỉ khi mẫu là null hoặc amp = 0.
+ */
+function walkPose(L: Limbs, legLen: number, who: HeroBodyId, body: Group): PetPose {
+  const legY = L.legL.position.y;
+  const limbs = [L.legL, L.legR, L.armL, L.armR];
+  const pose: PetPose = (s) => {
+    body.position.set(0, 0, 0);
+    body.rotation.set(0, 0, 0);
+    body.scale.set(1, 1, 1);
+    L.torso.position.y = 0;
+    L.torso.rotation.x = 0;
+    for (const g of limbs) g.rotation.set(0, 0, 0);
+    L.legL.position.y = legY;
+    L.legR.position.y = legY;
+    if (!s || s.amp === 0) return;
+    const a = s.amp;
+    if (s.gait === 'idle') {
+      const k = HERO_IDLE_KEYS[s.frame];
+      if (!k) return;
+      body.scale.set(1 + k.rise * RISE_SH, 1 - k.rise * RISE_SY, 1 + k.rise * RISE_SH);
+      L.armR.rotation.x = L.armL.rotation.x = -k.wrist * WRIST_RAD;
       return;
     }
-    const s = Math.sin(phase);
-    L.legL.rotation.x = s * legSwing * amp;
-    L.legR.rotation.x = -s * legSwing * amp;
-    L.armL.rotation.x = -s * armSwing * amp;
-    L.armR.rotation.x = s * armSwing * amp;
-    L.torso.position.y = Math.abs(Math.cos(phase)) * bob * amp;
+    const run = s.gait === 'chay';
+    const k = HERO_KEYS[run ? 'chay' : 'di'][s.frame];
+    if (!k) return;
+    const tr = run ? RUN_TRIM[who] : { stride: 1, lean: 1 };
+    const bias = run ? RUN_ARM_BIAS : 0;
+    L.torso.position.y = -k.bob * BOB_M * a;
+    L.torso.rotation.x = k.lean * tr.lean * LEAN_RAD * a;
+    L.armR.rotation.x = (-k.swing * ARM_RAD + bias) * a;
+    L.armL.rotation.x = (k.swing * ARM_RAD + bias) * a;
+    L.legR.rotation.x = -Math.atan2(k.nearDx * tr.stride * T_M, legLen) * a;
+    L.legR.position.y = legY + k.nearLift * tr.stride * LIFT_M * a;
+    L.legL.rotation.x = -Math.atan2(k.farDx * tr.stride * T_M, legLen) * a;
+    L.legL.position.y = legY + k.farLift * tr.stride * LIFT_M * a;
   };
   return withUnits(pose, { armR: L.armR, armL: L.armL }); // T-124: khung Đánh/Bị đánh/Gục xoay tay
 }
@@ -141,7 +177,7 @@ function buildNam(p: PetParts): PetPose {
   face.rotation.x = Math.PI / 2;
   p.box(H.rust, 0.014, 0.075, 0.01, 0, 0.8, 0.24, torso).rotation.z = 0.6;
   p.mergeUnits([torso, legL, legR, armL, armR]); // ~45 khối thành 5 mesh: giữ số lượt vẽ trong ngân sách (T-110)
-  return walkPose({ legL, legR, armL, armR, torso }, 0.55, 0.45, 0.025, p.body);
+  return walkPose({ legL, legR, armL, armR, torso }, 0.4, 'nam', p.body);
 }
 
 /** Nữ: khăn đỏ cam buộc sau, bím tóc lệch vai, áo kem hoa văn nâu, dải lưng dài, quần rộng, túi tròn, la bàn đeo tay. Dáng thon, cao hơn nam. */
@@ -198,7 +234,7 @@ function buildNu(p: PetParts): PetPose {
   for (const [y, r] of [[0, 0.055], [-0.1, 0.05], [-0.19, 0.045]] as const) p.ball(H.brownDark, r, 0, y, 0, 1, 1, 1, braid);
   p.ball(H.rustLight, 0.035, 0, -0.26, 0, 1, 0.7, 1, braid); // nơ buộc đuôi bím
   p.mergeUnits([torso, legL, legR, armL, armR]);
-  return walkPose({ legL, legR, armL, armR, torso }, 0.6, 0.5, 0.022, p.body);
+  return walkPose({ legL, legR, armL, armR, torso }, 0.52, 'nu', p.body);
 }
 
 // T-125. Hai bộ đổi dáng (T-105 C) cho cả nam và nữ. Cùng khung (chân, tay, đầu, nhóm hoạt ảnh) như bộ khởi đầu, chỉ đổi phần che thân và đầu:
@@ -227,7 +263,6 @@ interface Frame {
 interface Dims {
   legX: number;
   legY: number;
-  swing: [number, number, number];
   headY: number;
   headR: number;
   faceZ: number;
@@ -243,11 +278,11 @@ interface Dims {
 
 const DIMS: Record<HeroBodyId, Dims> = {
   nam: {
-    legX: 0.1, legY: 0.4, swing: [0.55, 0.45, 0.025], headY: 1.14, headR: 0.19, faceZ: 0.01,
+    legX: 0.1, legY: 0.4, headY: 1.14, headR: 0.19, faceZ: 0.01,
     eye: { x: 0.075, y: -0.03, z: 0.178, r: 0.035 }, armX: 0.27, armY: 0.9, capeTopY: 0.97, capeHemY: 0.38, capeTopR: 0.17, capeHemR: 0.33,
   },
   nu: {
-    legX: 0.105, legY: 0.52, swing: [0.6, 0.5, 0.022], headY: 1.25, headR: 0.175, faceZ: 0.01,
+    legX: 0.105, legY: 0.52, headY: 1.25, headR: 0.175, faceZ: 0.01,
     eye: { x: 0.068, y: -0.025, z: 0.164, r: 0.032 }, armX: 0.23, armY: 0.95, capeTopY: 1.0, capeHemY: 0.5, capeTopR: 0.15, capeHemR: 0.27,
   },
 };
@@ -342,7 +377,7 @@ function buildRungMua(p: PetParts, body: HeroBodyId): PetPose {
   stripe.rotation.x = -slope;
   p.ball(L.leafPale, 0.03, 0, baseY + hh + 0.005, 0, 1, 1, 1, head); // nụ ở đỉnh nón
   p.mergeUnits([torso, f.legs[0], f.legs[1], f.arms[0], f.arms[1]]);
-  return walkPose({ legL: f.legs[0], legR: f.legs[1], armL: f.arms[0], armR: f.arms[1], torso }, d.swing[0], d.swing[1], d.swing[2], p.body);
+  return walkPose({ legL: f.legs[0], legR: f.legs[1], armL: f.arms[0], armR: f.arms[1], torso }, d.legY, body, p.body);
 }
 
 /**
@@ -391,7 +426,7 @@ function buildHangGai(p: PetParts, body: HeroBodyId): PetPose {
   tip.rotation.x = -1.05;
   p.ball(L.gold, 0.025, 0, 0.27, -0.25, 1, 1, 1, head); // hạt vàng ở chóp mũ
   p.mergeUnits([torso, f.legs[0], f.legs[1], f.arms[0], f.arms[1]]);
-  return walkPose({ legL: f.legs[0], legR: f.legs[1], armL: f.arms[0], armR: f.arms[1], torso }, d.swing[0], d.swing[1], d.swing[2], p.body);
+  return walkPose({ legL: f.legs[0], legR: f.legs[1], armL: f.arms[0], armR: f.arms[1], torso }, d.legY, body, p.body);
 }
 
 export function buildHero(body: HeroBodyId, p: PetParts, outfit: OutfitId = DEFAULT_OUTFIT): PetPose {

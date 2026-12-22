@@ -6,9 +6,12 @@ import type { PetPose } from './PetModel';
 import { builderFor } from './species';
 import { MotionRig } from '../motion';
 import { GAIT_RATE } from '../motion-defs';
+import { GaitClock, PET_GAIT_MS } from '../gait-defs';
+import type { PetGait } from '../gait-defs';
+import { isStill } from '../still';
 import type { OneShotAction } from '../motion-defs';
 
-/** Nhịp bước: rad/s khi đi, một vòng = 480 ms theo bốn khung "Đi" của T-104 B. Chạy theo thời gian thật nên không phụ thuộc FPS. */
+/** Giữ lại cho test T-124: nhịp 480 ms của T-104 B. Từ T-152 dáng đi dùng GaitClock (16 khung, 600 ms theo T-150 A). */
 export { GAIT_RATE };
 /** Tốc độ vào/ra nhịp bước (1/s). Dừng hẳn (amp = 0) khi đã đủ nhỏ để hai khung đứng yên giống hệt nhau. */
 const AMP_K = 14;
@@ -40,8 +43,10 @@ export class PetView {
   private facing = 0;
   private readonly parts: PetParts;
   private readonly pose: PetPose;
-  private phase = 0;
+  private readonly clock = new GaitClock<PetGait>(PET_GAIT_MS);
+  private idle = false;
   private amp = 0;
+  private lastGait: { g: PetGait; f: number } | null = null;
   private disposed = false;
   private flashDone = false;
   private readonly flashed = new Map<Mesh, Material | Material[]>();
@@ -62,13 +67,23 @@ export class PetView {
       const m = o as { isMesh?: boolean; castShadow: boolean; material?: { transparent?: boolean } };
       if (m.isMesh) m.castShadow = !m.material?.transparent;
     });
-    this.pose(0, 0);
+    this.pose(null);
     this.motion.setUnits(this.pose.units);
   }
 
   /** Nhún nhẹ khi đứng yên theo khung "Đứng yên" (bỏ qua khi cờ still). Mặc định tắt để đứng yên là tư thế nghỉ cố định. */
   set idleBob(v: boolean) {
-    this.motion.idleBob = v;
+    this.idle = v;
+  }
+
+  /** Dáng và khung nhịp hiện tại (null = tư thế nghỉ cố định). Dùng cho đầu dò e2e. */
+  get gait(): { g: PetGait; f: number } | null {
+    return this.lastGait;
+  }
+
+  /** Ghim khung nhịp (chỉ e2e). */
+  pinFrame(f: number | null): void {
+    this.clock.pin = f;
   }
 
   /** Phát một động tác một lần theo khung T-104 B: Đánh, Bị đánh hoặc Gục (Gục giữ khung cuối). */
@@ -135,7 +150,9 @@ export class PetView {
 
   private step(dt: number, moving: boolean): void {
     this.amp = stepAmp(this.amp, moving, dt);
-    if (this.amp > 0) this.phase += dt * GAIT_RATE;
+    const g: PetGait | null = this.amp > 0 ? 'di' : this.idle && !isStill() ? 'idle' : null;
+    const sample = this.clock.tick(dt * 1000, g);
+    this.lastGait = sample && { g: sample.gait, f: sample.frame };
     this.motion.tick(dt * 1000);
     const hit = this.motion.current === 'bi-danh';
     if (!hit) this.flashDone = false;
@@ -144,7 +161,7 @@ export class PetView {
     this.setFlash(flash);
     this.motion.begin();
     this.body.rotation.y = this.facing;
-    this.pose(this.phase, this.amp);
+    this.pose(sample && { gait: sample.gait, frame: sample.frame, amp: sample.gait === 'idle' ? 1 : this.amp });
     this.body.rotation.y = this.facing; // pose đặt lại rotation khi nghỉ
     this.motion.apply(this.facing, dt * 1000, moving);
   }

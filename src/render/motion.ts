@@ -1,6 +1,5 @@
 import { Quaternion, Vector3 } from 'three';
 import type { Group } from 'three';
-import { isStill } from './still';
 import { motionFrameAt, motionTotalMs, poseAt, rigKindOf } from './motion-defs';
 import type { MotionAction, MotionPose, OneShotAction, RigKind, UnitPose } from './motion-defs';
 
@@ -23,11 +22,8 @@ export class MotionRig {
   private readonly kind: RigKind;
   private action: OneShotAction | null = null;
   private t = 0;
-  private idleT = 0;
   private touchedUnits: UnitBase[] = [];
   private readonly units = new Map<string, UnitBase>();
-  /** Bật nhún nhẹ khi đứng yên (nhân vật, pet đi theo). Tắt khi cờ still. */
-  idleBob = false;
 
   constructor(
     private readonly act: Group,
@@ -96,10 +92,6 @@ export class MotionRig {
   apply(facing: number, dtMs: number, moving: boolean): void {
     let pose: MotionPose | null = null;
     if (this.action) pose = poseAt(this.kind, this.action, this.t);
-    else if (this.idleBob && !isStill() && !moving) {
-      this.idleT += dtMs;
-      pose = poseAt(this.kind, 'idle', this.idleT);
-    } else this.idleT = 0;
     const a = this.act;
     if (!pose) {
       a.position.set(0, 0, 0);

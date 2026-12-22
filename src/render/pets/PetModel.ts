@@ -29,9 +29,19 @@ export const PAL = {
   orange: 0xe58352,
 } as const;
 
-/** Mỗi loài trả về hàm pose: phase (rad, chạy theo thời gian thật) và amp (0 = đứng yên hẳn, 1 = đi). */
+/** T-152. Mẫu nhịp: dáng (idle/đi/chạy), khung hiện tại và biên độ 0..1 (lúc vào/ra bước). */
+export interface GaitSample {
+  gait: 'idle' | 'di' | 'chay';
+  frame: number;
+  amp: number;
+}
+
+/**
+ * Mỗi loài/bộ trả về hàm pose theo khung nhịp T-150/T-151 C. `null` hoặc amp = 0 PHẢI về đúng tư thế nghỉ
+ * (giữ khóa pixel khi đứng yên).
+ */
 export interface PetPose {
-  (phase: number, amp: number): void;
+  (s: GaitSample | null): void;
   /** T-124. Các chi/đơn vị (nhóm đã gộp mesh) mà khung chuyển động được xoay/dịch/co. Tên: armR, armL, shell, ant0, ant1. */
   units?: Record<string, Group>;
 }

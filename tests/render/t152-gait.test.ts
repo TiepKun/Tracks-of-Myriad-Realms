@@ -156,3 +156,136 @@ describe('T-152 GaitClock', () => {
     expect(c.tick(10, 'chay')?.frame).toBe(13);
   });
 });
+
+// ---- View: người và pet theo nhịp T-152.
+import { Box3 } from 'three';
+import type { Object3D } from 'three';
+import { AssetCache } from '../../src/render/AssetCache';
+import { HeroView } from '../../src/render/HeroView';
+import { PetView } from '../../src/render/pets/PetView';
+import { setStill } from '../../src/render/still';
+
+const snap = (v: { group: Object3D }): string => {
+  const out: number[] = [];
+  v.group.updateMatrixWorld(true);
+  v.group.traverse((o) => out.push(...o.matrixWorld.elements));
+  return out.map((n) => n.toFixed(5)).join(',');
+};
+const meshes = (v: { group: Object3D }): number => {
+  let n = 0;
+  v.group.traverse((o) => {
+    if ((o as { isMesh?: boolean }).isMesh) n++;
+  });
+  return n;
+};
+
+describe('T-152 HeroView theo khung', () => {
+  for (const body of ['nam', 'nu'] as const) {
+    it(`${body}: 16 ảnh đi khác nhau, 14 ảnh chạy khác nhau, đi khác chạy, dừng về đúng nghỉ`, () => {
+      const cache = new AssetCache();
+      const v = new HeroView(cache, body);
+      v.update(0.016, false);
+      const rest = snap(v);
+      const mesh0 = meshes(v);
+      const shots = (gait: boolean, n: number): string[] => {
+        const out: string[] = [];
+        for (let f = 0; f < n; f++) {
+          v.pinFrame(f);
+          for (let i = 0; i < 40; i++) v.update(0.05, true, gait);
+          expect(v.gait).toEqual({ g: gait ? 'chay' : 'di', f });
+          out.push(snap(v));
+        }
+        return out;
+      };
+      const di = shots(false, 16);
+      expect(new Set(di).size).toBe(16);
+      const chay = shots(true, 14);
+      expect(new Set(chay).size).toBe(14);
+      expect(chay[3]).not.toBe(di[3]);
+      expect(meshes(v)).toBe(mesh0);
+      v.pinFrame(null);
+      for (let i = 0; i < 60; i++) v.update(0.05, false);
+      expect(snap(v)).toBe(rest);
+      expect(v.gait).toBeNull();
+      v.dispose();
+      expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+    });
+  }
+
+  it('Nữ chạy không duỗi dài hơn Nam theo hướng nhìn (sau khi chuẩn hóa theo cỡ người)', () => {
+    const depth = (b: 'nam' | 'nu'): number => {
+      const v = new HeroView(new AssetCache(), b);
+      v.setFacing(0);
+      let max = 0;
+      for (let f = 0; f < 14; f++) {
+        v.pinFrame(f);
+        for (let i = 0; i < 40; i++) v.update(0.05, true, true);
+        v.group.updateMatrixWorld(true);
+        const bb = new Box3().setFromObject(v.group);
+        max = Math.max(max, bb.max.z - bb.min.z);
+      }
+      v.dispose();
+      return max;
+    };
+    expect(depth('nu')).toBeLessThanOrEqual(depth('nam') * 1.15);
+  });
+
+  it('idleBob: khung 0 bằng nghỉ, khung 4 khác; cờ still luôn nghỉ', () => {
+    const v = new HeroView(new AssetCache(), 'nam');
+    v.update(0.016, false);
+    const rest = snap(v);
+    v.idleBob = true;
+    v.pinFrame(0);
+    v.update(0.016, false);
+    expect(snap(v)).toBe(rest);
+    v.pinFrame(4);
+    v.update(0.016, false);
+    expect(snap(v)).not.toBe(rest);
+    expect(v.gait).toEqual({ g: 'idle', f: 4 });
+    setStill(true);
+    v.update(0.016, false);
+    expect(snap(v)).toBe(rest);
+    expect(v.gait).toBeNull();
+    setStill(false);
+    v.dispose();
+  });
+});
+
+describe('T-152 PetView theo khung', () => {
+  for (const id of ['nam-o', 'oc-bac-thang', 'bo-den', 'cu-la-ban']) {
+    it(`${id}: hầu hết khung đi 1-15 khác nghỉ, idle khung 4 khác nghỉ, still luôn nghỉ, số mesh không đổi`, () => {
+      const cache = new AssetCache();
+      const v = new PetView(cache, id);
+      v.update(0, 0, 0, 0.016, false);
+      const rest = snap(v);
+      const mesh0 = meshes(v);
+      let differ = 0;
+      for (let f = 1; f < 16; f++) {
+        v.pinFrame(f);
+        for (let i = 0; i < 40; i++) v.update(0, 0, 0, 0.05, true);
+        expect(v.gait).toEqual({ g: 'di', f });
+        if (snap(v) !== rest) differ++; // một số khung khóa trùng nghỉ (Cú khung 8)
+      }
+      expect(differ).toBeGreaterThanOrEqual(13);
+      expect(meshes(v)).toBe(mesh0);
+      v.pinFrame(null);
+      for (let i = 0; i < 100; i++) v.update(0, 0, 0, 0.05, true);
+      expect(meshes(v)).toBe(mesh0);
+      for (let i = 0; i < 60; i++) v.update(0, 0, 0, 0.05, false);
+      expect(snap(v)).toBe(rest);
+      v.idleBob = true;
+      v.pinFrame(0);
+      v.update(0, 0, 0, 0.016, false);
+      expect(snap(v)).toBe(rest);
+      v.pinFrame(4);
+      v.update(0, 0, 0, 0.016, false);
+      expect(snap(v)).not.toBe(rest);
+      setStill(true);
+      v.update(0, 0, 0, 0.016, false);
+      expect(snap(v)).toBe(rest);
+      setStill(false);
+      v.dispose();
+      expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+    });
+  }
+});

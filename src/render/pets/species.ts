@@ -1,6 +1,8 @@
 import { Group, Vector3 } from 'three';
+import type { Mesh } from 'three';
 import { PAL, PetParts, withUnits } from './PetModel';
-import type { PetPose } from './PetModel';
+import type { GaitSample, PetPose } from './PetModel';
+import { petKey } from '../gait-defs';
 
 // T-111. Dáng từng loài theo sheet T-103 B (Nấm Ô, Bọ Đèn, Cú La Bàn). Kích thước tính bằng mét; một texel cảnh ~0,057 m ở zoom mặc định.
 // Mỗi hàm dựng mô hình vào `p.body` và trả hàm pose. Pose với amp = 0 phải về đúng tư thế nghỉ (giữ khóa pixel khi đứng yên).
@@ -9,6 +11,12 @@ const rest = (g: { position: { set(x: number, y: number, z: number): unknown }; 
   g.position.set(0, y, 0);
   g.rotation.set(0, 0, 0);
   g.scale.set(1, 1, 1);
+};
+
+/** T-152. Mẫu → (kênh → giá trị khóa tại khung, đã nhân biên độ). Chỉ idle/đi: 'chay' (không dùng cho pet) coi như đi. */
+const keyer = (id: string, s: GaitSample): ((ch: string) => number) => {
+  const g = s.gait === 'idle' ? 'idle' : 'di';
+  return (ch) => petKey(id, g, ch, s.frame) * s.amp;
 };
 
 export type SpeciesBuilder = (p: PetParts, bob: Group) => PetPose;
@@ -40,19 +48,18 @@ const namO: SpeciesBuilder = (p) => {
   spot(-0.1, 0.2, 0.04, PAL.coralLight);
   const dropL = p.ball(PAL.rain, 0.045, -CAP_R - 0.01, -0.07, 0.02, 1, 1.3, 1, cap);
   const dropR = p.ball(PAL.rain, 0.045, CAP_R + 0.01, -0.07, 0.02, 1, 1.3, 1, cap);
-  return (phase, amp) => {
-    if (amp === 0) {
-      rest(p.body);
-      rest(cap, CAP_Y);
-      dropL.position.y = dropR.position.y = -0.07;
-      return;
-    }
-    const hop = Math.abs(Math.sin(phase));
-    p.body.position.y = hop * 0.1 * amp;
-    p.body.scale.set(1 + 0.05 * (1 - hop) * amp, 1 - 0.07 * (1 - hop) * amp, 1 + 0.05 * (1 - hop) * amp);
-    cap.rotation.z = Math.sin(phase) * 0.07 * amp;
-    dropL.position.y = -0.07 - 0.03 * Math.sin(phase + 1) * amp;
-    dropR.position.y = -0.07 - 0.03 * Math.sin(phase + 2) * amp;
+  return (s) => {
+    rest(p.body);
+    rest(cap, CAP_Y);
+    dropL.position.y = dropR.position.y = -0.07;
+    if (!s || s.amp === 0) return;
+    const k = keyer('nam-o', s);
+    const d = (k('bead') - 4 * s.amp) / 5; // giọt mưa trượt theo hạt sáng
+    p.body.position.y = k('lift') * 0.03;
+    p.body.scale.set(1 - k('stretch') * 0.025, 1 + k('stretch') * 0.035, 1 - k('stretch') * 0.025);
+    cap.rotation.z = k('sway') * 0.06;
+    dropL.position.y = -0.07 - 0.03 * d;
+    dropR.position.y = -0.07 + 0.03 * d;
   };
 };
 
@@ -95,17 +102,19 @@ const boDen: SpeciesBuilder = (p, bob) => {
   }
   // Nhấn sáng trên-trái (cố định theo màn hình) cho thân bạc hà dễ tách khỏi cỏ.
   p.ball(PAL.mintLight, 0.05, -0.07, 0.41, 0.02, 1, 0.6, 1.3, bob);
-  return (phase, amp) => {
-    if (amp === 0) {
-      rest(p.body);
-      lamp.position.set(0, 0.52, -0.42);
-      for (const a of ants) a.rotation.set(0, 0, 0);
-      return;
-    }
-    p.body.position.y = Math.abs(Math.sin(phase * 1.6)) * 0.035 * amp;
-    p.body.rotation.z = Math.sin(phase * 0.8) * 0.05 * amp;
-    lamp.position.y = 0.52 + Math.sin(phase * 0.8 + 1) * 0.025 * amp;
-    for (const [i, a] of ants.entries()) a.rotation.x = Math.sin(phase * 1.6 + i) * 0.18 * amp;
+  return (s) => {
+    rest(p.body);
+    lamp.position.set(0, 0.52, -0.42);
+    halo.scale.setScalar(1);
+    for (const a of ants) a.rotation.set(0, 0, 0);
+    if (!s || s.amp === 0) return;
+    const k = keyer('bo-den', s);
+    const a = s.amp;
+    p.body.position.y = (k('lift') - 3 * a) * 0.025;
+    p.body.rotation.z = (k('beat') - a) * 0.02;
+    for (const an of ants) an.rotation.x = (k('beat') - a) * 0.1;
+    lamp.position.y = 0.52 + (k('pulse') - a) * 0.012;
+    halo.scale.setScalar(1 + (k('pulse') - a) * 0.05);
   };
 };
 
@@ -113,14 +122,18 @@ const boDen: SpeciesBuilder = (p, bob) => {
 const cuLaBan: SpeciesBuilder = (p, bob) => {
   p.ball(PAL.lilac, 0.26, 0, 0.29, -0.01, 1, 1.1, 0.92); // thân
   p.ball(PAL.white, 0.19, 0, 0.24, 0.14, 1, 1.15, 0.5); // bụng
+  const wings: Array<{ m: Mesh; s: number }> = [];
   for (const s of [-1, 1]) {
     const w = p.ball(PAL.violet, 0.22, s * 0.27, 0.32, -0.02, 0.4, 1.15, 0.85); // cánh gấp
     w.rotation.z = -s * 0.12;
+    wings.push({ m: w, s });
   }
   p.ball(PAL.lilac, 0.25, 0, 0.6, 0, 1.2, 0.9, 1); // đầu
+  const ears: Array<{ m: Mesh; s: number }> = [];
   for (const s of [-1, 1]) {
     const ear = p.cone(PAL.violetDark, 0.08, 0.22, s * 0.2, 0.83, 0.0); // tai lông
     ear.rotation.z = -s * 0.3;
+    ears.push({ m: ear, s });
   }
   p.ball(PAL.cream, 0.21, 0, 0.58, 0.19, 1.2, 0.92, 0.6); // mặt
   for (const s of [-1, 1]) {
@@ -140,20 +153,28 @@ const cuLaBan: SpeciesBuilder = (p, bob) => {
   needle.add(p.box(PAL.orange, 0.028, 0.1, 0.012, 0, 0.025, 0), p.box(PAL.yellow, 0.028, 0.1, 0.012, 0, -0.025, 0));
   needle.rotation.z = -0.5;
   // Chân và đuôi.
-  for (const s of [-1, 1]) p.box(PAL.sand, 0.1, 0.07, 0.14, s * 0.1, 0.035, 0.09);
+  const feet: Array<{ m: Mesh; s: number }> = [];
+  for (const s of [-1, 1]) feet.push({ m: p.box(PAL.sand, 0.1, 0.07, 0.14, s * 0.1, 0.035, 0.09), s });
   const tail = p.cone(PAL.violetDark, 0.1, 0.22, 0, 0.16, -0.27, 5);
   tail.rotation.x = -2.2;
   // Nhấn sáng trên-trái trên đầu (mặt sau tím dễ chìm nền cỏ).
   p.ball(PAL.white, 0.05, -0.12, 0.78, 0.0, 1, 0.6, 1, bob);
-  return (phase, amp) => {
-    if (amp === 0) {
-      rest(p.body);
-      needle.rotation.z = -0.5;
-      return;
-    }
-    p.body.position.y = Math.abs(Math.sin(phase)) * 0.045 * amp;
-    p.body.rotation.z = Math.sin(phase) * 0.1 * amp; // lạch bạch
-    needle.rotation.z = -0.5 + Math.sin(phase * 0.7) * 0.25 * amp;
+  return (s) => {
+    rest(p.body);
+    needle.rotation.z = -0.5;
+    for (const w of wings) w.m.rotation.z = -w.s * 0.12;
+    for (const e of ears) e.m.rotation.z = -e.s * 0.3;
+    for (const f of feet) f.m.position.y = 0.035;
+    if (!s || s.amp === 0) return;
+    const k = keyer('cu-la-ban', s);
+    p.body.position.y = k('lift') * 0.03;
+    p.body.scale.y = 1 - k('bob') * 0.03;
+    p.body.rotation.z = k('turn') * 0.06;
+    for (const w of wings) w.m.rotation.z = -w.s * (0.12 + k('fan') * 0.25);
+    const foot = k('foot');
+    for (const f of feet) f.m.position.y = 0.035 + Math.max(0, f.s * foot) * 0.02;
+    needle.rotation.z = -0.5 + k('needle') * 0.2;
+    for (const e of ears) e.m.rotation.z = -e.s * 0.3 + k('tilt') * 0.1;
   };
 };
 
@@ -215,17 +236,20 @@ const ocBacThang: SpeciesBuilder = (p) => {
   p.ball(VINE, 0.04, 0.0, 0.36, 0.2, 1, 0.6, 1, shell);
   p.ball(VINE_LIGHT, 0.04, 0.2, 0.3, -0.12, 1, 0.6, 1, shell);
   p.mergeUnits([shell, ...ants]); // ~35 khối thành 4 mesh (ngân sách lượt vẽ, T-110)
-  const walk: PetPose = (phase, amp) => {
-    if (amp === 0) {
-      rest(p.body);
-      shell.rotation.set(0, 0, 0);
-      for (const a of ants) a.rotation.set(0, 0, 0);
-      return;
-    }
-    p.body.position.y = Math.abs(Math.sin(phase * 0.8)) * 0.03 * amp;
-    p.body.scale.set(1, 1 - 0.03 * Math.abs(Math.sin(phase * 0.8)) * amp, 1 + 0.03 * Math.abs(Math.sin(phase * 0.8)) * amp);
-    shell.rotation.z = Math.sin(phase * 0.8) * 0.05 * amp;
-    for (const [i, a] of ants.entries()) a.rotation.x = Math.sin(phase * 1.3 + i * 1.7) * 0.2 * amp;
+  const SHELL_Y = shell.position.y;
+  const SHELL_Z = shell.position.z;
+  const walk: PetPose = (s) => {
+    rest(p.body);
+    shell.rotation.set(0, 0, 0);
+    shell.position.y = SHELL_Y;
+    shell.position.z = SHELL_Z;
+    for (const a of ants) a.rotation.set(0, 0, 0);
+    if (!s || s.amp === 0) return;
+    const k = keyer('oc-bac-thang', s);
+    shell.position.z = SHELL_Z + k('shell') * 0.03;
+    shell.position.y = SHELL_Y + k('rise') * 0.025;
+    p.body.scale.z = 1 + (k('reach') - k('tail')) * 0.02;
+    for (const a of ants) a.rotation.x = k('feel') * 0.12;
   };
   return withUnits(walk, { shell, ant0: ants[0]!, ant1: ants[1]! }); // T-124: khung Gục cho Ốc thụt vào vỏ
 };
@@ -235,8 +259,8 @@ const fallback = (): SpeciesBuilder => (p) => {
   p.ball(0xc9a0ff, 0.28, 0, 0.3, 0);
   p.eye(-0.08, 0.38, 0.25, 0.05);
   p.eye(0.08, 0.38, 0.25, 0.05);
-  return (phase, amp) => {
-    p.body.position.y = amp === 0 ? 0 : Math.abs(Math.sin(phase)) * 0.08 * amp;
+  return (s) => {
+    p.body.position.y = !s || s.amp === 0 ? 0 : keyer('nam-o', s)('lift') * 0.03;
   };
 };
 
