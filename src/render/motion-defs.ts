@@ -4,7 +4,8 @@
 // Thuần dữ liệu và hàm, không import engine.
 
 // Lưu ý (T-152): nhịp 'idle' của MotionRig không còn chạy ở runtime; đứng yên do gait-defs.ts và GaitClock đảm nhiệm.
-// Bảng idle bên dưới chỉ còn để test T-104 cũ đối chiếu.
+// Bảng idle bên dưới chỉ còn để test T-104 cũ đối chiếu (idle runtime đã chuyển sang bảng PET_GAIT_MS/HERO_GAIT_MS trong gait-defs.ts).
+// GAIT_RATE (nhịp 480 ms của T-104 B) chỉ test dùng; PetView không còn re-export.
 export type MotionAction = 'idle' | 'di' | 'danh' | 'bi-danh' | 'guc';
 export type OneShotAction = 'danh' | 'bi-danh' | 'guc';
 

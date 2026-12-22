@@ -8,7 +8,7 @@ import type { SavedPet } from './helpers';
 // pet đi theo phương án A (đứng 12, đi 16 khung). Ảnh chụp từng khung nằm ở .playwright-mcp/T-152-*.png (không commit);
 // đặt DCVG_T152_SHOTS=1 để chụp đủ mọi khung, mặc định chỉ chụp bốn khung đại diện.
 
-interface Gait { hero: { g: string; f: number } | null; follower: { g: string; f: number } | null }
+interface Gait { hero: { g: string; f: number } | null; follower: { g: string; f: number } | null; heroShown: boolean }
 const gaitOf = async (page: Page): Promise<Gait> => ((await probe(page)) as unknown as { gait: Gait }).gait;
 
 const PETS: SavedPet[] = [
@@ -130,8 +130,9 @@ test.describe('ảnh từng khung', () => {
     for (const gait of ['idle', 'di'] as const) {
       test(`pet ${pet.speciesId} ${gait}`, async ({ page }) => {
         for (const n of pick(FRAMES[gait])) {
-          await open(page, `&heroGait=${gait}&gaitFrame=${n}`, withFollower(pet));
+          await open(page, `&heroGait=${gait}&gaitFrame=${n}&hideHero=1`, withFollower(pet)); // ẩn người: pet đứng ở spawn, trùng chỗ người
           await expect.poll(async () => (await gaitOf(page)).follower?.f, { timeout: 4000 }).toBe(n);
+          expect((await gaitOf(page)).heroShown).toBe(false);
           await page.waitForTimeout(100);
           await page.screenshot({ path: `.playwright-mcp/T-152-${pet.speciesId}-${gait}-${String(n).padStart(2, '0')}.png`, clip: CLIP });
         }

@@ -27,7 +27,7 @@ export function screenToWorldDir(screen: Vec2, yaw: number): Vec2 {
 // không chạm lưu trữ. Dùng e.code nên không phụ thuộc bố cục bàn phím.
 export class KeyInput {
   private readonly state: MoveInput = { up: false, down: false, left: false, right: false };
-  private run = false;
+  private readonly shifts = new Set<string>();
 
   constructor(private readonly target: Window = window) {
     target.addEventListener('keydown', this.down);
@@ -41,11 +41,11 @@ export class KeyInput {
 
   /** T-152. Đang giữ Shift (chạy). Không chặn mặc định để Shift+Tab trong trận vẫn hoạt động. */
   running(): boolean {
-    return this.run;
+    return this.shifts.size > 0;
   }
 
   private readonly down = (e: KeyboardEvent): void => {
-    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.run = true;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.shifts.add(e.code);
     const k = MAP[e.code];
     if (k) {
       this.state[k] = true;
@@ -53,13 +53,13 @@ export class KeyInput {
     }
   };
   private readonly up = (e: KeyboardEvent): void => {
-    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.run = false;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.shifts.delete(e.code);
     const k = MAP[e.code];
     if (k) this.state[k] = false;
   };
   private readonly clear = (): void => {
     this.state.up = this.state.down = this.state.left = this.state.right = false;
-    this.run = false;
+    this.shifts.clear();
   };
 
   dispose(): void {

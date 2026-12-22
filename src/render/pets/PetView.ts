@@ -5,14 +5,11 @@ import { PetParts } from './PetModel';
 import type { PetPose } from './PetModel';
 import { builderFor } from './species';
 import { MotionRig } from '../motion';
-import { GAIT_RATE } from '../motion-defs';
 import { GaitClock, PET_GAIT_MS } from '../gait-defs';
 import type { PetGait } from '../gait-defs';
 import { isStill } from '../still';
 import type { OneShotAction } from '../motion-defs';
 
-/** Giữ lại cho test T-124: nhịp 480 ms của T-104 B. Từ T-152 dáng đi dùng GaitClock (16 khung, 600 ms theo T-150 A). */
-export { GAIT_RATE };
 /** Tốc độ vào/ra nhịp bước (1/s). Dừng hẳn (amp = 0) khi đã đủ nhỏ để hai khung đứng yên giống hệt nhau. */
 const WALK_REF_SPEED = 5; // m/s, tốc độ đi mà nhịp 600 ms hợp
 const AMP_K = 14;

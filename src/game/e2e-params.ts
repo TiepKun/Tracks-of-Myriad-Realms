@@ -21,9 +21,11 @@ export interface E2eParams {
   heroGait: HeroGaitParam | null;
   /** T-152. Ghim khung nhịp (0..99) cho nhân vật và pet đi theo. */
   gaitFrame: number | null;
+  /** T-152. Ẩn nhân vật để chụp riêng pet đi theo, không bị người che. */
+  hideHero: boolean;
 }
 
-const NONE: E2eParams = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null, heroGait: null, gaitFrame: null };
+const NONE: E2eParams = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null, heroGait: null, gaitFrame: null, hideHero: false };
 
 export function parseE2eParams(search: string, isFx: (id: string) => boolean): E2eParams {
   const q = new URLSearchParams(search);
@@ -44,5 +46,6 @@ export function parseE2eParams(search: string, isFx: (id: string) => boolean): E
     heroAct: act === 'danh' || act === 'bi-danh' || act === 'guc' ? act : null,
     heroGait: gait === 'di' || gait === 'chay' || gait === 'idle' ? gait : null,
     gaitFrame: gf !== null && /^\d{1,2}$/.test(gf) ? Number(gf) : null,
+    hideHero: q.get('hideHero') === '1',
   };
 }

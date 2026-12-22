@@ -218,6 +218,7 @@ renderer.onTick((dt) => {
   if (walking) hero.setFacing(Math.atan2(dir.x, dir.z));
   // T-152: heroGait (e2e) ép nhịp đi/chạy/đứng yên tại chỗ để chụp từng khung.
   const forced = e2e.heroGait;
+  hero.group.visible = !e2e.hideHero;
   hero.update(dt, forced ? forced !== 'idle' : walking, forced ? forced === 'chay' : walking && running);
   const found = persistent ? findInteractable(current.def, pos, persistent.claimedRewardIds, undefined, persistent) : null;
   nearest = found?.interactable ?? null;
@@ -639,7 +640,7 @@ installProbe(window, window.location.search, {
   },
   stage: () => stage?.info() ?? null,
   vfx: () => ({ active: vfx.active(), played: [...vfx.history()] }),
-  gait: () => ({ hero: hero.gait, follower: followerView?.gait ?? null }),
+  gait: () => ({ hero: hero.gait, follower: followerView?.gait ?? null, heroShown: hero.group.visible }),
   screen: () => (brazierScreen ? 'dai-lua' : ketDemo ? 'ket-demo' : outfitScreen ? 'tu-do' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,
