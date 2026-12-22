@@ -1,0 +1,189 @@
+[
+ {
+  "id": "o-gai-dat",
+  "name": "Ô Gai đặt",
+  "frames": 8,
+  "msPerFrame": 100,
+  "totalMs": 800,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "o-gai-dam",
+  "name": "Ô Gai đâm",
+  "frames": 8,
+  "msPerFrame": 85,
+  "totalMs": 680,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "o-gai-het",
+  "name": "Ô Gai hết hạn",
+  "frames": 8,
+  "msPerFrame": 100,
+  "totalMs": 800,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "mat-giap",
+  "name": "Mất 1 mảnh giáp",
+  "frames": 8,
+  "msPerFrame": 85,
+  "totalMs": 680,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "vo-giap",
+  "name": "Vỡ giáp (kèm choáng)",
+  "frames": 8,
+  "msPerFrame": 95,
+  "totalMs": 760,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "dien-rong",
+  "name": "Diện rộng",
+  "frames": 8,
+  "msPerFrame": 85,
+  "totalMs": 680,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "dien-rong-phu",
+  "name": "Diện rộng phụ",
+  "frames": 8,
+  "msPerFrame": 85,
+  "totalMs": 680,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "boss-dap-re",
+  "name": "Boss đập rễ",
+  "frames": 8,
+  "msPerFrame": 90,
+  "totalMs": 720,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "boss-doi-giai-doan",
+  "name": "Boss đổi giai đoạn",
+  "frames": 8,
+  "msPerFrame": 110,
+  "totalMs": 880,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "dai-lua-kich",
+  "name": "Đài Lửa kích",
+  "frames": 8,
+  "msPerFrame": 110,
+  "totalMs": 880,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "dai-lua-chay",
+  "name": "Đài Lửa cháy",
+  "frames": 8,
+  "msPerFrame": 130,
+  "totalMs": 1040,
+  "loop": true,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": ""
+ }
+]

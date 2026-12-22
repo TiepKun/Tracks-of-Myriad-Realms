@@ -1,0 +1,70 @@
+[
+ {
+  "id": "mat-giap",
+  "name": "Mất 1 mảnh giáp",
+  "frames": 12,
+  "msPerFrame": 55,
+  "totalMs": 660,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "vo-giap",
+  "name": "Vỡ giáp (kèm choáng)",
+  "frames": 16,
+  "msPerFrame": 60,
+  "totalMs": 960,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "dai-lua-kich",
+  "name": "Đài Lửa kích",
+  "frames": 14,
+  "msPerFrame": 70,
+  "totalMs": 980,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "dai-lua-chay",
+  "name": "Đài Lửa cháy",
+  "frames": 12,
+  "msPerFrame": 90,
+  "totalMs": 1080,
+  "loop": true,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": ""
+ }
+]
