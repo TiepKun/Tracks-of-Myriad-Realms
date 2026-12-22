@@ -318,8 +318,8 @@ export class BattleStage {
         }
         for (const g of group) {
           if (g.kind === 'dich-danh') hitAt(g.uid, at + HIT_SEC, () => petAt(g.uid));
-          // Ô trúng chính (ô đầu nhóm) dùng dải 60%, ô phụ dùng dải 40%.
-          this.fx(enemyHitVfxId(e.intentId, area, g === group[0]), oursPos(g.slot), at - this.tl + HIT_SEC);
+          // Mọi ô trúng của một ý định dùng cùng một dải (luật trừ cùng một tỉ lệ cho các ô).
+          this.fx(enemyHitVfxId(e.intentId, area), oursPos(g.slot), at - this.tl + HIT_SEC);
         }
         beat++;
       } else if (e.kind === 'o-gai-dat') {

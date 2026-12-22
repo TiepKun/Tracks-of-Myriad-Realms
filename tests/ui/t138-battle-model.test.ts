@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createBattle, GAME_DATA, resolveRound } from '../../src/core/combat';
 import type { BattleEvent, BattleState } from '../../src/core/combat';
+import type { Slot } from '../../src/core/data/types';
 import {
-  armorView, buildPlan, commandLabel, counterPreview, cycleTarget, defaultTarget, describeEvents, elementsShown, enemyIntentView, foeLabel, foesTitle,
+  armorView, intentBanner, buildPlan, commandLabel, counterPreview, cycleTarget, defaultTarget, describeEvents, elementsShown, enemyIntentView, foeLabel, foesTitle,
   foldEvents, needsTargetPick, roundCallouts, setCommand, spikeBadge, stageView, threatSlots,
 } from '../../src/ui/battle-model';
 
@@ -135,5 +136,30 @@ describe('T-138 ý định, Ô Gai, giáp, hệ', () => {
     const ended = stageView(lane(), 'a', true, 2);
     expect(ended.targetSlots).toEqual([]);
     expect(ended.pickSlot).toBeNull();
+  });
+});
+
+describe('T-138 review vòng 1: trận một địch (boss) dùng đúng ý định diện rộng', () => {
+  const boss = (intentId: string, targetSlots?: Slot[]): BattleState => {
+    const b = made('hang-me-re', [pet('a', 'nam-o'), pet('b', 'cu-la-ban'), pet('c', 'oc-bac-thang')]);
+    const enemies = [...b.enemies] as BattleState['enemies'];
+    enemies[1] = { ...enemies[1]!, intent: { intentId, targetSlot: targetSlots?.[0] ?? null, ...(targetSlots ? { targetSlots } : {}) } as never };
+    return { ...b, enemies };
+  };
+  it('Gai Tràn: banner ghi hai ô và đặt Ô Gai; thẻ Bị nhắm theo threatSlots', () => {
+    const b = boss('gai-tran', [1, 2]);
+    const t = intentBanner(b).text;
+    expect(t).toContain('Giữa + Phải');
+    expect(t).toContain('đặt Ô Gai');
+    expect(threatSlots(b)).toEqual([1, 2]);
+  });
+  it('Quét Rễ: banner ghi sát thương diện rộng 40% mỗi ô, cả hàng', () => {
+    const t = intentBanner(boss('quet-re')).text;
+    expect(t).toContain('4 sát thương mỗi ô (40%)');
+    expect(t).toContain('cả hàng');
+  });
+  it('foeLabel: Lõi Gai và Mẹ Rễ Ngược chỉ có dạng hang nên không thêm "Nhiễm Gai"', () => {
+    const b = made('hang-loi-gai', [pet('a', 'nam-o'), null, null]);
+    expect(foeLabel(b, 1)).not.toContain('Nhiễm Gai');
   });
 });

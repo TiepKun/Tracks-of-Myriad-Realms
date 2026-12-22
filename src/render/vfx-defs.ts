@@ -49,14 +49,12 @@ export const HANG_EVENT_VFX: Readonly<Record<string, string>> = {
 };
 /** Ý định diện rộng → dải trên mỗi ô trúng (T-139: `dien-rong` ô trúng 60%, `dien-rong-phu` ô phụ 40%). */
 export const AREA_VFX: Readonly<Record<string, string>> = { 'hai-o': 'dien-rong', 'ca-hang': 'dien-rong-phu' };
-/** Dải của ô phụ (không phải ô trúng chính) khi khác bảng trên: đòn hai ô có ô trúng 60% và ô phụ 40%. */
-export const AREA_VFX_SECONDARY: Readonly<Record<string, string>> = { 'hai-o': 'dien-rong-phu' };
 /** Dải riêng của một ý định (đứng trước bảng diện rộng). */
 export const INTENT_VFX: Readonly<Record<string, string>> = { 'dap-re': 'boss-dap-re' };
 
 /** Dải phát tại ô địch khi địch dùng ý định `intentId` (area: 'don' | 'hai-o' | 'ca-hang'); null nếu đòn thường không có dải. */
-export function enemyHitVfxId(intentId: string, area: string, main = true): string | null {
-  return getOwn(INTENT_VFX, intentId) ?? (!main ? getOwn(AREA_VFX_SECONDARY, area) : undefined) ?? getOwn(AREA_VFX, area) ?? null;
+export function enemyHitVfxId(intentId: string, area: string): string | null {
+  return getOwn(INTENT_VFX, intentId) ?? getOwn(AREA_VFX, area) ?? null;
 }
 
 /** Tên hậu tố dải đòn theo loài. */

@@ -20,6 +20,7 @@ async function seedRoom(page: Page, roomId: string, regionName: string, cleared:
   };
   await installDrawCounter(page);
   await seedSave(page, JSON.stringify(v2), regionName);
+  await expect(page.getByText(/Đã sửa \d+ lỗi nhỏ/)).toHaveCount(0); // bản lưu cấy vào phải sạch, không để validator che lỗi
 }
 
 interface StageProbe { enemies: number; pick: number | null; marks: number[]; enemyScale: number }
@@ -48,6 +49,7 @@ test('Hành Lang Gai: ba địch, chọn ô địch, diện rộng, Ô Gai, hệ
   await page.waitForTimeout(800);
   const draws = await drawsPerFrame(page);
   console.log(`T-138 draws trận 3 địch: ${draws}`);
+  expect(draws).toBeLessThanOrEqual(170); // trần tạm (đo 140; trận thường 162), PM chốt ngân sách sau
   await page.screenshot({ path: '.playwright-mcp/T-138-ba-dich.png' });
 
   // Nấm Ô (đang chọn): Đánh thường mở bước chọn ô; ←/→ đổi ô, Esc quay lại.
@@ -95,7 +97,9 @@ test('Lõi Gai: một địch gán lệnh ngay, Ô Gai hiện trên ô ta sau v�
   await expect(page.locator('.dcb-foe')).toHaveCount(1);
   await expect(page.locator('.dcb-intent')).toBeVisible();
   await page.waitForTimeout(800);
-  console.log(`T-138 draws trận 1 địch (Lõi Gai): ${await drawsPerFrame(page)}`);
+  const drawsLoi = await drawsPerFrame(page);
+  console.log(`T-138 draws trận 1 địch (Lõi Gai): ${drawsLoi}`);
+  expect(drawsLoi).toBeLessThanOrEqual(170);
   await key(page, 'Digit1');
   await expect(page.locator('.dc-battle.is-picking')).toHaveCount(0);
   await expect(page.locator('.dcb-card').first().locator('.dcb-card-cmd')).not.toContainText('Chưa chọn lệnh');
@@ -108,13 +112,18 @@ test('Lõi Gai: một địch gán lệnh ngay, Ô Gai hiện trên ô ta sau v�
   await page.screenshot({ path: '.playwright-mcp/T-138-loi-gai.png' });
 });
 
-test('Lòng Rễ: boss to, thanh giáp 2/2, Nấm Ô khắc hệ làm mất rồi vỡ giáp', async ({ page }) => {
-  await seedRoom(page, 'hrg-5-long-re', 'Lòng Rễ', ['hrg-1-cua-re', 'hrg-2-loi-gai', 'hrg-3-hanh-lang-gai', 'hrg-4-ngan-gai'], [NAM.uid, CU.uid, OC.uid]);
+test('Lòng Rễ: boss to, thanh giáp 2/2, thẻ địch không che thân boss, Nấm Ô khắc hệ làm mất giáp', async ({ page }) => {
+  await seedRoom(page, 'hrg-5-long-re', 'Lòng Rễ', ['hrg-1-cua-re', 'hrg-2-loi-gai', 'hrg-3-hanh-lang-gai', 'hrg-4-them-re'], [NAM.uid, CU.uid, OC.uid]);
   await enterBattle(page, 'gap-hang-me-re', { x: 12, z: 12 });
   await expect(page.locator('.dcb-foe')).toHaveCount(1);
   await expect(page.locator('.dcb-foe-armor')).toContainText('Giáp Gai 2/2');
+  await expect(page.locator('.dcb-foe-intent:visible')).toHaveCount(1);
+  await expect(page.locator('.dcb-intent')).toBeHidden();
   await key(page, 'KeyL');
   expect((await stageOf(page)).enemyScale).toBeGreaterThanOrEqual(2);
+  // Thân boss nằm quanh giữa màn (sân căn giữa): mọi khối HUD phía trên không được lấn vào cột giữa 560–740 px.
+  const hud = await page.evaluate(() => [...document.querySelectorAll('.dcb-top, .dcb-logbox, .dcb-intent:not([hidden])')].map((el) => { const r = el.getBoundingClientRect(); return { x0: r.left, x1: r.right, y1: r.bottom, w: r.width }; }));
+  for (const r of hud) if (r.w > 0 && r.y1 < 360) expect(r.x1 < 560 || r.x0 > 740, `HUD ${JSON.stringify(r)} che cột boss`).toBe(true);
   await page.screenshot({ path: '.playwright-mcp/T-138-boss.png' });
   // Vòng 1: Nấm Ô đánh (khắc hệ), hai pet kia phòng thủ.
   await key(page, 'Digit1');
@@ -125,6 +134,38 @@ test('Lòng Rễ: boss to, thanh giáp 2/2, Nấm Ô khắc hệ làm mất rồ
   await expect(page.locator('.dcb-foe-armor')).toContainText('1/2');
   await expect.poll(async () => (await vfxOf(page)).played.join(',')).toContain('mat-giap');
   await expect(page.locator('.dcb-log')).toContainText(/khắc hệ/i);
+});
+
+test('Lòng Rễ: vỡ giáp, Choáng, đổi giai đoạn hiện chữ nổi, nhật ký và VFX', async ({ page }) => {
+  await seedRoom(page, 'hrg-5-long-re', 'Lòng Rễ', ['hrg-1-cua-re', 'hrg-2-loi-gai', 'hrg-3-hanh-lang-gai', 'hrg-4-them-re'], [NAM.uid, CU.uid, OC.uid]);
+  await enterBattle(page, 'gap-hang-me-re', { x: 12, z: 12 });
+  await page.evaluate(() => {
+    const w = window as unknown as { __co: string[]; __choang: number };
+    w.__co = []; w.__choang = 0;
+    new MutationObserver(() => {
+      for (const el of document.querySelectorAll('.dcb-foe-callout:not([hidden])')) { const t = el.textContent ?? ''; if (t && !w.__co.includes(t)) w.__co.push(t); }
+      if ([...document.querySelectorAll('.dcb-foe-intent')].some((el) => (el.textContent ?? '').includes('Choáng'))) w.__choang++;
+    }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+  });
+  await key(page, 'KeyL');
+  // Nấm Ô khắc hệ mỗi vòng; Cú và Ốc cũng đánh. Đánh tới khi hết giáp rồi tới giai đoạn 2 (hoặc hết trận).
+  let maxTargets = 0;
+  await fightAll(page, 40, async () => {
+    maxTargets = Math.max(maxTargets, await page.locator('.dcb-card.is-target').count());
+    if ((await page.locator('.dcb-log').textContent())?.includes('giai đoạn 2')) throw new Error('stop');
+  }).catch(() => undefined);
+  const co = await page.evaluate(() => (window as unknown as { __co: string[] }).__co);
+  expect(maxTargets).toBeGreaterThanOrEqual(2); // Gai Tràn/Quét Rễ diện rộng: HUD tô nhiều ô ta
+  const all = co.join(' | ');
+  expect(all).toContain('Khắc hệ!');
+  expect(all).toContain('Vỡ giáp!');
+  expect((await vfxOf(page)).played).toContain('vo-giap');
+  expect(await page.evaluate(() => (window as unknown as { __choang: number }).__choang)).toBeGreaterThan(0);
+  console.log(`T-138 callouts thấy: ${co.join(' | ')}`);
+  expect(await page.locator('.dcb-log').textContent()).toMatch(/giai đoạn 2/i);
+  expect(all).toContain('Giai đoạn 2!');
+  expect((await vfxOf(page)).played).toContain('boss-doi-giai-doan');
+  await expect(page.locator('.dcb-foe-armor')).toContainText('2/2');
 });
 
 test('đo nền: lượt vẽ trận một địch thường (Nấm Ô ngoài hang) để so với trận hang', async ({ page }) => {

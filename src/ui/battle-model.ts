@@ -44,11 +44,17 @@ export const enemyName = (battle: BattleState, slot: Slot = leadEnemySlot(battle
   const id = battle.enemies[slot]?.speciesId ?? '';
   return SPECIES[id]?.name ?? id;
 };
+/** Loài chỉ có dạng hang (không có bản thường): tên không thêm "Nhiễm Gai". */
+const HANG_ONLY_SPECIES: ReadonlySet<string> = new Set(['loi-gai', 'me-re-nguoc']);
+function foeBaseName(speciesId: string, variant: EnemyCombatant['variant']): string {
+  const name = SPECIES[speciesId]?.name ?? speciesId;
+  return variant === 'nhiem-gai' && !HANG_ONLY_SPECIES.has(speciesId) ? `${name} Nhiễm Gai` : name;
+}
 /** T-138. Tên địch kèm biến thể ("Nhiễm Gai"); cùng loài, cùng biến thể ở ô khác thì thêm ô để phân biệt. */
 export function foeLabel(battle: BattleState, slot: Slot): string {
   const e = battle.enemies[slot];
   if (!e) return '';
-  const base = (x: EnemyCombatant): string => `${SPECIES[x.speciesId]?.name ?? x.speciesId}${x.variant === 'nhiem-gai' ? ' Nhiễm Gai' : ''}`;
+  const base = (x: EnemyCombatant): string => foeBaseName(x.speciesId, x.variant);
   const label = base(e);
   const twin = battle.enemies.some((o, i) => i !== slot && o !== null && base(o) === label);
   return twin ? `${label} (${slotName(slot)})` : label;
@@ -58,7 +64,7 @@ export function foesTitle(battle: BattleState): string {
   const names: string[] = [];
   for (const e of battle.enemies) {
     if (!e) continue;
-    const n = `${SPECIES[e.speciesId]?.name ?? e.speciesId}${e.variant === 'nhiem-gai' ? ' Nhiễm Gai' : ''}`;
+    const n = foeBaseName(e.speciesId, e.variant);
     if (!names.includes(n)) names.push(n);
   }
   if (names.length <= 1) return names[0] ?? '';
@@ -179,13 +185,9 @@ export interface IntentBanner {
   targetSlot: Slot | null;
 }
 export function intentBanner(battle: BattleState): IntentBanner {
-  const intent = leadEnemy(battle).intent;
-  const def = INTENTS[intent.intentId];
-  const name = intentName(intent.intentId);
-  const t = intent.targetSlot;
-  const dmg = def && def.power > 0 ? `${def.power} sát thương` : 'không gây sát thương';
-  if (def?.effect === 'player-damage-50-next-round') return { text: `${name} · ${dmg} · vòng sau bạn gây ×0,5`, targetSlot: t };
-  return { text: t === null ? `${name} · ${dmg}` : `${name} · ${dmg} → ô ${slotName(t)}`, targetSlot: t };
+  const slot = leadEnemySlot(battle);
+  const view = enemyIntentView(battle, slot);
+  return { text: view?.text ?? '', targetSlot: leadEnemy(battle).intent.targetSlot };
 }
 
 const times = (pct: number): string => `×${String(pct / 100).replace('.', ',')}`;

@@ -302,6 +302,8 @@ export class BattleScreen {
       return;
     }
     this.locked = true;
+    this.mode = 'lenh';
+    this.pick = null;
     this.message = '';
     this.render();
     void this.deps.dispatch({ kind: 'SubmitRound', plan: plan.plan }).then((o) => {
@@ -387,9 +389,12 @@ export class BattleScreen {
     this.round.textContent = `Vòng ${b.round}`;
     const present = ([0, 1, 2] as const).filter((s) => b.enemies[s] !== null);
     const multi = present.length >= 2;
+    // Boss: ý định và hiệu ứng nằm ngay trong thẻ địch (gọn), để băng ý định không che thân boss.
+    const inline = multi || present.some((s) => b.enemies[s]?.variant === 'boss');
     const picking = this.mode === 'muc-tieu' && this.pick !== null;
     const elems = elementsShown(b);
     this.foesBox.classList.toggle('is-multi', multi);
+    this.foesBox.classList.toggle('is-boss', !multi && inline);
     this.foesBox.replaceChildren(...present.map((s) => this.foes[s]!.root));
     for (const s of present) {
       const e = b.enemies[s]!;
@@ -406,11 +411,11 @@ export class BattleScreen {
       const arm = down ? null : armorView(b, s);
       r.armor.hidden = !arm;
       r.armor.textContent = arm ? `${'◆'.repeat(arm.armor)}${'◇'.repeat(arm.max - arm.armor)} Giáp Gai ${arm.armor}/${arm.max}` : '';
-      const iv = multi && !this.ended ? enemyIntentView(b, s) : null;
+      const iv = inline && !this.ended ? enemyIntentView(b, s) : null;
       r.intent.hidden = !iv;
       r.intent.textContent = iv ? iv.text : '';
       r.intent.classList.toggle('is-area', !!iv?.isArea);
-      const fxs = multi && !this.ended && !down ? effectLabels(b, s) : [];
+      const fxs = inline && !this.ended && !down ? effectLabels(b, s) : [];
       r.effects.replaceChildren(...fxs.map((t) => h('span', 'dcb-effect', t)));
       r.effects.hidden = fxs.length === 0;
       const call = this.callouts.get(s);
@@ -427,7 +432,7 @@ export class BattleScreen {
     const banner = intentBanner(b);
     this.intent.textContent = this.ended ? 'Trận đã kết thúc.' : `Ý định địch: ${banner.text}`;
     this.intent.classList.toggle('is-over', this.ended !== null);
-    this.intent.hidden = multi && !this.ended;
+    this.intent.hidden = inline && !this.ended;
     const threat = this.ended ? [] : threatSlots(b);
 
     this.log.replaceChildren(...this.logLines.slice(this.logOpen ? -40 : -4).map((t) => h('div', t.startsWith('Vòng ') ? 'dcb-log-round' : 'dcb-log-line', t)));
@@ -435,7 +440,7 @@ export class BattleScreen {
     this.log.scrollTop = this.log.scrollHeight;
     this.logToggle.textContent = this.logOpen ? 'Thu gọn (L)' : 'Nhật ký (L)';
 
-    const fx = this.ended || multi ? [] : effectLabels(b);
+    const fx = this.ended || inline ? [] : effectLabels(b);
     this.effects.replaceChildren(...fx.map((t) => h('span', 'dcb-effect', t)));
     this.effects.hidden = fx.length === 0;
     const swap = this.ended ? null : swapPreview(b, this.draft);
@@ -445,7 +450,7 @@ export class BattleScreen {
     this.cards.forEach((c, i) => {
       const uid = b.slots[i] ?? null;
       const f = uid ? b.fighters[uid] : undefined;
-      const targeted = !this.ended && (multi ? threat.includes(i as Slot) : banner.targetSlot === i);
+      const targeted = !this.ended && threat.includes(i as Slot);
       c.root.classList.toggle('is-target', targeted);
       c.root.classList.toggle('is-active', !this.ended && uid !== null && uid === this.active);
       c.root.classList.toggle('is-down', !f || f.hp <= 0);

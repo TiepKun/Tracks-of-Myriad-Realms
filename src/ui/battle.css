@@ -124,3 +124,6 @@
 .dcb-card-head .dcb-elem { order: 4; }
 .dc-battle.is-picking .dcb-card { opacity: .8; }
 .dc-battle:has(.dcb-foes.is-multi) .dcb-logbox { top: 220px; }
+/* Boss một mình: thẻ địch dời sang góc trái để không che thân boss ở giữa sân (review T-138). */
+.dcb-top:has(.dcb-foes.is-boss) { align-self: flex-start; width: 360px; margin: 44px 0 0 16px; }
+.dc-battle:has(.dcb-foes.is-boss) .dcb-logbox { top: 230px; }
