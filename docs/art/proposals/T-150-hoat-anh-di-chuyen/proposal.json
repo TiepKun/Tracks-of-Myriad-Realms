@@ -1,0 +1,14 @@
+{
+  "id": "T-150",
+  "title": "Hoạt ảnh di chuyển 12–16 khung (Nhà Chinh Phục + pet đi theo)",
+  "stage": "M6",
+  "kind": "khac",
+  "tier": "codex:astra63",
+  "summary": "Đứng, đi, chạy (Nam/Nữ) và đứng, đi (Nấm Ô, Ốc, Bọ Đèn, Cú La Bàn), 12–16 khung, hai nhịp A nảy mạnh và B gọn. Kèm GIF từng cái và GIF tổng.",
+  "options": [
+    { "key": "A", "name": "Nảy mạnh", "images": ["a-preview.png"], "pros": "Sinh động, squash/stretch rõ", "cons": "Silhouette dịch nhiều, dễ nhòe ở lưới 4 px" },
+    { "key": "B", "name": "Gọn sát T-104 B", "images": ["b-preview.png"], "pros": "Giữ nhịp 480 ms, silhouette ổn định", "cons": "Ít nảy hơn" }
+  ],
+  "recommended": "B",
+  "round": 1
+}

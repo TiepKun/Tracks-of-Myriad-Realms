@@ -1,0 +1,542 @@
+{
+  "cellTexels": [
+    48,
+    32
+  ],
+  "anchor": [
+    24,
+    27
+  ],
+  "pngScale": 2,
+  "gifScale": 4,
+  "characters": {
+    "nam-o": {
+      "actions": {
+        "idle": {
+          "png": "b-nam-o-idle.png",
+          "gif": "b-nam-o-idle.gif",
+          "frames": 12,
+          "ms": [
+            120,
+            100,
+            90,
+            70,
+            60,
+            60,
+            60,
+            70,
+            80,
+            90,
+            110,
+            110
+          ],
+          "totalMs": 1020,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "truoc-phai"
+        },
+        "di": {
+          "png": "b-nam-o-di.png",
+          "gif": "b-nam-o-di.gif",
+          "frames": 16,
+          "ms": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "totalMs": 480,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "truoc-phai"
+        },
+        "idle-lt": {
+          "png": "b-nam-o-idle-lt.png",
+          "gif": "b-nam-o-idle-lt.gif",
+          "frames": 12,
+          "ms": [
+            120,
+            100,
+            90,
+            70,
+            60,
+            60,
+            60,
+            70,
+            80,
+            90,
+            110,
+            110
+          ],
+          "totalMs": 1020,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "sau-trai"
+        },
+        "di-lt": {
+          "png": "b-nam-o-di-lt.png",
+          "gif": "b-nam-o-di-lt.gif",
+          "frames": 16,
+          "ms": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "totalMs": 480,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "sau-trai"
+        }
+      }
+    },
+    "oc": {
+      "actions": {
+        "idle": {
+          "png": "b-oc-idle.png",
+          "gif": "b-oc-idle.gif",
+          "frames": 12,
+          "ms": [
+            120,
+            100,
+            90,
+            70,
+            60,
+            60,
+            60,
+            70,
+            80,
+            90,
+            110,
+            110
+          ],
+          "totalMs": 1020,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "truoc-phai"
+        },
+        "di": {
+          "png": "b-oc-di.png",
+          "gif": "b-oc-di.gif",
+          "frames": 16,
+          "ms": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "totalMs": 480,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "truoc-phai"
+        },
+        "idle-lt": {
+          "png": "b-oc-idle-lt.png",
+          "gif": "b-oc-idle-lt.gif",
+          "frames": 12,
+          "ms": [
+            120,
+            100,
+            90,
+            70,
+            60,
+            60,
+            60,
+            70,
+            80,
+            90,
+            110,
+            110
+          ],
+          "totalMs": 1020,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "sau-trai"
+        },
+        "di-lt": {
+          "png": "b-oc-di-lt.png",
+          "gif": "b-oc-di-lt.gif",
+          "frames": 16,
+          "ms": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "totalMs": 480,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "sau-trai"
+        }
+      }
+    },
+    "bo-den": {
+      "actions": {
+        "idle": {
+          "png": "b-bo-den-idle.png",
+          "gif": "b-bo-den-idle.gif",
+          "frames": 12,
+          "ms": [
+            120,
+            100,
+            90,
+            70,
+            60,
+            60,
+            60,
+            70,
+            80,
+            90,
+            110,
+            110
+          ],
+          "totalMs": 1020,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "truoc-phai"
+        },
+        "di": {
+          "png": "b-bo-den-di.png",
+          "gif": "b-bo-den-di.gif",
+          "frames": 16,
+          "ms": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "totalMs": 480,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "truoc-phai"
+        },
+        "idle-lt": {
+          "png": "b-bo-den-idle-lt.png",
+          "gif": "b-bo-den-idle-lt.gif",
+          "frames": 12,
+          "ms": [
+            120,
+            100,
+            90,
+            70,
+            60,
+            60,
+            60,
+            70,
+            80,
+            90,
+            110,
+            110
+          ],
+          "totalMs": 1020,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "sau-trai"
+        },
+        "di-lt": {
+          "png": "b-bo-den-di-lt.png",
+          "gif": "b-bo-den-di-lt.gif",
+          "frames": 16,
+          "ms": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "totalMs": 480,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "sau-trai"
+        }
+      }
+    },
+    "cu-la-ban": {
+      "actions": {
+        "idle": {
+          "png": "b-cu-la-ban-idle.png",
+          "gif": "b-cu-la-ban-idle.gif",
+          "frames": 12,
+          "ms": [
+            120,
+            100,
+            90,
+            70,
+            60,
+            60,
+            60,
+            70,
+            80,
+            90,
+            110,
+            110
+          ],
+          "totalMs": 1020,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "truoc-phai"
+        },
+        "di": {
+          "png": "b-cu-la-ban-di.png",
+          "gif": "b-cu-la-ban-di.gif",
+          "frames": 16,
+          "ms": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "totalMs": 480,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "truoc-phai"
+        },
+        "idle-lt": {
+          "png": "b-cu-la-ban-idle-lt.png",
+          "gif": "b-cu-la-ban-idle-lt.gif",
+          "frames": 12,
+          "ms": [
+            120,
+            100,
+            90,
+            70,
+            60,
+            60,
+            60,
+            70,
+            80,
+            90,
+            110,
+            110
+          ],
+          "totalMs": 1020,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "sau-trai"
+        },
+        "di-lt": {
+          "png": "b-cu-la-ban-di-lt.png",
+          "gif": "b-cu-la-ban-di-lt.gif",
+          "frames": 16,
+          "ms": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "totalMs": 480,
+          "loop": true,
+          "cellTexels": [
+            48,
+            32
+          ],
+          "anchor": [
+            24,
+            27
+          ],
+          "direction": "sau-trai"
+        }
+      }
+    }
+  }
+}

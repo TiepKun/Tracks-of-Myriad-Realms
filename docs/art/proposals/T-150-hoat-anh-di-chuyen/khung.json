@@ -1,0 +1,6 @@
+{
+  "note": "Chi tiet ms tung khung nam trong a|b-khung-nguoi.json va a|b-khung-pet.json. Cell 48x32 texel, anchor [24,27]. Huong chinh truoc-phai (xuong-phai); hau to -lt = sau-trai (len-trai).",
+  "A": {"idle": {"frames": 12, "totalMs": 1020}, "di": {"frames": 16, "totalMs": 600, "msPattern": "40,40,40,30,30,40,40,40 x2"}, "chay": {"frames": 14, "totalMs": 420, "ms": 30}},
+  "B": {"idle": {"frames": 12, "totalMs": 1020}, "di": {"frames": 16, "totalMs": 480, "ms": 30}, "chay": {"frames": 14, "totalMs": 360, "msPattern": "30,30,30,20,20,20,30 x2"}},
+  "tong": {"stepMs": 20, "loopMs": 2040, "scale": 3}
+}

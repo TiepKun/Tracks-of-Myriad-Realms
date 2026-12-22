@@ -1,0 +1,362 @@
+{
+  "a-nam-idle": {
+    "frames": 12,
+    "ms": [
+      120,
+      100,
+      90,
+      70,
+      60,
+      60,
+      60,
+      70,
+      80,
+      90,
+      110,
+      110
+    ],
+    "totalMs": 1020,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "truoc-phai"
+  },
+  "a-nam-di": {
+    "frames": 16,
+    "ms": [
+      40,
+      40,
+      40,
+      30,
+      30,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      30,
+      30,
+      40,
+      40,
+      40
+    ],
+    "totalMs": 600,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "truoc-phai"
+  },
+  "a-nam-chay": {
+    "frames": 14,
+    "ms": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "totalMs": 420,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "truoc-phai"
+  },
+  "a-nam-idle-lt": {
+    "frames": 12,
+    "ms": [
+      120,
+      100,
+      90,
+      70,
+      60,
+      60,
+      60,
+      70,
+      80,
+      90,
+      110,
+      110
+    ],
+    "totalMs": 1020,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "sau-trai"
+  },
+  "a-nam-di-lt": {
+    "frames": 16,
+    "ms": [
+      40,
+      40,
+      40,
+      30,
+      30,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      30,
+      30,
+      40,
+      40,
+      40
+    ],
+    "totalMs": 600,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "sau-trai"
+  },
+  "a-nam-chay-lt": {
+    "frames": 14,
+    "ms": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "totalMs": 420,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "sau-trai"
+  },
+  "a-nu-idle": {
+    "frames": 12,
+    "ms": [
+      120,
+      100,
+      90,
+      70,
+      60,
+      60,
+      60,
+      70,
+      80,
+      90,
+      110,
+      110
+    ],
+    "totalMs": 1020,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "truoc-phai"
+  },
+  "a-nu-di": {
+    "frames": 16,
+    "ms": [
+      40,
+      40,
+      40,
+      30,
+      30,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      30,
+      30,
+      40,
+      40,
+      40
+    ],
+    "totalMs": 600,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "truoc-phai"
+  },
+  "a-nu-chay": {
+    "frames": 14,
+    "ms": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "totalMs": 420,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "truoc-phai"
+  },
+  "a-nu-idle-lt": {
+    "frames": 12,
+    "ms": [
+      120,
+      100,
+      90,
+      70,
+      60,
+      60,
+      60,
+      70,
+      80,
+      90,
+      110,
+      110
+    ],
+    "totalMs": 1020,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "sau-trai"
+  },
+  "a-nu-di-lt": {
+    "frames": 16,
+    "ms": [
+      40,
+      40,
+      40,
+      30,
+      30,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      30,
+      30,
+      40,
+      40,
+      40
+    ],
+    "totalMs": 600,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "sau-trai"
+  },
+  "a-nu-chay-lt": {
+    "frames": 14,
+    "ms": [
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+    ],
+    "totalMs": 420,
+    "loop": true,
+    "cellTexels": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      27
+    ],
+    "direction": "sau-trai"
+  }
+}
