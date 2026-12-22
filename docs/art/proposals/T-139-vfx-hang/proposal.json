@@ -1,0 +1,30 @@
+{
+  "id": "T-139",
+  "title": "VFX Hang Rễ Gai: Ô Gai, giáp, diện rộng, boss, Đài Lửa Tinh",
+  "stage": "M6",
+  "kind": "khac",
+  "tier": "codex:astra63max",
+  "summary": "11 dải 8 khung (30x30 texel, 960x120) cho mỗi phương án, theo mood T-093 B. Preview ghép trên nền hang tối.",
+  "options": [
+    {
+      "key": "A",
+      "name": "Tinh thể hồng, tia vàng",
+      "images": [
+        "a-preview.png"
+      ],
+      "pros": "Đồng bộ T-107 A và Ô Gai tinh thể; sạch, hợp bảng tím đen; gai/đài đọc ra ngay là hang gai.",
+      "cons": "Hồng trên tím đen hơi cùng tông, kém nổi hơn B; ít phân biệt đòn thường với đòn boss."
+    },
+    {
+      "key": "B",
+      "name": "Cam đỏ rực viền sáng",
+      "images": [
+        "b-preview.png"
+      ],
+      "pros": "Tương phản cao nhất trên nền tím đen (đúng lưu ý T-093 B); lửa Đài rất dễ thấy; đòn boss nổi bật.",
+      "cons": "Nhiều màu ấm hơn nên Ô Gai bớt cảm giác gai tinh thể; điểm ngọc xanh nhỏ."
+    }
+  ],
+  "recommended": "B",
+  "round": 1
+}

@@ -1,0 +1,189 @@
+[
+ {
+  "id": "o-gai-dat",
+  "name": "Ô Gai đặt",
+  "frames": 8,
+  "msPerFrame": 100,
+  "totalMs": 800,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "notes": "giữ khung 8 khi ô còn gai"
+ },
+ {
+  "id": "o-gai-dam",
+  "name": "Ô Gai đâm (kích khi pet đứng trên ô)",
+  "frames": 8,
+  "msPerFrame": 85,
+  "totalMs": 680,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "notes": ""
+ },
+ {
+  "id": "o-gai-het",
+  "name": "Ô Gai hết hạn",
+  "frames": 8,
+  "msPerFrame": 100,
+  "totalMs": 800,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "notes": "gỡ sau khung 8"
+ },
+ {
+  "id": "mat-giap",
+  "name": "Mất 1 mảnh giáp",
+  "frames": 8,
+  "msPerFrame": 85,
+  "totalMs": 680,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 15
+  },
+  "notes": "mảnh giáp bay ra"
+ },
+ {
+  "id": "vo-giap",
+  "name": "Vỡ giáp (kèm choáng)",
+  "frames": 8,
+  "msPerFrame": 95,
+  "totalMs": 760,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 15
+  },
+  "notes": "nổ lõi rồi vòng mảnh"
+ },
+ {
+  "id": "dien-rong",
+  "name": "Đòn diện rộng, ô trúng 60%",
+  "frames": 8,
+  "msPerFrame": 85,
+  "totalMs": 680,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 18
+  },
+  "notes": ""
+ },
+ {
+  "id": "dien-rong-phu",
+  "name": "Đòn diện rộng, ô phụ 40%",
+  "frames": 8,
+  "msPerFrame": 85,
+  "totalMs": 680,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 18
+  },
+  "notes": "bản nhỏ nhạt"
+ },
+ {
+  "id": "boss-dap-re",
+  "name": "Boss Mẹ Rễ Ngược: Dập Rễ",
+  "frames": 8,
+  "msPerFrame": 90,
+  "totalMs": 720,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 20
+  },
+  "notes": ""
+ },
+ {
+  "id": "boss-doi-giai-doan",
+  "name": "Boss đổi giai đoạn (HP<=50%)",
+  "frames": 8,
+  "msPerFrame": 110,
+  "totalMs": 880,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 15
+  },
+  "notes": "neo giữa thân boss"
+ },
+ {
+  "id": "dai-lua-kich",
+  "name": "Đài Lửa Tinh kích hoạt",
+  "frames": 8,
+  "msPerFrame": 110,
+  "totalMs": 880,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 27
+  },
+  "notes": "giữ khung 8 hoặc chuyển sang dai-lua-chay"
+ },
+ {
+  "id": "dai-lua-chay",
+  "name": "Đài Lửa Tinh cháy",
+  "frames": 8,
+  "msPerFrame": 130,
+  "totalMs": 1040,
+  "loop": true,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 27
+  },
+  "notes": "lặp, khung 8 nối khung 1"
+ }
+]
