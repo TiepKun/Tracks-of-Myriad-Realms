@@ -19,20 +19,34 @@ const at = (pets: PetInstance[], over: Partial<GameState['persistent']> = {}): G
   stateWith(pets, { regionId: 'bai-da-chi-phuong', flags: FLAGS, followerUid: 'pet:gap-cu-la-ban', followerVisible: true, ...over });
 
 describe('T-097 kết demo trả pet mượn', () => {
-  it('bỏ mọi pet mượn khỏi sổ và đội, giữ Cú đang đi theo, phát sự kiện', () => {
+  it('bỏ mọi pet mượn khỏi sổ và đội, giữ Cú đang đi theo, Cú vào ô vừa trống (T-154), phát sự kiện', () => {
     const s = at([nam(), loan(1), loan(2), cu()], { party: ['loan:bo-den-1', 'pet:gap-nam-o', 'loan:bo-den-2'] });
     const r = ok(s, cmd);
     const p = r.state.persistent;
     expect(p.pets.map((x) => x.uid)).toEqual(['pet:gap-nam-o', 'pet:gap-cu-la-ban']);
     expect(p.pets.some((x) => x.isLoan)).toBe(false);
-    expect(p.party).toEqual([null, 'pet:gap-nam-o', null]);
+    expect(p.party).toEqual(['pet:gap-cu-la-ban', 'pet:gap-nam-o', null]);
     expect(p.followerUid).toBe('pet:gap-cu-la-ban');
     expect(p.flags).toContain('chi-cong-xong');
     expect(r.persist).toBe(true);
     expect(r.events).toEqual([
       { kind: 'field-ability-used', obstacleId: 'dai-quan-sat', abilityId: 'chi-cong', flag: 'chi-cong-xong' },
-      { kind: 'loans-returned', uids: ['loan:bo-den-1', 'loan:bo-den-2'], speciesIds: ['bo-den', 'bo-den'] },
+      { kind: 'loans-returned', uids: ['loan:bo-den-1', 'loan:bo-den-2'], speciesIds: ['bo-den', 'bo-den'], joinedUids: ['pet:gap-cu-la-ban'] },
     ]);
+  });
+  it('T-154: ô vừa trống điền pet đi theo trước rồi theo thứ tự sổ; ô người chơi tự để trống giữ trống; thừa pet thì ở sổ', () => {
+    const oc: PetInstance = { uid: 'pet:gap-oc', speciesId: 'oc-bac-thang', level: 1, hp: 38, bond: 0, isLoan: false };
+    const extra: PetInstance = { ...oc, uid: 'pet:oc-2' };
+    // Sổ: Ốc, Nấm Ô, Cú (đi theo), Ốc thứ hai. Ô trái người chơi để trống, ô giữa và phải là Bọ Đèn.
+    const base = at([oc, nam(), loan(1), loan(2), cu(), extra], { party: [null, 'loan:bo-den-1', 'loan:bo-den-2'] }).persistent;
+    const r = returnLoans(base);
+    expect(r.persistent.party).toEqual([null, 'pet:gap-cu-la-ban', 'pet:gap-oc']);
+    expect(r.joinedUids).toEqual(['pet:gap-cu-la-ban', 'pet:gap-oc']);
+    expect(r.persistent.pets.map((x) => x.uid)).toEqual(['pet:gap-oc', 'pet:gap-nam-o', 'pet:gap-cu-la-ban', 'pet:oc-2']);
+    // Pet đã ra sân không bị đưa vào thêm ô khác.
+    const seated = at([nam(), loan(1), cu()], { party: ['pet:gap-nam-o', 'loan:bo-den-1', 'pet:gap-cu-la-ban'] }).persistent;
+    expect(returnLoans(seated).persistent.party).toEqual(['pet:gap-nam-o', null, 'pet:gap-cu-la-ban']);
+    expect(returnLoans(seated).joinedUids).toEqual([]);
   });
   it('đội chỉ có pet mượn: không để rỗng, đặt pet đi theo vào ô trái', () => {
     const r = ok(at([loan(1), loan(2), cu()], { party: ['loan:bo-den-1', 'loan:bo-den-2', null] }), cmd);

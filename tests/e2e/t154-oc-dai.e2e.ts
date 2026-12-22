@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { expectScreen, fightAll, hud, petSave, probe, readSave, seedSave, waitNearest, walkTo } from './helpers';
+import { expectScreen, fightAll, hud, petSave, probe, readSave, seedSave, waitNearest, walkPath, walkTo } from './helpers';
 import type { SavedPet } from './helpers';
 
 // T-154 (duyệt T-137): (1) Ốc Bậc Thang có đường chơi thật: hốc rễ phía đông Lối Rễ, sau luồng mưa, trước Khe Gai;
 // gặp, thắng, thuần hóa, đánh lại bị từ chối. (2) Đài Lửa Tinh "Về cửa hang": menu đóng ngay, không dựng lại menu rỗng.
+// (3) Duyệt vòng 1: đường chơi mặc định từ đội đầy Bọ Đèn, Ốc và Cú chỉ vào sổ, Chỉ Cổng điền ô trống, vào hang đủ ba pet.
 // Tọa độ lấy từ src/core/data/regions/loi-re.ts, bai-da-chi-phuong.ts và hang-re-gai.ts.
 
 const NAM: SavedPet = { uid: 'pet:gap-nam-o', speciesId: 'nam-o', level: 2, hp: 36, bond: 1, isLoan: false };
@@ -13,6 +14,9 @@ const BO2: SavedPet = { uid: 'loan:bo-den-2', speciesId: 'bo-den', level: 1, hp:
 /** Trước kết demo: đã qua luồng mưa, đang mượn hai Bọ Đèn, chưa có Ốc, chưa Chỉ Cổng. */
 const PRE_DEMO_FLAGS = ['nhan-bo-den', 'tamed:gap-nam-o', 'd03-ve-tram', 'mo-luong-mua', 'muon-doi-san'];
 const OC_ANCHOR = { x: 46, z: 10 };
+const CU: SavedPet = { uid: 'pet:gap-cu-la-ban', speciesId: 'cu-la-ban', level: 1, hp: 36, bond: 0, isLoan: false };
+/** Bãi Đá: từ spawn tu-loi-re (10; 20) tới Đài Quan Sát (như t081-chi-cong). */
+const TO_DAI = [{ x: 10, z: 18 }, { x: 28, z: 17 }, { x: 28, z: 10 }, { x: 31, z: 10 }];
 
 function trackErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -55,6 +59,7 @@ test('Ốc ở hốc rễ Lối Rễ (trước kết demo): gặp, thắng, thu�
   ]);
   expect(s.flags).toContain('tamed:gap-oc');
   expect(s.pendingTaming).toBeNull();
+  expect(s.party).toEqual([NAM.uid, BO1.uid, BO2.uid]); // đội đầy: Ốc chỉ vào sổ
 
   // Đánh lại ở cùng vật neo bị từ chối, không thêm cá thể.
   await waitNearest(page, 'gap-oc');
@@ -104,5 +109,83 @@ test('Đài Lửa Tinh "Về cửa hang": menu đóng ngay (không dựng lại 
   // Đi được ngay (input không bị khóa): bước vài mét về phía tây.
   const moved = await walkTo(page, { x: 49, z: 14 }, { tolerance: 0.6, timeoutMs: 8000 });
   expect(moved.hero.x).toBeLessThan(50);
+  expect(errors).toEqual([]);
+});
+
+test('đường chơi mặc định: Ốc thuần hóa khi đội đầy Bọ Đèn, Chỉ Cổng trả Bọ Đèn và đưa Cú, Ốc vào đội, vào hang đủ ba pet', async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors = trackErrors(page);
+  // Cú đã thuần hóa lúc đội đầy (chỉ ở sổ, m4-flow đi phần trận Cú), dấu vết Cú đã xong.
+  const o = JSON.parse(petSave([NAM, BO1, BO2, CU], [NAM.uid, BO1.uid, BO2.uid], {
+    regionId: 'bai-da-chi-phuong', flags: [...PRE_DEMO_FLAGS, 'tamed:gap-cu-la-ban'], inventory: { 'hat-mua': 0, 'khau-phan': 0, 've-do-vet': 0 },
+  })) as Record<string, unknown>;
+  o.traces = [{ id: 'san-cu-la-ban', speciesId: 'cu-la-ban', quality: 'ro', clueIds: [], inspectedIds: [], encounterId: 'gap-cu-la-ban', status: 'xong' }];
+  o.claimedRewardIds = ['d03-khau-phan'];
+  await seedSave(page, JSON.stringify(o), 'Bãi Đá Chỉ Phương');
+
+  // Lối Rễ: thắng và thuần hóa Ốc ở hốc rễ, đội vẫn đầy Bọ Đèn nên Ốc chỉ vào sổ.
+  await walkTo(page, { x: 3.5, z: 20 }, { stopWhenNearest: 'cong-loi-re-bac' });
+  await waitNearest(page, 'cong-loi-re-bac');
+  await page.keyboard.press('KeyE');
+  await expect(hud(page).region).toHaveText('Lối Rễ');
+  await walkTo(page, OC_ANCHOR, { stopWhenNearest: 'gap-oc' });
+  await waitNearest(page, 'gap-oc');
+  await page.keyboard.press('KeyE');
+  await expectScreen(page, 'tran');
+  await fightAll(page, 20);
+  await expect(page.locator('.dcb-result-text')).not.toContainText('Cả đội đã gục');
+  await page.keyboard.press('Enter');
+  await expectScreen(page, 'thuan-hoa');
+  await page.getByText('Kê thanh gỗ dưới rễ').first().click();
+  await expect(page.locator('.dct-success')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expectScreen(page, 'kham-pha');
+  let s = await readSave(page);
+  expect(s.party).toEqual([NAM.uid, BO1.uid, BO2.uid]);
+  expect(s.pets.map((p) => p.uid)).toEqual([NAM.uid, BO1.uid, BO2.uid, CU.uid, 'pet:gap-oc']);
+
+  // Về Bãi Đá, gọi Cú, Chỉ Cổng: trả Bọ Đèn, Cú (đi theo) rồi Ốc vào hai ô vừa trống.
+  await walkTo(page, { x: 50, z: 4 }, { tolerance: 0.8 });
+  await walkTo(page, { x: 55, z: 2.5 }, { stopWhenNearest: 'cong-bai-da' });
+  await waitNearest(page, 'cong-bai-da');
+  await page.keyboard.press('KeyE');
+  await expect(hud(page).region).toHaveText('Bãi Đá Chỉ Phương');
+  await walkPath(page, TO_DAI);
+  await waitNearest(page, 'dai-quan-sat');
+  await expect(hud(page).hint).toHaveText('E · Gọi Cú La Bàn');
+  await page.keyboard.press('KeyE');
+  await expect(hud(page).hint).toHaveText('E · Chỉ Cổng');
+  await page.keyboard.press('KeyE');
+  await expectScreen(page, 'ban-do');
+  s = await readSave(page);
+  expect(s.flags).toContain('chi-cong-xong');
+  expect(s.pets.some((p) => p.isLoan)).toBe(false);
+  expect(s.party).toEqual([NAM.uid, CU.uid, 'pet:gap-oc']);
+  expect(s.followerUid).toBe(CU.uid);
+  await expect(page.locator('.dc-toast')).toContainText('Đã trả Bọ Đèn cho Diệp. Cú La Bàn, Ốc Bậc Thang vào đội.');
+  await page.locator('.dct-map.is-reveal').getByRole('button', { name: 'Tiếp tục' }).click();
+  await expectScreen(page, 'ket-demo');
+  await page.locator('.dct-ket').getByRole('button', { name: 'Tiếp tục khám phá' }).click();
+  await expectScreen(page, 'kham-pha');
+
+  // Qua Khe Gai vào Cửa Rễ: trận phòng 1 ra sân đủ ba pet, thắng.
+  await walkPath(page, [{ x: 28, z: 10 }, { x: 28, z: 17 }, { x: 10, z: 18 }]);
+  await walkTo(page, { x: 3.5, z: 20 }, { stopWhenNearest: 'cong-loi-re-bac' });
+  await waitNearest(page, 'cong-loi-re-bac');
+  await page.keyboard.press('KeyE');
+  await expect(hud(page).region).toHaveText('Lối Rễ');
+  await walkTo(page, { x: 48, z: 10 }, { tolerance: 0.8 });
+  await walkTo(page, { x: 55, z: 14 }, { stopWhenNearest: 'khe-gai' });
+  await waitNearest(page, 'khe-gai');
+  await page.keyboard.press('KeyE');
+  await expect(hud(page).region).toHaveText('Cửa Rễ');
+  await walkTo(page, { x: 10, z: 13 }, { stopWhenNearest: 'gap-hang-cua-re' });
+  await waitNearest(page, 'gap-hang-cua-re');
+  await page.keyboard.press('KeyE');
+  await expectScreen(page, 'tran');
+  await expect(page.locator('.dcb-card-name')).toHaveText(['Nấm Ô', 'Cú La Bàn', 'Ốc Bậc Thang']);
+  await page.screenshot({ path: '.playwright-mcp/T-154-cua-re-ba-pet.png' });
+  await fightAll(page, 20);
+  await expect(page.locator('.dcb-result-text')).toContainText('Cửa gai đã mở.');
   expect(errors).toEqual([]);
 });

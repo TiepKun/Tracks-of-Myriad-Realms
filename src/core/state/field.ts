@@ -54,7 +54,7 @@ export function useFieldAbility(state: GameState, cmd: UseFieldAbilityCommand, d
   if (obstacle.abilityId === 'chi-cong') {
     const returned = returnLoans(opened);
     if (returned.uids.length > 0) {
-      events.push({ kind: 'loans-returned', uids: returned.uids, speciesIds: returned.speciesIds });
+      events.push({ kind: 'loans-returned', uids: returned.uids, speciesIds: returned.speciesIds, joinedUids: returned.joinedUids });
       return { ok: true, persist: true, events, state: { ...state, persistent: returned.persistent } };
     }
   }
@@ -62,29 +62,44 @@ export function useFieldAbility(state: GameState, cmd: UseFieldAbilityCommand, d
 }
 
 /**
- * Bỏ mọi pet mượn khỏi sổ và đội. Ô đội giữ nguyên vị trí (ô của pet mượn thành trống); đội không được rỗng:
- * nếu hết pet thì đặt pet đi theo (hoặc pet sở hữu đầu tiên) vào ô trái. Pet đi theo là pet mượn thì chuyển sang pet
- * sở hữu đầu tiên còn lại, không còn thì bỏ đi theo. Không có pet mượn thì trả đúng `p`.
+ * Bỏ mọi pet mượn khỏi sổ và đội. Ô đội giữ nguyên vị trí; ô của pet mượn được điền lần lượt (trái sang phải) bằng pet
+ * sở hữu chưa ra sân: pet đi theo trước, rồi theo thứ tự sổ pet; hết pet thì ô đó trống (T-154: Cú và Ốc thuần hóa khi
+ * đội đầy Bọ Đèn chỉ vào sổ, nên kết demo phải đưa chúng ra sân). Ô người chơi tự để trống không bị điền. Đội không
+ * được rỗng: nếu vẫn rỗng thì đặt pet đi theo (hoặc pet sở hữu đầu tiên) vào ô trái. Pet đi theo là pet mượn thì chuyển
+ * sang pet sở hữu đầu tiên còn lại, không còn thì bỏ đi theo. `joinedUids`: pet vừa vào đội, theo thứ tự ô. Không có pet
+ * mượn thì trả đúng `p`.
  */
-export function returnLoans(p: PersistentState): { persistent: PersistentState; uids: string[]; speciesIds: string[] } {
+export function returnLoans(p: PersistentState): { persistent: PersistentState; uids: string[]; speciesIds: string[]; joinedUids: string[] } {
   const loans = p.pets.filter((x) => x.isLoan);
-  if (loans.length === 0) return { persistent: p, uids: [], speciesIds: [] };
+  if (loans.length === 0) return { persistent: p, uids: [], speciesIds: [], joinedUids: [] };
   const gone = new Set(loans.map((x) => x.uid));
   const pets: PetInstance[] = p.pets.filter((x) => !x.isLoan);
-  const party = p.party.map((u) => (u !== null && gone.has(u) ? null : u)) as PersistentState['party'];
   let followerUid = p.followerUid;
   let followerVisible = p.followerVisible;
   if (followerUid !== null && gone.has(followerUid)) {
     followerUid = pets[0]?.uid ?? null;
     if (followerUid === null) followerVisible = false;
   }
+  const seated = new Set(p.party.filter((u): u is string => u !== null && !gone.has(u)));
+  const bench = pets.filter((x) => !seated.has(x.uid)).sort((a, b) => Number(b.uid === followerUid) - Number(a.uid === followerUid));
+  const joinedUids: string[] = [];
+  const party = p.party.map((u) => {
+    if (u === null || !gone.has(u)) return u;
+    const next = bench.shift();
+    if (next) joinedUids.push(next.uid);
+    return next?.uid ?? null;
+  }) as PersistentState['party'];
   if (party.every((u) => u === null)) {
     const first = pets.find((x) => x.uid === followerUid) ?? pets[0];
-    if (first) party[0] = first.uid;
+    if (first) {
+      party[0] = first.uid;
+      joinedUids.push(first.uid);
+    }
   }
   return {
     persistent: { ...p, pets, party, followerUid, followerVisible },
     uids: loans.map((x) => x.uid),
     speciesIds: loans.map((x) => x.speciesId),
+    joinedUids,
   };
 }

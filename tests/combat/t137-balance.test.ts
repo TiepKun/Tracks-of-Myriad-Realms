@@ -38,11 +38,12 @@ const REAL: Record<string, Party> = {
   'Ốc1 · Cú1 · Nấm2': [oc(), cu(), nam()],
   'Ốc1 · Nấm2 · Cú1': [oc(), nam(), cu()],
 };
-/** Đội hai pet (chưa thuần hóa Ốc): Nấm Ô Lv. 2 + Cú Lv. 1, các cách xếp có Nấm Ô hoặc Cú ở ô giữa và hai đầu. */
+/** Đội hai pet (chưa thuần hóa Ốc): Nấm Ô Lv. 2 + Cú Lv. 1, đủ sáu cách xếp (ô trống ở trái, giữa hoặc phải). */
 const TWO: Record<string, Party> = {
   'Cú1 · Nấm2 · —': [cu(), nam(), null],
   'Nấm2 · Cú1 · —': [nam(), cu(), null],
   '— · Nấm2 · Cú1': [null, nam(), cu()],
+  '— · Cú1 · Nấm2': [null, cu(), nam()],
   'Cú1 · — · Nấm2': [cu(), null, nam()],
   'Nấm2 · — · Cú1': [nam(), null, cu()],
 };
@@ -130,17 +131,19 @@ describe('T-137/T-154 cân bằng boss Mẹ Rễ Ngược', () => {
       'Cú1 · Nấm2 · —': lose,
       'Nấm2 · Cú1 · —': { ...lose, 'đổi chỗ · 60%': 'thắng 11/50 · 15–18 vòng' },
       '— · Nấm2 · Cú1': lose,
+      '— · Cú1 · Nấm2': lose,
       'Cú1 · — · Nấm2': { ...lose, 'đổi chỗ · 60%': 'thắng 8/50 · 16–18 vòng' },
       'Nấm2 · — · Cú1': lose,
     });
-    // Cận trên (tìm kiếm chùm có đổi chỗ, mọi tổ hợp lệnh): thắng đúng ở mép trên 12 vòng, trừ cách xếp trống ô trái và Nấm Ô
-    // đứng giữa (Nấm Ô hứng mọi đòn đơn và Gai Tràn).
+    // Cận trên (tìm kiếm chùm có đổi chỗ, mọi tổ hợp lệnh): thắng đúng ở mép trên 12 vòng, trừ hai cách xếp trống ô trái
+    // (pet ô giữa hứng mọi đòn đơn và Gai Tràn).
     const beam = Object.fromEntries(Object.entries(TWO).map(([n, p]) => [n, beamSearch('hang-me-re', p, d, 200)]));
     console.log(`[T-154] Boss, đội hai pet, tìm kiếm chùm 200: ${JSON.stringify(beam)}`);
     expect(beam).toEqual({
       'Cú1 · Nấm2 · —': { win: true, rounds: 12 },
       'Nấm2 · Cú1 · —': { win: true, rounds: 12 },
       '— · Nấm2 · Cú1': { win: false, rounds: 25 },
+      '— · Cú1 · Nấm2': { win: false, rounds: 25 },
       'Cú1 · — · Nấm2': { win: true, rounds: 12 },
       'Nấm2 · — · Cú1': { win: true, rounds: 12 },
     });
@@ -177,6 +180,7 @@ describe('T-137/T-154 các phòng trước boss', () => {
         'đổi chỗ · 60%': 'thắng 22/50 · 10–10 vòng', 'đổi chỗ · luôn thủ': 'thắng 50/50 · 10–10 vòng',
       },
       '— · Nấm2 · Cú1': lose,
+      '— · Cú1 · Nấm2': lose,
       'Cú1 · — · Nấm2': lose,
       'Nấm2 · — · Cú1': { ...lose, 'phòng thủ 60%': 'thắng 5/50 · 11–12 vòng', 'luôn đánh': 'thắng 50/50 · 11–11 vòng' },
     });
