@@ -2,12 +2,14 @@
 // Luật mở khóa là dữ liệu thuần, suy từ trạng thái có sẵn (cờ), không thêm danh sách "đã mở" vào bản lưu.
 // Hình dáng nằm ở render (`render/hero-models.ts`); ở đây chỉ có ID, tên và điều kiện.
 
+import { FLAG_VAO_HANG_RE_GAI } from './flags';
+
 export type OutfitId = 'nguoi-lang-thang' | 'non-tan-rung' | 'trum-re-dem';
 
 export const DEFAULT_OUTFIT: OutfitId = 'nguoi-lang-thang';
 
-/** Cờ mở Trùm Rễ Đêm: M6 sẽ đặt khi vào Hang Rễ Gai. Hiện chưa có nơi nào đặt nên bộ này luôn khóa. */
-export const FLAG_VAO_HANG_RE_GAI = 'vao-hang-re-gai';
+/** Cờ mở Trùm Rễ Đêm, đặt khi lần đầu vào Hang Rễ Gai (M6 §1). Hằng nằm ở `flags.ts`; xuất lại để import cũ không vỡ. */
+export { FLAG_VAO_HANG_RE_GAI };
 
 export type OutfitUnlock =
   | { kind: 'always' }

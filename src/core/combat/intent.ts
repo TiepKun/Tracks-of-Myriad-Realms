@@ -33,17 +33,21 @@ export function intentSlots(intent: BattleIntent): Slot[] {
 
 /**
  * Công bố ý định (ARCHITECTURE mục 6): `preferSlot` null → không nhắm ô; ô ưu tiên còn HP thì nhắm ô đó;
- * không thì nhắm ô còn HP đầu tiên từ trái. Không còn pet sống thì `targetSlot` null.
+ * không thì nhắm ô còn HP đầu tiên từ trái. Không còn pet sống thì `targetSlot` null. Riêng Ô Gai một ô luôn khóa
+ * đúng ô ưu tiên (M6 §3.5).
  * Ý định diện rộng (M6 §3.4) khóa thêm `targetSlots`: `hai-o` là ô ưu tiên cùng ô kề phải (ô phải thì lấy ô kề trái),
  * `ca-hang` là cả ba ô.
  */
 export function announceIntent(slots: Slots, fighters: FighterTable, intent: IntentDef): BattleIntent {
+  const area = intent.area ?? 'don';
   let targetSlot: Slot | null = null;
   if (intent.preferSlot !== null) {
-    if (isSlotAlive(slots, fighters, intent.preferSlot)) targetSlot = intent.preferSlot;
+    // Ô Gai một ô (M6 §3.5, T-147 G3) khóa đúng ô ưu tiên kể cả ô trống hay pet đã gục: gai nằm trên ô,
+    // vẫn đâm pet đổi vào sau đó. Ý định khác đổi sang ô còn HP đầu tiên từ trái.
+    if (area === 'don' && intent.effect === 'o-gai') targetSlot = intent.preferSlot;
+    else if (isSlotAlive(slots, fighters, intent.preferSlot)) targetSlot = intent.preferSlot;
     else targetSlot = SLOTS.find((s) => isSlotAlive(slots, fighters, s)) ?? null;
   }
-  const area = intent.area ?? 'don';
   if (area === 'ca-hang') return { intentId: intent.id, targetSlot, targetSlots: [0, 1, 2] };
   if (area === 'hai-o') {
     const targetSlots: Slot[] = targetSlot === null ? [] : targetSlot === 2 ? [1, 2] : [targetSlot, (targetSlot + 1) as Slot];

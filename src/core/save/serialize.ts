@@ -1,9 +1,9 @@
 import type { GameState, PersistentState } from '../state/types';
-import { type SaveLatest } from './types';
+import { LATEST_VERSION, type SaveLatest } from './types';
 
 /** `savedAt` (ISO) do tầng ngoài truyền vào: core không đọc đồng hồ. */
 export function toSave(state: GameState, savedAt: string): SaveLatest {
-  return { version: 2, savedAt, ...state.persistent };
+  return { version: LATEST_VERSION, savedAt, ...state.persistent };
 }
 
 export function serialize(save: SaveLatest): string {

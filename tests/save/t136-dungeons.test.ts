@@ -95,15 +95,15 @@ describe('T-136 di trú v1 → v2', () => {
     }
   });
 
-  it('v1-hop-le tải vào thành V2 hợp lệ, không báo sửa, không sinh .bak, không ghi', () => {
+  it('v1-hop-le tải vào thành V2 hợp lệ, không báo sửa; bản gốc v1 chép sang .bak (T-147 G5), khóa chính không đụng', () => {
     const store = new MemoryStore({ [SAVE_KEY]: fixture('v1-hop-le.json') });
     const r = loadGame(store, ctx);
     expect(r.kind).toBe('da-nap');
     if (r.kind !== 'da-nap') return;
     expect(r.repaired).toEqual([]);
     expect(r.state.persistent.dungeons).toEqual({});
-    expect(store.writes).toEqual([]);
-    expect(store.data.has(BACKUP_KEY)).toBe(false);
+    expect(store.writes).toEqual([{ key: BACKUP_KEY, json: fixture('v1-hop-le.json'), ok: true }]);
+    expect(store.data.get(BACKUP_KEY)).toBe(fixture('v1-hop-le.json'));
     expect(store.data.get(SAVE_KEY)).toBe(fixture('v1-hop-le.json')); // khóa chính không bị đụng
   });
 

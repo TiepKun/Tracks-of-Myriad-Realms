@@ -196,8 +196,8 @@ export function resolveRound(battle: BattleState, plan: RoundPlan, data: GameDat
   const anyPetAlive = (): boolean => SLOTS.some((s) => { const u = slots[s]; return u !== null && fighter(u).hp > 0; });
 
   // Theo dõi theo ô địch trong vòng này.
-  const broken = new Set<Slot>(); // vỡ giáp vòng này → choáng và lộ điểm yếu từ vòng sau
-  const shifted = new Set<Slot>(); // đổi giai đoạn vòng này → vòng ý định mới bắt đầu từ đầu
+  const broken = new Set<Slot>(); // vỡ giáp vòng này → lộ điểm yếu từ vòng sau, và choáng nếu không đổi giai đoạn
+  const shifted = new Set<Slot>(); // đổi giai đoạn vòng này → vòng ý định mới bắt đầu từ đầu, không choáng
   const nextPlayerDamage = new Map<Slot, number>();
   const nextExposed = new Map<Slot, number>();
 
@@ -384,8 +384,10 @@ export function resolveRound(battle: BattleState, plan: RoundPlan, data: GameDat
     if (!shifted.has(es)) e.loopIndex = (e.loopIndex + 1) % loop.length;
     const nextIntent = own(data.intents, loop[e.loopIndex]!);
     if (nextIntent === undefined) return fail(`Ý định "${loop[e.loopIndex]}" không có trong dữ liệu.`);
-    // Vỡ giáp: bỏ ý định kế tiếp, thay bằng choáng (M6 §3.7).
-    const announced: BattleIntent = broken.has(es)
+    // Vỡ giáp: bỏ ý định kế tiếp, thay bằng choáng (M6 §3.7). Vỡ giáp và đổi giai đoạn cùng vòng (T-147 G2):
+    // đổi giai đoạn thắng, không choáng; ý định công bố là ý định đầu giai đoạn 2. Phần ×150 trong 2 vòng vẫn giữ (ở trên).
+    // Giáp theo đúng chuỗi sự kiện: vỡ rồi đổi giai đoạn thì đã hồi về giá trị khai báo trong `checkPhase`.
+    const announced: BattleIntent = broken.has(es) && !shifted.has(es)
       ? { intentId: CHOANG_INTENT_ID, targetSlot: null }
       : announceIntent(slots, fighters, nextIntent);
     e.intent = announced;

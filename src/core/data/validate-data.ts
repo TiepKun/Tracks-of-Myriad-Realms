@@ -100,6 +100,31 @@ export function validateDungeons(dungeons: Readonly<Record<string, DungeonDef>>)
   return errors;
 }
 
+/**
+ * Kiểm điểm gặp của hang (T-147 G1, G6). Tách hàm để test âm với dữ liệu giả.
+ * - Điểm gặp bật `elementCounter` (trận hang) phải nằm ở một phòng có thật: `regionId` là id phòng trong `dungeons`.
+ * - Địch có giáp (`armor > 0`) chỉ có nghĩa khi điểm gặp bật `elementCounter` (vỡ giáp chỉ bật ở đó).
+ */
+export function validateDungeonEncounters(
+  encounters: Readonly<Record<string, EncounterDef>>,
+  dungeons: Readonly<Record<string, DungeonDef>>,
+): string[] {
+  const errors: string[] = [];
+  const rooms = new Set(Object.values(dungeons).flatMap((d) => d.rooms.map((r) => r.id)));
+  for (const [key, e] of Object.entries(encounters)) {
+    if (e.elementCounter === true && !rooms.has(e.regionId)) {
+      errors.push(`encounter "${key}": bật elementCounter nhưng regionId "${e.regionId}" không phải phòng hang nào`);
+    }
+    if (e.elementCounter === true) continue;
+    for (const [i, d] of enemyDefsOf(e).entries()) {
+      if (d !== null && d.armor !== undefined && d.armor > 0) {
+        errors.push(`encounter "${key}" ô địch ${i + 1}: có giáp ${d.armor} nhưng điểm gặp không bật elementCounter (giáp không vỡ được)`);
+      }
+    }
+  }
+  return errors;
+}
+
 /** Kiểm tham chiếu chéo của dữ liệu tĩnh. Trả danh sách lỗi (rỗng = hợp lệ). */
 export function validateData(): string[] {
   const errors: string[] = [];
@@ -156,5 +181,6 @@ export function validateData(): string[] {
   errors.push(...validateTamings(TAMINGS, SPECIES));
   errors.push(...validateHunts(HUNTS, SPECIES, ENCOUNTERS));
   errors.push(...validateDungeons(DUNGEONS));
+  errors.push(...validateDungeonEncounters(ENCOUNTERS, DUNGEONS));
   return errors;
 }

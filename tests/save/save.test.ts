@@ -133,7 +133,7 @@ describe('loadGame với file mẫu', () => {
     expect(loadGame(new MemoryStore())).toEqual({ kind: 'moi' });
   });
 
-  it('v1-hop-le: nạp nguyên vẹn, không ghi gì', () => {
+  it('v1-hop-le: nạp nguyên vẹn, chỉ chép bản gốc v1 sang .bak (T-147 G5)', () => {
     const store = new MemoryStore({ [SAVE_KEY]: fixture('v1-hop-le.json') });
     const r = loadGame(store, ctx);
     expect(r.kind).toBe('da-nap');
@@ -149,7 +149,8 @@ describe('loadGame với file mẫu', () => {
     // T-136: v1 → v2 thêm `dungeons: {}`, cũng không báo sửa (xem t136-dungeons.test.ts).
     expect(r.state.persistent).toEqual({ ...expected, hero: { ...(expected.hero as object), outfit: 'nguoi-lang-thang' }, dungeons: {} });
     expect(r.state.session.hero).toBeNull();
-    expect(store.writes).toEqual([]);
+    expect(store.writes).toEqual([{ key: BACKUP_KEY, json: fixture('v1-hop-le.json'), ok: true }]);
+    expect(store.data.get(SAVE_KEY)).toBe(fixture('v1-hop-le.json'));
   });
 
   it('v1-truoc-t040 (T-056): bù cờ nhan-bo-den một lần, lần validate sau không còn sửa', () => {

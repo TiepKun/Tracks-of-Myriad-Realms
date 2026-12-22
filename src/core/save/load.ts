@@ -5,7 +5,7 @@ import type { GameState } from '../state/types';
 import { createInitialState } from '../state/initial';
 import { migrate } from './migrate';
 import { fromSave } from './serialize';
-import { BACKUP2_KEY, BACKUP_KEY, SAVE_KEY, type SaveStore } from './types';
+import { BACKUP2_KEY, BACKUP_KEY, LATEST_VERSION, SAVE_KEY, type SaveStore } from './types';
 import { validateSave, type ValidateContext } from './validate';
 
 export type LoadResult =
@@ -43,7 +43,8 @@ function backup(store: SaveStore, rawText: string): string | null {
 }
 
 /**
- * Nạp bản lưu. Không bao giờ ghi vào khóa chính. Khi phải bỏ hoặc sửa gì (hay bản lưu hỏng),
+ * Nạp bản lưu. Không bao giờ ghi vào khóa chính. Khi phải bỏ hoặc sửa gì, bản lưu hỏng, hay bản gốc thuộc phiên bản
+ * cũ hơn `LATEST_VERSION` (di trú, T-147 G5),
  * chép chuỗi thô gốc sang `dcvg.save.bak` (xoay vòng với `.bak.2`) TRƯỚC khi trả về. Chép thất bại thì
  * không đi tiếp (canStartNew = false) để không mất dữ liệu gốc ở lần ghi kế tiếp.
  */
@@ -87,10 +88,14 @@ export function loadGame(store: SaveStore, ctx: ValidateContext = defaultValidat
     return corrupt('Bản lưu có dữ liệu không đọc được. Bản gốc được chép sang bản dự phòng.');
   }
   const { save, repaired } = validated;
-  if (repaired.length > 0) {
+  // T-147 G5: bản gốc ở phiên bản cũ hơn cũng chép `.bak` (lần ghi kế tiếp sẽ thay nó bằng phiên bản mới), nhưng không
+  // tính là "đã sửa": `repaired` chỉ có những gì validate thật sự sửa.
+  const upgraded = (parsed as { version: number }).version < LATEST_VERSION;
+  if (repaired.length > 0 || upgraded) {
     const bad = backup(store, text);
     if (bad !== null) {
-      return { kind: 'loi', canStartNew: false, reason: `Bản lưu cần sửa nhưng không chép được bản dự phòng: ${bad}` };
+      const what = repaired.length > 0 ? 'cần sửa' : 'cần nâng phiên bản';
+      return { kind: 'loi', canStartNew: false, reason: `Bản lưu ${what} nhưng không chép được bản dự phòng: ${bad}` };
     }
   }
   return { kind: 'da-nap', state: { persistent: fromSave(save), session: createInitialState().session }, repaired };
