@@ -175,7 +175,7 @@ describe('BattleStage phát khung chuyển động theo sự kiện', () => {
     enemies: [null, { speciesId: 'nam-o', variant: 'thuong', hp: 30, maxHp: 30, loopIndex: 1, playerDamagePct: 100, exposedPct: 100, intent: { intentId: 'hat-bao-tu', targetSlot: 0 } }, null],
     spikes: { 0: 0, 1: 0, 2: 0 },
   } as unknown as BattleState;
-  type Peek = { enemy: { ent: { view: PetView } }; pets: Map<string, { view: PetView }> };
+  type Peek = { foes: Map<number, { ent: { view: PetView } }>; pets: Map<string, { view: PetView }> };
   it('pet đánh: Đánh ngay lúc bắt đầu, địch Bị đánh đúng khung chạm; pet gục thì Gục', () => {
     const cache = new AssetCache();
     const st = new BattleStage(cache, { x: 10, z: 10 }, Math.PI / 4);
@@ -183,7 +183,7 @@ describe('BattleStage phát khung chuyển động theo sự kiện', () => {
     st.play([{ kind: 'pet-danh', enemySlot: 1, uid: 'a', slot: 0, via: 'danh-thuong', damage: 5, enemyHp: 25, focus: 0 }]);
     const peek = st as unknown as Peek;
     const pet = peek.pets.get('a')!.view;
-    const enemy = peek.enemy.ent.view;
+    const enemy = peek.foes.get(1)!.ent.view;
     st.update(0.01);
     expect(pet.action).toBe('danh');
     expect(enemy.action).toBeNull();

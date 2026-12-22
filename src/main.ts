@@ -156,6 +156,7 @@ let savedDist = rig.getDistance();
 function openStage(battle: BattleState): void {
   closeStage();
   if (!current) return;
+  if (getOwn(ENCOUNTERS, battle.encounterId)?.elementCounter === true) vfx.preloadGroup('hang'); // T-138: dải trận hang nạp theo vùng
   const anchor = current.def.interactables.find((i) => i.kind === 'encounter' && i.id === getOwn(ENCOUNTERS, battle.encounterId)?.anchorId);
   const c = clampCenter(anchor ?? pos, current.def.size);
   stage = new BattleStage(cache, c, rig.yaw, vfx);
@@ -645,7 +646,7 @@ installProbe(window, window.location.search, {
     return { worn: p?.hero ? heroOutfit(p.hero) : null, model: hero.outfitId, unlocked: p ? outfitRows(p).filter((r) => r.unlocked).map((r) => r.id) : [] };
   },
   stage: () => stage?.info() ?? null,
-  vfx: () => ({ active: vfx.active(), played: [...vfx.history()] }),
+  vfx: () => ({ active: vfx.active(), played: [...vfx.history()], held: vfx.heldKeys() }),
   gait: () => ({ hero: hero.gait, follower: followerView?.gait ?? null, heroShown: hero.group.visible }),
   screen: () => (brazierScreen ? 'dai-lua' : ketDemo ? 'ket-demo' : outfitScreen ? 'tu-do' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({

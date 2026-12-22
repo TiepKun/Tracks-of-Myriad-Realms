@@ -4,6 +4,7 @@ import { AssetCache } from '../AssetCache';
 import { PetParts } from './PetModel';
 import type { PetPose } from './PetModel';
 import { builderFor } from './species';
+import type { EnemyVariant } from '../../core/data/types';
 import { MotionRig } from '../motion';
 import { GaitClock, PET_GAIT_MS } from '../gait-defs';
 import type { PetGait } from '../gait-defs';
@@ -52,6 +53,7 @@ export class PetView {
   constructor(
     private readonly cache: AssetCache,
     readonly speciesId: string,
+    readonly variant: EnemyVariant = 'thuong',
   ) {
     this.group.name = `pet:${speciesId}`;
     this.body.rotation.order = 'YXZ'; // quay hướng trước rồi lắc nghiêng
@@ -60,13 +62,18 @@ export class PetView {
     this.group.add(this.act);
     this.motion = new MotionRig(this.act, speciesId);
     this.parts = new PetParts(cache, this.body, this.bob);
-    this.pose = builderFor(speciesId)(this.parts, this.bob);
+    this.pose = builderFor(speciesId, variant)(this.parts, this.bob);
     this.group.traverse((o) => {
       const m = o as { isMesh?: boolean; castShadow: boolean; material?: { transparent?: boolean } };
-      if (m.isMesh) m.castShadow = !m.material?.transparent;
+      if (m.isMesh) m.castShadow = !m.material?.transparent && !(o as Mesh).userData['rim']; // viền sáng không đổ bóng
     });
     this.pose(null);
     this.motion.setUnits(this.pose.units);
+  }
+
+  /** T-138. Số mảnh Giáp Gai còn lại (null = không có giáp): mô hình có mảng giáp thì ẩn mảng đã mất, hiện lõi khi 0 mảnh. */
+  setArmor(n: number | null): void {
+    this.pose.armor?.(n);
   }
 
   /** Nhún nhẹ khi đứng yên theo khung "Đứng yên" (bỏ qua khi cờ still). Mặc định tắt để đứng yên là tư thế nghỉ cố định. */
@@ -129,7 +136,7 @@ export class PetView {
     this.group.traverse((o) => {
       const m = o as Mesh;
       const mat = m.material as Material | undefined;
-      if (!m.isMesh || !mat || Array.isArray(mat) || mat.transparent) return;
+      if (!m.isMesh || !mat || Array.isArray(mat) || mat.transparent || m.userData['rim']) return; // viền sáng không bị nháy trắng
       this.flashed.set(m, mat);
       m.material = FLASH_MAT;
     });

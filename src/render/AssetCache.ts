@@ -1,4 +1,5 @@
 import {
+  BackSide,
   BoxGeometry,
   BufferGeometry,
   CylinderGeometry,
@@ -86,6 +87,12 @@ export class AssetCache {
   toonVertex(): { key: string; material: Material } {
     const key = 'mat:toon-vc';
     return { key, material: this.acquire(key, () => new MeshToonMaterial({ vertexColors: true, gradientMap: gradientMap() })) };
+  }
+
+  /** T-138. Vật liệu viền sáng (mặt sau, không đổ sáng) cho mô hình địch. */
+  rim(color: number): { key: string; material: Material } {
+    const key = `rim:${color.toString(16)}`;
+    return { key, material: this.acquire(key, () => new MeshBasicMaterial({ color, side: BackSide })) };
   }
 
   /** Geometry dựng sẵn theo khóa (tính một lần, dispose khi hết tham chiếu). */

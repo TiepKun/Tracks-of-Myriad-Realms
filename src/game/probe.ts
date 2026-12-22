@@ -17,8 +17,12 @@ export interface ProbeSnapshot {
   outfit: { worn: string | null; model: string; unlocked: string[] } | null;
   /** T-114. Sân trận 3D; null ngoài trận. `ring`/`mark`: chỉ số ô có vòng sáng/dấu nhắm. */
   /** T-112. Số hiệu ứng đang chạy và các dải đã phát (tối đa 40 gần nhất). */
-  vfx: { active: number; played: string[] } | null;
-  stage: { ours: number; down: number; enemy: boolean; enemyDown: boolean; flashing: number; ring: number | null; mark: number | null } | null;
+  vfx: { active: number; played: string[]; held: string[] } | null;
+  stage: {
+    ours: number; down: number; enemy: boolean; enemyDown: boolean; flashing: number; ring: number | null; mark: number | null;
+    /** T-138. Số địch đang dựng, số đã gục, ô địch đang chọn, các ô ta có dấu nhắm, số vòng Ô Gai từng ô, tỉ lệ lớn nhất của địch. */
+    enemies: number; enemiesDown: number; pick: number | null; marks: number[]; spikes: number[]; enemyScale: number;
+  } | null;
   /** T-152. Dáng và khung nhịp của nhân vật và pet đi theo (null = tư thế nghỉ cố định). */
   gait: { hero: { g: string; f: number } | null; follower: { g: string; f: number } | null; heroShown: boolean } | null;
   /** T-128. Độ cao đang hiển thị của nhân vật (trên gờ đá). */

@@ -3,6 +3,8 @@ import type { Mesh } from 'three';
 import { PAL, PetParts, withUnits } from './PetModel';
 import type { GaitSample, PetPose } from './PetModel';
 import { petKey } from '../gait-defs';
+import { wrapVariant } from './variants';
+import type { EnemyVariant } from '../../core/data/types';
 
 // T-111. Dáng từng loài theo sheet T-103 B (Nấm Ô, Bọ Đèn, Cú La Bàn). Kích thước tính bằng mét; một texel cảnh ~0,057 m ở zoom mặc định.
 // Mỗi hàm dựng mô hình vào `p.body` và trả hàm pose. Pose với amp = 0 phải về đúng tư thế nghỉ (giữ khóa pixel khi đứng yên).
@@ -254,6 +256,87 @@ const ocBacThang: SpeciesBuilder = (p) => {
   return withUnits(walk, { shell, ant0: ants[0]!, ant1: ants[1]! }); // T-124: khung Gục cho Ốc thụt vào vỏ
 };
 
+/**
+ * T-138. Lõi Gai (địch phòng Lõi Gai): lõi tím đen bọc cụm tinh thể hồng mọc tỏa, đã mang màu hang nên không qua bảng đổi màu.
+ * Cao ~0,6 m, đứng yên (không nhúng).
+ */
+const loiGai: SpeciesBuilder = (p) => {
+  const DARK = 0x241a38;
+  p.ball(0x302246, 0.22, 0, 0.26, 0, 1.1, 0.9, 1.1); // đế rễ
+  p.ball(DARK, 0.2, 0, 0.4, 0);
+  p.ball(0xff63d8, 0.07, 0, 0.42, 0.14); // mắt lõi
+  const COLORS = [0xf821b6, 0xff63d8, 0xbc1688, 0xffb3f2];
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const tall = i % 3 === 0;
+    const c = p.cone(COLORS[i % COLORS.length]!, 0.06, tall ? 0.4 : 0.26, Math.sin(a) * 0.17, 0.46 + (tall ? 0.08 : 0), Math.cos(a) * 0.17, 5);
+    c.rotation.set(Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5);
+  }
+  p.cone(0xffb3f2, 0.07, 0.46, 0, 0.7, 0, 5);
+  p.mergeUnits([]);
+  return (s) => {
+    p.body.position.y = !s || s.amp === 0 ? 0 : keyer('nam-o', s)('lift') * 0.02;
+  };
+};
+
+/**
+ * T-138. Mẹ Rễ Ngược (boss, hệ Đá) dựng ở cỡ pet; sân nhân BOSS_SCALE. Thân rễ tím đen, gân hồng tinh thể, hai mắt hồng,
+ * hai mảng Giáp Gai (plate0, plate1) ở vai và lõi lửa #FF4925 chỉ lộ khi giáp về 0. Hàm `armor` ẩn/hiện mảng giáp theo số mảnh còn lại.
+ */
+const meReNguoc: SpeciesBuilder = (p) => {
+  const ROOT = 0x302246;
+  const ROOT_LIGHT = 0x43305c;
+  const VEIN = 0xf821b6;
+  p.ball(ROOT, 0.34, 0, 0.55, 0, 1.15, 1, 1); // thân
+  p.ball(0x241a38, 0.27, 0, 0.78, -0.04, 1.1, 0.8, 1); // mão rễ
+  // Rễ ngược: nhánh vươn lên từ đỉnh (như cây lộn ngược) và rễ chân chống xuống đất.
+  for (const [i, s] of [-1, -0.5, 0, 0.5, 1].entries()) {
+    p.rod(i % 2 ? ROOT_LIGHT : 0x62417c, new Vector3(s * 0.12, 0.85, -0.04), new Vector3(s * 0.34, 1.12 + (i % 2) * 0.08, -0.08), 0.07);
+  }
+  for (const s of [-1, 1]) {
+    p.rod(ROOT_LIGHT, new Vector3(s * 0.26, 0.4, 0.04), new Vector3(s * 0.42, 0.02, 0.18), 0.1);
+    p.rod(ROOT_LIGHT, new Vector3(s * 0.2, 0.35, -0.12), new Vector3(s * 0.36, 0.02, -0.26), 0.09);
+  }
+  // Gân hồng chạy trên thân.
+  p.rod(VEIN, new Vector3(-0.2, 0.9, 0.2), new Vector3(0, 0.55, 0.33), 0.04);
+  p.rod(VEIN, new Vector3(0.2, 0.9, 0.2), new Vector3(0, 0.55, 0.33), 0.04);
+  p.rod(VEIN, new Vector3(0, 0.55, 0.33), new Vector3(0, 0.22, 0.2), 0.04);
+  // Mắt.
+  for (const s of [-1, 1]) {
+    p.ball(0xff63d8, 0.06, s * 0.13, 0.7, 0.3, 1.3, 0.8, 0.6);
+    p.ball(0x0b0813, 0.025, s * 0.13, 0.7, 0.34);
+  }
+  // Mảng giáp tinh thể ở hai vai: mỗi mảng là một nhóm (một mesh sau khi gộp) để ẩn khi mất mảnh.
+  const plates: Group[] = [];
+  for (const s of [-1, 1]) {
+    const g = new Group();
+    g.position.set(s * 0.36, 0.82, 0.02);
+    p.body.add(g);
+    p.cone(0xffb3f2, 0.1, 0.34, 0, 0.12, 0, 5, g).rotation.z = -s * 0.35;
+    p.cone(0xff63d8, 0.07, 0.24, s * 0.1, 0.02, 0.05, 5, g).rotation.z = -s * 0.8;
+    p.cone(0xffb3f2, 0.06, 0.2, -s * 0.06, 0.0, 0.1, 5, g).rotation.z = s * 0.2;
+    plates.push(g);
+  }
+  // Lõi lửa lộ khi giáp vỡ.
+  const core = new Group();
+  core.position.set(0, 0.55, 0.3);
+  p.body.add(core);
+  p.ball(0xff4925, 0.11, 0, 0, 0.02, 1, 1, 0.7, core);
+  p.ball(0xffdd54, 0.05, 0, 0, 0.08, 1, 1, 0.6, core);
+  p.mergeUnits([...plates, core]);
+  core.visible = false;
+  const pose: PetPose = (s) => {
+    rest(p.body);
+    if (!s || s.amp === 0) return;
+    p.body.position.y = keyer('nam-o', s)('lift') * 0.03;
+  };
+  pose.armor = (n) => {
+    plates.forEach((g, i) => (g.visible = n === null || i < n));
+    core.visible = n === 0;
+  };
+  return pose;
+};
+
 /** Khối tạm cho loài chưa có mô hình. */
 const fallback = (): SpeciesBuilder => (p) => {
   p.ball(0xc9a0ff, 0.28, 0, 0.3, 0);
@@ -269,8 +352,11 @@ export const SPECIES_BUILDERS: Record<string, SpeciesBuilder> = {
   'bo-den': boDen,
   'cu-la-ban': cuLaBan,
   'oc-bac-thang': ocBacThang,
+  'loi-gai': loiGai,
+  'me-re-nguoc': meReNguoc,
 };
 
-export function builderFor(speciesId: string): SpeciesBuilder {
-  return SPECIES_BUILDERS[speciesId] ?? fallback();
+/** Bộ dựng của loài theo biến thể địch (T-138): `nhiem-gai`/`boss` thêm màu hang, gai và viền sáng. */
+export function builderFor(speciesId: string, variant: EnemyVariant = 'thuong'): SpeciesBuilder {
+  return wrapVariant(SPECIES_BUILDERS[speciesId] ?? fallback(), speciesId, variant);
 }

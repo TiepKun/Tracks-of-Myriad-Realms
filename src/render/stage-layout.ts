@@ -11,11 +11,16 @@ export const HERO_SIDE = -3.7;
 /** Dời tâm nhìn về phía camera để sân nằm giữa dải trống giữa thanh địch và dải thẻ. */
 export const FOCUS_BACK = 0.4;
 export const STAGE_MARGIN = 5;
+/** T-138. Boss Mẹ Rễ Ngược to hơn pet 2–3 lần, lùi ra sau để không đè hàng ta. */
+export const BOSS_SCALE = 2.4;
+export const BOSS_BACK = 0.8;
 
 export interface StageLayout {
   center: Vec2Like;
   slots: [Vec2Like, Vec2Like, Vec2Like];
+  /** Ô địch giữa (T-138: ba ô địch đối xứng với ba ô ta). */
   enemy: Vec2Like;
+  enemies: [Vec2Like, Vec2Like, Vec2Like];
   hero: Vec2Like;
   /** Điểm camera nhìn vào trong trận. */
   focus: Vec2Like;
@@ -39,6 +44,7 @@ export function stageLayout(center: Vec2Like, yaw: number): StageLayout {
     center,
     slots: [-1, 0, 1].map((i) => at(center, right, i * SLOT_SPACING, back, OURS_BACK)) as StageLayout['slots'],
     enemy: at(center, forward, ENEMY_FORWARD, right, 0),
+    enemies: [-1, 0, 1].map((i) => at(center, forward, ENEMY_FORWARD, right, i * SLOT_SPACING)) as StageLayout['enemies'],
     hero: at(center, right, HERO_SIDE, back, HERO_BACK),
     focus: at(center, back, FOCUS_BACK, right, 0),
     oursFacing: facingOf(forward),
