@@ -1,7 +1,11 @@
+import { getOwn } from '../core/util/record';
 // T-112. Khung hiệu ứng chiêu theo docs/art/proposals/T-107-vfx-pixel/a-khung.json (phương án A, người chơi chọn 2026-12-12).
 // Dải ở src/assets/vfx/<id>.png: 8 khung ngang, mỗi khung 30x30 texel (scripts/vfx/gen-strips.py). Anchor tính theo texel từ góc trên trái khung.
 // T-124: Vỏ Xoắn (kỹ năng của Ốc trong trận) và Dựng Bậc (kỹ năng mở đường ngoài cảnh) theo docs/art/proposals/T-120-vfx-oc/b-khung.json (phương án B).
+// T-138: dải của trận Hang Rễ Gai (nhóm 'hang') sinh từ scripts/vfx/hang-strips.json vào vfx-hang.gen.ts; chỉ nạp khi vào trận hang.
 // Khe Gai (lặp) chưa có vật thể trong dữ liệu vùng nên chưa đưa dải vào game.
+
+import { VFX_HANG } from './vfx-hang.gen';
 
 export interface VfxDef {
   id: string;
@@ -12,11 +16,13 @@ export interface VfxDef {
   anchor: { x: number; y: number };
   /** Nâng điểm đặt lên khỏi mặt đất (mét): chiêu neo ở ngực hoặc thân thì nâng, neo ở chân thì 0. */
   lift: number;
+  /** Nhóm nạp theo vùng: 'hang' chỉ nạp khi vào trận hang (`VfxLayer.preloadGroup`). */
+  group?: 'hang';
 }
 
 export const FRAME_TEXELS = 30;
 
-export const VFX: Readonly<Record<string, VfxDef>> = {
+const BASE: Readonly<Record<string, VfxDef>> = {
   'che-mua': { id: 'che-mua', frames: 8, msPerFrame: 100, loop: false, anchor: { x: 15, y: 24 }, lift: 0 },
   'chi-cong': { id: 'chi-cong', frames: 8, msPerFrame: 90, loop: false, anchor: { x: 5, y: 21 }, lift: 0.5 },
   'thuan-hoa': { id: 'thuan-hoa', frames: 8, msPerFrame: 100, loop: false, anchor: { x: 15, y: 23 }, lift: 0 },
@@ -29,6 +35,27 @@ export const VFX: Readonly<Record<string, VfxDef>> = {
   'vo-xoan': { id: 'vo-xoan', frames: 8, msPerFrame: 85, loop: false, anchor: { x: 15, y: 15 }, lift: 0.4 },
   'dung-bac-oc': { id: 'dung-bac-oc', frames: 8, msPerFrame: 110, loop: false, anchor: { x: 15, y: 18 }, lift: 0 },
 };
+
+export const VFX: Readonly<Record<string, VfxDef>> = { ...BASE, ...VFX_HANG };
+
+/** Sự kiện trận hang → dải (T-138). Muốn đổi dải chỉ sửa bảng này hoặc hang-strips.json. */
+export const HANG_EVENT_VFX: Readonly<Record<string, string>> = {
+  'o-gai-dat': 'o-gai-dat',
+  'o-gai-dam': 'o-gai-dam',
+  'o-gai-het': 'o-gai-het',
+  'mat-giap': 'mat-giap',
+  'vo-giap': 'vo-giap',
+  'doi-giai-doan': 'boss-doi-giai-doan',
+};
+/** Ý định diện rộng → dải trên mỗi ô trúng (T-139: `dien-rong` ô trúng 60%, `dien-rong-phu` ô phụ 40%). */
+export const AREA_VFX: Readonly<Record<string, string>> = { 'hai-o': 'dien-rong', 'ca-hang': 'dien-rong-phu' };
+/** Dải riêng của một ý định (đứng trước bảng diện rộng). */
+export const INTENT_VFX: Readonly<Record<string, string>> = { 'dap-re': 'boss-dap-re' };
+
+/** Dải phát tại ô địch khi địch dùng ý định `intentId` (area: 'don' | 'hai-o' | 'ca-hang'); null nếu đòn thường không có dải. */
+export function enemyHitVfxId(intentId: string, area: string): string | null {
+  return getOwn(INTENT_VFX, intentId) ?? getOwn(AREA_VFX, area) ?? null;
+}
 
 /** Tên hậu tố dải đòn theo loài. */
 const SPECIES_KEY: Readonly<Record<string, string>> = { 'nam-o': 'nam-o', 'bo-den': 'bo-den', 'cu-la-ban': 'cu' };

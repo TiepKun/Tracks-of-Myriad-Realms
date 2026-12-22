@@ -14,7 +14,7 @@ const GUARD_PCT = 50;
 const SPIKE_ROUNDS = 2;
 const SPIKE_HP_PCT = 10;
 /** Phần trăm sát thương mỗi ô của ý định diện rộng (M6 §3.4). */
-const AREA_PCT = { 'hai-o': 60, 'ca-hang': 40 } as const;
+export const AREA_PCT = { 'hai-o': 60, 'ca-hang': 40 } as const;
 /** Hệ khắc (M6 §3.6) và vỡ giáp (M6 §3.7). */
 const ELEMENT_PCT = 150;
 const BREAK_EXPOSED_PCT = 150;

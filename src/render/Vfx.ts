@@ -5,35 +5,15 @@ import { AssetCache } from './AssetCache';
 import { FRAME_TEXELS, VFX, totalMs, vfxFrame } from './vfx-defs';
 import type { VfxDef } from './vfx-defs';
 import { isStill } from './still';
-import cheUrl from '../assets/vfx/che-mua.png';
-import chiUrl from '../assets/vfx/chi-cong.png';
-import thuanUrl from '../assets/vfx/thuan-hoa.png';
-import dtNamUrl from '../assets/vfx/danh-thuong-nam-o.png';
-import knNamUrl from '../assets/vfx/ky-nang-nam-o.png';
-import dtBoUrl from '../assets/vfx/danh-thuong-bo-den.png';
-import knBoUrl from '../assets/vfx/ky-nang-bo-den.png';
-import dtCuUrl from '../assets/vfx/danh-thuong-cu.png';
-import knCuUrl from '../assets/vfx/ky-nang-cu.png';
-import voXoanUrl from '../assets/vfx/vo-xoan.png';
-import dungBacUrl from '../assets/vfx/dung-bac-oc.png';
 
 // T-112. Hiệu ứng chiêu: billboard sprite trong cảnh, lọc nearest, đi qua PixelPass. Chạy theo thời gian thật (dt),
 // không phụ thuộc FPS. Mỗi lần phát: một quad hướng về camera, một bản Texture (chung ảnh nguồn) với offset theo khung.
 // Không ghi độ sâu và không thử độ sâu: hiệu ứng vẽ lớp trên pet, và không thành viền ở hậu kỳ.
 
-const URLS: Readonly<Record<string, string>> = {
-  'che-mua': cheUrl,
-  'chi-cong': chiUrl,
-  'thuan-hoa': thuanUrl,
-  'danh-thuong-nam-o': dtNamUrl,
-  'ky-nang-nam-o': knNamUrl,
-  'danh-thuong-bo-den': dtBoUrl,
-  'ky-nang-bo-den': knBoUrl,
-  'danh-thuong-cu': dtCuUrl,
-  'ky-nang-cu': knCuUrl,
-  'vo-xoan': voXoanUrl,
-  'dung-bac-oc': dungBacUrl,
-};
+// T-138: mọi dải trong src/assets/vfx/*.png, id = tên tệp (thêm dải mới không phải sửa mã).
+const URLS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('../assets/vfx/*.png', { eager: true, query: '?url', import: 'default' })).map(([path, url]) => [path.replace(/^.*\//, '').replace(/\.png$/, ''), url]),
+);
 
 export type TextureFactory = (id: string) => Texture;
 
@@ -54,6 +34,14 @@ interface Play {
   at: Vector3;
   /** ms đã chạy; âm là còn chờ (trễ). */
   t: number;
+  /** Khóa giữ: hết khung thì ở lại khung cuối cho tới `stopHeld(key)` (Ô Gai còn hiệu lực). */
+  hold?: string;
+}
+
+export interface PlayOpts {
+  /** Ghi đè độ nâng của dải (mét), ví dụ boss to hơn pet. */
+  lift?: number;
+  hold?: string;
 }
 
 const PLANE_KEY = 'vfx:plane';
@@ -75,16 +63,24 @@ export class VfxLayer {
     this.group.name = 'vfx';
   }
 
-  /** Nạp sẵn mọi dải để lần phát đầu không chờ ảnh. */
+  /** Nạp sẵn mọi dải chung (không kể nhóm theo vùng) để lần phát đầu không chờ ảnh. */
   preload(): void {
-    for (const id of Object.keys(VFX)) {
-      this.cache.acquire(`vfx:${id}`, () => this.makeTexture(id));
-      this.preloaded.push(id);
-    }
+    for (const [id, d] of Object.entries(VFX)) if (!d.group) this.keep(id);
+  }
+
+  /** T-138. Nạp sẵn dải của một nhóm theo vùng (trận hang); gọi nhiều lần không nạp lại. */
+  preloadGroup(group: 'hang'): void {
+    for (const [id, d] of Object.entries(VFX)) if (d.group === group) this.keep(id);
+  }
+
+  private keep(id: string): void {
+    if (this.preloaded.includes(id)) return;
+    this.cache.acquire(`vfx:${id}`, () => this.makeTexture(id));
+    this.preloaded.push(id);
   }
 
   /** Phát dải `id` với anchor tại (x, z) mặt đất, trễ `delaySec`. Trả false nếu không có dải. */
-  play(id: string, at: { x: number; z: number }, delaySec = 0): boolean {
+  play(id: string, at: { x: number; z: number }, delaySec = 0, opts: PlayOpts = {}): boolean {
     const def = getOwn(VFX, id);
     if (this.disposed || !def) return false;
     const src = this.cache.acquire(`vfx:${id}`, () => this.makeTexture(id));
@@ -98,7 +94,7 @@ export class VfxLayer {
     mesh.visible = false;
     mesh.frustumCulled = false;
     this.group.add(mesh);
-    this.plays.add({ def, mesh, map, material, at: new Vector3(at.x, def.lift, at.z), t: delaySec > 0 ? -delaySec * 1000 : 0 });
+    this.plays.add({ def, mesh, map, material, at: new Vector3(at.x, opts.lift ?? def.lift, at.z), t: delaySec > 0 ? -delaySec * 1000 : 0, hold: opts.hold });
     this.played.push(id);
     if (this.played.length > 40) this.played.shift();
     return true;
@@ -111,7 +107,8 @@ export class VfxLayer {
     for (const p of [...this.plays]) {
       // Dải lặp là hoạt ảnh nền: tạm dừng ở khung đầu khi e2e bật cờ still. Dải một lần chạy theo sự kiện nên luôn chạy.
       if (!(p.def.loop && isStill())) p.t += dtSec * 1000;
-      const f = vfxFrame(p.def, p.t);
+      let f = vfxFrame(p.def, p.t);
+      if (f === null && p.t >= 0 && p.hold !== undefined) f = p.def.frames - 1; // giữ khung cuối
       if (f === null && p.t >= 0) {
         this.finish(p);
         continue;
@@ -136,9 +133,22 @@ export class VfxLayer {
     this.cache.release(`vfx:${p.def.id}`);
   }
 
-  /** Kết thúc ngay mọi dải một lần (kể cả đang chờ trễ). Dải lặp giữ nguyên. T-132 (tua sân trận). */
+  /** Kết thúc ngay mọi dải một lần (kể cả đang chờ trễ). Dải lặp giữ nguyên; dải giữ nhảy tới khung cuối. T-132 (tua sân trận). */
   flush(): void {
-    for (const p of [...this.plays]) if (!p.def.loop) this.finish(p);
+    for (const p of [...this.plays]) {
+      if (p.hold !== undefined) p.t = Math.max(p.t, totalMs(p.def));
+      else if (!p.def.loop) this.finish(p);
+    }
+  }
+
+  /** T-138. Gỡ dải giữ theo khóa (Ô Gai hết hạn hoặc hết trận). */
+  stopHeld(key: string): void {
+    for (const p of [...this.plays]) if (p.hold === key) this.finish(p);
+  }
+
+  /** Các khóa dải giữ đang sống. */
+  heldKeys(): string[] {
+    return [...this.plays].map((p) => p.hold).filter((k): k is string => k !== undefined);
   }
 
   active(): number {

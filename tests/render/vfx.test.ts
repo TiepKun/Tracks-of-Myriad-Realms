@@ -5,7 +5,7 @@ import type { Mesh, MeshBasicMaterial } from 'three';
 import { AssetCache } from '../../src/render/AssetCache';
 import { VfxLayer } from '../../src/render/Vfx';
 import { setStill } from '../../src/render/still';
-import { VFX, attackVfxId, totalMs, vfxFrame } from '../../src/render/vfx-defs';
+import { AREA_VFX, HANG_EVENT_VFX, INTENT_VFX, VFX, attackVfxId, enemyHitVfxId, totalMs, vfxFrame } from '../../src/render/vfx-defs';
 import type { VfxDef } from '../../src/render/vfx-defs';
 
 // T-112. Dữ liệu khung khớp a-khung.json của T-107 A, đổi khung theo thời gian, phát/gỡ không rò cache.
@@ -14,9 +14,32 @@ const read = (p: string): Spec[] => JSON.parse(readFileSync(p, 'utf8')) as Spec[
 // T-124: thêm Vỏ Xoắn và Dựng Bậc của Ốc theo b-khung.json của T-120 B.
 const spec = [...read('docs/art/proposals/T-107-vfx-pixel/a-khung.json'), ...read('docs/art/proposals/T-120-vfx-oc/b-khung.json')];
 
+// T-138: dải hang theo scripts/vfx/hang-strips.json (khung.json của dải, anchor có thể ghi đè).
+interface HangEntry { id: string; khung: string; khungId: string; anchor?: { x: number; y: number }; lift: number }
+const hang = JSON.parse(readFileSync('scripts/vfx/hang-strips.json', 'utf8')) as HangEntry[];
+const BASE_IDS = Object.keys(VFX).filter((id) => !VFX[id]!.group);
+
 describe('vfx-defs', () => {
+  it('mỗi dải hang khớp khung.json mà hang-strips.json trỏ tới (số khung, ms, loop), anchor = ghi đè hoặc khung, ô 30', () => {
+    expect(Object.values(VFX).filter((d) => d.group === 'hang').map((d) => d.id).sort()).toEqual(hang.map((m) => m.id).sort());
+    for (const m of hang) {
+      const s = read(m.khung).find((x) => x.id === m.khungId)!;
+      const d = VFX[m.id]!;
+      expect({ f: d.frames, ms: d.msPerFrame, loop: d.loop, a: d.anchor, lift: d.lift, g: d.group }).toEqual({ f: s.frames, ms: s.msPerFrame, loop: s.loop, a: m.anchor ?? s.anchor, lift: m.lift, g: 'hang' });
+      expect(s.frameTexels).toEqual([30, 30]);
+    }
+    expect(VFX['mat-giap']!.anchor).toEqual({ x: 15, y: 15 }); // neo giáp (15,15), không theo (15,22) của c-khung.json
+    expect(VFX['dai-lua-kich']).toBeUndefined(); // thuộc T-153
+  });
+  it('bảng sự kiện/diện rộng/ý định trỏ tới dải có thật; enemyHitVfxId ưu tiên ý định rồi diện rộng', () => {
+    for (const id of [...Object.values(HANG_EVENT_VFX), ...Object.values(AREA_VFX), ...Object.values(INTENT_VFX)]) expect(VFX[id], id).toBeDefined();
+    expect(enemyHitVfxId('dap-re', 'don')).toBe('boss-dap-re');
+    expect(enemyHitVfxId('bao-tu-gai', 'hai-o')).toBe('dien-rong');
+    expect(enemyHitVfxId('quet-re', 'ca-hang')).toBe('dien-rong-phu');
+    expect(enemyHitVfxId('hat-bao-tu', 'don')).toBeNull();
+  });
   it('mỗi dải trong game khớp a-khung.json (T-107) hoặc b-khung.json (T-120) (số khung, ms, anchor, cỡ ô 30)', () => {
-    for (const d of Object.values(VFX)) {
+    for (const d of Object.values(VFX).filter((x) => !x.group)) {
       const s = spec.find((x) => x.id === d.id)!;
       expect(s, d.id).toBeDefined();
       expect({ f: d.frames, ms: d.msPerFrame, loop: d.loop, a: d.anchor }).toEqual({ f: s.frames, ms: s.msPerFrame, loop: s.loop, a: { x: s.anchor.x, y: s.anchor.y } });
@@ -99,8 +122,39 @@ describe('VfxLayer', () => {
   it('preload giữ tham chiếu và dispose trả sạch', () => {
     const { cache, layer } = make();
     layer.preload();
-    expect(cache.stats().entries).toBe(Object.keys(VFX).length);
+    expect(cache.stats().entries).toBe(BASE_IDS.length); // không nạp nhóm hang
     layer.play('thuan-hoa', { x: 0, z: 0 });
+    layer.dispose();
+    expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+  });
+  it('preloadGroup("hang") nạp đủ dải hang một lần, dispose trả sạch', () => {
+    const { cache, layer } = make();
+    layer.preloadGroup('hang');
+    layer.preloadGroup('hang');
+    expect(cache.stats().entries).toBe(hang.length);
+    layer.dispose();
+    expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+  });
+  it('dải giữ: hết khung thì ở khung cuối tới khi stopHeld; flush nhảy tới khung cuối, không gỡ; lift ghi đè', () => {
+    const { cache, layer } = make();
+    layer.play('o-gai-dat', { x: 1, z: 2 }, 0, { hold: 'gai:1', lift: 0.9 });
+    const mesh = layer.group.children[0] as Mesh;
+    const map = (mesh.material as MeshBasicMaterial).map!;
+    layer.update(10, cam, 0.057);
+    expect(layer.active()).toBe(1);
+    expect(layer.heldKeys()).toEqual(['gai:1']);
+    expect(mesh.visible).toBe(true);
+    expect(map.offset.x).toBeCloseTo(13 / 14);
+    layer.flush();
+    expect(layer.active()).toBe(1);
+    layer.stopHeld('gai:1');
+    expect(layer.active()).toBe(0);
+    expect(layer.heldKeys()).toEqual([]);
+    expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+    layer.play('o-gai-dat', { x: 1, z: 2 }, 0, { hold: 'gai:2' });
+    layer.flush();
+    layer.update(0.001, cam, 0.057);
+    expect((layer.group.children[0] as Mesh).visible).toBe(true);
     layer.dispose();
     expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
   });
