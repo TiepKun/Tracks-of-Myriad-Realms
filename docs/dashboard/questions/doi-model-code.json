@@ -1,0 +1,23 @@
+{
+  "key": "doi-model-code",
+  "question": "Bật 'ultracode' cho code logic thế nào? (Claude Code không có thiết lập tên ultracode; mức effort có: low, medium, high, xhigh, max. Sonnet 5.6 và Opus 5.6 chưa có trên CLI, báo unrecognized_model, nên dùng tạm 5.5 và đổi khi có.)",
+  "options": [
+    {
+      "key": "A",
+      "label": "Opus xhigh cho logic",
+      "detail": "Code khó/logic (combat, bản lưu, dữ liệu hang, cân bằng boss) giao thẳng dev-opus (Opus 5.5) effort xhigh. Code đơn giản/UI: dev Sonnet 5.5 medium. Tự đổi sang 5.6 khi CLI nhận."
+    },
+    {
+      "key": "B",
+      "label": "Opus max cho logic",
+      "detail": "Như A nhưng effort max: suy nghĩ sâu nhất, đắt và chậm nhất, tốn usage nhanh."
+    },
+    {
+      "key": "C",
+      "label": "Sonnet xhigh, Opus khi kẹt",
+      "detail": "Giữ lộ trình cũ: dev-high Sonnet nâng lên xhigh; chỉ lên Opus khi Sonnet thất bại. Rẻ nhất."
+    }
+  ],
+  "recommended": "A",
+  "asked": "2026-12-23T00:33:27+09:00"
+}
