@@ -45,6 +45,8 @@ export class KeyInput {
   }
 
   private readonly down = (e: KeyboardEvent): void => {
+    // Cờ shiftKey là nguồn sự thật: hệ điều hành có thể không gửi keyup cho Shift nhả trước (giữ hai Shift).
+    if (e.shiftKey === false) this.shifts.clear();
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.shifts.add(e.code);
     const k = MAP[e.code];
     if (k) {
@@ -54,6 +56,7 @@ export class KeyInput {
   };
   private readonly up = (e: KeyboardEvent): void => {
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.shifts.delete(e.code);
+    if (e.shiftKey === false) this.shifts.clear();
     const k = MAP[e.code];
     if (k) this.state[k] = false;
   };

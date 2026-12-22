@@ -343,4 +343,31 @@ describe('T-152 KeyInput chạy bằng Shift', () => {
     expect(input.read().right).toBe(true);
     input.dispose();
   });
+  const kk = (type: string, code: string, shiftKey: boolean): Event =>
+    Object.assign(new Event(type, { cancelable: true }), { code, shiftKey });
+  it('giữ hai Shift, nhả một: vẫn chạy, nhả nốt thì dừng', () => {
+    const w = new EventTarget();
+    const input = new KeyInput(w as unknown as Window);
+    w.dispatchEvent(kk('keydown', 'ShiftLeft', true));
+    w.dispatchEvent(kk('keydown', 'ShiftRight', true));
+    w.dispatchEvent(kk('keyup', 'ShiftLeft', true));
+    expect(input.running()).toBe(true);
+    w.dispatchEvent(kk('keyup', 'ShiftRight', false));
+    expect(input.running()).toBe(false);
+    input.dispose();
+  });
+  it('keyup không tới (Windows): sự kiện có shiftKey=false xóa Shift kẹt', () => {
+    const w = new EventTarget();
+    const input = new KeyInput(w as unknown as Window);
+    w.dispatchEvent(kk('keydown', 'ShiftLeft', true));
+    w.dispatchEvent(kk('keydown', 'ShiftRight', true));
+    w.dispatchEvent(kk('keyup', 'ShiftRight', true)); // ShiftLeft kẹt, keyup của nó không bao giờ tới
+    expect(input.running()).toBe(true);
+    w.dispatchEvent(kk('keyup', 'KeyW', false));
+    expect(input.running()).toBe(false);
+    w.dispatchEvent(kk('keydown', 'ShiftLeft', true));
+    w.dispatchEvent(kk('keydown', 'KeyW', false));
+    expect(input.running()).toBe(false);
+    input.dispose();
+  });
 });

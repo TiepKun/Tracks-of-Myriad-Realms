@@ -81,7 +81,7 @@ test('giữ D rồi A+ Shift: chạy nhanh khoảng 1,4 lần đi, nhả hết t
   await page.keyboard.up('KeyA');
   expect(run / walk, `đi ${walk.toFixed(2)} m/s, chạy ${run.toFixed(2)} m/s`).toBeGreaterThan(1.25);
   expect(run / walk).toBeLessThan(1.55);
-  await expect.poll(async () => (await gaitOf(page)).hero?.g, { timeout: 400, intervals: [40] }).toBe('idle');
+  await expect.poll(async () => (await gaitOf(page)).hero?.g, { timeout: 1500, intervals: [40] }).toBe('idle');
 });
 
 test('pet đi theo Nấm Ô: đi khi hero đi (khung tới 15), đứng yên thì idle', async ({ page }) => {

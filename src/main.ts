@@ -253,7 +253,7 @@ const banner = new SaveErrorBanner({
 });
 uiRoot.append(hud.el, banner.el);
 const store = new LocalStorageSaveStore();
-// T-130 G5: mọi tham số e2e (seed, still, hero, outfit, fx, heroAct) đọc ở một hàm thuần, chỉ có hiệu lực khi `?e2e=1`.
+// T-130 G5: mọi tham số e2e (seed, still, hero, outfit, fx, heroAct, heroGait, gaitFrame, hideHero) đọc ở một hàm thuần, chỉ có hiệu lực khi `?e2e=1`.
 const e2eSeed = e2e.seed;
 // `fx=<id dải>` phát lặp dải đó cạnh nhân vật, `heroAct=<danh|bi-danh|guc>` lặp động tác khung của nhân vật (chụp ảnh cảnh chưa có đường chơi thật, T-124).
 if (e2e.fx) {
