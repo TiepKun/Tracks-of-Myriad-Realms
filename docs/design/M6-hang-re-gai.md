@@ -90,6 +90,7 @@ Mọi trận M1–M5 phải ra **cùng kết quả và cùng thứ tự sự ki�
 - Có ý định mang `effect: 'o-gai'`: đặt gai lên các ô nó khóa, mỗi ô **2 vòng**. Đặt lại thì làm mới về 2, không cộng dồn. Ý định này có thể kèm hoặc không kèm sát thương.
 - Gai nằm trên **ô**, không nằm trên pet. Pet đổi ra khỏi ô thì không mất HP. Pet đổi vào ô thì mất.
 - Sự kiện mới: `o-gai-dat` (ô, số vòng), `o-gai-dam` (uid, ô, sát thương, hp), `o-gai-het` (ô).
+- Ý định Ô Gai một ô **khóa đúng ô ưu tiên** kể cả khi ô đó trống hoặc pet đã gục: không đổi sang ô sống khác. Gai trên ô trống vẫn đâm pet đổi vào sau đó (PM chốt sau T-135 G3, 2026-12-23).
 
 ### 3.6 Hệ khắc
 
@@ -119,6 +120,7 @@ Mọi trận M1–M5 phải ra **cùng kết quả và cùng thứ tự sự ki�
   - HP 120;
   - giai đoạn 1: vòng ý định `ruoc-re` (đơn, ô ưu tiên giữa), `gai-tran` (Ô Gai hai ô), `dap-re` (đơn, mạnh);
   - khi HP ≤ 50%: phát `doi-giai-doan`, giáp hồi về 2 **một lần duy nhất**, chuyển sang vòng giai đoạn 2: `quet-re` (cả hàng), `gai-tran`, `dap-re`.
+  - **Vỡ giáp và đổi giai đoạn trong cùng một vòng** (PM chốt sau T-135 G2, 2026-12-23): đổi giai đoạn thắng. Boss **không** choáng, giáp hồi về 2, ý định công bố cho vòng kế là ý định đầu của giai đoạn 2 (`quet-re`). Phần thưởng vỡ giáp vẫn giữ: ×150 trong 2 vòng. Mục đích: không có mẹo canh vỡ giáp đúng ngưỡng 50% để bỏ qua `quet-re`.
   - Số liệu cụ thể dev cân bằng sao cho đội Nấm Ô Lv. 2 + Cú + một pet nữa thắng được trong khoảng 8–12 vòng mà không cần cày. Ghi số vào dữ liệu và GAME-BRIEF.
 - Quái NG:
   - lấy chỉ số loài gốc, HP ×120 / 100;
