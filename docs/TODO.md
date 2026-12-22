@@ -170,6 +170,8 @@ Bản PM: [docs/design/T-090-thiet-ke-lai.md](design/T-090-thiet-ke-lai.md). Kh�
 - [ ] T-138 · @dev · tier:dev · M6 · Render/UI M6 §7 · sau: T-137, T-093 đã chọn
 - [~] T-139 · @artist · codex:astra63max · M6 · VFX Ô Gai, vỡ giáp, diện rộng, đòn boss, Đài Lửa Tinh · sau: T-093 đã chọn · theo T-093 B · dừng giữa chừng 2026-12-13 (hết usage tuần); thư mục docs/art/proposals/T-139-vfx-hang/ dở, chưa có proposal.json, chưa commit → artist kiểm và làm tiếp
 - [ ] T-148 · @user · M6 · Chọn phương án T-139 VFX hang (A Tinh thể hồng · B Cam đỏ viền sáng · C = B + Ô Gai của A) · ghi chú PM: khuyên C, artist khuyên B · gửi qua chat dự án 2026-12-23
+- [~] T-149 · @artist · codex:astra63max · M6 · VFX hang dựng lại 12–16 khung mỗi chiêu + GIF cho A, B, C (C = B + Ô Gai A) để người dùng xem chuyển động trước khi chọn T-148 · người dùng yêu cầu 2026-12-23 · nghiệm thu: docs/art/proposals/T-149-vfx-hang-gif/ có PNG dải khung + GIF từng hiệu ứng + GIF tổng
+- [~] T-150 · @artist · codex:astra63 · M6 · Hoạt ảnh di chuyển 12–16 khung (Nhà Chinh Phục nam/nữ đi, chạy, đứng; pet Nấm Ô, Ốc, Bọ Đèn, Cú đi theo) theo T-104 B + T-075 C + T-076 C, kèm GIF · người dùng yêu cầu 2026-12-23 · nghiệm thu: docs/art/proposals/T-150-hoat-anh-di-chuyen/ có PNG dải khung + GIF
 - [ ] T-140 · @dev-opus · tier:dev-opus · M6 · Cứu Nhạn, Nhạn ở Trạm, hội thoại + @docs sửa GDD chương I½/II (M6 §5) · sau: T-137 · lý do tier: cờ cốt truyện + bản lưu
 - [ ] T-141 · @reviewer · tier:reviewer · M6 · Duyệt trước khi đóng M6
 - [ ] T-143 · @dev · tier:dev · M6 · (tùy chọn) Vào lại hang xếp ngẫu nhiên phòng 3–4 theo seed bản lưu · sau: T-137
