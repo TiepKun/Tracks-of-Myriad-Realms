@@ -380,13 +380,17 @@ export function resolveRound(battle: BattleState, plan: RoundPlan, data: GameDat
     }
     e.exposedPct = exposed;
 
+    // Vòng có đổi giai đoạn kết thúc với giáp đầy (T-154, PM chốt cách 2, M6 §3.7): đòn khắc hệ sau lúc đổi giai đoạn
+    // có trừ hay làm vỡ giáp thì cuối vòng giáp vẫn đặt lại giá trị khai báo. Không phát sự kiện mới: lớp hiển thị đọc
+    // `armor` từ trạng thái. Lộ ×150 của lần vỡ (ở trên) vẫn giữ.
+    if (shifted.has(es)) e.armor = defs[es]!.armor ?? 0;
+
     const loop = loopOf(defs[es]!, e);
     if (!shifted.has(es)) e.loopIndex = (e.loopIndex + 1) % loop.length;
     const nextIntent = own(data.intents, loop[e.loopIndex]!);
     if (nextIntent === undefined) return fail(`Ý định "${loop[e.loopIndex]}" không có trong dữ liệu.`);
     // Vỡ giáp: bỏ ý định kế tiếp, thay bằng choáng (M6 §3.7). Vỡ giáp và đổi giai đoạn cùng vòng (T-147 G2):
     // đổi giai đoạn thắng, không choáng; ý định công bố là ý định đầu giai đoạn 2. Phần ×150 trong 2 vòng vẫn giữ (ở trên).
-    // Giáp theo đúng chuỗi sự kiện: vỡ rồi đổi giai đoạn thì đã hồi về giá trị khai báo trong `checkPhase`.
     const announced: BattleIntent = broken.has(es) && !shifted.has(es)
       ? { intentId: CHOANG_INTENT_ID, targetSlot: null }
       : announceIntent(slots, fighters, nextIntent);
