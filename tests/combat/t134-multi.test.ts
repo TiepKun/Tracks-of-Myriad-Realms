@@ -42,7 +42,7 @@ describe('dữ liệu M6', () => {
     for (const id of ['hang-cua-re', 'hang-loi-gai', 'hang-hanh-lang', 'hang-me-re']) {
       expect(GAME.encounters[id]).toMatchObject({ tameable: false, elementCounter: true });
     }
-    expect(GAME.encounters['hang-me-re']!.enemies![1]).toMatchObject({ variant: 'boss', hp: 120, armor: 2 });
+    expect(GAME.encounters['hang-me-re']!.enemies![1]).toMatchObject({ variant: 'boss', hp: 250, armor: 2 });
     expect(GAME.species['me-re-nguoc']!.element).toBe('da');
     expect(GAME.encounters['hang-cua-re']!.enemies!.map((e) => e?.variant ?? null)).toEqual(['nhiem-gai', null, 'nhiem-gai']);
   });
@@ -415,16 +415,16 @@ describe('Giáp Gai và boss Mẹ Rễ Ngược (§3.7)', () => {
   const boss = (party: [ReturnType<typeof pet> | null, ReturnType<typeof pet> | null, ReturnType<typeof pet> | null] = [pet('a', 'nam-o'), null, null]) =>
     start('hang-me-re', party);
 
-  it('trạng thái đầu: HP 120, giáp 2, giai đoạn 1, hệ Đá, ý định Rước Rễ', () => {
+  it('trạng thái đầu: HP 250 (T-137), giáp 2, giai đoạn 1, hệ Đá, ý định Rước Rễ', () => {
     const b = boss();
-    expect(foe(b)).toMatchObject({ speciesId: 'me-re-nguoc', variant: 'boss', hp: 120, maxHp: 120, armor: 2, phase: 1, exposedRounds: 0 });
+    expect(foe(b)).toMatchObject({ speciesId: 'me-re-nguoc', variant: 'boss', hp: 250, maxHp: 250, armor: 2, phase: 1, exposedRounds: 0 });
     expect(foe(b).intent).toEqual({ intentId: 'ruoc-re', targetSlot: 0 });
   });
   it('đòn khắc hệ bớt một mảnh giáp (mat-giap); đòn không khắc thì không', () => {
     const r = ok(resolveFrozen(boss([pet('a', 'nam-o'), pet('b', 'bo-den'), null]), plan(1, { a: ATK, b: ATK })));
     expect(r.events.filter((e) => e.kind === 'mat-giap')).toEqual([{ kind: 'mat-giap', enemySlot: 1, armor: 1 }]); // chỉ Nấm Ô (Mầm) khắc Đá
     expect(foe(r.battle).armor).toBe(1);
-    expect(foe(r.battle).hp).toBe(120 - 9 - 7);
+    expect(foe(r.battle).hp).toBe(250 - 9 - 7);
   });
   it('vỡ giáp: vo-giap, boss bỏ ý định kế tiếp thành Choáng, chịu ×150 trong 2 vòng', () => {
     let b = boss();
@@ -466,9 +466,9 @@ describe('Giáp Gai và boss Mẹ Rễ Ngược (§3.7)', () => {
     expect(r.events.some((e) => e.kind === 'vo-giap' || e.kind === 'mat-giap')).toBe(false);
   });
   it('đổi giai đoạn một lần ở HP ≤ 50%: giáp hồi về 2, vòng ý định giai đoạn 2 bắt đầu từ đầu', () => {
-    const b = withFoe(boss(), { hp: 64 }); // 120 → ngưỡng 60
+    const b = withFoe(boss(), { hp: 129 }); // 250 → ngưỡng 125
     const r = ok(resolveFrozen(b, plan(1, { a: ATK })));
-    expect(foe(r.battle).hp).toBe(55);
+    expect(foe(r.battle).hp).toBe(120);
     expect(r.events.slice(0, 4)).toEqual([
       expect.objectContaining({ kind: 'pet-danh', enemySlot: 1, damage: 9 }),
       { kind: 'mat-giap', enemySlot: 1, armor: 1 },

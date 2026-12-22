@@ -97,6 +97,7 @@ Ghi nguồn, tác giả, giấy phép và file tương ứng cho mỗi asset nh�
 4. **M4 · Săn hiếm.** Đài Dò Vết, hai nhánh dẫn tới Cú, trận ba pet, thuần hóa và cảnh mở bản đồ dẫn tới Biển Treo. Thử nhấn quay liên tục, thua và reload để kiểm tra dấu vết tồn tại.
 5. **M5 · Hoàn thiện demo theo pixel 2.5D.** Chốt cách dựng (chờ T-091 v2). Chuyển camera sang chiếu trực giao 3/4 cố định. Thay hình tạm của nhân vật, pet, quái, Trạm và Rừng Mưa Ngược. Thêm khung hình chiêu và chuyển động. Thêm Ốc và lối tắt. Đo hiệu năng, rồi chơi từ đầu đến hết.
 6. **M6 · Hang Rễ Gai.** Luật nhiều địch, Ô Gai, 5 phòng dựng tay, boss Mẹ Rễ Ngược, cứu Nhạn, bản lưu V2 (di trú SaveV1 → V2). Lần đầu vào hang dựng tay; vào lại thì xếp ngẫu nhiên từ bộ phòng.
+   - **Số liệu cân bằng (T-137, 2026-12-23).** Mẹ Rễ Ngược HP **250** (đặc tả ghi 120 là số tạm), giáp 2, ý định giữ số của T-134: Rước Rễ 8 (đơn), Gai Tràn (Ô Gai hai ô), Đập Rễ 14 (đơn); giai đoạn 2 thay Rước Rễ bằng Quét Rễ 10 (cả hàng). Nấm Ô NG HP 36, Bọ Đèn NG HP 38, Lõi Gai HP 24. Mô phỏng tất định `tests/combat/t137-balance.test.ts` (50 seed × 3 chiến lược × 6 cách xếp đội Nấm Ô Lv. 2 + Cú Lv. 1 + Ốc hoặc Bọ Đèn Lv. 1): boss trung bình **10,2 vòng**, min 8, max 13, không thua. Đội chuẩn Cú · Nấm Ô · Ốc: 9–12 vòng. Cửa Rễ 4 vòng, Lõi Gai 2, Hành Lang Gai 5–6. Đội chỉ có hai pet thua boss và Hành Lang Gai.
 7. **M7 · Tiên Giới.** Giới thứ hai. Chỉ dựng sau khi demo (M5) xong.
 
 **Hậu truyện (chưa lên lịch).** Hoa, Thú, Hỏa, Mộng Giới (chỉ là ý, chưa thêm vào game). Pet làm việc ở trạm nhỏ, sau demo. Hang vào lại xếp ngẫu nhiên.

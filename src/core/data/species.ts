@@ -24,7 +24,7 @@ export const SPECIES: Record<SpeciesId, SpeciesDef> = {
     id: 'loi-gai', name: 'Lõi Gai', hpByLevel: [24], basicPower: 0, modelId: 'tam-loi-gai',
   },
   'me-re-nguoc': {
-    id: 'me-re-nguoc', name: 'Mẹ Rễ Ngược', hpByLevel: [120], basicPower: 0, modelId: 'tam-me-re-nguoc', element: 'da',
+    id: 'me-re-nguoc', name: 'Mẹ Rễ Ngược', hpByLevel: [250], basicPower: 0, modelId: 'tam-me-re-nguoc', element: 'da',
   },
 };
 
