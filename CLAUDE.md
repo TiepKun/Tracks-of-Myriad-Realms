@@ -35,12 +35,14 @@ Phiên chính chạy **Opus 5.5 ở effort high** và giữ vai **PM + thiết k
 |---|---|---|
 | `scout` | Haiku 5.5, chỉ đọc | Tìm file, tra code, đọc log và tài liệu, tóm tắt. |
 | `docs` | Haiku 5.5 | PROGRESS, TODO, README, ASSET-SOURCES, changelog. |
-| `dev` | Sonnet 5.5 · medium | **Mặc định cho code**: tính năng, sửa lỗi thường, UI, nối dữ liệu. |
+| `dev` | Sonnet 5.5 · medium | **Code đơn giản**: UI, HUD, nối dữ liệu, sửa lỗi thường, render không chạm luật. |
 | `tester` | Sonnet 5.5 · medium | Viết và chạy test, playtest trình duyệt, báo lỗi có bước tái hiện. Không sửa code tính năng. |
 | `artist` | Sonnet 5.5 · medium | Viết đề bài, gọi Codex theo tầng, kiểm kết quả, trình 2–3 phương án. Không đưa asset vào game khi PM chưa chọn. |
-| `dev-high` | Sonnet 5.5 · high | Code khó: bộ giải quyết vòng combat, bản lưu và di trú, camera va chạm, hiệu năng, lỗi khó tái hiện. |
-| `dev-opus` | Opus 5.5 · high | Code khó nhất: khi `dev-high` đã thất bại với cùng việc, hoặc lỗi xuyên nhiều module. |
+| `dev-high` | Sonnet 5.5 · high | Dự phòng: khi PM ghi `tier:dev-high` (usage Opus sắp hết, hoặc việc vừa sức Sonnet mà `dev` đã thất bại). |
+| `dev-opus` | Opus 5.5 · **xhigh** | **Code logic và việc khó** (người dùng chọn 2026-12-23): luật combat, bộ giải quyết vòng, bản lưu và di trú, dữ liệu dungeon, cân bằng, camera va chạm, hiệu năng, lỗi khó hoặc xuyên module. |
 | `reviewer` | Opus 5.5 · high, chỉ đọc | Ý kiến thứ hai độc lập trước khi đóng mốc, hoặc sau thay đổi chạm luật combat, bản lưu, kiến trúc. |
+
+Sonnet 5.6 và Opus 5.6: người dùng muốn dùng (Sonnet cho code đơn giản, Opus cho việc khó) nhưng ngày 2026-12-23 CLI báo `unrecognized_model` với `claude-sonnet-5-6` và `claude-opus-5-6`. PM thử lại đầu mỗi đợt; khi chạy được thì đổi dòng `model:` trong `.claude/agents/*.md`.
 
 PM vẫn là phiên chính Opus 5.5 high. `dev-opus` và `reviewer` là người giúp việc, không quyết định thiết kế.
 
@@ -54,13 +56,15 @@ Danh sách tầng nằm ở một file duy nhất: `scripts/codex/tiers.conf`, x
 | `sol61` | GPT Sol 6.1 | Việc phụ: mockup HUD, sửa nhỏ SVG, mô hình tạm. |
 | `sol62` | GPT Sol 6.2 | Shader, mô hình thủ tục phức tạp, nhiều màn hình, vòng sửa sau góp ý. |
 | `astra` | GPT Sol 6.2 Astra | Dự phòng khi `astra63` lỗi. Cần PM ghi `codex:astra`. |
-| `astra63` | GPT 6.3 Astra | **Mặc định cho mọi việc hình ảnh** (người dùng chọn 2026-12-12): nhân vật, pet, quái, trang phục, trang bị, map, môi trường, bảng màu, khung chuyển động, khung chiêu/VFX. Cần codex-cli ≥ 0.177.3. |
+| `astra63` | GPT 6.3 Astra · high | **Mặc định cho mọi việc hình ảnh** (người dùng chọn 2026-12-12): nhân vật, pet, thú, quái, trang phục, trang bị, giao diện pet/thú, gợi ý thiết kế hoạt ảnh, frame chuyển động, hoạt họa chiêu của pet. Cần codex-cli ≥ 0.177.3. |
+| `astra63max` | GPT 6.3 Astra · max | **Map, thế giới, hiệu ứng chiêu thức** (người dùng chọn 2026-12-23), việc hình ảnh khó. |
+| `astra63ultra` | GPT 6.3 Astra · ultra | Map, thế giới, hiệu ứng chiêu quá phức tạp. Cần PM ghi `codex:astra63ultra`. |
 
 ### Luật chọn tầng (PM áp dụng)
 
-1. **Rẻ trước.** Tra cứu → `scout`. Code → `dev`. Test → `tester`. Hình ảnh → `artist` với `astra63` (người dùng chọn 2026-12-12; `sol61` cho việc phụ như mockup HUD). Tài liệu → `docs`.
-2. **Lên từng bậc, có lý do.** Code: `dev` → `dev-high` → `dev-opus`. Lên `dev-high` khi việc chạm luật combat, bản lưu, va chạm camera, hiệu năng, hoặc `dev` đã thất bại một lần. Lên `dev-opus` chỉ khi `dev-high` đã thất bại với cùng việc. Hình ảnh: mặc định `astra63`; vòng sửa sau góp ý cũng dùng `astra63`. Shader/mô hình thủ tục chạy trong code thì dùng `sol62`.
-3. **Tầng có dấu duyệt là ngoại lệ.** Tầng ghi `co` trong `tiers.conf` (hiện là `astra` 6.2, dự phòng) cần PM ghi `codex:<tầng>` vào dòng việc.
+1. **Rẻ trước.** Tra cứu → `scout`. Code đơn giản → `dev`; code logic và việc khó → `dev-opus` (xhigh). Test → `tester`. Hình ảnh → `artist` với `astra63` (người dùng chọn 2026-12-12; `sol61` cho việc phụ như mockup HUD). Tài liệu → `docs`.
+2. **Lên từng bậc, có lý do.** Code: việc UI/nối dữ liệu mà `dev` thất bại một lần thì lên `dev-opus`; `dev-high` chỉ dùng khi PM ghi rõ. Hình ảnh: mặc định `astra63` (high); map, thế giới, hiệu ứng chiêu dùng `astra63max`; chia việc nhỏ trước, chỉ việc quá phức tạp mới `astra63ultra`. Vòng sửa sau góp ý dùng cùng tầng. Shader/mô hình thủ tục chạy trong code thì dùng `sol62`.
+3. **Tầng có dấu duyệt là ngoại lệ.** Tầng ghi `co` trong `tiers.conf` (hiện là `astra` 6.2 dự phòng và `astra63ultra`) cần PM ghi `codex:<tầng>` vào dòng việc.
 4. **`reviewer` chỉ ở điểm chốt:** trước khi đóng mốc, hoặc sau thay đổi chạm luật combat, bản lưu, kiến trúc. Không review mọi commit.
 5. Ghi tầng vào dòng việc (`· tier:` cho Claude, `· codex:` cho Codex) và lý do khi lên bậc, để kiểm lại chi phí.
 

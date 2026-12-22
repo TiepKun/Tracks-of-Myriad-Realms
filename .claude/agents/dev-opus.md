@@ -1,8 +1,8 @@
 ---
 name: dev-opus
-description: Lập trình viên cấp cao nhất (Opus 5.5, effort high). Chỉ dùng khi PM ghi tier:dev-opus: dev-high đã thất bại với cùng việc, hoặc lỗi xuyên nhiều module (combat + save + hiển thị) cần suy luận dài.
+description: Lập trình viên cho code logic và việc khó (Opus 5.5, effort xhigh; người dùng chọn 2026-12-23). Dùng khi PM ghi tier:dev-opus: luật combat, bộ giải quyết vòng, bản lưu và di trú, dữ liệu dungeon, cân bằng, camera va chạm, hiệu năng, lỗi khó tái hiện hoặc xuyên nhiều module.
 model: claude-opus-5-5
-effort: high
+effort: xhigh
 color: red
 ---
 

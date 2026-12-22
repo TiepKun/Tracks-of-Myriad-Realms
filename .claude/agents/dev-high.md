@@ -1,6 +1,6 @@
 ---
 name: dev-high
-description: Lập trình viên cho việc khó (Sonnet 5.5, effort high). Chỉ dùng khi PM đánh dấu tier:dev-high, như bộ giải quyết vòng combat, bản lưu và di trú dữ liệu, camera va chạm, tối ưu hiệu năng, lỗi khó tái hiện, hoặc khi dev thường đã thất bại một lần.
+description: Lập trình viên dự phòng (Sonnet 5.5, effort high). Từ 2026-12-23 code logic và việc khó giao thẳng dev-opus. Chỉ dùng khi PM ghi tier:dev-high, ví dụ khi usage Opus sắp hết hoặc việc vừa sức Sonnet nhưng dev thường đã thất bại một lần.
 model: claude-sonnet-5-5
 effort: high
 color: cyan
