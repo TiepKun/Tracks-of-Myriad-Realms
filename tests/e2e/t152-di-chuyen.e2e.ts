@@ -63,7 +63,7 @@ test('giữ D rồi A+ Shift: chạy nhanh khoảng 1,4 lần đi, nhả hết t
   const measure = async (): Promise<number> => {
     const a = await probe(page);
     const t0 = Date.now();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(800); // cửa sổ dài để nhiễu độ trễ probe khi máy bận không làm lệch tỉ lệ
     const b = await probe(page);
     return Math.hypot(b.hero.x - a.hero.x, b.hero.z - a.hero.z) / ((Date.now() - t0) / 1000);
   };
