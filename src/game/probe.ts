@@ -19,6 +19,8 @@ export interface ProbeSnapshot {
   /** T-112. Số hiệu ứng đang chạy và các dải đã phát (tối đa 40 gần nhất). */
   vfx: { active: number; played: string[] } | null;
   stage: { ours: number; down: number; enemy: boolean; enemyDown: boolean; flashing: number; ring: number | null; mark: number | null } | null;
+  /** T-152. Dáng và khung nhịp của nhân vật và pet đi theo (null = tư thế nghỉ cố định). */
+  gait: { hero: { g: string; f: number } | null; follower: { g: string; f: number } | null } | null;
   /** T-128. Độ cao đang hiển thị của nhân vật (trên gờ đá). */
   heroY: number;
 }
@@ -38,6 +40,7 @@ export interface ProbeSource {
   outfit?(): ProbeSnapshot['outfit'];
   stage?(): ProbeSnapshot['stage'];
   vfx?(): ProbeSnapshot['vfx'];
+  gait?(): ProbeSnapshot['gait'];
 }
 
 export const PROBE_KEY = '__dcvgProbe';
@@ -61,6 +64,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       outfit: src.outfit?.() ?? null,
       stage: src.stage?.() ?? null,
       vfx: src.vfx?.() ?? null,
+      gait: src.gait?.() ?? null,
     };
   };
   Object.defineProperty(target, PROBE_KEY, { value: read, writable: false, configurable: false, enumerable: false });

@@ -3,8 +3,8 @@ import { parseE2eParams } from '../../src/game/e2e-params';
 import { VFX } from '../../src/render/vfx-defs';
 
 const isFx = (id: string): boolean => Object.hasOwn(VFX, id);
-const EMPTY = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null };
-const ALL = 'seed=42&still=1&hero=nu&outfit=trum-re-dem&fx=che-mua&heroAct=danh';
+const EMPTY = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null, heroGait: null, gaitFrame: null };
+const ALL = 'seed=42&still=1&hero=nu&outfit=trum-re-dem&fx=che-mua&heroAct=danh&heroGait=chay&gaitFrame=7';
 
 describe('T-130 G5 tham số e2e', () => {
   it('bản thường (không e2e=1): mọi tham số bị bỏ qua', () => {
@@ -14,7 +14,7 @@ describe('T-130 G5 tham số e2e', () => {
   });
   it('e2e=1: đọc đúng từng tham số hợp lệ', () => {
     const p = parseE2eParams('?e2e=1&' + ALL, isFx);
-    expect(p).toMatchObject({ seed: 42, still: true, hero: 'nu', fx: 'che-mua', heroAct: 'danh' });
+    expect(p).toMatchObject({ seed: 42, still: true, hero: 'nu', fx: 'che-mua', heroAct: 'danh', heroGait: 'chay', gaitFrame: 7 });
     expect(parseE2eParams('?e2e=1&hero=nam', isFx).hero).toBe('nam');
     expect(parseE2eParams('?e2e=1', isFx)).toEqual(EMPTY);
   });
@@ -24,6 +24,9 @@ describe('T-130 G5 tham số e2e', () => {
     }
     expect(parseE2eParams('?e2e=1&outfit=__proto__', isFx).outfit).toBeNull();
     expect(parseE2eParams('?e2e=1&hero=__proto__&heroAct=constructor', isFx)).toEqual(EMPTY);
+    for (const bad of ['__proto__', 'bay', '', 'DI']) expect(parseE2eParams(`?e2e=1&heroGait=${bad}`, isFx).heroGait).toBeNull();
+    for (const bad of ['-1', '100', '1e1', 'x', '', '007x']) expect(parseE2eParams(`?e2e=1&gaitFrame=${bad}`, isFx).gaitFrame).toBeNull();
+    expect(parseE2eParams('?e2e=1&heroGait=idle', isFx).heroGait).toBe('idle');
     expect(parseE2eParams('?e2e=1&seed=-1', isFx).seed).toBeNull();
     expect(parseE2eParams('?e2e=1&seed=1e3', isFx).seed).toBeNull();
   });

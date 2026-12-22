@@ -36,6 +36,7 @@ describe('đầu dò e2e', () => {
       outfit: null,
       stage: null,
       vfx: null,
+      gait: null,
     });
   });
   it('T-118: heroBody/heroModel lấy từ nguồn khi có', () => {

@@ -74,9 +74,11 @@ renderer.rig = rig;
 const vfx = new VfxLayer(cache);
 vfx.preload();
 scene.add(vfx.group);
+const e2e = parseE2eParams(window.location.search, (id) => Object.hasOwn(VFX, id));
 const input = new KeyInput();
 const fader = new OcclusionFader();
 const hero = new HeroView(cache);
+if (e2e.gaitFrame !== null) hero.pinFrame(e2e.gaitFrame);
 hero.idleBob = true; // T-124: nhún nhẹ theo khung Đứng yên khi không đi (cờ still tắt)
 scene.add(hero.group);
 
@@ -96,6 +98,7 @@ function syncFollower(): void {
   if (want && !followerView) {
     followerView = new FollowerView(cache, want);
     followerView.idleBob = true;
+    if (e2e.gaitFrame !== null) followerView.pinFrame(e2e.gaitFrame);
     scene.add(followerView.group);
   }
   if (followerView) followerView.group.visible = !battleScreen && !tamingScreen; // ẩn khi vào trận/thuần hóa
@@ -209,11 +212,13 @@ renderer.onTick((dt) => {
   const flags = persistent?.flags ?? [];
   heroY = easeY(heroY, groundHeight(current.def, pos.x, pos.z, flags), dt);
   followerY = easeY(followerY, groundHeight(current.def, fp.x, fp.z, flags), dt);
-  followerView?.update(fp.x, fp.z, trail.facing, dt, followerMoving);
+  followerView?.update(fp.x, fp.z, trail.facing, dt, e2e.heroGait ? e2e.heroGait !== 'idle' : followerMoving); // heroGait (e2e) ép cả pet đi/đứng tại chỗ
   if (followerView) followerView.group.position.y = followerY;
   const walking = dir.x !== 0 || dir.z !== 0;
   if (walking) hero.setFacing(Math.atan2(dir.x, dir.z));
-  hero.update(dt, walking, walking && running);
+  // T-152: heroGait (e2e) ép nhịp đi/chạy/đứng yên tại chỗ để chụp từng khung.
+  const forced = e2e.heroGait;
+  hero.update(dt, forced ? forced !== 'idle' : walking, forced ? forced === 'chay' : walking && running);
   const found = persistent ? findInteractable(current.def, pos, persistent.claimedRewardIds, undefined, persistent) : null;
   nearest = found?.interactable ?? null;
   hud.setHint(found ? found.hint : null);
@@ -248,7 +253,6 @@ const banner = new SaveErrorBanner({
 uiRoot.append(hud.el, banner.el);
 const store = new LocalStorageSaveStore();
 // T-130 G5: mọi tham số e2e (seed, still, hero, outfit, fx, heroAct) đọc ở một hàm thuần, chỉ có hiệu lực khi `?e2e=1`.
-const e2e = parseE2eParams(window.location.search, (id) => Object.hasOwn(VFX, id));
 const e2eSeed = e2e.seed;
 // `fx=<id dải>` phát lặp dải đó cạnh nhân vật, `heroAct=<danh|bi-danh|guc>` lặp động tác khung của nhân vật (chụp ảnh cảnh chưa có đường chơi thật, T-124).
 if (e2e.fx) {
@@ -635,6 +639,7 @@ installProbe(window, window.location.search, {
   },
   stage: () => stage?.info() ?? null,
   vfx: () => ({ active: vfx.active(), played: [...vfx.history()] }),
+  gait: () => ({ hero: hero.gait, follower: followerView?.gait ?? null }),
   screen: () => (brazierScreen ? 'dai-lua' : ketDemo ? 'ket-demo' : outfitScreen ? 'tu-do' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,
