@@ -31,6 +31,8 @@ export class BrazierScreen {
   private readonly status = h('p', 'dct-ket-gate');
   private readonly actions = h('div', 'dct-lua-actions');
   private state: GameState;
+  /** Phòng có Đài này (vùng lúc mở menu). Vùng đổi (ví dụ "Về cửa hang") thì menu đóng ngay, không dựng lại. */
+  private readonly roomId: string;
   private busy = false;
   private closed = false;
   private message = '';
@@ -43,6 +45,7 @@ export class BrazierScreen {
 
   constructor(state: GameState, private readonly brazierId: string, private readonly deps: BrazierDeps) {
     this.state = state;
+    this.roomId = state.persistent.regionId;
     this.panel.append(h('span', 'dct-kicker', 'ĐÀI LỬA TINH'), h('h1', 'dct-title', ''), this.status, this.actions);
     this.el.append(this.panel);
     this.sync();
@@ -51,7 +54,13 @@ export class BrazierScreen {
 
   update(state: GameState, _events: readonly GameEvent[]): void {
     this.state = state;
-    if (!this.closed) this.sync();
+    if (this.closed) return;
+    // T-154: "Về cửa hang" đổi vùng trước khi lời hứa của dispatch xong; dựng lại lúc này sẽ ra menu rỗng ("Đài còn nguội.").
+    if (state.persistent.regionId !== this.roomId) {
+      this.close();
+      return;
+    }
+    this.sync();
   }
 
   close(): void {
