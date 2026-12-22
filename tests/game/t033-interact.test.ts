@@ -20,7 +20,9 @@ describe('gợi ý tương tác', () => {
         const ctx = { ...EMPTY_CTX, flags: i.requiresFlags ?? [], traces: [MO_TRACE] }; // vật chỉ hiện khi có cờ (T-128)
         const f = findInteractable(region, { x: i.x, z: i.z }, [], undefined, ctx);
         expect(f).not.toBeNull();
-        const hasAction = commandFor(i, ctx) !== null || i.kind === 'encounter' || i.kind === 'care-bench' || i.kind === 'trace-shrine';
+        // T-137: Đài Lửa Tinh mở menu như bàn chăm; cổng tra theo vùng (cửa phòng hang còn khóa thì không có lệnh).
+        const hasAction = commandFor(i, ctx, { region }) !== null || i.kind === 'encounter' || i.kind === 'care-bench' || i.kind === 'trace-shrine'
+          || i.kind === 'brazier';
         expect(f!.interactable.id).toBe(i.id);
         expect(f!.hint.startsWith('E ·')).toBe(hasAction);
         expect(f!.hint.length).toBeGreaterThan(0);

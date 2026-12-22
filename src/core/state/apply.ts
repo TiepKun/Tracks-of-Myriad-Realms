@@ -1,7 +1,7 @@
 import { FLAG_NHAN_BO_DEN } from '../data/npcs';
 import { CLUE_REWARDS, REWARDS } from '../data/rewards';
 import { REGIONS } from '../data/regions';
-import { GAME_DATA } from '../data/game-data';
+import { GAME_DATA, type GameData } from '../data/game-data';
 import { busyReason, chooseTamingAction, leaveTaming, startEncounter, submitRound } from './encounter';
 import { feedPet, healParty, setFollower, setParty, toggleFollower, upgradePet } from './care';
 import { useFieldAbility } from './field';
@@ -9,6 +9,8 @@ import { talkToNpc } from './npc';
 import { setOutfit } from './outfit';
 import { DEFAULT_OUTFIT } from '../data/outfits';
 import { inspectTraceClue, rollTrace } from './trace';
+import { doorLockedReason, enterRoom, leaveDungeon, useBrazier } from './dungeon';
+import { GATE_LOCKED_TEXT } from '../data/dungeons';
 import { START_REGION_ID, START_SPAWN_ID } from './initial';
 import { getOwn } from '../util/record';
 import type {
@@ -77,7 +79,7 @@ function enterRegion(state: GameState, cmd: EnterRegionCommand): CommandResult {
   };
 }
 
-function useGate(state: GameState, cmd: UseGateCommand): CommandResult {
+function useGate(state: GameState, cmd: UseGateCommand, data: GameData): CommandResult {
   const p = state.persistent;
   if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
   const busy = busyReason(state);
@@ -88,16 +90,21 @@ function useGate(state: GameState, cmd: UseGateCommand): CommandResult {
   if (!gate || !link) return fail('Không có cổng này ở vùng hiện tại.');
   const required = [...(gate.requiresFlags ?? []), ...(link.requiresFlags ?? [])];
   if (required.includes(FLAG_NHAN_BO_DEN) && !p.flags.includes(FLAG_NHAN_BO_DEN)) return fail('Hãy gặp Diệp trước khi vào rừng.');
-  if (required.some((f) => !p.flags.includes(f))) return fail('Lối này chưa mở.');
+  if (required.some((f) => !p.flags.includes(f))) return fail(getOwn(GATE_LOCKED_TEXT, cmd.gateId) ?? 'Lối này chưa mở.');
+  // T-137 (M6 §2): cửa sang phòng hang kế tiếp chỉ mở khi phòng hiện tại đã xong.
+  const locked = doorLockedReason(p, p.regionId, link.toRegion, data.dungeons);
+  if (locked) return fail(locked);
   const dest = getOwn(REGIONS, link.toRegion);
   const spawn = dest ? getOwn(dest.spawns, link.toSpawn) : undefined;
   if (!dest || !spawn) return fail('Lối này chưa mở.');
+  // Vào phòng hang: lần đầu vào hang (cờ + lời), tiến trình hang, phòng không trận thì xong ngay (cùng kết quả).
+  const entered = enterRoom({ ...p, regionId: link.toRegion, checkpointId: link.toRegion }, link.toRegion, data.dungeons);
   return {
     ok: true,
     persist: true,
-    events: [{ kind: 'region-entered', regionId: link.toRegion, spawnId: link.toSpawn, viaGate: cmd.gateId }],
+    events: [{ kind: 'region-entered', regionId: link.toRegion, spawnId: link.toSpawn, viaGate: cmd.gateId }, ...entered.events],
     state: {
-      persistent: { ...p, regionId: link.toRegion, checkpointId: link.toRegion },
+      persistent: entered.persistent,
       session: { ...state.session, hero: { x: spawn.x, z: spawn.z } },
     },
   };
@@ -159,7 +166,7 @@ export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandCon
     case 'InspectClue':
       return inspectClue(state, cmd);
     case 'UseGate':
-      return useGate(state, cmd);
+      return useGate(state, cmd, data);
     case 'TalkToNpc':
       return talkToNpc(state, cmd, data);
     case 'StartEncounter':
@@ -190,5 +197,9 @@ export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandCon
       return rollTrace(state, ctx.rng, data);
     case 'InspectTraceClue':
       return inspectTraceClue(state, cmd, data);
+    case 'UseBrazier':
+      return useBrazier(state, cmd, data);
+    case 'LeaveDungeon':
+      return leaveDungeon(state, cmd, data);
   }
 }

@@ -1,4 +1,5 @@
-import { DUNGEONS, type DungeonDef } from './dungeons';
+import { DUNGEONS, SPAWN_DAI, SPAWN_TU_SAU, SPAWN_VAO, type DungeonDef } from './dungeons';
+import { isKnownFlag } from './flags';
 import { ENCOUNTERS } from './encounters';
 import { REGIONS } from './regions';
 import type { RegionDef } from '../world/region';
@@ -125,6 +126,75 @@ export function validateDungeonEncounters(
   return errors;
 }
 
+/**
+ * Kiểm bố cục hang (T-137, M6 §1, §2, §4) với vùng và điểm gặp. Tách hàm để test âm với dữ liệu giả.
+ * - Mỗi phòng là một vùng có id = id phòng, `continentId` = id hang, điểm xuất hiện `vao`.
+ * - Phòng có Đài có đúng một vật `brazier` và điểm xuất hiện `dai`; phòng khác (và vùng ngoài hang) không có Đài.
+ * - Trận của phòng: có thật, ở đúng vùng, có vật neo, bật `elementCounter`, không thuần hóa.
+ * - Cửa chỉ nối phòng kề nhau (phòng 1 nối thêm lối vào); có cửa đi tiếp tới `vao` của phòng sau và cửa về tới `tu-sau`.
+ * - Lối vào: cổng ở vùng ngoài dẫn tới `vao` của phòng 1, điểm ra hang có thật, cờ vào hang là cờ đã biết.
+ */
+export function validateDungeonLayout(
+  dungeons: Readonly<Record<string, DungeonDef>>,
+  regions: Readonly<Record<string, RegionDef>>,
+  encounters: Readonly<Record<string, EncounterDef>>,
+): string[] {
+  const errors: string[] = [];
+  const roomIds = new Set<string>();
+  for (const [key, d] of Object.entries(dungeons)) {
+    const tag = `dungeon "${key}"`;
+    const first = d.rooms[0];
+    if (!d.entrance) errors.push(`${tag}: thiếu lối vào (entrance)`);
+    else {
+      const out = getOwn(regions, d.entrance.regionId);
+      if (!out) errors.push(`${tag}: vùng lối vào "${d.entrance.regionId}" không tồn tại`);
+      else {
+        if (!hasKey(out.spawns, d.entrance.spawnId)) errors.push(`${tag}: vùng "${out.id}" thiếu điểm ra hang "${d.entrance.spawnId}"`);
+        const gate = out.interactables.find((i) => i.id === d.entrance!.gateId && i.kind === 'gate');
+        const link = out.links.find((l) => l.gateId === d.entrance!.gateId);
+        if (!gate || !link || link.toRegion !== first?.id || link.toSpawn !== SPAWN_VAO)
+          errors.push(`${tag}: cổng "${d.entrance.gateId}" ở "${out.id}" phải dẫn tới "${SPAWN_VAO}" của phòng 1`);
+      }
+    }
+    if (d.enterFlag !== undefined && !isKnownFlag(d.enterFlag)) errors.push(`${tag}: cờ vào hang "${d.enterFlag}" không có trong danh sách cờ`);
+    d.rooms.forEach((room, i) => {
+      roomIds.add(room.id);
+      const where = `${tag} phòng "${room.id}"`;
+      const r = getOwn(regions, room.id);
+      if (!r) { errors.push(`${where}: không có vùng cùng id`); return; }
+      if (r.continentId !== d.id) errors.push(`${where}: continentId "${r.continentId}" phải là "${d.id}"`);
+      if (!hasKey(r.spawns, SPAWN_VAO)) errors.push(`${where}: thiếu điểm xuất hiện "${SPAWN_VAO}"`);
+      const braziers = r.interactables.filter((x) => x.kind === 'brazier');
+      if (room.brazier && (braziers.length !== 1 || !hasKey(r.spawns, SPAWN_DAI)))
+        errors.push(`${where}: phòng có Đài cần đúng một vật brazier và điểm xuất hiện "${SPAWN_DAI}"`);
+      if (!room.brazier && braziers.length > 0) errors.push(`${where}: có vật brazier nhưng phòng không khai Đài`);
+      if (room.encounterId !== undefined) {
+        const e = getOwn(encounters, room.encounterId);
+        if (!e) errors.push(`${where}: trận "${room.encounterId}" không tồn tại`);
+        else {
+          if (e.regionId !== room.id) errors.push(`${where}: trận "${e.id}" ở vùng "${e.regionId}"`);
+          if (!r.interactables.some((x) => x.id === e.anchorId && x.kind === 'encounter')) errors.push(`${where}: thiếu vật neo "${e.anchorId}" của trận "${e.id}"`);
+          if (e.elementCounter !== true) errors.push(`${where}: trận "${e.id}" phải bật elementCounter`);
+          if (e.tameable) errors.push(`${where}: trận "${e.id}" không được thuần hóa`);
+        }
+      }
+      const prev = d.rooms[i - 1];
+      const next = d.rooms[i + 1];
+      const allowed = new Set([prev?.id, next?.id, ...(i === 0 && d.entrance ? [d.entrance.regionId] : [])].filter((x): x is string => x !== undefined));
+      for (const l of r.links) if (!allowed.has(l.toRegion)) errors.push(`${where}: cửa "${l.gateId}" nối tới "${l.toRegion}" không kề`);
+      if (next && !r.links.some((l) => l.toRegion === next.id && l.toSpawn === SPAWN_VAO)) errors.push(`${where}: thiếu cửa đi tiếp tới "${SPAWN_VAO}" của "${next.id}"`);
+      if (prev && !r.links.some((l) => l.toRegion === prev.id && l.toSpawn === SPAWN_TU_SAU)) errors.push(`${where}: thiếu cửa về tới "${SPAWN_TU_SAU}" của "${prev.id}"`);
+      if (prev && !hasKey(getOwn(regions, prev.id)?.spawns ?? {}, SPAWN_TU_SAU)) errors.push(`${tag} phòng "${prev.id}": thiếu điểm xuất hiện "${SPAWN_TU_SAU}"`);
+      if (i === 0 && d.entrance && !r.links.some((l) => l.toRegion === d.entrance!.regionId && l.toSpawn === d.entrance!.spawnId))
+        errors.push(`${where}: phòng 1 thiếu lối ra "${d.entrance.regionId}"`);
+    });
+  }
+  for (const r of Object.values(regions)) {
+    if (!roomIds.has(r.id) && r.interactables.some((x) => x.kind === 'brazier')) errors.push(`vùng "${r.id}": Đài Lửa Tinh chỉ đặt trong phòng hang`);
+  }
+  return errors;
+}
+
 /** Kiểm tham chiếu chéo của dữ liệu tĩnh. Trả danh sách lỗi (rỗng = hợp lệ). */
 export function validateData(): string[] {
   const errors: string[] = [];
@@ -182,5 +252,6 @@ export function validateData(): string[] {
   errors.push(...validateHunts(HUNTS, SPECIES, ENCOUNTERS));
   errors.push(...validateDungeons(DUNGEONS));
   errors.push(...validateDungeonEncounters(ENCOUNTERS, DUNGEONS));
+  errors.push(...validateDungeonLayout(DUNGEONS, REGIONS, ENCOUNTERS));
   return errors;
 }

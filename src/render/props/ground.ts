@@ -2,6 +2,7 @@ import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { RegionDef } from '../../core/world/region';
 import { P } from '../palette';
+import { CAVE as CAVE_COLORS } from './cave';
 import { PartBuilder } from './geo';
 import { hash32, rng } from './scatter';
 
@@ -19,6 +20,9 @@ interface Ramp {
 const GRASS: Ramp = { a: P.coSang, b: P.coGiua, pad: P.cat, padAlt: P.datNang };
 const SAND: Ramp = { a: P.cat, b: P.datNang, pad: P.daSang, padAlt: P.daGiua };
 const RAMP_BY_REGION: Record<string, Ramp> = { 'bai-da-chi-phuong': SAND };
+/** T-137: nền tạm tím đen cho mọi phòng của Hang Rễ Gai (theo lục địa). T-138 thay. */
+const CAVE: Ramp = { a: CAVE_COLORS.nenSang, b: CAVE_COLORS.nenToi, pad: CAVE_COLORS.nenPad, padAlt: CAVE_COLORS.nenPadAlt };
+const RAMP_BY_CONTINENT: Record<string, Ramp> = { 'hang-re-gai': CAVE };
 
 class Quads {
   readonly pos: number[] = [];
@@ -48,7 +52,7 @@ class Quads {
 /** Ô (i, j) có nằm trong bán kính ô quanh vật tương tác cần nền đất không. */
 function padCells(def: RegionDef, cw: number, cd: number): Set<number> {
   const out = new Set<number>();
-  const kinds = new Set(['npc', 'care-bench', 'trace-shrine', 'gate', 'observatory']);
+  const kinds = new Set(['npc', 'care-bench', 'trace-shrine', 'gate', 'observatory', 'brazier']);
   for (const it of def.interactables) {
     if (!kinds.has(it.kind)) continue;
     const i0 = Math.floor(it.x / cw);
@@ -60,7 +64,7 @@ function padCells(def: RegionDef, cw: number, cd: number): Set<number> {
 
 export function buildGround(def: RegionDef): BufferGeometry {
   const { w, d } = def.size;
-  const ramp = RAMP_BY_REGION[def.id] ?? GRASS;
+  const ramp = RAMP_BY_REGION[def.id] ?? RAMP_BY_CONTINENT[def.continentId] ?? GRASS;
   const cw = w / GROUND_CELLS;
   const cd = d / GROUND_CELLS;
   const pads = padCells(def, cw, cd);
@@ -86,7 +90,7 @@ export function buildGround(def: RegionDef): BufferGeometry {
 
   // Lớp đất ở mép: dải viền cỏ tối, đất nung, đất sẫm; đáy lởm chởm theo cột (xác định theo mã vùng).
   const rand = rng(hash32(`${def.id}:edge`));
-  const rim = ramp === SAND ? P.datNang : P.coToi;
+  const rim = ramp === SAND ? P.datNang : ramp === CAVE ? CAVE_COLORS.vien : P.coToi;
   const bands: Array<[number, number]> = [
     [0, -0.35],
     [-0.35, -1.3],

@@ -169,6 +169,17 @@ export interface InspectTraceClueCommand {
   clueId: string;
 }
 
+/** T-137. Đài Lửa Tinh (M6 §4): hồi đầy đội, đặt điểm hồi sinh trong hang về Đài này, lưu. */
+export interface UseBrazierCommand {
+  kind: 'UseBrazier';
+  brazierId: string;
+}
+
+/** T-137. "Về cửa hang" ở Đài Lửa Tinh đã thắp: ra lối vào ngoài hang. */
+export interface LeaveDungeonCommand {
+  kind: 'LeaveDungeon';
+}
+
 export type GameCommand =
   | ChooseHeroCommand
   | EnterRegionCommand
@@ -188,7 +199,9 @@ export type GameCommand =
   | UseFieldAbilityCommand
   | SetOutfitCommand
   | RollTraceCommand
-  | InspectTraceClueCommand;
+  | InspectTraceClueCommand
+  | UseBrazierCommand
+  | LeaveDungeonCommand;
 
 export interface RewardGrant {
   rewardId: RewardId;
@@ -239,7 +252,17 @@ export type GameEvent =
       inspected: number; total: number; status: TraceState['status'];
     }
   /** Thuần hóa xong loài của dấu vết: dấu vết chuyển `xong`. */
-  | { kind: 'trace-completed'; traceId: string };
+  | { kind: 'trace-completed'; traceId: string }
+  /** T-137 (M6 §1). Lần đầu vào hang: đã đặt cờ vào hang; `lines` là lời Nhà Chinh Phục (dữ liệu `data/dungeons.ts`). */
+  | { kind: 'dungeon-entered'; dungeonId: DungeonId; roomId: RoomId; lines: string[] }
+  /** T-137 (M6 §2). Phòng vừa xong: cửa sang phòng sau mở. */
+  | { kind: 'room-cleared'; dungeonId: DungeonId; roomId: RoomId }
+  /** T-137 (M6 §5). Vừa thắng boss: `bossDefeated` đã đặt. T-140 nối cảnh cứu Nhạn vào sau sự kiện này. */
+  | { kind: 'boss-defeated'; dungeonId: DungeonId; roomId: RoomId }
+  /** T-137 (M6 §2). Thắng trận có quái Nhiễm Gai: gai tan, các loài này chạy về rừng (không thuần hóa). */
+  | { kind: 'gai-tan'; encounterId: EncounterId; speciesIds: SpeciesId[] }
+  /** T-137 (M6 §4). Đã dùng Đài Lửa Tinh: đội hồi đầy, điểm hồi sinh ở đây. `first` = lần đầu thắp Đài này. */
+  | { kind: 'brazier-used'; dungeonId: DungeonId; roomId: RoomId; first: boolean };
 
 /** Ngữ cảnh chạy lệnh. `data` mặc định là `GAME_DATA`; test truyền bảng giả. */
 export interface CommandContext {

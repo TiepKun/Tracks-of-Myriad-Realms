@@ -6,7 +6,7 @@ export interface ProbeSnapshot {
   hero: { x: number; z: number };
   nearest: string | null;
   uiBlocking: boolean;
-  screen: 'kham-pha' | 'tran' | 'thuan-hoa' | 'doi' | 'dai-do-vet' | 'ban-do' | 'ket-demo' | 'tu-do';
+  screen: 'kham-pha' | 'tran' | 'thuan-hoa' | 'doi' | 'dai-do-vet' | 'ban-do' | 'ket-demo' | 'tu-do' | 'dai-lua';
   rendererInfo: { geometries: number; textures: number; programs: number };
   follower: { x: number; z: number; visible: boolean } | null;
   /** T-118. Thân Nhà Chinh Phục đang chơi (từ bản lưu), null khi chưa chọn. */

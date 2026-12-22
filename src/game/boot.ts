@@ -23,7 +23,7 @@ export function planBoot(result: LoadResult): BootPlan {
         screen: 'play',
         state: result.state,
         regionId: p.regionId,
-        spawnId: defaultSpawn(p.regionId),
+        spawnId: defaultSpawn(p.regionId, p),
         ...(toast ? { toast } : {}),
       };
     }

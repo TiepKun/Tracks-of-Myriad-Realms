@@ -13,6 +13,6 @@ export type RecoveryPlan =
 export function planRecovery(state: GameState, ui: { regionLoaded: boolean; heroSelectOpen: boolean }): RecoveryPlan {
   if (ui.regionLoaded) return { kind: 'none' };
   const p = state.persistent;
-  if (p.hero) return { kind: 'load-region', regionId: p.regionId, spawnId: defaultSpawn(p.regionId) };
+  if (p.hero) return { kind: 'load-region', regionId: p.regionId, spawnId: defaultSpawn(p.regionId, p) };
   return ui.heroSelectOpen ? { kind: 'none' } : { kind: 'hero-select' };
 }

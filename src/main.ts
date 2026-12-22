@@ -9,7 +9,7 @@ import { planBoot } from './game/boot';
 import { createSession } from './game/session';
 import type { Session } from './game/session';
 import { parseE2eParams } from './game/e2e-params';
-import { commandFor, findInteractable } from './game/interact';
+import { commandFor, encounterIdAt, findInteractable } from './game/interact';
 import { LocalStorageSaveStore } from './platform/LocalStorageSaveStore';
 import { Hud } from './ui/Hud';
 import { BattleScreen } from './ui/BattleScreen';
@@ -19,6 +19,7 @@ import { OutfitScreen } from './ui/OutfitScreen';
 import { DaiDoVetScreen } from './ui/DaiDoVetScreen';
 import { MapScreen } from './ui/MapScreen';
 import { KetDemoScreen } from './ui/KetDemoScreen';
+import { BrazierScreen } from './ui/BrazierScreen';
 import { installProbe } from './game/probe';
 import { FollowTrail } from './game/follow';
 import { planRecovery } from './game/recovery';
@@ -28,7 +29,9 @@ import { LoadErrorScreen } from './ui/LoadErrorScreen';
 import { SaveErrorBanner } from './ui/SaveErrorBanner';
 import { showToast } from './ui/Toast';
 import type { BattleState } from './core/combat/types';
-import type { GameCommand, GameState, HeroBody, HeroCalling } from './core/state/types';
+import type { GameCommand, GameState, HeroBody, HeroCalling, PersistentState } from './core/state/types';
+import { GAME_DATA } from './core/data/game-data';
+import { dungeonRegionView, progressOf, roomOf } from './core/state/dungeon';
 import { REGIONS } from './core/data/regions';
 import { ENCOUNTERS } from './core/data/encounters';
 import { SPECIES } from './core/data/species';
@@ -119,6 +122,7 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   current = new RegionScene(def, cache);
   current.setFlags(session?.getState().persistent.flags ?? []);
   current.setTraces(session?.getState().persistent.traces ?? []);
+  syncDungeon(session?.getState().persistent);
   scene.add(current.group);
   hud.setRegion(def.name);
   const sp = def.spawns[spawn] ?? Object.values(def.spawns)[0];
@@ -133,6 +137,13 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   followerView?.dispose(); // dựng lại ở tick kế tiếp, vệt đặt cạnh spawn
   followerView = null;
   trail.reset(pos);
+}
+/** T-137: gai chặn cửa phòng hang, dấu điểm gặp đã xong, lửa Đài theo tiến trình hang (chỉ đọc). */
+function syncDungeon(p: PersistentState | undefined): void {
+  if (!current || !p) return;
+  const room = roomOf(current.def.id, GAME_DATA.dungeons);
+  const lit = room ? progressOf(p, room.dungeon.id).litBraziers : [];
+  current.setDungeon(dungeonRegionView(current.def, p, GAME_DATA), lit);
 }
 // T-114: sân trận 3D. Chỉ hiển thị; dựng khi vào trận, gỡ sạch khi rời trận. Vị trí nhân vật khi chơi (`pos`) không đổi.
 let stage: BattleStage | null = null;
@@ -225,6 +236,7 @@ let outfitScreen: OutfitScreen | null = null;
 let daiScreen: DaiDoVetScreen | null = null;
 let mapScreen: MapScreen | null = null;
 let ketDemo: KetDemoScreen | null = null;
+let brazierScreen: BrazierScreen | null = null;
 let heroSelect: HeroSelect | null = null;
 let loadError: LoadErrorScreen | null = null;
 const banner = new SaveErrorBanner({
@@ -289,6 +301,7 @@ function attach(s: Session): void {
     hud.setSeeds(n.state.persistent.inventory['hat-mua'] ?? 0);
     current?.setFlags(n.state.persistent.flags);
     current?.setTraces(n.state.persistent.traces);
+    syncDungeon(n.state.persistent);
     for (const e of n.events) {
       if (e.kind === 'region-entered') {
         if (battleScreen) {
@@ -327,6 +340,9 @@ function attach(s: Session): void {
         showToast(uiRoot, `Đã trả ${names.join(', ')} cho Diệp.`);
       } else if (e.kind === 'pet-upgraded' && e.lines) {
         showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
+      } else if (e.kind === 'dungeon-entered' && e.lines.length > 0) {
+        // T-137 (M6 §1): lần đầu vào hang, một câu của Nhà Chinh Phục về dấu khắc của Nhạn; bộ Trùm Rễ Đêm mở theo cờ.
+        showToast(uiRoot, `${e.lines.join(' ')} (Mở bộ Trùm Rễ Đêm trong Tủ đồ.)`, 4000 + 2500 * e.lines.length);
       }
     }
     battleScreen?.update(n.state, n.events);
@@ -334,7 +350,8 @@ function attach(s: Session): void {
     partyScreen?.update(n.state, n.events);
     outfitScreen?.update(n.state, n.events);
     daiScreen?.update(n.state, n.events);
-    if (battleScreen || tamingScreen || partyScreen || outfitScreen || daiScreen || mapScreen || ketDemo) {
+    brazierScreen?.update(n.state, n.events);
+    if (battleScreen || tamingScreen || partyScreen || outfitScreen || daiScreen || mapScreen || ketDemo || brazierScreen) {
       uiBlocking = true; // region-entered (thua về Trạm) vừa mở khóa: màn trận vẫn đang chờ người chơi
       hud.setHint(null);
     }
@@ -498,6 +515,22 @@ function openDai(): void {
   uiRoot.append(screen.el);
 }
 
+/** Menu Đài Lửa Tinh (E ở `brazier`, T-137): thắp/nghỉ (hồi đầy, lưu), về cửa hang. */
+function openBrazier(brazierId: string): void {
+  if (!session || brazierScreen || uiBlocking || busy || !session.getState().persistent.hero) return;
+  uiBlocking = true;
+  hud.setHint(null);
+  const screen = new BrazierScreen(session.getState(), brazierId, {
+    dispatch: dispatchCmd,
+    onClose: () => {
+      brazierScreen = null;
+      uiBlocking = false;
+    },
+  });
+  brazierScreen = screen;
+  uiRoot.append(screen.el);
+}
+
 /** Bản đồ M, ngoài trận và ngoài các màn khác. */
 function openMap(): void {
   if (!session || daiScreen || mapScreen || ketDemo || uiBlocking || battleScreen || tamingScreen || partyScreen || outfitScreen || !session.getState().persistent.hero) return;
@@ -570,8 +603,14 @@ window.addEventListener('keydown', (e) => {
     openDai();
     return;
   }
+  if (nearest.kind === 'brazier') {
+    openBrazier(nearest.id);
+    return;
+  }
   const cmd: GameCommand | null =
-    nearest.kind === 'encounter' ? { kind: 'StartEncounter', encounterId: nearest.id } : commandFor(nearest, session.getState().persistent, current ? { region: current.def, pos } : undefined);
+    nearest.kind === 'encounter' && current
+      ? { kind: 'StartEncounter', encounterId: encounterIdAt(current.def, nearest.id) }
+      : commandFor(nearest, session.getState().persistent, current ? { region: current.def, pos } : undefined);
   if (!cmd) return;
   busy = true;
   void session.dispatch(cmd).finally(() => {
@@ -594,7 +633,7 @@ installProbe(window, window.location.search, {
   },
   stage: () => stage?.info() ?? null,
   vfx: () => ({ active: vfx.active(), played: [...vfx.history()] }),
-  screen: () => (ketDemo ? 'ket-demo' : outfitScreen ? 'tu-do' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
+  screen: () => (brazierScreen ? 'dai-lua' : ketDemo ? 'ket-demo' : outfitScreen ? 'tu-do' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,
     textures: renderer.gl.info.memory.textures,

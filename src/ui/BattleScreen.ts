@@ -3,8 +3,8 @@ import type { PetUid } from '../core/ids';
 import type { GameCommand, GameEvent, GameState } from '../core/state/types';
 import type { DispatchOutcome } from '../game/session';
 import {
-  aliveUids, buildPlan, canUseSkill, commandLabel, cycleUid, describeEvents, effectLabels, enemyName, foldEvents, intentBanner, leadEnemy,
-  nextUnassigned, petName, setCommand, skillNameOf, slotName, stageView, submitIntent, submitLabel, swapPreview, SKILL_BLOCKED_REASON, type Draft, type StageView,
+  aliveUids, buildPlan, canUseSkill, commandLabel, cycleUid, describeEvents, effectLabels, endNote, enemyName, foldEvents, intentBanner, leadEnemy,
+  nextUnassigned, petName, setCommand, skillNameOf, slotName, stageView, submitIntent, submitLabel, swapPreview, SKILL_BLOCKED_REASON, type Draft, type EndNote, type StageView,
 } from './battle-model';
 import { button, h } from './dom';
 import { petSprite } from './pet-sprite';
@@ -44,7 +44,7 @@ export class BattleScreen {
   private mode: 'lenh' | 'o-doi' = 'lenh';
   private locked = false;
   private message = '';
-  private ended: { result: 'thang' | 'thua'; taming: boolean } | null = null;
+  private ended: { result: 'thang' | 'thua'; taming: boolean; note: EndNote } | null = null;
   private finished = false;
   private readonly logLines: string[] = [];
 
@@ -155,7 +155,7 @@ export class BattleScreen {
         this.battle = foldEvents(this.battle, e.events);
         advanced = true;
       } else if (e.kind === 'battle-ended') {
-        this.ended = { result: e.result, taming: events.some((x) => x.kind === 'taming-pending') };
+        this.ended = { result: e.result, taming: events.some((x) => x.kind === 'taming-pending'), note: endNote(events) };
       }
     }
     if (!advanced) return;
@@ -359,11 +359,12 @@ export class BattleScreen {
     this.submit.hidden = this.ended !== null;
     this.result.hidden = this.ended === null;
     if (this.ended) {
+      const { note } = this.ended;
       this.resultText.textContent =
         this.ended.result === 'thua'
-          ? 'Cả đội đã gục. Bạn được đưa về Trạm Giao Giới, đội đã hồi phục.'
-          : this.ended.taming ? `${enemyName(b)} không còn sức chống cự. Hãy xem nó cần gì.` : `Bạn đã thắng ${enemyName(b)}.`;
-      this.resultBtn.textContent = this.ended.result === 'thua' ? 'Về Trạm (Enter)' : this.ended.taming ? 'Tới thuần hóa (Enter)' : 'Tiếp tục (Enter)';
+          ? note.lose.text
+          : this.ended.taming ? `${enemyName(b)} không còn sức chống cự. Hãy xem nó cần gì.` : [`Bạn đã thắng ${enemyName(b)}.`, note.winExtra].filter(Boolean).join(' ');
+      this.resultBtn.textContent = this.ended.result === 'thua' ? note.lose.button : this.ended.taming ? 'Tới thuần hóa (Enter)' : 'Tiếp tục (Enter)';
       queueMicrotask(() => this.resultBtn.focus());
     }
   }

@@ -23,7 +23,9 @@ export interface Ledge {
   steps: LedgeStep[];
 }
 
-export type InteractableKind = 'clue' | 'encounter' | 'gate' | 'npc' | 'care-bench' | 'trace-shrine' | 'field-obstacle' | 'observatory';
+/** `brazier` (T-137): Đài Lửa Tinh trong hang (M6 §4), chỉ đặt ở phòng có `RoomDef.brazier`. */
+export type InteractableKind =
+  | 'clue' | 'encounter' | 'gate' | 'npc' | 'care-bench' | 'trace-shrine' | 'field-obstacle' | 'observatory' | 'brazier';
 
 export interface Interactable {
   id: string;

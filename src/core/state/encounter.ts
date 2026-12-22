@@ -6,6 +6,8 @@ import { REGIONS } from '../data/regions';
 import type { PetUid } from '../ids';
 import { getOwn } from '../util/record';
 import { START_REGION_ID, START_SPAWN_ID } from './initial';
+import { clearRoom, isRoomCleared, respawnPoint, roomOf } from './dungeon';
+import { enemyDefsOf } from '../data/enemies';
 import type {
   ChooseTamingActionCommand,
   CommandResult,
@@ -58,6 +60,9 @@ export function startEncounter(state: GameState, cmd: StartEncounterCommand, dat
   if (!anchor) return fail('Không có điểm gặp này ở đây.');
   const needed = [...enc.requiresFlags, ...(anchor.requiresFlags ?? [])];
   if (needed.some((f) => !p.flags.includes(f))) return fail('Điểm gặp này chưa mở.');
+  // T-137: trận chặn cửa của phòng hang đã xong thì không đánh lại (gai đã tan).
+  const room = roomOf(enc.regionId, data.dungeons);
+  if (room && room.room.encounterId === enc.id && isRoomCleared(p, room)) return fail('Gai ở đây đã tan.');
   // Điểm gặp của một cuộc săn (T-078) chỉ mở khi dấu vết của nó đã ở `mo-diem-gap`.
   const hunt = Object.values(data.hunts).find((h) => h.encounterId === enc.id);
   if (hunt) {
@@ -72,7 +77,7 @@ export function startEncounter(state: GameState, cmd: StartEncounterCommand, dat
   const slots = [a ?? null, b ?? null, c ?? null] as const;
   if (slots.every((s) => s === null)) return fail('Đội chưa có pet. Hãy gặp Diệp ở trạm để nhận pet.');
   if (slots.every((s) => s === null || s.hp <= 0)) {
-    return fail('Cả đội đã kiệt sức. Hãy về trạm để hồi phục.');
+    return fail(room ? 'Cả đội đã kiệt sức. Hãy nghỉ ở Đài Lửa Tinh.' : 'Cả đội đã kiệt sức. Hãy về trạm để hồi phục.');
   }
 
   const made = createBattle(enc, slots, data);
@@ -110,21 +115,46 @@ function battleWon(state: GameState, battle: BattleState, data: GameData): { per
     pendingTaming = { encounterId: enc.id, speciesId: enc.speciesId, wrongTries: 0 };
     events.push({ kind: 'taming-pending', encounterId: enc.id, speciesId: enc.speciesId });
   }
-  return { persistent: { ...p, pets, pendingTaming }, events };
+  let persistent: PersistentState = { ...p, pets, pendingTaming };
+  if (enc) {
+    // T-137 (M6 §2): quái Nhiễm Gai không thuần hóa; gai tan thì loài pet gốc chạy về rừng (Lõi Gai, boss không tính).
+    const fled = [...new Set(enemyDefsOf(enc).flatMap((d) =>
+      d !== null && d.variant === 'nhiem-gai' && getOwn(data.species, d.speciesId)?.skillId !== undefined ? [d.speciesId] : []))];
+    if (fled.length > 0) events.push({ kind: 'gai-tan', encounterId: enc.id, speciesIds: fled });
+    // Trận chặn cửa của phòng hang: phòng xong, cửa đi tiếp mở; phòng boss đặt `bossDefeated` (cùng kết quả).
+    const room = roomOf(enc.regionId, data.dungeons);
+    if (room && room.room.encounterId === enc.id) {
+      const cleared = clearRoom(persistent, room);
+      persistent = cleared.persistent;
+      events.push(...cleared.events);
+    }
+  }
+  return { persistent, events };
 }
 
+/**
+ * Thua: đội hồi đầy, không mất pet. Ngoài hang về Trạm (luật cũ). Trong hang (T-137, M6 §4) về Đài Lửa Tinh đang kích
+ * hoạt, chưa có thì cửa phòng 1; phòng đã xong vẫn xong, trận dở tính lại từ đầu (không ghi gì vào tiến trình hang).
+ */
 function battleLost(state: GameState, battle: BattleState, data: GameData): { next: GameState; events: GameEvent[] } {
   const p = state.persistent;
-  const spawn = getOwn(getOwn(REGIONS, START_REGION_ID)?.spawns ?? {}, START_SPAWN_ID);
+  const enc = getOwn(data.encounters, battle.encounterId);
+  const room = enc ? roomOf(enc.regionId, data.dungeons) : undefined;
+  let to: { regionId: string; spawnId: string } = { regionId: START_REGION_ID, spawnId: START_SPAWN_ID };
+  if (room) {
+    const r = respawnPoint(p, room.dungeon);
+    if (getOwn(getOwn(REGIONS, r.regionId)?.spawns ?? {}, r.spawnId)) to = r;
+  }
+  const spawn = getOwn(getOwn(REGIONS, to.regionId)?.spawns ?? {}, to.spawnId);
   return {
     next: {
-      persistent: { ...p, regionId: START_REGION_ID, checkpointId: START_REGION_ID, pets: healAll(p.pets, data) },
+      persistent: { ...p, regionId: to.regionId, checkpointId: to.regionId, pets: healAll(p.pets, data) },
       session: { hero: spawn ? { x: spawn.x, z: spawn.z } : state.session.hero, battle: null },
     },
     events: [
       { kind: 'battle-ended', encounterId: battle.encounterId, result: 'thua' },
       { kind: 'party-healed' },
-      { kind: 'region-entered', regionId: START_REGION_ID, spawnId: START_SPAWN_ID },
+      { kind: 'region-entered', regionId: to.regionId, spawnId: to.spawnId },
     ],
   };
 }

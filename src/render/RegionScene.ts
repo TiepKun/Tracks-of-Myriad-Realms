@@ -20,6 +20,7 @@ import { sunHorizontal, YAW_DEG } from './CameraRig';
 import { P } from './palette';
 import { groundHeight } from '../core/world/ground';
 import { isStill } from './still';
+import { brazierBase, brazierCold, brazierFlame, thornCluster } from './props/cave';
 import { buildGround } from './props/ground';
 import { PartBuilder } from './props/geo';
 import * as M from './props/models';
@@ -36,7 +37,11 @@ const MARK: Record<Interactable['kind'], number> = {
   'trace-shrine': P.kem,
   'field-obstacle': P.khan,
   observatory: P.cat,
+  brazier: P.aoCam,
 };
+
+/** Cổng Khe Gai ở Lối Rễ (T-137): cụm gai tím tạm thay khung cổng đá, không có đèn lồng. */
+const KHE_GAI = 'khe-gai';
 
 /** Cạnh trên của vách mưa và chiều cao các lớp. */
 const RAIN_H = 3.9;
@@ -70,12 +75,18 @@ export class RegionScene {
   // T-128: gờ đá và bậc dựng được. Bậc hiện khi có cờ; vừa có cờ trong lúc đang chơi thì mọc lên dần.
   private readonly ledgeStairs: Array<{ flag: string; mesh: Mesh; t: number; shown: boolean }> = [];
   private ledgeFlagsSeen = false;
+  // T-137: Khe Gai (gai tím, tan khi có cờ kết demo), gai chặn cửa phòng hang, lửa Đài Lửa Tinh. Khối tạm.
+  private readonly kheGai: Array<{ flags: readonly string[]; mesh: Mesh }> = [];
+  private readonly doorThorns = new Map<string, Mesh>();
+  private readonly braziers = new Map<string, { flame: Mesh; cold: Mesh }>();
+  private readonly cave: boolean;
 
   constructor(
     readonly def: RegionDef,
     private readonly cache: AssetCache,
   ) {
     this.group.name = `region:${def.id}`;
+    this.cave = def.continentId === 'hang-re-gai';
     this.buildGround();
     this.buildLedges();
     this.buildColliders();
@@ -253,6 +264,7 @@ export class RegionScene {
       if (!on) s.mesh.visible = false;
     }
     this.ledgeFlagsSeen = true;
+    for (const k of this.kheGai) k.mesh.scale.y = k.flags.every((f) => flags.includes(f)) ? 0.35 : 1; // khe đã mở: gai thấp xuống
     for (const i of this.def.interactables) {
       const m = this.markers.get(i.id);
       if (m && i.kind === 'clue' && i.requiresFlags && !isTraceClueAnchor(i.id)) m.visible = i.requiresFlags.every((f) => flags.includes(f));
@@ -272,6 +284,24 @@ export class RegionScene {
         const on = encounterHighlighted(traces, i.id);
         m.scale.set(on ? 2.4 : 1, on ? 3 : 1, on ? 2.4 : 1);
       }
+    }
+  }
+
+  /**
+   * Phòng hang (T-137, chỉ đọc): cửa đi tiếp còn khóa thì có gai chặn; điểm gặp đã xong thì ẩn dấu; Đài đã thắp thì có lửa.
+   * `view` lấy từ `dungeonRegionView` của core.
+   */
+  setDungeon(view: { lockedGates: readonly string[]; clearedEncounters: readonly string[] }, litBraziers: readonly string[]): void {
+    for (const [gateId, mesh] of this.doorThorns) mesh.visible = view.lockedGates.includes(gateId);
+    for (const i of this.def.interactables) {
+      if (i.kind !== 'encounter') continue;
+      const m = this.markers.get(i.id);
+      if (m) m.visible = !view.clearedEncounters.includes(i.id);
+    }
+    const lit = litBraziers.includes(this.def.id); // một Đài mỗi phòng, khóa theo id phòng
+    for (const b of this.braziers.values()) {
+      b.flame.visible = lit;
+      b.cold.visible = !lit;
     }
   }
 
@@ -308,12 +338,29 @@ export class RegionScene {
       else if (i.kind === 'trace-shrine') {
         this.part('shrine', M.shrineBase, { x: i.x, z: i.z }, true);
         this.spinners.push(this.part('shrine-disc', M.shrineDisc, { x: i.x, y: M.SHRINE_DISC_Y, z: i.z }));
+      } else if (i.kind === 'brazier') {
+        this.part('brazier', brazierBase, { x: i.x, z: i.z }, true);
+        const flame = this.part('brazier-flame', brazierFlame, { x: i.x, z: i.z });
+        const cold = this.part('brazier-cold', brazierCold, { x: i.x, z: i.z });
+        flame.visible = false;
+        this.braziers.set(i.id, { flame, cold });
       } else if (i.kind === 'gate') {
         // Cổng nằm ở rìa: mở dọc trục nào thì xoay cho khung cổng vuông góc với lối đi.
         const side = i.x < 5 || i.x > w - 5;
-        const rung = i.id === 'cong-loi-re';
         const ry = side ? Math.PI / 2 : 0;
+        if (i.id === KHE_GAI) {
+          const mesh = this.part('khe-gai', () => thornCluster(3.4, 9), { x: i.x, z: i.z, ry }, true);
+          this.kheGai.push({ flags: i.requiresFlags ?? [], mesh });
+          continue;
+        }
+        const rung = i.id === 'cong-loi-re';
         this.part(rung ? 'gate-rung' : 'gate', () => M.gateStone(rung), { x: i.x, z: i.z, ry }, true);
+        if (this.cave) {
+          // Gai chặn cửa phòng (ẩn tới khi setDungeon báo cửa còn khóa).
+          const thorns = this.part('door-thorns', () => thornCluster(3, 6), { x: i.x, z: i.z, ry }, true);
+          thorns.visible = false;
+          this.doorThorns.set(i.id, thorns);
+        }
       }
     }
   }
@@ -333,7 +380,7 @@ export class RegionScene {
     const at = (spots: Spot[], scale: (r: number) => number): Place[] => spots.map((s) => ({ x: s.x, y: 0, z: s.z, ry: s.r * 6.28, s: scale(s.r) }));
     const sand = this.def.id === 'bai-da-chi-phuong';
     const forest = this.def.id === 'loi-re';
-    if (!sand) {
+    if (!sand && !this.cave) {
       const tufts = scatter(this.def, 'tuft', forest ? 70 : 50, { margin: 0.3 });
       this.many('tuft', () => M.tuft(false), at(tufts.filter((_, i) => i % 5 !== 0), (r) => 0.7 + r * 0.4), false);
       this.many('tuft-flower', () => M.tuft(true), at(tufts.filter((_, i) => i % 5 === 0), (r) => 0.9 + r * 0.4), false);
@@ -345,7 +392,7 @@ export class RegionScene {
     const lamps: Place[] = [];
     const { w } = this.def.size;
     for (const i of this.def.interactables) {
-      if (i.kind !== 'gate') continue;
+      if (i.kind !== 'gate' || i.id === KHE_GAI) continue;
       const side = i.x < 5 || i.x > w - 5;
       for (const sgn of [-1, 1]) {
         // Cột đứng cách tâm cổng 3,4 m dọc khung cổng, tay đòn hướng về cổng.

@@ -92,3 +92,7 @@
 .dct-ket-h { margin: 8px 0 0; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
 .dct-ket-pets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 20px; }
 .dct-ket .dct-btn { margin-top: 10px; font-size: 20px; padding: 10px 28px; }
+
+/* Đài Lửa Tinh (T-137, tạm; T-138/T-139 làm giao diện thật) */
+.dct-lua { background: radial-gradient(ellipse at center, rgba(94, 43, 140, .82) 0%, rgba(30, 20, 40, .94) 100%); }
+.dct-lua-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

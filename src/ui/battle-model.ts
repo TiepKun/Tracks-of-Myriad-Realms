@@ -1,9 +1,12 @@
+import { DUNGEONS, SPAWN_DAI } from '../core/data/dungeons';
 import { INTENTS } from '../core/data/intents';
 import { SKILLS } from '../core/data/skills';
 import { SPECIES } from '../core/data/species';
 import { livingEnemySlots } from '../core/combat/intent';
 import type { BattleEvent, BattleState, EnemyCombatant, Fighter, PetCommand, RoundPlan, Slot } from '../core/combat/types';
 import type { PetUid } from '../core/ids';
+import { roomOf } from '../core/state/dungeon';
+import type { GameEvent } from '../core/state/types';
 import type { StageView } from '../game/stage-view';
 export type { StageView, StageSlotView } from '../game/stage-view';
 
@@ -292,4 +295,35 @@ export function submitLabel(locked: boolean, stageBusy: boolean, ready = true): 
   if (locked) return 'Đang xử lý...';
   if (!stageBusy) return 'Chốt vòng (Enter)';
   return ready ? 'Đang diễn… (Enter: tua và chốt)' : 'Đang diễn… (Enter: tua)';
+}
+
+/** Lời kết trận thêm cho trận hang (T-137, M6 §2, §4). Trận ngoài hang: thua giữ lời cũ, thắng không thêm gì. */
+export interface EndNote {
+  lose: { text: string; button: string };
+  /** Câu nối sau "Bạn đã thắng …" (rỗng nếu không có). */
+  winExtra: string;
+}
+
+const LOSE_TRAM = { text: 'Cả đội đã gục. Bạn được đưa về Trạm Giao Giới, đội đã hồi phục.', button: 'Về Trạm (Enter)' };
+
+export function endNote(events: readonly GameEvent[]): EndNote {
+  let lose = LOSE_TRAM;
+  const extra: string[] = [];
+  for (const e of events) {
+    if (e.kind === 'region-entered') {
+      const room = roomOf(e.regionId, DUNGEONS);
+      if (room && e.spawnId === SPAWN_DAI) {
+        lose = { text: `Cả đội đã gục. Bạn được đưa về Đài Lửa Tinh ở ${room.room.name}, đội đã hồi phục.`, button: 'Về Đài Lửa Tinh (Enter)' };
+      } else if (room) {
+        lose = { text: `Cả đội đã gục. Bạn được đưa về ${room.room.name}, đội đã hồi phục.`, button: `Về ${room.room.name} (Enter)` };
+      }
+    } else if (e.kind === 'gai-tan') {
+      const names = e.speciesIds.map((id) => SPECIES[id]?.name ?? id);
+      extra.push(`Gai tan, ${names.join(' và ')} chạy về rừng.`);
+    } else if (e.kind === 'room-cleared') {
+      const room = roomOf(e.roomId, DUNGEONS);
+      if (room && room.index + 1 < room.dungeon.rooms.length) extra.push('Cửa gai đã mở.');
+    }
+  }
+  return { lose, winExtra: extra.join(' ') };
 }
