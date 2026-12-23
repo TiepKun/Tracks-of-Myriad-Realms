@@ -5,7 +5,7 @@ import type { GameCommand, GameEvent, GameState } from '../core/state/types';
 import type { DispatchOutcome } from '../game/session';
 import {
   aliveUids, armorView, buildPlan, canUseSkill, commandLabel, counterPreview, cycleTarget, cycleUid, defaultTarget, describeEvents, effectLabels, ELEMENT_LABEL, elementOf,
-  elementsShown, endNote, enemyIntentView, foeLabel, foesTitle, foldEvents, intentBanner, needsTargetPick, roundCallouts, spikeBadge, threatSlots,
+  elementsShown, endNote, enemyIntentView, foeLabel, foeLabelAt, foesTitle, foldEvents, intentBanner, needsTargetPick, roundCallouts, spikeBadge, threatSlots,
   nextUnassigned, petName, setCommand, skillNameOf, slotName, stageView, submitIntent, submitLabel, swapPreview, SKILL_BLOCKED_REASON, type Draft, type EndNote, type StageView,
 } from './battle-model';
 import { button, h } from './dom';
@@ -258,6 +258,8 @@ export class BattleScreen {
     this.render();
   }
 
+  private foesShown = '';
+
   private pickAction(kind: (typeof ACTIONS)[number]['key']): void {
     if (this.locked || this.ended || !this.active) return;
     if (kind === 'doi-cho') {
@@ -395,7 +397,12 @@ export class BattleScreen {
     const elems = elementsShown(b);
     this.foesBox.classList.toggle('is-multi', multi);
     this.foesBox.classList.toggle('is-boss', !multi && inline);
-    this.foesBox.replaceChildren(...present.map((s) => this.foes[s]!.root));
+    // Chỉ gắn lại khi tập ô địch đổi: gỡ rồi gắn lại làm hoạt ảnh CSS chữ nổi chạy lại từ đầu.
+    const presentKey = present.join(',');
+    if (presentKey !== this.foesShown) {
+      this.foesShown = presentKey;
+      this.foesBox.replaceChildren(...present.map((s) => this.foes[s]!.root));
+    }
     for (const s of present) {
       const e = b.enemies[s]!;
       const r = this.foes[s]!;
@@ -516,7 +523,7 @@ export class BattleScreen {
     const btns: HTMLButtonElement[] = [];
     if (this.mode === 'muc-tieu' && this.pick) {
       for (const s of livingSlots(b)) {
-        const btn = button(`◀▶ ${foeLabel(b, s)} (ô ${slotName(s)})`, 'dc-btn dcb-act', () => this.confirmTarget(s));
+        const btn = button(`◀▶ ${foeLabelAt(b, s)}`, 'dc-btn dcb-act', () => this.confirmTarget(s));
         btn.classList.toggle('is-chosen', this.pick.slot === s);
         btn.addEventListener('mouseenter', () => { if (this.pick && this.pick.slot !== s) { this.pick = { ...this.pick, slot: s }; this.render(); } });
         btns.push(btn);

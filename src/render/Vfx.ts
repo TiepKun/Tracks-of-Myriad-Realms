@@ -36,12 +36,16 @@ interface Play {
   t: number;
   /** Khóa giữ: hết khung thì ở lại khung cuối cho tới `stopHeld(key)` (Ô Gai còn hiệu lực). */
   hold?: string;
+  /** Khung đứng lại khi giữ (mặc định khung cuối). */
+  holdFrame?: number;
 }
 
 export interface PlayOpts {
   /** Ghi đè độ nâng của dải (mét), ví dụ boss to hơn pet. */
   lift?: number;
   hold?: string;
+  /** Khung đứng lại khi giữ; dải giữ mà khung cuối cao che pet (Ô Gai) thì chọn khung thấp sát nền. */
+  holdFrame?: number;
 }
 
 const PLANE_KEY = 'vfx:plane';
@@ -94,7 +98,7 @@ export class VfxLayer {
     mesh.visible = false;
     mesh.frustumCulled = false;
     this.group.add(mesh);
-    this.plays.add({ def, mesh, map, material, at: new Vector3(at.x, opts.lift ?? def.lift, at.z), t: delaySec > 0 ? -delaySec * 1000 : 0, hold: opts.hold });
+    this.plays.add({ def, mesh, map, material, at: new Vector3(at.x, opts.lift ?? def.lift, at.z), t: delaySec > 0 ? -delaySec * 1000 : 0, hold: opts.hold, holdFrame: opts.holdFrame });
     this.played.push(id);
     if (this.played.length > 40) this.played.shift();
     return true;
@@ -109,6 +113,7 @@ export class VfxLayer {
       if (!(p.def.loop && isStill())) p.t += dtSec * 1000;
       let f = vfxFrame(p.def, p.t);
       if (f === null && p.t >= 0 && p.hold !== undefined) f = p.def.frames - 1; // giữ khung cuối
+      if (f !== null && p.hold !== undefined && p.holdFrame !== undefined) f = Math.min(f, p.holdFrame); // khung thấp: không bao giờ cao hơn khung này
       if (f === null && p.t >= 0) {
         this.finish(p);
         continue;

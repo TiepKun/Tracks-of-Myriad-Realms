@@ -59,6 +59,11 @@ export function foeLabel(battle: BattleState, slot: Slot): string {
   const twin = battle.enemies.some((o, i) => i !== slot && o !== null && base(o) === label);
   return twin ? `${label} (${slotName(slot)})` : label;
 }
+/** Tên địch kèm ô, không lặp: nếu `foeLabel` đã gắn ô (có địch cùng tên) thì dùng thẳng, không thì thêm "(ô X)". */
+export function foeLabelAt(battle: BattleState, slot: Slot): string {
+  const l = foeLabel(battle, slot);
+  return l.endsWith(`(${slotName(slot)})`) ? l : `${l} (ô ${slotName(slot)})`;
+}
 /** T-138. Tiêu đề trận: một địch là tên, nhiều địch là "A, B và C" (loài trùng gộp một lần). */
 export function foesTitle(battle: BattleState): string {
   const names: string[] = [];
@@ -90,7 +95,7 @@ export const SKILL_BLOCKED_REASON = 'Cần Tập trung từ 1 trở lên (đánh
 export function commandLabel(cmd: PetCommand | undefined, battle?: BattleState): string {
   if (!cmd) return 'Chưa chọn lệnh';
   const aim = (cmd.kind === 'danh-thuong' || cmd.kind === 'ky-nang') && cmd.targetEnemySlot !== undefined && battle
-    ? ` → ${foeLabel(battle, cmd.targetEnemySlot)} (ô ${slotName(cmd.targetEnemySlot)})` : '';
+    ? ` → ${foeLabelAt(battle, cmd.targetEnemySlot)}` : '';
   switch (cmd.kind) {
     case 'danh-thuong': return `Đánh thường${aim}`;
     case 'ky-nang': return `Kỹ năng${aim}`;

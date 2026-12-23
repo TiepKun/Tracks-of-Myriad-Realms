@@ -158,4 +158,17 @@ describe('VfxLayer', () => {
     layer.dispose();
     expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
   });
+  it('holdFrame: dải giữ không bao giờ hiện khung cao hơn (Ô Gai không che pet)', () => {
+    const { cache, layer } = make();
+    layer.play('o-gai-dat', { x: 1, z: 2 }, 0, { hold: 'gai:1', holdFrame: 4 });
+    const mesh = layer.group.children[0] as Mesh;
+    const map = (mesh.material as MeshBasicMaterial).map!;
+    for (const sec of [0.9, 0.5, 5]) {
+      layer.update(sec, cam, 0.057);
+      expect(map.offset.x).toBeLessThanOrEqual(4 / 14 + 1e-9);
+    }
+    expect(map.offset.x).toBeCloseTo(4 / 14);
+    layer.dispose();
+    expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+  });
 });

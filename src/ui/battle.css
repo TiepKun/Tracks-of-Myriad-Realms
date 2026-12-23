@@ -127,3 +127,5 @@
 /* Boss một mình: thẻ địch dời sang góc trái để không che thân boss ở giữa sân (review T-138). */
 .dcb-top:has(.dcb-foes.is-boss) { align-self: flex-start; width: 360px; margin: 44px 0 0 16px; }
 .dc-battle:has(.dcb-foes.is-boss) .dcb-logbox { top: 230px; }
+/* Nhật ký mở rộng không được xuống tới thanh lệnh (review T-138 vòng 2): ở trận nhiều địch/boss nó bắt đầu thấp hơn nên hạ trần chiều cao. */
+.dc-battle:has(.dcb-foes.is-multi, .dcb-foes.is-boss) .dcb-log.is-open { max-height: 22vh; }

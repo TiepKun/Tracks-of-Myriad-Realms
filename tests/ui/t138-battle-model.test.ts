@@ -63,6 +63,7 @@ describe('T-138 chọn ô địch', () => {
     expect(foeLabel(b, 0)).toBe('Bọ Đèn Nhiễm Gai (Trái)');
     expect(foeLabel(b, 1)).toBe('Nấm Ô Nhiễm Gai');
     expect(commandLabel({ kind: 'danh-thuong', targetEnemySlot: 1 }, b)).toBe('Đánh thường → Nấm Ô Nhiễm Gai (ô Giữa)');
+    expect(commandLabel({ kind: 'danh-thuong', targetEnemySlot: 0 }, b)).toBe('Đánh thường → Bọ Đèn Nhiễm Gai (Trái)'); // không lặp ô
     expect(foesTitle(b)).toBe('Bọ Đèn Nhiễm Gai và Nấm Ô Nhiễm Gai');
     expect(foesTitle(single())).toBe('Nấm Ô');
   });

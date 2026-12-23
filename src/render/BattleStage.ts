@@ -34,6 +34,8 @@ export const HIT_SEC = motionHitMs('danh') / 1000;
 export const HURT_SEC = motionTotalMs('bi-danh') / 1000;
 const LUNGE_SEC = HIT_SEC * 2; // lao tới đỉnh đúng lúc chạm
 const SHAKE_SEC = 0.28;
+/** Khung o-gai-dat (0 chấm, 1-3 thoi dưới đất, 4+ tinh thể mọc cao dần) dừng lại khi Ô Gai còn hiệu lực: thấp sát nền, pet nhìn rõ. */
+export const GAI_HOLD_FRAME = 4;
 /** Bước mô phỏng khi tua (giây) và số bước tối đa (chống vòng lặp vô hạn). */
 const FF_STEP = 0.05;
 const FF_MAX_STEPS = 400;
@@ -278,9 +280,18 @@ export class BattleStage {
       this.beats.push({ at, dur: 0.001, ent: () => null, kind: 'call', dx: 0, dz: 0, amp: 0, fired: false, onStart: fn });
     };
     const scaleOf = (slot: Slot): number => this.foes.get(slot)?.ent.scale ?? 1;
-    const nextIsSameVolley = (i: number, slot: Slot, intentId: string): boolean => {
-      const n = events[i + 1];
-      return !!n && (n.kind === 'dich-danh' || n.kind === 'truot') && n.enemySlot === slot && n.intentId === intentId;
+    /**
+     * Chỉ số sự kiện kế tiếp cùng một đòn (cùng ô địch, cùng ý định), bỏ qua các sự kiện luật chèn giữa các ô trúng
+     * (pet-guc, phan-don của ô địch này, hieu-ung của ý định này). Không có thì -1.
+     */
+    const nextVolley = (i: number, slot: Slot, intentId: string): number => {
+      for (let j = i + 1; j < events.length; j++) {
+        const n = events[j]!;
+        if ((n.kind === 'dich-danh' || n.kind === 'truot') && n.enemySlot === slot && n.intentId === intentId) return j;
+        const between = n.kind === 'pet-guc' || (n.kind === 'phan-don' && n.enemySlot === slot) || (n.kind === 'hieu-ung' && n.enemySlot === slot && n.intentId === intentId);
+        if (!between) return -1;
+      }
+      return -1;
     };
     for (let i = 0; i < events.length; i++) {
       const e = events[i]!;
@@ -310,7 +321,14 @@ export class BattleStage {
         const def = INTENTS[e.intentId];
         const area = def?.area ?? 'don';
         const group: Array<typeof e> = [e];
-        if (area !== 'don') while (nextIsSameVolley(i, e.enemySlot, e.intentId)) group.push(events[++i] as typeof e);
+        const deferred: BattleEvent[] = []; // pet-guc, phan-don xen giữa các ô trúng: vẫn xử lý, sau khi các ô đã trúng cùng lúc
+        if (area !== 'don') {
+          for (let j = nextVolley(i, e.enemySlot, e.intentId); j >= 0; j = nextVolley(i, e.enemySlot, e.intentId)) {
+            for (let k = i + 1; k < j; k++) deferred.push(events[k]!);
+            group.push(events[j] as typeof e);
+            i = j;
+          }
+        }
         const centre = group.reduce((a, g) => ({ x: a.x + oursPos(g.slot).x / group.length, z: a.z + oursPos(g.slot).z / group.length }), { x: 0, z: 0 });
         if (this.foes.has(e.enemySlot)) {
           lunge(at, foeAt(e.enemySlot), dir(foeCenter(e.enemySlot), centre), 1.5);
@@ -321,9 +339,13 @@ export class BattleStage {
           // Mọi ô trúng của một ý định dùng cùng một dải (luật trừ cùng một tỉ lệ cho các ô).
           this.fx(enemyHitVfxId(e.intentId, area), oursPos(g.slot), at - this.tl + HIT_SEC);
         }
+        for (const d of deferred) {
+          if (d.kind === 'phan-don' && this.foes.has(d.enemySlot)) hitAt(`foe${d.enemySlot}`, at + HIT_SEC, foeAt(d.enemySlot));
+          else if (d.kind === 'pet-guc') downAfterHit(d.uid, petAt(d.uid), at);
+        }
         beat++;
       } else if (e.kind === 'o-gai-dat') {
-        // Gộp các ô gai cùng ô địch thành một beat: địch ra đòn, gai mọc và giữ ở khung cuối tới khi hết hạn.
+        // Gộp các ô gai cùng ô địch thành một beat: địch ra đòn, gai mọc rồi giữ ở khung thấp sát nền (GAI_HOLD_FRAME) tới khi hết hạn, để pet đứng trên ô không bị che.
         const group: Array<typeof e> = [e];
         while (events[i + 1]?.kind === 'o-gai-dat' && (events[i + 1] as typeof e).enemySlot === e.enemySlot) group.push(events[++i] as typeof e);
         if (this.foes.has(e.enemySlot)) this.act(at, foeAt(e.enemySlot), 'danh');
@@ -333,7 +355,7 @@ export class BattleStage {
           call(at + HIT_SEC, () => {
             this.vfx?.stopHeld(key);
             this.heldKeys.add(key);
-            this.vfx?.play(idDat, oursPos(g.slot), 0, { hold: key });
+            this.vfx?.play(idDat, oursPos(g.slot), 0, { hold: key, holdFrame: GAI_HOLD_FRAME });
           });
         }
         beat++;

@@ -65,6 +65,24 @@ describe('T-138 sân ba địch', () => {
     run(st, vfx, 1.5);
     expect(vfx.history().filter((id) => id === 'dien-rong' || id === 'dien-rong-phu').length).toBeGreaterThanOrEqual(2);
   });
+  it('đòn diện rộng có phản đòn và pet gục xen giữa vẫn gộp một nhịp (mọi ô trúng cùng lúc)', () => {
+    const { vfx, st } = rig();
+    const dd = (uid: string, slot: number): BattleEvent => ({ kind: 'dich-danh', enemySlot: 1, intentId: 'bao-tu-gai', uid, slot, damage: 3, hp: 20 }) as unknown as BattleEvent;
+    st.play([
+      { kind: 'dich-chuan-bi', enemySlot: 1, intentId: 'bao-tu-gai' },
+      dd('a', 0),
+      { kind: 'phan-don', enemySlot: 1, uid: 'a', slot: 0, damage: 2, enemyHp: 10 },
+      { kind: 'pet-guc', uid: 'a', slot: 0 },
+      dd('b', 1),
+      { kind: 'hieu-ung', enemySlot: 1, intentId: 'bao-tu-gai', effect: 'lo-diem-yeu', pct: 30 },
+      dd('c', 2),
+    ]);
+    // Một đòn diện rộng = một cú lao của địch; bị tách thì địch lao nhiều lần.
+    const beats = (st as unknown as { beats: Array<{ kind: string }> }).beats;
+    expect(beats.filter((b) => b.kind === 'lunge').length).toBe(1);
+    run(st, vfx, 1);
+    expect(vfx.history().filter((id) => id === 'dien-rong' || id === 'dien-rong-phu').length).toBe(3);
+  });
   it('Ô Gai đặt thì giữ khóa gai tới khi hết, rồi gỡ và phát dải hết', () => {
     const { vfx, st } = rig();
     st.play([{ kind: 'o-gai-dat', enemySlot: 1, slot: 1, rounds: 2 }]);

@@ -67,12 +67,12 @@ test('Hành Lang Gai: ba địch, chọn ô địch, diện rộng, Ô Gai, hệ
   // Chọn lại, Enter xác nhận ô mặc định (Trái).
   await key(page, 'Digit1');
   await key(page, 'Enter');
-  await expect(page.locator('.dcb-card').first().locator('.dcb-card-cmd')).toContainText('ô Trái');
+  await expect(page.locator('.dcb-card').first().locator('.dcb-card-cmd')).toContainText('(Trái)');
   // Cú: Đánh thường rồi bấm thẻ địch ô Phải.
   await key(page, 'Digit1');
   await expect(page.locator('.dc-battle.is-picking')).toBeVisible();
   await page.locator('.dcb-foe[data-slot="2"]').click();
-  await expect(page.locator('.dcb-card').nth(1).locator('.dcb-card-cmd')).toContainText('ô Phải');
+  await expect(page.locator('.dcb-card').nth(1).locator('.dcb-card-cmd')).toContainText('Phải)');
   // Ốc (đang chọn): Đánh thường, Enter.
   await key(page, 'Digit1');
   await key(page, 'Enter');
@@ -86,6 +86,11 @@ test('Hành Lang Gai: ba địch, chọn ô địch, diện rộng, Ô Gai, hệ
   await expect.poll(async () => (await vfxOf(page)).held.length).toBeGreaterThan(0);
   await expect(page.locator('.dcb-log')).toContainText(/khắc hệ/i);
   await page.screenshot({ path: '.playwright-mcp/T-138-sau-vong-1.png' });
+  // Nhật ký đang mở không được đè nút lệnh (review vòng 2): đáy nhật ký phải ở trên mọi nút lệnh và thẻ pet.
+  await expect(page.locator('.dcb-log.is-open')).toBeVisible();
+  const logBottom = await page.locator('.dcb-log.is-open').evaluate((el) => el.getBoundingClientRect().bottom);
+  const lowest = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.dcb-act, .dcb-card')].map((el) => el.getBoundingClientRect().top)));
+  expect(logBottom, `nhật ký (đáy ${logBottom}) đè lên nút/thẻ (đỉnh ${lowest})`).toBeLessThanOrEqual(lowest);
 
   await fightAll(page, 30);
   await expect(page.locator('.dcb-result')).toBeVisible();
