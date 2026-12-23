@@ -8,7 +8,19 @@ Thay cho T-156 (góc nghiêng A/B/C), đã bỏ.
 
 ## Đã chọn
 - 2026-12-23, thẻ chọn trong chat dự án: **Đổi cả game sang nét mịn, làm trận trước** (bản đồ, nhân vật, hang đổi sau). Thay quyết định pixel T-091.
-- Kiểu nét vòng 1 (A hay B): **Vẽ lại**. Điểm chưa ưng: **Cả ba** (pet trông như đồ chơi, bối cảnh còn đơn giản, bảng máu và nút bấm). Đang vẽ vòng 2.
+- Kiểu nét vòng 1 (A hay B): **Vẽ lại**. Điểm chưa ưng: **Cả ba** (pet trông như đồ chơi, bối cảnh còn đơn giản, bảng máu và nút bấm). Vòng 2 ở dưới.
+
+## Hình vòng 2 (`vong-2/`, chờ người dùng chọn)
+Vẽ lại cả ba điểm bị chê:
+- **Pet**: bỏ mô hình 3D, chuyển sang hình vẽ véc-tơ kiểu anime chia khớp (đầu, cánh, đuôi, đèn, tán nấm), bóng cel sắc, viền mảnh, nhiều lớp lông. Giữ nhận diện đã chọn ở T-006 và T-076.
+- **Bối cảnh**: tranh nét cọ năm lớp (trời, phế tích và vòm rễ, sân đá, cột cổ, tán lá gần), các lớp dịch khác nhịp khi camera động.
+- **Bảng máu, nút bấm**: bảng nghiêng nền tối, viền sáng, chữ Exo 2 nghiêng; nút xếp góc phải dưới, danh sách chiêu và pet hiện đúng chỗ đó.
+
+Hai phương án khác ánh sáng, cùng pet và giao diện: **A · Nắng vàng** (khuyên, đúng hướng màu tươi) và **B · Hoàng hôn** (nền tối hơn, pet và chiêu nổi hơn).
+
+Lưu ý khi làm thật: mỗi pet cần hai bản vẽ (mặt trước khi là địch, mặt sau khi là pet mình). Hiện có Cú và Nấm Ô mặt sau, Bọ Đèn mặt trước, Ốc mới có chân dung. Bản này chạy riêng trong trình duyệt, chưa nối vào game, chưa đo hiệu năng.
+
+Dựng lại: `npm i @fontsource/exo-2 playwright` trong `vong-2/nguon/`, rồi `node shot.cjs A 0:11:0.0625 khung 1 jpg`.
 
 ## Hình vòng 1 (không chọn)
 - **A · Viền mực**: bóng hai mảng, viền tối quanh pet, pet tách rõ khỏi nền.
