@@ -3,6 +3,7 @@ import { elementBeats } from '../data/elements';
 import { enemyDefsOf, type EnemyDefs } from '../data/enemies';
 import type { EncounterEnemyDef, IntentDef, SkillDef, Slot, SpeciesDef } from '../data/types';
 import { CHOANG_INTENT_ID } from '../data/intents';
+import { byLevel, enemyDamage, own, petDamage } from './formulas';
 import { announceIntent, intentSlots, livingEnemySlots } from './intent';
 import type {
   BattleEvent, BattleIntent, BattleState, EnemyCombatant, EnemySlots, Fighter, GameData, PetCommand, ResolveResult, RoundPlan,
@@ -22,31 +23,9 @@ const BREAK_EXPOSED_ROUNDS = 2;
 /** Giai đoạn hai khi HP ≤ 50% (một lần). */
 const PHASE_HP_PCT = 50;
 
-const own = <T>(rec: Readonly<Record<string, T>>, k: string): T | undefined =>
-  Object.hasOwn(rec, k) ? rec[k] : undefined;
-
-/** Giá trị theo cấp (cấp 1 = phần tử đầu); cấp vượt bảng dùng phần tử cuối. */
-function byLevel(arr: readonly number[] | undefined, level: number): number | undefined {
-  if (arr === undefined || arr.length === 0) return undefined;
-  const i = Math.min(Math.max(1, Math.trunc(level)), arr.length) - 1;
-  return arr[i];
-}
-
 const fail = (reason: string): ResolveResult => ({ ok: false, reason });
 
 interface Guard { reductionPct: number; reflect: number }
-
-/** Sát thương pet lên địch: max(1, floor(power × exposedPct × playerDamagePct / 10000)). */
-function petDamage(power: number, exposedPct: number, playerDamagePct: number): number {
-  if (power <= 0) return 0;
-  return Math.max(1, Math.floor((power * exposedPct * playerDamagePct) / 10000));
-}
-
-/** Sát thương địch lên pet: max(1, floor(power × (100 − giảm) / 100)). */
-function enemyDamage(power: number, reductionPct: number): number {
-  if (power <= 0) return 0;
-  return Math.max(1, Math.floor((power * (100 - reductionPct)) / 100));
-}
 
 function isCommand(c: unknown): c is PetCommand {
   if (typeof c !== 'object' || c === null) return false;
