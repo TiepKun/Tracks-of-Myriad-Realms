@@ -221,6 +221,8 @@ export async function fightAll(page: Page, maxRounds = 30, onRound?: () => Promi
     if (await page.locator('.dcb-result').isVisible()) break;
     const label = await page.locator('.dcb-round').textContent();
     if (onRound) await onRound();
+    // T-155: sân còn diễn vòng trước thì nút Chốt khóa tới khi ý định vòng mới hiện; Enter tua cho hiện ngay (không chốt).
+    if (!(await page.locator('.dcb-submit').isEnabled()) && (await page.locator('.dcb-submit.is-playing').count())) await page.keyboard.press('Enter');
     for (let i = 0; i < 9; i++) {
       if (await page.locator('.dcb-submit').isEnabled()) break;
       await page.keyboard.press((await page.locator('.dcb-act.is-dim').count()) ? 'Digit1' : 'Digit2');

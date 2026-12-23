@@ -10,6 +10,8 @@ import type { SavedPet } from './helpers';
 type Box = [number, number, number, number];
 interface Frame {
   t: number; round: string; foeHp: string[]; cardHp: string[]; armor: string; intent: string; log: string; busy: boolean | null; result: boolean;
+  /** Nút Chốt vòng đang bật (bấm được). */
+  canSubmit: boolean;
   co: Array<{ id: number; text: string; op: number; r: Box }>;
   avoid: Box[];
 }
@@ -35,6 +37,7 @@ async function installRecorder(page: Page): Promise<void> {
           log: document.querySelector('.dcb-log')?.textContent ?? '',
           busy: w.__dcvgProbe().stage?.busy ?? null,
           result: !!document.querySelector('.dcb-result:not([hidden])'),
+          canSubmit: ((s) => !!s && !s.disabled && shown(s))(document.querySelector<HTMLButtonElement>('.dcb-submit')),
           co: [...document.querySelectorAll('.dcb-foe-callout')].filter(shown).map((el) => {
             if (!ids.has(el)) ids.set(el, next++);
             return { id: ids.get(el)!, text: el.textContent ?? '', op: Number(getComputedStyle(el).opacity), r: box(el) };
@@ -54,6 +57,20 @@ const firstAt = (rec: Frame[], from: number, ok: (f: Frame) => boolean): number 
   for (let i = from; i < rec.length; i++) if (ok(rec[i]!)) return i;
   return -1;
 };
+
+/**
+ * Review T-155 vòng 1. Trong một vòng, lúc nào nút Chốt bật thì băng/thẻ ý định đã là ý định thật của vòng đó: ý định không
+ * đổi trong lúc nút bật (ý định vòng sau hiện khi sân diễn xong, trước khi nút bật), và mỗi vòng có khung nút bật.
+ */
+function expectIntentSettledWhileSubmittable(rec: Frame[]): void {
+  const seen = new Map<string, string>();
+  for (const f of rec) {
+    if (!f.canSubmit) continue;
+    const was = seen.get(f.round);
+    if (was === undefined) seen.set(f.round, f.intent);
+    else expect(f.intent, `${f.round}: ý định đổi trong lúc nút Chốt bật`).toBe(was);
+  }
+}
 
 const TRIO: SavedPet[] = [
   { uid: 'loan:bo-den-1', speciesId: 'bo-den', level: 1, hp: 32, bond: 0, isLoan: true },
@@ -117,6 +134,72 @@ test('HP địch, HP thẻ pet, nhật ký, ý định vòng sau đổi theo nh�
   console.log(`[T-155] vòng 2: HP thẻ pet đổi sau ${Math.round(rec[cardAt]!.t - rec[r2]!.t)} ms`);
   expect(rec[cardAt]!.t - rec[r2]!.t).toBeGreaterThanOrEqual(1200);
   expect(await page.locator('.dcb-card-hp').allTextContents()).toEqual(rec[rec.length - 1]!.cardHp);
+  expectIntentSettledWhileSubmittable(rec);
+});
+
+test('sân còn diễn vòng trước: nút Chốt khóa, Enter chỉ tua cho hiện ý định thật; chốt khi băng ý định là ý định của vòng mới', async ({ page }) => {
+  await seedSave(page, petSave(TRIO, TRIO.map((p) => p.uid)), 'Lối Rễ');
+  await startNamOBattle(page);
+  await page.waitForTimeout(800);
+  await installRecorder(page);
+  const submit = page.locator('.dcb-submit');
+  const intent = page.locator('.dcb-intent');
+  const intent1 = (await intent.textContent()) ?? '';
+  for (let k = 0; k < 3; k++) await page.keyboard.press('Digit3');
+  await expect(submit).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.dcb-round')).toHaveText('Vòng 2');
+  expect(await busyOf(page)).toBe(true);
+  // Chọn đủ lệnh vòng 2 trong lúc sân diễn vòng 1: lệnh nhận, nhưng nút Chốt vẫn khóa vì ý định vòng 2 chưa hiện.
+  for (let k = 0; k < 3; k++) await page.keyboard.press('Digit3');
+  await expect(page.locator('.dcb-card-cmd')).toHaveText(['Lệnh: Phòng thủ', 'Lệnh: Phòng thủ', 'Lệnh: Phòng thủ']);
+  expect(await busyOf(page)).toBe(true);
+  await expect(submit).toBeDisabled();
+  await expect(submit).toHaveText('Đang diễn… (Enter: tua)');
+  await expect(intent).toHaveText(intent1); // băng còn là ý định đang diễn (vòng 1)
+  await page.screenshot({ path: '.playwright-mcp/T-155-r1-dang-dien.png' });
+  // Enter khi sân đang diễn: chỉ tua, không chốt mù.
+  await page.keyboard.press('Enter');
+  await expect.poll(() => busyOf(page)).toBe(false);
+  await page.waitForTimeout(300);
+  await expect(page.locator('.dcb-round')).toHaveText('Vòng 2');
+  await expect(submit).toBeEnabled();
+  await expect(submit).toHaveText('Chốt vòng (Enter)');
+  const intent2 = (await intent.textContent()) ?? '';
+  expect(intent2, 'ý định vòng 2 phải khác vòng 1 để ca này có nghĩa').not.toBe(intent1);
+  await page.screenshot({ path: '.playwright-mcp/T-155-r1-sau-tua.png' });
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.dcb-round')).toHaveText('Vòng 3');
+  await settle(page);
+  await page.waitForTimeout(200);
+  const rec = await frames(page);
+  const enabled2 = rec.filter((f) => f.round === 'Vòng 2' && f.canSubmit);
+  expect(enabled2.length).toBeGreaterThan(0);
+  for (const f of enabled2) expect(f.intent).toBe(intent2);
+  expectIntentSettledWhileSubmittable(rec);
+});
+
+test('giữ chuột trên nút lệnh qua một mốc beat của sân: cú nhấn vẫn nhận (thanh lệnh không dựng lại)', async ({ page }) => {
+  await seedSave(page, petSave(TRIO, TRIO.map((p) => p.uid)), 'Lối Rễ');
+  await startNamOBattle(page);
+  await page.waitForTimeout(800);
+  for (let k = 0; k < 3; k++) await page.keyboard.press('Digit3');
+  await expect(page.locator('.dcb-submit')).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.dcb-round')).toHaveText('Vòng 2');
+  const act = page.locator('.dcb-act').first();
+  await expect(act).toContainText('Đánh');
+  await act.hover();
+  await act.evaluate((el) => { (el as HTMLElement & { __t155?: number }).__t155 = 1; });
+  const log0 = (await page.locator('.dcb-log').textContent()) ?? '';
+  await page.mouse.down();
+  // Chờ một mốc beat (nhật ký nối dòng) chen giữa nhấn và nhả.
+  await expect.poll(async () => (await page.locator('.dcb-log').textContent()) ?? '', { intervals: [20], timeout: 3000 }).not.toBe(log0);
+  expect(await busyOf(page)).toBe(true);
+  await page.mouse.up();
+  await expect(page.locator('.dcb-card-cmd').first()).toHaveText('Lệnh: Đánh thường');
+  // Cùng một phần tử nút từ lúc nhấn tới lúc nhả.
+  expect(await page.locator('.dcb-act').first().evaluate((el) => (el as HTMLElement & { __t155?: number }).__t155 ?? 0)).toBe(1);
 });
 
 test('kết quả trận chỉ hiện khi sân diễn xong cú đánh cuối, không trước', async ({ page }) => {
@@ -185,8 +268,12 @@ test('Lòng Rễ: giáp và chữ nổi theo nhịp sân; chốt vòng kế ngay
   await page.keyboard.press('Enter');
   await expect.poll(async () => page.locator('.dcb-foe-callout').count(), { intervals: [20], timeout: 5000 }).toBeGreaterThan(0);
   await page.screenshot({ path: '.playwright-mcp/T-155-chu-noi-boss.png' });
-  // Chốt vòng 2 ngay (sân còn diễn vòng 1: Enter tua rồi chốt).
+  // Chốt vòng 2 ngay: sân còn diễn vòng 1 nên nút Chốt khóa; Enter đầu tua cho hiện ý định vòng 2, Enter sau chốt.
   await order();
+  await expect(page.locator('.dcb-submit')).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.dcb-round')).toHaveText('Vòng 2');
+  await expect(page.locator('.dcb-submit')).toBeEnabled();
   await page.keyboard.press('Enter');
   await expect(page.locator('.dcb-round')).toHaveText('Vòng 3');
   await page.waitForTimeout(900);
@@ -233,6 +320,7 @@ test('Lòng Rễ: giáp và chữ nổi theo nhịp sân; chốt vòng kế ngay
   }
   expect(best).toBeGreaterThanOrEqual(1200);
   expectNoCover(rec);
+  expectIntentSettledWhileSubmittable(rec);
 });
 
 test('Hành Lang Gai: chữ nổi trên thẻ địch không đè nhật ký và thẻ ý định', async ({ page }) => {

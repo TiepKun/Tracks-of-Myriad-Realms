@@ -4,11 +4,11 @@ import type { Slot } from '../core/combat/types';
 import type { GameCommand, GameEvent, GameState } from '../core/state/types';
 import type { DispatchOutcome } from '../game/session';
 import {
-  aliveUids, armorView, buildPlan, canUseSkill, commandLabel, counterPreview, cycleTarget, cycleUid, defaultTarget, effectLabels, ELEMENT_LABEL, elementOf,
+  aliveUids, armorView, buildPlan, canSubmit, canUseSkill, commandLabel, counterPreview, cycleTarget, cycleUid, defaultTarget, effectLabels, ELEMENT_LABEL, elementOf,
   elementsShown, endNote, enemyIntentView, foeLabel, foeLabelAt, foesTitle, foldEvents, intentBanner, needsTargetPick, pacedStageView, spikeBadge, threatSlots,
   nextUnassigned, petName, setCommand, skillNameOf, slotName, submitIntent, submitLabel, swapPreview, SKILL_BLOCKED_REASON, type Draft, type EndNote, type StageView,
 } from './battle-model';
-import { CalloutQueue, markShown, paceCallouts, pacedBattle, paceLines, startPace, unshown, type PacedRound } from './battle-pace';
+import { CalloutQueue, calloutStyle, markShown, paceCallouts, pacedBattle, paceLines, startPace, unshown, type PacedRound } from './battle-pace';
 import { button, h } from './dom';
 import { petSprite } from './pet-sprite';
 
@@ -39,6 +39,17 @@ const ACTIONS = [
 interface FoeRefs {
   root: HTMLElement; sprite: HTMLElement; name: HTMLElement; elem: HTMLElement; hp: HTMLElement; fill: HTMLElement;
   armor: HTMLElement; intent: HTMLElement; effects: HTMLElement; callouts: HTMLElement; species: string | null;
+}
+
+/** Một nút trên thanh lệnh. Nút giữ nguyên phần tử qua các lần vẽ lại (theo khóa), chỉ đổi nhãn, lớp và việc làm. */
+interface ActSpec {
+  label: string;
+  chosen: boolean;
+  disabled: boolean;
+  /** Kỹ năng chưa dùng được: mờ, kèm lý do. */
+  blocked: boolean;
+  run: () => void;
+  hover?: () => void;
 }
 
 interface CardRefs {
@@ -81,6 +92,12 @@ export class BattleScreen {
   private readonly preview = h('div', 'dcb-preview');
   private readonly cards: CardRefs[] = [];
   private readonly actionBar = h('div', 'dcb-actions');
+  /** T-155 (review vòng 1): nút thanh lệnh theo khóa, để mốc beat vẽ lại màn không gỡ nút đang được nhấn. */
+  private readonly actBtns = new Map<string, HTMLButtonElement>();
+  private readonly actSpecs = new Map<string, ActSpec>();
+  private readonly actSigs = new Map<string, string>();
+  /** Nhật ký đang vẽ (số dòng, mở/thu): chỉ dựng lại khi đổi, để vẽ lại theo beat không kéo cuộn nhật ký đang mở. */
+  private logShown = '';
   private readonly note = h('div', 'dcb-note');
   private readonly submit: HTMLButtonElement;
   private readonly result = h('div', 'dcb-result');
@@ -277,6 +294,7 @@ export class BattleScreen {
     for (const c of live) {
       if (this.calloutEls.has(c.id)) continue;
       const el = h('div', 'dcb-foe-callout', c.text);
+      for (const [k, v] of Object.entries(calloutStyle())) el.style.setProperty(k, v);
       this.calloutEls.set(c.id, el);
       this.foes[c.slot]?.callouts.append(el);
     }
@@ -350,10 +368,13 @@ export class BattleScreen {
     }
   }
 
-  /** T-132. Bấm Chốt/Enter: sân đang diễn thì tua trước (và chốt luôn nếu đã đủ lệnh); sân rảnh thì chốt. */
+  /**
+   * T-132. Bấm Chốt/Enter: sân đang diễn thì tua trước (và chốt luôn nếu đã đủ lệnh); sân rảnh thì chốt.
+   * T-155 (review vòng 1): HUD còn theo nhịp sân (ý định vòng mới chưa hiện) thì chỉ tua, không chốt; bấm lần nữa mới chốt.
+   */
   private pressSubmit(): void {
     if (this.locked || this.ended) return;
-    const intent = submitIntent(this.stageBusy, aliveUids(this.battle).every((u) => this.draft[u]));
+    const intent = submitIntent(this.stageBusy, aliveUids(this.battle).every((u) => this.draft[u]), this.pace !== null);
     if (intent.fastForward) {
       this.deps.onFastForward?.();
       this.endPace(); // T-155: tua thì HUD nhảy tới cuối ngay
@@ -527,9 +548,13 @@ export class BattleScreen {
     this.intent.hidden = inline && !over;
     const threat = over ? [] : threatSlots(b);
 
-    this.log.replaceChildren(...this.logLines.slice(this.logOpen ? -40 : -4).map((t) => h('div', t.startsWith('Vòng ') ? 'dcb-log-round' : 'dcb-log-line', t)));
-    this.log.classList.toggle('is-open', this.logOpen);
-    this.log.scrollTop = this.log.scrollHeight;
+    const logKey = `${this.logLines.length}:${this.logOpen}`;
+    if (logKey !== this.logShown) {
+      this.logShown = logKey;
+      this.log.replaceChildren(...this.logLines.slice(this.logOpen ? -40 : -4).map((t) => h('div', t.startsWith('Vòng ') ? 'dcb-log-round' : 'dcb-log-line', t)));
+      this.log.classList.toggle('is-open', this.logOpen);
+      this.log.scrollTop = this.log.scrollHeight;
+    }
     this.logToggle.textContent = this.logOpen ? 'Thu gọn (L)' : 'Nhật ký (L)';
 
     const fx = over || inline ? [] : effectLabels(b);
@@ -579,12 +604,16 @@ export class BattleScreen {
     this.renderActions();
     const alive = aliveUids(real);
     const ready = alive.every((u) => this.draft[u]);
-    this.submit.disabled = this.locked || closed || !ready;
+    // T-155 (review vòng 1): HUD còn theo nhịp sân thì băng ý định, dấu Bị nhắm còn là của vòng đang diễn: khóa Chốt tới khi
+    // ý định vòng mới hiện (sân diễn xong hoặc Enter tua). Lệnh vẫn chọn trước được.
+    const paced = this.pace !== null;
+    this.submit.disabled = !canSubmit(this.locked, closed, ready, paced);
     this.lastBusy = this.stageBusy;
-    this.submit.textContent = submitLabel(this.locked, this.lastBusy, ready);
-    this.submit.classList.toggle('is-playing', this.lastBusy && !this.locked);
+    this.submit.textContent = submitLabel(this.locked, this.lastBusy, ready, paced);
+    this.submit.classList.toggle('is-playing', (this.lastBusy || paced) && !this.locked);
     const pickWho = picking && this.active ? `Chọn địch cho ${petName(real, this.active)}: ←/→ hoặc bấm thẻ địch, Enter xác nhận, Esc quay lại.` : '';
-    const who = pickWho || (this.active ? `Đang chọn lệnh cho ${petName(real, this.active)} (Tab hoặc ←/→ đổi pet).` : '');
+    const paceWho = this.pace ? `Đang diễn vòng ${this.pace.before.round}… ý định vòng ${real.round} hiện khi sân diễn xong (Enter: tua).` : '';
+    const who = pickWho || paceWho || (this.active ? `Đang chọn lệnh cho ${petName(real, this.active)} (Tab hoặc ←/→ đổi pet).` : '');
     // T-155: trận đã kết thúc mà sân còn diễn vòng cuối: báo Enter để xem kết quả ngay.
     this.note.textContent = this.message || (over ? '' : closed ? 'Đang diễn vòng cuối… (Enter: xem kết quả)' : who);
     this.note.classList.toggle('is-warn', this.message !== '');
@@ -607,42 +636,76 @@ export class BattleScreen {
     const b = this.battle;
     const f = this.active ? b.fighters[this.active] : undefined;
     const own = this.active ? b.slots.indexOf(this.active) : -1;
-    const btns: HTMLButtonElement[] = [];
+    const specs: Array<[string, ActSpec]> = [];
     if (this.mode === 'muc-tieu' && this.pick) {
       for (const s of livingSlots(b)) {
-        const btn = button(`◀▶ ${foeLabelAt(b, s)}`, 'dc-btn dcb-act', () => this.confirmTarget(s));
-        btn.classList.toggle('is-chosen', this.pick.slot === s);
-        btn.addEventListener('mouseenter', () => { if (this.pick && this.pick.slot !== s) { this.pick = { ...this.pick, slot: s }; this.render(); } });
-        btns.push(btn);
+        specs.push([`muc-tieu:${s}`, {
+          label: `◀▶ ${foeLabelAt(b, s)}`, chosen: this.pick.slot === s, disabled: false, blocked: false,
+          run: () => this.confirmTarget(s),
+          hover: () => { if (this.pick && this.pick.slot !== s) { this.pick = { ...this.pick, slot: s }; this.render(); } },
+        }]);
       }
-      btns.push(button('Quay lại (Esc)', 'dc-btn dcb-act', () => { this.mode = 'lenh'; this.pick = null; this.message = ''; this.render(); }));
+      specs.push(['muc-tieu:back', { label: 'Quay lại (Esc)', chosen: false, disabled: false, blocked: false, run: () => { this.mode = 'lenh'; this.pick = null; this.message = ''; this.render(); } }]);
     } else if (this.mode === 'o-doi') {
       for (let i = 0; i < 3; i++) {
         const other = b.slots[i];
         const ok = i !== own && !!other && (b.fighters[other]?.hp ?? 0) > 0;
-        const btn = button(`${i + 1} · Ô ${slotName(i)}${other && ok ? ` (${petName(b, other)})` : ''}`, 'dc-btn dcb-act', () => this.choose({ kind: 'doi-cho', withSlot: i as 0 | 1 | 2 }));
-        btn.disabled = !ok || this.locked;
-        btns.push(btn);
+        specs.push([`o-doi:${i}`, {
+          label: `${i + 1} · Ô ${slotName(i)}${other && ok ? ` (${petName(b, other)})` : ''}`, chosen: false, disabled: !ok || this.locked, blocked: false,
+          run: () => this.choose({ kind: 'doi-cho', withSlot: i as 0 | 1 | 2 }),
+        }]);
       }
-      btns.push(button('Hủy (Esc)', 'dc-btn dcb-act', () => { this.mode = 'lenh'; this.message = ''; this.render(); }));
+      specs.push(['o-doi:huy', { label: 'Hủy (Esc)', chosen: false, disabled: false, blocked: false, run: () => { this.mode = 'lenh'; this.message = ''; this.render(); } }]);
     } else {
       ACTIONS.forEach((a, i) => {
-        const skillBlocked = a.key === 'ky-nang' && !!f && !canUseSkill(f);
-        const label = a.key === 'ky-nang' && f ? `${i + 1} · ${a.label}: ${skillNameOf(f)}` : `${i + 1} · ${a.label}`;
-        const btn = button(label, 'dc-btn dcb-act', () => this.pickAction(a.key));
-        const chosen = this.active ? this.draft[this.active]?.kind === a.key : false;
-        btn.classList.toggle('is-chosen', chosen);
-        btn.disabled = this.locked;
-        if (skillBlocked) {
-          btn.classList.add('is-dim');
-          btn.title = SKILL_BLOCKED_REASON;
-          btn.setAttribute('aria-disabled', 'true');
-          btn.append(h('small', 'dcb-act-why', 'Cần Tập trung ≥ 1'));
-        }
-        btns.push(btn);
+        specs.push([`lenh:${a.key}`, {
+          label: a.key === 'ky-nang' && f ? `${i + 1} · ${a.label}: ${skillNameOf(f)}` : `${i + 1} · ${a.label}`,
+          chosen: this.active ? this.draft[this.active]?.kind === a.key : false,
+          disabled: this.locked,
+          blocked: a.key === 'ky-nang' && !!f && !canUseSkill(f),
+          run: () => this.pickAction(a.key),
+        }]);
       });
     }
-    this.actionBar.replaceChildren(...btns);
+    const btns = specs.map(([key, spec]) => this.actButton(key, spec));
+    const used = new Set(specs.map(([key]) => key));
+    for (const key of [...this.actBtns.keys()]) {
+      if (used.has(key)) continue;
+      this.actBtns.delete(key);
+      this.actSpecs.delete(key);
+      this.actSigs.delete(key);
+    }
+    // Chỉ gắn lại khi bộ nút đổi (đổi chế độ, đổi số ô địch): gỡ nút giữa lúc nhấn và nhả làm mất cú nhấn.
+    const cur = this.actionBar.children;
+    if (cur.length !== btns.length || btns.some((x, i) => cur[i] !== x)) this.actionBar.replaceChildren(...btns);
+  }
+
+  /** Nút theo khóa: tạo một lần, mỗi lần vẽ chỉ cập nhật nhãn, lớp, trạng thái khóa; bấm chạy việc làm mới nhất của khóa đó. */
+  private actButton(key: string, spec: ActSpec): HTMLButtonElement {
+    this.actSpecs.set(key, spec);
+    let btn = this.actBtns.get(key);
+    if (!btn) {
+      btn = button('', 'dc-btn dcb-act', () => this.actSpecs.get(key)?.run());
+      btn.addEventListener('mouseenter', () => this.actSpecs.get(key)?.hover?.());
+      this.actBtns.set(key, btn);
+    }
+    const sig = `${spec.label}\n${spec.blocked}`;
+    if (this.actSigs.get(key) !== sig) {
+      this.actSigs.set(key, sig);
+      btn.textContent = spec.label;
+      if (spec.blocked) btn.append(h('small', 'dcb-act-why', 'Cần Tập trung ≥ 1'));
+    }
+    btn.classList.toggle('is-chosen', spec.chosen);
+    btn.classList.toggle('is-dim', spec.blocked);
+    btn.disabled = spec.disabled;
+    if (spec.blocked) {
+      btn.title = SKILL_BLOCKED_REASON;
+      btn.setAttribute('aria-disabled', 'true');
+    } else {
+      btn.removeAttribute('title');
+      btn.removeAttribute('aria-disabled');
+    }
+    return btn;
   }
 }
 

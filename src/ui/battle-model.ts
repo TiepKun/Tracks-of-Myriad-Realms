@@ -469,14 +469,25 @@ export function pacedStageView(real: BattleState, shown: BattleState, active: Pe
   };
 }
 
-/** T-132. Việc làm khi bấm Chốt vòng/Enter: sân đang diễn thì tua trước, rồi chốt ngay nếu đã đủ lệnh; sân rảnh thì chốt. */
-export function submitIntent(stageBusy: boolean, ready: boolean): { fastForward: boolean; submit: boolean } {
+/**
+ * T-132. Việc làm khi bấm Chốt vòng/Enter: sân đang diễn thì tua trước, rồi chốt ngay nếu đã đủ lệnh; sân rảnh thì chốt.
+ * T-155 (review vòng 1): `paced` = HUD còn theo nhịp sân (băng ý định, dấu Bị nhắm còn là của vòng đang diễn, ý định vòng sau
+ * chưa hiện). Khi đó Enter chỉ tua cho HUD về trạng thái thật, không chốt: người chơi phải thấy ý định mới rồi bấm lần nữa.
+ */
+export function submitIntent(stageBusy: boolean, ready: boolean, paced = false): { fastForward: boolean; submit: boolean } {
+  if (paced) return { fastForward: true, submit: false };
   return stageBusy ? { fastForward: true, submit: ready } : { fastForward: false, submit: true };
 }
 
-/** T-132. Nhãn và trạng thái nút chốt. Sân bận mà chưa đủ lệnh: nút khóa như cũ (Enter vẫn tua). */
-export function submitLabel(locked: boolean, stageBusy: boolean, ready = true): string {
+/** T-155. Nút Chốt bấm được: chưa gửi lệnh, trận chưa kết thúc, đủ lệnh, và HUD đã hiện ý định thật của vòng mới. */
+export function canSubmit(locked: boolean, closed: boolean, ready: boolean, paced: boolean): boolean {
+  return !locked && !closed && ready && !paced;
+}
+
+/** T-132. Nhãn và trạng thái nút chốt. Sân bận mà chưa đủ lệnh: nút khóa như cũ (Enter vẫn tua). T-155: HUD còn theo nhịp sân thì chỉ tua. */
+export function submitLabel(locked: boolean, stageBusy: boolean, ready = true, paced = false): string {
   if (locked) return 'Đang xử lý...';
+  if (paced) return 'Đang diễn… (Enter: tua)';
   if (!stageBusy) return 'Chốt vòng (Enter)';
   return ready ? 'Đang diễn… (Enter: tua và chốt)' : 'Đang diễn… (Enter: tua)';
 }

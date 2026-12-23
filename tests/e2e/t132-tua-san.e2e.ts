@@ -4,7 +4,8 @@ import { petSave, probe, seedSave, startNamOBattle } from './helpers';
 import type { SavedPet } from './helpers';
 
 // T-132: nút Chốt vòng không để sân 3D diễn trễ dồn so với thẻ HUD. Sân còn diễn thì nút hiện "Đang diễn…";
-// Enter/bấm khi sân đang diễn tua nhanh phần còn lại rồi chốt luôn (nếu đủ lệnh), nên độ trễ không cộng dồn qua các vòng.
+// Enter khi sân đang diễn tua nhanh phần còn lại, nên độ trễ không cộng dồn qua các vòng. T-155 (review vòng 1): khi sân diễn
+// vòng vừa giải, HUD còn hiện ý định của vòng đó nên nút Chốt khóa và Enter chỉ tua; Enter lần nữa (đã thấy ý định mới) mới chốt.
 
 // Cả đội chỉ Phòng thủ (Digit3) nên trận kéo dài nhiều vòng mà địch không gục.
 const TANK: SavedPet[] = [
@@ -29,7 +30,7 @@ test('bấm Enter liên tục nhiều vòng: sân và thẻ khớp nhau cuối m
       await page.keyboard.press('Digit3');
     }
     await expect(page.locator('.dcb-submit')).toBeEnabled();
-    await page.keyboard.press('Enter'); // vòng đầu: sân rảnh -> chốt; các vòng sau: sân đang diễn -> tua rồi chốt
+    await page.keyboard.press('Enter'); // sân đã diễn xong vòng trước (chờ ở cuối vòng lặp): chốt
     await expect
       .poll(async () => (await page.locator('.dcb-result').isVisible()) || (await page.locator('.dcb-round').textContent()) !== label, { timeout: 8000 })
       .toBe(true);
@@ -58,7 +59,7 @@ test('bấm Enter liên tục nhiều vòng: sân và thẻ khớp nhau cuối m
   for (const l of lags) expect(l).toBeLessThan(7000);
 });
 
-test('sân đang diễn mà chưa đủ lệnh: Enter chỉ tua, không chốt; nút khóa tới khi đủ lệnh', async ({ page }) => {
+test('sân đang diễn: Enter chỉ tua, không chốt; nút khóa tới khi sân xong và đủ lệnh', async ({ page }) => {
   await seedSave(page, petSave(TANK, TANK.map((p) => p.uid)), 'Lối Rễ');
   await startNamOBattle(page);
   await page.waitForTimeout(800);

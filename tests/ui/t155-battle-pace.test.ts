@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createBattle, GAME_DATA, resolveRound } from '../../src/core/combat';
 import type { BattleEvent, BattleState } from '../../src/core/combat';
-import { describeEvents, foldEvents } from '../../src/ui/battle-model';
-import { CALLOUT_MS, CALLOUT_READ_MS, CalloutQueue, markShown, paceCallouts, pacedBattle, paceLines, startPace, unshown } from '../../src/ui/battle-pace';
+import { canSubmit, describeEvents, foldEvents, pacedStageView, stageView, submitIntent, submitLabel } from '../../src/ui/battle-model';
+import { CALLOUT_MS, CALLOUT_READ_MS, CalloutQueue, calloutStyle, markShown, paceCallouts, pacedBattle, paceLines, startPace, unshown } from '../../src/ui/battle-pace';
 
 // T-155. HUD trận theo nhịp sân: gấp sự kiện tới mốc sân đã diễn, và hàng chữ nổi giữ đủ lâu để đọc.
 const pet = (uid: string, speciesId: string, level = 1) => ({ uid, speciesId, level, hp: GAME_DATA.species[speciesId]!.hpByLevel[level - 1]! });
@@ -114,8 +115,86 @@ describe('T-155 hàng chữ nổi', () => {
     expect(q.nextExpiry()).toBeNull();
   });
 
-  it('khoảng rõ nét của một chữ nổi ít nhất 1,2 giây', () => {
+  it('khoảng rõ nét của một chữ nổi ít nhất 1,2 giây, đo theo hoạt ảnh thật trong battle.css', () => {
+    // Review T-155 vòng 1: thời lượng hoạt ảnh lấy từ CALLOUT_MS (biến CSS gắn lúc tạo phần tử), mốc rõ nét đọc từ @keyframes.
+    const css = readFileSync(new URL('../../src/ui/battle.css', import.meta.url), 'utf8');
+    const rule = /\.dcb-foe-callout\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/animation:\s*dcb-callout\s+var\(--dcb-callout-ms\)/);
+    expect(calloutStyle()).toEqual({ '--dcb-callout-ms': `${CALLOUT_MS}ms` });
+    const frames = /@keyframes dcb-callout\s*\{([\s\S]*?)\}\s*\n/.exec(css)?.[1] ?? '';
+    const stops = [...frames.matchAll(/(\d+)%\s*\{([^}]*)\}/g)].map((m) => ({ at: Number(m[1]) / 100, op: /opacity:\s*([\d.]+)/.exec(m[2]!)?.[1] }));
+    const full = stops.filter((x) => x.op !== undefined && Number(x.op) >= 1).map((x) => x.at);
+    expect(full.length).toBeGreaterThanOrEqual(2);
+    const readMs = Math.round(CALLOUT_MS * (Math.max(...full) - Math.min(...full)));
+    expect(readMs).toBe(CALLOUT_READ_MS);
     expect(CALLOUT_READ_MS).toBeGreaterThanOrEqual(1200);
     expect(CALLOUT_READ_MS).toBeLessThan(CALLOUT_MS);
+  });
+});
+
+describe('T-155 review vòng 1: chỉ chốt khi HUD đã về trạng thái thật', () => {
+  it('HUD còn theo nhịp sân (ý định vòng sau chưa hiện): Enter chỉ tua, không chốt, kể cả đủ lệnh hay sân vừa rảnh', () => {
+    for (const busy of [true, false]) {
+      for (const ready of [true, false]) expect(submitIntent(busy, ready, true)).toEqual({ fastForward: true, submit: false });
+    }
+    // HUD đã thật (ảnh tĩnh, sân còn khung cuối): giữ T-132.
+    expect(submitIntent(true, true, false)).toEqual({ fastForward: true, submit: true });
+    expect(submitIntent(false, false, false)).toEqual({ fastForward: false, submit: true });
+  });
+  it('nút Chốt khóa khi HUD còn theo nhịp sân; nhãn chỉ báo tua', () => {
+    expect(canSubmit(false, false, true, true)).toBe(false);
+    expect(canSubmit(false, false, true, false)).toBe(true);
+    expect(canSubmit(true, false, true, false)).toBe(false);
+    expect(canSubmit(false, true, true, false)).toBe(false);
+    expect(canSubmit(false, false, false, false)).toBe(false);
+    expect(submitLabel(false, true, true, true)).toBe('Đang diễn… (Enter: tua)');
+    expect(submitLabel(false, false, true, true)).toBe('Đang diễn… (Enter: tua)');
+    expect(submitLabel(true, true, true, true)).toBe('Đang xử lý...');
+    expect(submitLabel(false, false, true, false)).toBe('Chốt vòng (Enter)');
+  });
+});
+
+describe('T-155 pacedStageView', () => {
+  /** `real`: sau vòng (giáp còn 1, pet a gục, ý định mới nhắm ô Phải). `shown`: HUD đang hiện (giáp 2, gai ô Trái, ý định cũ nhắm ô Trái). */
+  const pair = (): { real: BattleState; shown: BattleState } => {
+    const b = made('hang-me-re', [pet('a', 'nam-o'), pet('b', 'cu-la-ban'), pet('c', 'oc-bac-thang')]);
+    const boss = b.enemies[1]!;
+    const real: BattleState = {
+      ...b,
+      fighters: { ...b.fighters, a: { ...b.fighters.a!, hp: 0 } },
+      enemies: [null, { ...boss, armor: 1, intent: { intentId: 'gai-tran', targetSlot: 2, targetSlots: [2] } as never }, null],
+      spikes: { 0: 0, 1: 0, 2: 1 },
+    };
+    const shown: BattleState = {
+      ...b,
+      enemies: [null, { ...boss, armor: 2, intent: { intentId: 'gai-tran', targetSlot: 0, targetSlots: [0] } as never }, null],
+      spikes: { 0: 2, 1: 0, 2: 0 },
+    };
+    return { real, shown };
+  };
+
+  it('giáp, Ô Gai và dấu nhắm theo HUD đang hiện; pet, gục và ô đang chọn lệnh theo trạng thái thật', () => {
+    const { real, shown } = pair();
+    const v = pacedStageView(real, shown, 'b', false, false, 1);
+    expect(v.enemies[1]).toMatchObject({ armor: 2, down: false, variant: 'boss' });
+    expect(v.spikes).toEqual([2, 0, 0]);
+    expect(v.targetSlots).toEqual([0]);
+    expect(v.targetSlot).toBe(0);
+    expect(v.slots[0]).toMatchObject({ uid: 'a', down: true });
+    expect(v.activeSlot).toBe(1);
+    expect(v.pickSlot).toBe(1);
+    // HUD đã về trạng thái thật: trùng stageView.
+    expect(pacedStageView(real, real, 'b', false, false, 1)).toEqual(stageView(real, 'b', false, 1));
+  });
+
+  it('trận đã kết thúc: hết ô đang chọn; sân diễn xong vòng cuối (over) thì hết dấu nhắm', () => {
+    const { real, shown } = pair();
+    const playing = pacedStageView(real, shown, 'b', true, false, 1);
+    expect(playing.activeSlot).toBeNull();
+    expect(playing.pickSlot).toBeNull();
+    expect(playing.targetSlots).toEqual([0]); // vòng cuối còn diễn: dấu nhắm của đòn đang diễn vẫn hiện
+    const over = pacedStageView(real, shown, 'b', true, true, 1);
+    expect(over.targetSlots).toEqual([]);
+    expect(over.targetSlot).toBeNull();
   });
 });

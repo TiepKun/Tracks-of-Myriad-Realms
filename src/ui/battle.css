@@ -112,11 +112,11 @@
 .dcb-foe-effects { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .dcb-foe-effects .dcb-effect { font-size: 13px; padding: 2px 8px; }
 .dcb-foe-armor[hidden], .dcb-foe-intent[hidden], .dcb-foe-effects[hidden], .dcb-elem[hidden], .dcb-card-spike[hidden], .dcb-intent[hidden] { display: none; }
-/* T-155: chữ nổi. Mỗi lần hiện là một phần tử mới (hoạt ảnh chạy lại), sống 2 s (battle-pace CALLOUT_MS), rõ nét từ 12% tới 85%.
+/* T-155: chữ nổi. Mỗi lần hiện là một phần tử mới (hoạt ảnh chạy lại); thời lượng --dcb-callout-ms gắn từ battle-pace CALLOUT_MS, rõ nét từ 12% tới 85%.
    Một địch/boss: cột bên phải thẻ địch (không đè nhật ký phía dưới, không đè thẻ ý định trong thẻ). Nhiều địch: trên mép trên thẻ. */
 .dcb-foe-callouts { position: absolute; left: calc(100% + 10px); top: 4px; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
 .dcb-foes.is-multi .dcb-foe-callouts { left: 50%; top: auto; bottom: calc(100% - 10px); transform: translateX(-50%); flex-direction: row; align-items: flex-end; }
-.dcb-foe-callout { white-space: nowrap; background: #ff4925; color: #fff3d6; border: 2px solid #0b0813; border-radius: 10px; padding: 2px 12px; font-size: 18px; font-weight: 800; box-shadow: 0 2px 0 #0b0813; animation: dcb-callout 2s ease-out forwards; }
+.dcb-foe-callout { white-space: nowrap; background: #ff4925; color: #fff3d6; border: 2px solid #0b0813; border-radius: 10px; padding: 2px 12px; font-size: 18px; font-weight: 800; box-shadow: 0 2px 0 #0b0813; animation: dcb-callout var(--dcb-callout-ms) ease-out forwards; }
 @keyframes dcb-callout { 0% { transform: translateY(6px) scale(.6); opacity: 0; } 12% { transform: translateY(0) scale(1.12); opacity: 1; } 20% { transform: translateY(0) scale(1); } 85% { transform: translateY(-4px) scale(1); opacity: 1; } 100% { transform: translateY(-12px) scale(1); opacity: 0; } }
 .dcb-elem { display: inline-block; border-radius: 8px; padding: 0 8px; font-size: 13px; font-weight: 700; background: #5a4636; color: #fff3d6; }
 .dcb-elem.is-mam { background: #6fae2f; color: #1e2f0c; }

@@ -60,10 +60,15 @@ export function paceCallouts(p: PacedRound, indices: readonly number[]): Array<{
   return roundCallouts(indices.flatMap((i) => (p.events[i] ? [p.events[i]] : [])));
 }
 
-/** Thời gian sống của một chữ nổi (ms), khớp hoạt ảnh `dcb-callout` trong battle.css. */
+/** Thời gian sống của một chữ nổi (ms). Cũng là thời lượng hoạt ảnh `dcb-callout` (biến CSS `--dcb-callout-ms`, xem `calloutStyle`). */
 export const CALLOUT_MS = 2000;
-/** Phần rõ nét của hoạt ảnh: hiện đủ từ 12% tới 85% thời gian sống (battle.css `@keyframes dcb-callout`). */
+/** Phần rõ nét của hoạt ảnh: hiện đủ từ 12% tới 85% thời gian sống (battle.css `@keyframes dcb-callout`; test đọc CSS để khớp). */
 export const CALLOUT_READ_MS = Math.round(CALLOUT_MS * (0.85 - 0.12));
+
+/** Biến CSS gắn lên từng phần tử chữ nổi để thời lượng hoạt ảnh luôn bằng thời gian sống `CALLOUT_MS`. */
+export function calloutStyle(): Record<string, string> {
+  return { '--dcb-callout-ms': `${CALLOUT_MS}ms` };
+}
 
 export interface Callout {
   readonly id: number;
