@@ -274,6 +274,7 @@ export class RegionScene {
     for (const n of this.npcs) {
       const on = n.flags.every((f) => flags.includes(f));
       for (const mesh of n.meshes) mesh.visible = on;
+      n.meshes[0]!.userData.occluder = on; // tia làm mờ vật che không xét `visible`: NPC đang ẩn không được tính là vật che
     }
   }
 
@@ -349,6 +350,7 @@ export class RegionScene {
         const body = i.id === 'nhan' ? this.part('nhan', M.nhan, { x: i.x, z: i.z }, true) : this.part('diep', M.diep, { x: i.x, z: i.z }, true);
         if (i.requiresFlags && i.requiresFlags.length > 0) {
           body.visible = m.visible = false; // chưa đủ cờ cho tới khi setFlags báo
+          body.userData.occluder = false;
           this.npcs.push({ id: i.id, flags: i.requiresFlags, meshes: [body, m] });
         }
       }
