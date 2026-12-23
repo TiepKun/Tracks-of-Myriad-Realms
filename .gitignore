@@ -14,3 +14,6 @@ playwright-report/
 .claude/approvals/
 .claude/activity/
 .claude/worktrees/
+
+__pycache__/
+*.pyc

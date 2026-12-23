@@ -63,7 +63,7 @@
   ],
   "anchor": {
    "x": 15,
-   "y": 22
+   "y": 15
   },
   "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
  },
@@ -80,7 +80,7 @@
   ],
   "anchor": {
    "x": 15,
-   "y": 22
+   "y": 15
   },
   "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
  },
@@ -148,7 +148,7 @@
   ],
   "anchor": {
    "x": 15,
-   "y": 22
+   "y": 15
   },
   "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
  },
@@ -165,7 +165,7 @@
   ],
   "anchor": {
    "x": 15,
-   "y": 22
+   "y": 27
   },
   "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
  },
@@ -182,7 +182,7 @@
   ],
   "anchor": {
    "x": 15,
-   "y": 22
+   "y": 27
   },
   "gifNote": ""
  }
