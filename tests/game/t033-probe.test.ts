@@ -37,6 +37,7 @@ describe('đầu dò e2e', () => {
       stage: null,
       vfx: null,
       gait: null,
+      duel: null, // T-159
       npcs: [], // T-140
     });
   });

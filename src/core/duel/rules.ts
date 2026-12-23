@@ -1,4 +1,4 @@
-import type { IntentArea } from '../data/types';
+import type { EnemyVariant, IntentArea } from '../data/types';
 
 /**
  * T-158. Con số và công tắc của luật trận 1v1, gom một chỗ để đổi mà không sửa bộ giải quyết lượt.
@@ -23,6 +23,8 @@ export interface DuelRules {
   breakExposedPct: number;
   breakExposedTurns: number;
   phaseHpPct: number;
+  /** HP địch trong dữ liệu đặt cho ba pet cùng đánh; 1v1 dùng bao nhiêu phần trăm của số đó, theo loại địch (T-159). */
+  foeHpPct: Readonly<Record<EnemyVariant, number>>;
 }
 
 export const DUEL_RULES: DuelRules = {
@@ -37,4 +39,5 @@ export const DUEL_RULES: DuelRules = {
   breakExposedPct: 150,
   breakExposedTurns: 2,
   phaseHpPct: 50,
+  foeHpPct: { thuong: 100, 'nhiem-gai': 100, boss: 50 },
 };

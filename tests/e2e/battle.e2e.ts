@@ -25,7 +25,7 @@ async function seed(page: Page, pendingTaming: unknown = null, pets: typeof TRIO
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, save(pendingTaming, pets)]);
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await expect(hud(page).region).toHaveText('Lối Rễ');
 }
 

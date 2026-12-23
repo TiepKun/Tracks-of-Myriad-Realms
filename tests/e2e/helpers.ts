@@ -14,7 +14,7 @@ export const hud = (page: Page): { region: Locator; seeds: Locator; hint: Locato
 
 /** Mở trang với localStorage trống (context mới) và chọn Nhà Chinh Phục. */
 export async function startGame(page: Page, body: Body = 'Nam', calling: Calling = 'Dò dấu', query = ''): Promise<void> {
-  await page.goto(`/?e2e=1${query}`);
+  await page.goto(`/?e2e=1&tran=cu${query}`);
   await page.locator('.dc-card', { hasText: body }).first().click();
   await page.locator('.dc-card', { hasText: calling }).first().click();
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
@@ -198,7 +198,7 @@ export async function seedSave(page: Page, json: string, regionName: string, see
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, json]);
-  await page.goto(seed === undefined ? '/?e2e=1' : `/?e2e=1&seed=${seed}`);
+  await page.goto(seed === undefined ? '/?e2e=1&tran=cu' : `/?e2e=1&tran=cu&seed=${seed}`);
   await expect(hud(page).region).toHaveText(regionName);
 }
 

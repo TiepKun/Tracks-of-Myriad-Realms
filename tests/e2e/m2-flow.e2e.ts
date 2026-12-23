@@ -36,7 +36,7 @@ async function seed(page: Page, pets: SavedPet[]): Promise<void> {
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, saveJson(pets)]);
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await expect(hud(page).region).toHaveText('Lối Rễ');
 }
 
@@ -83,7 +83,7 @@ test('1. ca chính M2 không cấy bản lưu: Diệp, hai dấu, thắng Nấm 
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await page.locator('.dc-card', { hasText: 'Nữ' }).first().click();
   await page.locator('.dc-card', { hasText: 'Chăm thú' }).first().click();
   await page.getByRole('button', { name: 'Bắt đầu' }).click();

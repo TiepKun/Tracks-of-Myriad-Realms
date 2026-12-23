@@ -18,7 +18,7 @@ const body = async (page: Page): Promise<{ state: string | null | undefined; mod
 test('chọn bằng phím: ←/→ đổi nam/nữ, Enter bắt đầu; giới tính nằm trong bản lưu và còn sau khi tải lại', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await expect(page.getByRole('heading', { name: 'Chọn Nhà Chinh Phục' })).toBeVisible();
   const nam = page.locator('.dc-hero-card', { hasText: 'Nam' });
   const nu = page.locator('.dc-hero-card', { hasText: 'Nữ' });
@@ -46,7 +46,7 @@ test('chọn bằng phím: ←/→ đổi nam/nữ, Enter bắt đầu; giới t
 });
 
 test('chuột bấm chọn nữ rồi Bắt đầu; nam là mặc định; ?hero=nu chọn sẵn (chỉ e2e)', async ({ page }) => {
-  await page.goto('/?e2e=1&hero=nu');
+  await page.goto('/?e2e=1&tran=cu&hero=nu');
   await expect(page.locator('.dc-hero-card', { hasText: 'Nữ' })).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.dc-hero-card', { hasText: 'Nam' }).click();
   await expect(page.locator('.dc-hero-card', { hasText: 'Nam' })).toHaveAttribute('aria-pressed', 'true');

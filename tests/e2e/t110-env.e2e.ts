@@ -34,7 +34,7 @@ async function open(page: Page, regionId: string, flags: string[]): Promise<void
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, json]);
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await page.locator('.dc-hud-region').waitFor();
   await page.waitForTimeout(1200);
 }

@@ -196,9 +196,14 @@ describe('cân bằng với dữ liệu hiện có (chơi tính trước / chỉ
       expect(r.turns).toBeLessThanOrEqual(20);
     }
   });
-  // Số HP boss 250 đặt cho ba pet cùng đánh. 1v1 cần số riêng; đổi dữ liệu khi trận 1v1 thay trận ba ô trong game.
-  it('boss Mẹ Rễ Ngược giữ HP 250 thì cả hai lối chơi đều thua', () => {
-    expect(run('hang-me-re', TEAM(), masher).win).toBe(false);
-    expect(run('hang-me-re', TEAM(), thinker).win).toBe(false);
+  // HP boss trong dữ liệu (250) đặt cho ba pet cùng đánh; `foeHpPct.boss` hạ xuống cho 1v1 (T-159).
+  it('boss Mẹ Rễ Ngược thắng được sau 10–20 lượt', () => {
+    expect(begin('hang-me-re', TEAM()).foes[0]!.maxHp).toBe(Math.floor((250 * DUEL_RULES.foeHpPct.boss) / 100));
+    for (const policy of [thinker, masher]) {
+      const r = run('hang-me-re', TEAM(), policy);
+      expect(r.win).toBe(true);
+      expect(r.turns).toBeGreaterThanOrEqual(10);
+      expect(r.turns).toBeLessThanOrEqual(20);
+    }
   });
 });

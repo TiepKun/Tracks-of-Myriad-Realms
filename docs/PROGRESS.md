@@ -51,6 +51,7 @@
 | 2026-12-23 · T-140 | Xong | Cứu Nhạn: cốt truyện, cờ, bản lưu bù; ảnh docs/art/ingame/T-140; commit 98b3db3 (đóng), 7e4d9fa (ảnh) | Check 1057 test, e2e liên quan 18/18 (theo báo cáo PM) |
 | 2026-12-23 · T-153 | [!] Dừng hẳn | Bản render pixel phòng hang; commit 6771a18 | Thay bằng hướng nét mịn |
 | 2026-12-23 · Đổi hướng | Người dùng chốt | docs/art/CHOSEN.md dòng T-091-huong-render-v3; commit 6771a18, 98a355e | (1) Trận đổi sang 1v1 nhìn từ sau lưng pet ta, mang 3 pet, đổi pet mất lượt; thiết kế và luật ở nhánh claude/project-thread-4tftww (T-156, T-157). (2) Cả game đổi sang nét mịn, làm trận trước, rồi bản đồ, nhân vật, hang; thay hướng pixel T-091. Kiểu nét cụ thể chưa chốt (người dùng chọn "Vẽ lại") |
+| 2026-12-24 · T-159 | Chờ người dùng chơi thử | Trận 1v1 kiểu Nắng vàng thay trận ba ô: luật, sân, HUD, trang thử; nhánh claude/project-thread-4tftww | Xem dòng T-159 trong TODO. Chưa đo FPS trên máy có GPU; luật phụ vẫn là đề xuất; nút Túi chưa có vì chưa có luật |
 
 ## Đo hiệu năng M1
 

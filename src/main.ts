@@ -1,6 +1,7 @@
 import { Color, Scene } from 'three';
 import './ui/ui.css';
 import './ui/battle.css';
+import './ui/duel.css';
 import './ui/party.css';
 import './ui/trace.css';
 import { loadGame } from './core/save/load';
@@ -13,6 +14,7 @@ import { commandFor, encounterIdAt, findInteractable } from './game/interact';
 import { LocalStorageSaveStore } from './platform/LocalStorageSaveStore';
 import { Hud } from './ui/Hud';
 import { BattleScreen } from './ui/BattleScreen';
+import { DuelScreen } from './ui/DuelScreen';
 import { TamingScreen } from './ui/TamingScreen';
 import { PartyScreen } from './ui/PartyScreen';
 import { OutfitScreen } from './ui/OutfitScreen';
@@ -47,6 +49,7 @@ import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
 import { AssetCache } from './render/AssetCache';
 import { BattleStage } from './render/BattleStage';
+import { DuelStage } from './render/duel/DuelStage';
 import { clampCenter } from './render/stage-layout';
 import { CameraRig, DIST_MIN } from './render/CameraRig';
 import { FollowerView } from './render/FollowerView';
@@ -238,7 +241,8 @@ let busy = false; // đang chờ dispatch: khóa phím E
 const hud = new Hud();
 const ITEM_NAMES: Record<string, string> = { 'hat-mua': 'Hạt Mưa', 'khau-phan': 'Khẩu Phần', 've-do-vet': 'Vé Dò Vết' };
 let session: Session | null = null;
-let battleScreen: BattleScreen | null = null;
+/** Màn trận đang mở: 1v1 (T-159) hoặc ba ô cũ (`?e2e=1&tran=cu`). */
+let battleScreen: BattleScreen | DuelScreen | null = null;
 /** Đổi vùng hiển thị hoãn tới khi màn kết quả trận đóng (T-130 G4). */
 let pendingRegion: { id: string; spawn?: string } | null = null;
 /** T-140: lời cốt truyện (cứu Nhạn) phát trong lúc màn trận còn mở; hiện khi màn kết quả đóng. */
@@ -331,6 +335,8 @@ function attach(s: Session): void {
         showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
       } else if (e.kind === 'hero-chosen') {
         closeHeroSelect();
+      } else if (e.kind === 'duel-started') {
+        openDuel(n.state);
       } else if (e.kind === 'encounter-started') {
         openBattle(n.state);
       } else if (e.kind === 'field-ability-used' && e.abilityId === 'chi-cong') {
@@ -447,20 +453,45 @@ function openBattle(state: GameState): void {
     onRound: (events) => stage?.play(events),
     stageBusy: () => stage?.busy ?? false,
     onFastForward: () => stage?.fastForward(),
+    onDone: battleClosed,
+  });
+  battleScreen = screen;
+  uiRoot.append(screen.el);
+}
+
+/** Màn trận vừa đóng: gỡ sân, đổi vùng đã hoãn, phát lời còn chờ, rồi mở thuần hóa nếu có. */
+function battleClosed(): void {
+  closeStage();
+  battleScreen = null;
+  uiBlocking = false;
+  if (pendingRegion) {
+    const r = pendingRegion;
+    pendingRegion = null;
+    loadRegion(r.id, r.spawn);
+    hud.setVisible(true);
+  }
+  for (const t of pendingStories.splice(0)) showToast(uiRoot, t.text, t.ms);
+  openTamingIfPending();
+}
+
+/** T-159. Trận 1v1: sân 2D phủ kín cảnh, nên cảnh 3D ngừng vẽ tới khi trận đóng. */
+function openDuel(state: GameState): void {
+  const duel = state.session.duel;
+  if (!duel || battleScreen) return;
+  uiBlocking = true;
+  hud.setHint(null);
+  const inCave = roomOf(getOwn(ENCOUNTERS, duel.encounterId)?.regionId ?? '', GAME_DATA.dungeons) !== undefined;
+  const scene = inCave ? 'hang' : 'ngoai';
+  const screen = new DuelScreen(duel, {
+    dispatch: dispatchCmd,
+    stage: new DuelStage(duel, scene),
+    scene,
     onDone: () => {
-      closeStage();
-      battleScreen = null;
-      uiBlocking = false;
-      if (pendingRegion) {
-        const r = pendingRegion;
-        pendingRegion = null;
-        loadRegion(r.id, r.spawn);
-        hud.setVisible(true);
-      }
-      for (const t of pendingStories.splice(0)) showToast(uiRoot, t.text, t.ms);
-      openTamingIfPending();
+      renderer.start();
+      battleClosed();
     },
   });
+  renderer.stop();
   battleScreen = screen;
   uiRoot.append(screen.el);
 }
@@ -634,7 +665,7 @@ window.addEventListener('keydown', (e) => {
   }
   const cmd: GameCommand | null =
     nearest.kind === 'encounter' && current
-      ? { kind: 'StartEncounter', encounterId: encounterIdAt(current.def, nearest.id) }
+      ? { kind: 'StartEncounter', encounterId: encounterIdAt(current.def, nearest.id), mode: e2e.oldBattle ? 'ba-o' : 'mot-mot' }
       : commandFor(nearest, session.getState().persistent, current ? { region: current.def, pos } : undefined);
   if (!cmd) return;
   busy = true;
@@ -657,6 +688,7 @@ installProbe(window, window.location.search, {
     return { worn: p?.hero ? heroOutfit(p.hero) : null, model: hero.outfitId, unlocked: p ? outfitRows(p).filter((r) => r.unlocked).map((r) => r.id) : [] };
   },
   stage: () => stage?.info() ?? null,
+  duel: () => (battleScreen instanceof DuelScreen ? battleScreen.info() : null),
   vfx: () => ({ active: vfx.active(), played: [...vfx.history()], held: vfx.heldKeys() }),
   gait: () => ({ hero: hero.gait, follower: followerView?.gait ?? null, heroShown: hero.group.visible }),
   npcs: () => current?.visibleNpcs() ?? [],

@@ -1,9 +1,10 @@
 import { createBattle } from '../combat/create';
 import { resolveRound } from '../combat/resolve';
-import type { BattleState } from '../combat/types';
+import { createDuel, resolveTurn } from '../duel';
+import type { Fighter } from '../combat/types';
 import type { GameData } from '../data/game-data';
 import { REGIONS } from '../data/regions';
-import type { PetUid } from '../ids';
+import type { EncounterId, PetUid } from '../ids';
 import { getOwn } from '../util/record';
 import { START_REGION_ID, START_SPAWN_ID } from './initial';
 import { clearRoom, isRoomCleared, respawnPoint, roomOf } from './dungeon';
@@ -17,6 +18,7 @@ import type {
   PetInstance,
   StartEncounterCommand,
   SubmitRoundCommand,
+  SubmitTurnCommand,
 } from './types';
 
 // Lệnh trận và thuần hóa (T-039). Hợp đồng: docs/ARCHITECTURE.md mục 5 và 6.
@@ -34,9 +36,15 @@ function maxHpOf(pet: PetInstance, data: GameData): number | undefined {
   return table[Math.min(lv, table.length) - 1];
 }
 
+/** Đang trong trận ba ô hoặc trận 1v1. */
+const inBattle = (state: GameState): boolean => Boolean(state.session.battle ?? state.session.duel);
+
+/** Phần chung của hai loại trận mà bước kết trận cần. */
+interface FinishedBattle { encounterId: EncounterId; fighters: Record<PetUid, Fighter> }
+
 /** Lý do không được làm việc khác khi đang trong trận hoặc đang chờ thuần hóa; null nếu rảnh. */
 export function busyReason(state: GameState, opts: { allowPendingTaming?: boolean } = {}): string | null {
-  if (state.session.battle) return 'Đang trong trận, hãy đánh xong trận này trước.';
+  if (inBattle(state)) return 'Đang trong trận, hãy đánh xong trận này trước.';
   if (!opts.allowPendingTaming && state.persistent.pendingTaming) {
     return 'Hãy hoàn tất hoặc rời màn thuần hóa trước.';
   }
@@ -46,7 +54,7 @@ export function busyReason(state: GameState, opts: { allowPendingTaming?: boolea
 export function startEncounter(state: GameState, cmd: StartEncounterCommand, data: GameData): CommandResult {
   const p = state.persistent;
   if (!p.hero) return fail('Hãy chọn Nhà Chinh Phục trước.');
-  if (state.session.battle) return fail('Đang trong trận, hãy đánh xong trận này trước.');
+  if (inBattle(state)) return fail('Đang trong trận, hãy đánh xong trận này trước.');
   if (p.pendingTaming) return fail('Hãy hoàn tất hoặc rời màn thuần hóa trước.');
   if (typeof cmd.encounterId !== 'string') return fail('Điểm gặp này không tồn tại.');
   const enc = getOwn(data.encounters, cmd.encounterId);
@@ -80,6 +88,14 @@ export function startEncounter(state: GameState, cmd: StartEncounterCommand, dat
     return fail(room ? 'Cả đội đã kiệt sức. Hãy nghỉ ở Đài Lửa Tinh.' : 'Cả đội đã kiệt sức. Hãy về trạm để hồi phục.');
   }
 
+  if (cmd.mode === 'mot-mot') {
+    const duel = createDuel(enc, slots.filter((s): s is PetInstance => s !== null), data);
+    if (!duel.ok) return fail(duel.reason);
+    return {
+      ok: true, persist: false, events: [{ kind: 'duel-started', encounterId: enc.id }],
+      state: { ...state, session: { ...state.session, duel: duel.duel } },
+    };
+  }
   const made = createBattle(enc, slots, data);
   if (!made.ok) return fail(made.reason);
   return {
@@ -98,7 +114,7 @@ function healAll(pets: readonly PetInstance[], data: GameData): PetInstance[] {
   });
 }
 
-function battleWon(state: GameState, battle: BattleState, data: GameData): { persistent: PersistentState; events: GameEvent[] } {
+function battleWon(state: GameState, battle: FinishedBattle, data: GameData): { persistent: PersistentState; events: GameEvent[] } {
   const p = state.persistent;
   const pets = p.pets.map((pet) => {
     const f = getOwn(battle.fighters, pet.uid);
@@ -136,7 +152,7 @@ function battleWon(state: GameState, battle: BattleState, data: GameData): { per
  * Thua: đội hồi đầy, không mất pet. Ngoài hang về Trạm (luật cũ). Trong hang (T-137, M6 §4) về Đài Lửa Tinh đang kích
  * hoạt, chưa có thì cửa phòng 1; phòng đã xong vẫn xong, trận dở tính lại từ đầu (không ghi gì vào tiến trình hang).
  */
-function battleLost(state: GameState, battle: BattleState, data: GameData): { next: GameState; events: GameEvent[] } {
+function battleLost(state: GameState, battle: FinishedBattle, data: GameData): { next: GameState; events: GameEvent[] } {
   const p = state.persistent;
   const enc = getOwn(data.encounters, battle.encounterId);
   const room = enc ? roomOf(enc.regionId, data.dungeons) : undefined;
@@ -184,11 +200,33 @@ export function submitRound(state: GameState, cmd: SubmitRoundCommand, data: Gam
   return { ok: true, persist: true, events: [resolved, ...lost.events], state: lost.next };
 }
 
+/** T-159. Một lệnh của trận 1v1; nơi duy nhất gọi `resolveTurn`. Kết trận dùng chung luật với trận ba ô. */
+export function submitTurn(state: GameState, cmd: SubmitTurnCommand, data: GameData): CommandResult {
+  const { duel, ...session } = state.session;
+  if (!duel) return fail('Không có trận nào đang diễn ra.');
+  const plan = cmd.plan;
+  if (typeof plan !== 'object' || plan === null || typeof plan.command !== 'object' || plan.command === null) {
+    return fail('Lệnh của lượt này không hợp lệ.');
+  }
+  const r = resolveTurn(duel, plan, data);
+  if (!r.ok) return fail(r.reason);
+  const resolved: GameEvent = { kind: 'turn-resolved', turn: duel.turn, events: r.events };
+  if (r.duel.phase === 'thang') {
+    const won = battleWon(state, r.duel, data);
+    return { ok: true, persist: true, events: [resolved, ...won.events], state: { persistent: won.persistent, session } };
+  }
+  if (r.duel.phase === 'thua') {
+    const lost = battleLost(state, r.duel, data);
+    return { ok: true, persist: true, events: [resolved, ...lost.events], state: lost.next };
+  }
+  return { ok: true, persist: false, events: [resolved], state: { ...state, session: { ...session, duel: r.duel } } };
+}
+
 export function chooseTamingAction(state: GameState, cmd: ChooseTamingActionCommand, data: GameData): CommandResult {
   const p = state.persistent;
   const pending = p.pendingTaming;
   if (!pending) return fail('Không có cuộc thuần hóa nào đang chờ.');
-  if (state.session.battle) return fail('Đang trong trận, hãy đánh xong trận này trước.');
+  if (inBattle(state)) return fail('Đang trong trận, hãy đánh xong trận này trước.');
   const enc = getOwn(data.encounters, pending.encounterId);
   const tamingId = getOwn(data.species, pending.speciesId)?.tamingId;
   const taming = tamingId === undefined ? undefined : getOwn(data.tamings, tamingId);

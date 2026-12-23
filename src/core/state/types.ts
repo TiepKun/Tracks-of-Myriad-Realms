@@ -1,3 +1,4 @@
+import type { DuelEvent, DuelPlan, DuelState } from '../duel/types';
 import type { BattleEvent, BattleIntent, BattleState, RoundPlan } from '../combat/types';
 import type { GameData } from '../data/game-data';
 import type { Rng } from '../rng';
@@ -70,6 +71,8 @@ export interface PersistentState {
 export interface SessionState {
   hero: { x: number; z: number } | null;
   battle: BattleState | null;
+  /** T-159. Trận 1v1 đang diễn ra. Không bao giờ có cùng lúc với `battle`, không ghi vào bản lưu. */
+  duel?: DuelState | null;
 }
 
 export interface GameState {
@@ -106,11 +109,19 @@ export interface TalkToNpcCommand {
 export interface StartEncounterCommand {
   kind: 'StartEncounter';
   encounterId: EncounterId;
+  /** T-159. `mot-mot`: trận 1v1 (luật src/core/duel). Bỏ trống: trận ba ô cũ, giữ để so sánh. */
+  mode?: 'ba-o' | 'mot-mot';
 }
 
 export interface SubmitRoundCommand {
   kind: 'SubmitRound';
   plan: RoundPlan;
+}
+
+/** T-159. Một lệnh của trận 1v1. */
+export interface SubmitTurnCommand {
+  kind: 'SubmitTurn';
+  plan: DuelPlan;
 }
 
 export interface ChooseTamingActionCommand {
@@ -188,6 +199,7 @@ export type GameCommand =
   | TalkToNpcCommand
   | StartEncounterCommand
   | SubmitRoundCommand
+  | SubmitTurnCommand
   | ChooseTamingActionCommand
   | LeaveTamingCommand
   | FeedPetCommand
@@ -223,6 +235,9 @@ export type GameEvent =
   | { kind: 'encounter-started'; encounterId: EncounterId; intent: BattleIntent }
   /** Sự kiện của một vòng đã giải quyết, theo thứ tự xảy ra (để UI chạy hoạt ảnh và nhật ký). */
   | { kind: 'round-resolved'; round: number; events: BattleEvent[] }
+  | { kind: 'duel-started'; encounterId: EncounterId }
+  /** Sự kiện của một lượt 1v1 đã giải quyết, theo thứ tự xảy ra. */
+  | { kind: 'turn-resolved'; turn: number; events: DuelEvent[] }
   | { kind: 'battle-ended'; encounterId: EncounterId; result: 'thang' | 'thua' }
   | { kind: 'taming-pending'; encounterId: EncounterId; speciesId: SpeciesId }
   | { kind: 'party-healed' }

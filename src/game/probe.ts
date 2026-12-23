@@ -27,9 +27,13 @@ export interface ProbeSnapshot {
   gait: { hero: { g: string; f: number } | null; follower: { g: string; f: number } | null; heroShown: boolean } | null;
   /** T-128. Độ cao đang hiển thị của nhân vật (trên gờ đá). */
   heroY: number;
+  /** T-159. Trận 1v1 đang mở (theo phần đang hiển thị). */
+  duel: DuelProbe | null;
   /** T-140. NPC đang hiện trong vùng (mô hình dựng và không bị ẩn theo cờ). */
   npcs: string[];
 }
+
+export interface DuelProbe { turn: number; phase: string; busy: boolean; menu: string; active: string; foeHp: number; ownHp: number }
 
 export interface ProbeSource {
   regionId(): string | null;
@@ -47,6 +51,7 @@ export interface ProbeSource {
   stage?(): ProbeSnapshot['stage'];
   vfx?(): ProbeSnapshot['vfx'];
   gait?(): ProbeSnapshot['gait'];
+  duel?(): DuelProbe | null;
   npcs?(): string[];
 }
 
@@ -72,6 +77,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       stage: src.stage?.() ?? null,
       vfx: src.vfx?.() ?? null,
       gait: src.gait?.() ?? null,
+      duel: src.duel?.() ?? null,
       npcs: src.npcs?.() ?? [],
     };
   };

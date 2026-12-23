@@ -11,7 +11,7 @@ test('không có ?e2e=1 thì không có đầu dò', async ({ page }) => {
 });
 
 test('?e2e=1: đầu dò trả vùng, vị trí, vật gần nhất, khóa UI, renderer.info', async ({ page }) => {
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   const before = (await probeOf(page)) as { uiBlocking: boolean; regionId: string | null };
   expect(before.uiBlocking).toBe(true);
   expect(before.regionId).toBeNull();

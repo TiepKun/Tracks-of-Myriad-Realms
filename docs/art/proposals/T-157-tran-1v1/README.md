@@ -43,3 +43,8 @@ Luật đã viết thành code độc lập ở `src/core/duel/` (T-158), chưa 
 
 ## Ảnh hưởng nếu làm thật
 Bộ giải quyết vòng, ý định theo ô, bản lưu giữa trận (nếu có), Hang Rễ Gai (trận ba địch, boss, cân bằng), HUD trận, hướng dẫn, test combat và e2e; vẽ lại 4 pet, địch hang, boss, chiêu và bối cảnh từng vùng; đo hiệu năng. Túi đồ trong trận là phần mới, chưa có luật.
+
+
+## Đã chọn
+
+Người dùng chọn **A · Nắng vàng** của vòng 2 (2026-12-24). Bản trong game: T-159, `src/render/duel`, `src/ui/DuelScreen.ts`; nguồn hình đầy đủ: `scripts/duel/nguon`. Thử nhanh: `npm run dev` rồi mở `/thu-tran.html`.

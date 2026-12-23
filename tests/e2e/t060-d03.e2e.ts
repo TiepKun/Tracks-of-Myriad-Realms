@@ -29,7 +29,7 @@ async function seed(page: Page, json: string): Promise<void> {
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, json]);
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await expect(hud(page).region).toHaveText('Trạm Giao Giới');
 }
 
@@ -158,7 +158,7 @@ test('P không mở khi đang thuần hóa', async ({ page }) => {
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, JSON.stringify(json)]);
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await expectScreen(page, 'thuan-hoa');
   await page.keyboard.press('KeyP');
   // Chờ hai khung hình để phím P được xử lý, rồi kiểm màn hình không đổi.

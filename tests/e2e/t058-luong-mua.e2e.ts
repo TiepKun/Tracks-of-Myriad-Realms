@@ -19,7 +19,7 @@ async function seed(page: Page, flags: string[]): Promise<void> {
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, saveJson(flags)]);
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await expect(hud(page).region).toHaveText('Lối Rễ');
 }
 

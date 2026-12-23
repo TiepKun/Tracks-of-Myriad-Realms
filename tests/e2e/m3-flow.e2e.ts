@@ -43,7 +43,7 @@ function expectFollowing(dists: number[], label: string): void {
 test('1. ca liền mạch M3 không cấy bản lưu: thuần hóa, Cho đi theo, Diệp, bàn chăm, Che Mưa, qua vách', async ({ page }) => {
   test.setTimeout(420_000);
   const errors = trackErrors(page);
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await page.locator('.dc-card', { hasText: 'Nữ' }).first().click();
   await page.locator('.dc-card', { hasText: 'Chăm thú' }).first().click();
   await page.getByRole('button', { name: 'Bắt đầu' }).click();

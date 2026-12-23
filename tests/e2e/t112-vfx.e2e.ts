@@ -82,7 +82,7 @@ test('Che Mưa phát dải che-mua cạnh pet đi theo', async ({ page }) => {
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, save]);
-  await page.goto('/?e2e=1');
+  await page.goto('/?e2e=1&tran=cu');
   await expect(hud(page).region).toHaveText('Lối Rễ');
   await walkToClue1(page);
   await walkClue1ToClue2(page);

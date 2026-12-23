@@ -111,7 +111,7 @@ test('nữ mặc Nón Tán Rừng đi bộ trong cảnh; Trùm Rễ Đêm khóa 
   for (const body of ['nam', 'nu'] as const) {
     const p = await page.context().newPage();
     await p.addInitScript(([k, v]) => localStorage.setItem(k as string, v as string), ['dcvg.save', petSave([BO1], [BO1.uid, null, null], { body, flags: ['nhan-bo-den'] })]);
-    await p.goto('/?e2e=1&still=1&outfit=trum-re-dem');
+    await p.goto('/?e2e=1&tran=cu&still=1&outfit=trum-re-dem');
     await expect(hud(p).region).toHaveText('Lối Rễ');
     expect(await outfitProbe(p)).toMatchObject({ worn: 'nguoi-lang-thang', model: 'trum-re-dem' });
     await p.waitForTimeout(500);

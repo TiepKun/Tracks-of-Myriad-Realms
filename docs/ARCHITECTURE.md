@@ -244,6 +244,16 @@ Dữ liệu điểm gặp: `EncounterDef.enemies?: [EncounterEnemyDef | null, ×
 
 Ca nghiệm thu bắt buộc phải có test: ví dụ Gió Quặt đổi chỗ trong GAME-BRIEF; Phòng thủ trước Húc Vỏ (12 → 6, đòn kế 6 → 9); bài cân bằng Cú 36 HP; gửi cùng `RoundPlan` hai lần chỉ xử lý một lần, kể cả ở vòng thắng; Vỏ Xoắn phản đòn hạ địch ở bước 4 cho thắng chứ không thua; đánh lại điểm gặp đã thuần hóa bị từ chối.
 
+### Trận 1v1 (T-159, trận mặc định)
+
+- Luật: `src/core/duel` (thuần TS). Số và luật phụ còn là đề xuất nằm gọn trong `rules.ts` (`foeHpPct.boss = 50`, tức trùm 125 HP).
+- Phiên: `StartEncounter.mode` là `'mot-mot'` hoặc `'ba-o'`; trạng thái ở `SessionState.duel`, lệnh `submitTurn`, sự kiện `duel-started`, `turn-resolved`. **Không ghi vào bản lưu**, định dạng bản lưu không đổi.
+- `src/game/duel-playback.ts` đổi sự kiện của lượt thành nhịp diễn. HP, chữ và kết quả trên màn chỉ đổi khi đòn chạm.
+- `src/render/duel` vẽ canvas 2D, `src/ui/DuelScreen.ts` là HUD; hai bên không import nhau, `main.ts` nối. Renderer 3D dừng khi trận mở và chạy lại khi đóng.
+- Hình: `src/assets/duel`, sinh bằng `node scripts/duel/gen-art.mjs` từ `scripts/duel/nguon`.
+- Trận ba ô cũ chỉ còn mở bằng `?e2e=1&tran=cu` để giữ các bài kiểm tra cũ.
+- Chơi thử riêng trận: `/thu-tran.html` khi `npm run dev`, hoặc `node scripts/duel/build-thu.mjs <thư mục ra>`.
+
 ## 7. Bản lưu
 
 - Một khóa `localStorage`: `dcvg.save`. Ghi toàn bộ snapshot `SaveV2` (`SaveLatest`) dạng JSON sau mỗi lệnh có `persist: true`.

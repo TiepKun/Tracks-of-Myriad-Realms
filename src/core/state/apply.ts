@@ -2,7 +2,7 @@ import { FLAG_NHAN_BO_DEN } from '../data/npcs';
 import { CLUE_REWARDS, REWARDS } from '../data/rewards';
 import { REGIONS } from '../data/regions';
 import { GAME_DATA, type GameData } from '../data/game-data';
-import { busyReason, chooseTamingAction, leaveTaming, startEncounter, submitRound } from './encounter';
+import { busyReason, chooseTamingAction, leaveTaming, startEncounter, submitRound, submitTurn } from './encounter';
 import { feedPet, healParty, setFollower, setParty, toggleFollower, upgradePet } from './care';
 import { useFieldAbility } from './field';
 import { talkToNpc } from './npc';
@@ -173,6 +173,8 @@ export function applyCommand(state: GameState, cmd: GameCommand, ctx: CommandCon
       return startEncounter(state, cmd, data);
     case 'SubmitRound':
       return submitRound(state, cmd, data);
+    case 'SubmitTurn':
+      return submitTurn(state, cmd, data);
     case 'ChooseTamingAction':
       return chooseTamingAction(state, cmd, data);
     case 'LeaveTaming':

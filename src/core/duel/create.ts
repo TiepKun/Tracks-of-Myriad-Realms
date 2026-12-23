@@ -4,6 +4,8 @@ import { enemyDefsOf } from '../data/enemies';
 import type { GameData } from '../data/game-data';
 import type { EncounterDef, EncounterEnemyDef } from '../data/types';
 import type { PetUid } from '../ids';
+import { DUEL_RULES } from './rules';
+import type { DuelRules } from './rules';
 import type { CreateDuelResult, DuelFoe } from './types';
 
 export const TEAM_MAX = 3;
@@ -16,7 +18,9 @@ export const foeDefsOf = (enc: EncounterDef): EncounterEnemyDef[] =>
  * Dựng trận 1v1: lượt 1, Tập trung 0, địch đầu tiên đứng sân. `team` là 1–3 pet người chơi chọn; pet đầu tiên còn HP
  * vào sân trước. HP lấy từ `hp` hiện tại (kẹp 0..maxHp).
  */
-export function createDuel(encounter: EncounterDef, team: readonly CombatPet[], data: GameData): CreateDuelResult {
+export function createDuel(
+  encounter: EncounterDef, team: readonly CombatPet[], data: GameData, rules: DuelRules = DUEL_RULES,
+): CreateDuelResult {
   const fail = (reason: string): CreateDuelResult => ({ ok: false, reason });
   if (own(data.encounters, encounter.id) === undefined) return fail(`Điểm gặp "${encounter.id}" không có trong dữ liệu.`);
   const defs = foeDefsOf(encounter);
@@ -52,12 +56,16 @@ export function createDuel(encounter: EncounterDef, team: readonly CombatPet[], 
   const lead = team.find((p) => own(fighters, p.uid)!.hp > 0);
   if (lead === undefined) return fail('Đội không còn pet nào còn HP.');
 
-  const foes = defs.map((d): DuelFoe => ({
-    speciesId: d.speciesId, variant: d.variant ?? 'thuong', hp: d.hp, maxHp: d.hp, loopIndex: 0,
-    intentId: d.intentLoop[0]!, playerDamagePct: 100, exposedPct: 100, exposedTurns: 0,
-    ...(d.armor === undefined ? {} : { armor: d.armor }),
-    ...(d.phase2IntentLoop === undefined ? {} : { phase: 1 as const }),
-  }));
+  const foes = defs.map((d): DuelFoe => {
+    const variant = d.variant ?? 'thuong';
+    const hp = Math.max(1, Math.floor((d.hp * rules.foeHpPct[variant]) / 100));
+    return {
+      speciesId: d.speciesId, variant, hp, maxHp: hp, loopIndex: 0,
+      intentId: d.intentLoop[0]!, playerDamagePct: 100, exposedPct: 100, exposedTurns: 0,
+      ...(d.armor === undefined ? {} : { armor: d.armor }),
+      ...(d.phase2IntentLoop === undefined ? {} : { phase: 1 as const }),
+    };
+  });
   return {
     ok: true,
     duel: {

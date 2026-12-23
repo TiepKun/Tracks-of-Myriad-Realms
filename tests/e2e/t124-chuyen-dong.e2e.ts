@@ -18,7 +18,7 @@ async function open(page: Page, query: string, save: string, region = 'Lá»‘i Rá»
   await page.addInitScript(([k, v]) => {
     if (!localStorage.getItem(k as string)) localStorage.setItem(k as string, v as string);
   }, [SAVE_KEY, save]);
-  await page.goto(`/?e2e=1${query}`);
+  await page.goto(`/?e2e=1&tran=cu${query}`);
   await expect(hud(page).region).toHaveText(region);
 }
 

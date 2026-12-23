@@ -3,7 +3,7 @@ import { parseE2eParams } from '../../src/game/e2e-params';
 import { VFX } from '../../src/render/vfx-defs';
 
 const isFx = (id: string): boolean => Object.hasOwn(VFX, id);
-const EMPTY = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null, heroGait: null, gaitFrame: null, hideHero: false };
+const EMPTY = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null, heroGait: null, gaitFrame: null, hideHero: false, oldBattle: false };
 const ALL = 'seed=42&still=1&hero=nu&outfit=trum-re-dem&fx=che-mua&heroAct=danh&heroGait=chay&gaitFrame=7&hideHero=1';
 
 describe('T-130 G5 tham số e2e', () => {

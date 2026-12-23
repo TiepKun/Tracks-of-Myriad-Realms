@@ -23,9 +23,11 @@ export interface E2eParams {
   gaitFrame: number | null;
   /** T-152. Ẩn nhân vật để chụp riêng pet đi theo, không bị người che. */
   hideHero: boolean;
+  /** T-159. `tran=cu`: đánh bằng trận ba ô cũ để so sánh. */
+  oldBattle: boolean;
 }
 
-const NONE: E2eParams = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null, heroGait: null, gaitFrame: null, hideHero: false };
+const NONE: E2eParams = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null, heroGait: null, gaitFrame: null, hideHero: false, oldBattle: false };
 
 export function parseE2eParams(search: string, isFx: (id: string) => boolean): E2eParams {
   const q = new URLSearchParams(search);
@@ -47,5 +49,6 @@ export function parseE2eParams(search: string, isFx: (id: string) => boolean): E
     heroGait: gait === 'di' || gait === 'chay' || gait === 'idle' ? gait : null,
     gaitFrame: gf !== null && /^\d{1,2}$/.test(gf) ? Number(gf) : null,
     hideHero: q.get('hideHero') === '1',
+    oldBattle: q.get('tran') === 'cu',
   };
 }
