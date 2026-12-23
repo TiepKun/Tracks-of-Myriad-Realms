@@ -245,8 +245,12 @@ export class BattleStage {
     this.apply(0);
   }
 
-  /** Đặt lịch chuyển động cho các sự kiện một vòng (lao tới, rung khi trúng). Trạng thái hiển thị đã áp bằng `setView`. */
-  play(events: readonly BattleEvent[]): void {
+  /**
+   * Đặt lịch chuyển động cho các sự kiện một vòng (lao tới, rung khi trúng). Trạng thái hiển thị đã áp bằng `setView`.
+   * T-155: `onShow` nhận chỉ số các sự kiện vừa diễn trên sân (đòn chạm, gai mọc, giáp vỡ, gục) đúng lúc đó, để HUD đổi theo
+   * nhịp sân. Mỗi chỉ số báo đúng một lần, theo thứ tự thời gian; tua nhanh báo nốt phần còn lại.
+   */
+  play(events: readonly BattleEvent[], onShow?: (indices: number[]) => void): void {
     if (this.disposed) return;
     const L = this.layout;
     let beat = 0;
@@ -257,15 +261,20 @@ export class BattleStage {
     const foeAt = (slot: Slot) => (): Entity | null => this.foeEnt(slot);
     // Giờ cú đánh cuối trúng từng bên (khóa uid, hoặc `foe<ô>`) để hạ gục đặt ngay sau khung Bị đánh.
     const lastHit = new Map<string, number>();
+    /** T-155. Giờ (dòng thời gian sân) HUD được hiện sự kiện `i`; sự kiện không có beat riêng theo sự kiện trước nó. */
+    const showAt: Array<number | undefined> = [];
     const hitAt = (key: string, at: number, ent: () => Entity | null): void => {
       lastHit.set(key, at);
       this.hit(at, ent);
     };
-    const downAfterHit = (key: string, ent: Entity | null, fallbackAt: number): void => {
-      if (!ent || ent.down) return;
-      ent.holdDown = true;
+    /** Đặt gục sau khung Bị đánh của cú trúng cuối; trả giờ gục (cả khi thực thể đã gục hoặc không có, để HUD vẫn có mốc). */
+    const downAfterHit = (key: string, ent: Entity | null, fallbackAt: number): number => {
       const h = lastHit.get(key);
-      this.beats.push({ at: h === undefined ? fallbackAt : h + HURT_SEC, dur: 0.001, ent: () => ent, kind: 'down', dx: 0, dz: 0, amp: 0, fired: false });
+      const when = h === undefined ? fallbackAt : h + HURT_SEC;
+      if (!ent || ent.down) return when;
+      ent.holdDown = true;
+      this.beats.push({ at: when, dur: 0.001, ent: () => ent, kind: 'down', dx: 0, dz: 0, amp: 0, fired: false });
+      return when;
     };
     const dir = (from: Vec2Like, to: Vec2Like): { dx: number; dz: number } => {
       const l = Math.hypot(to.x - from.x, to.z - from.z) || 1;
@@ -294,11 +303,12 @@ export class BattleStage {
       return -1;
     };
     // VFX và rung cho giáp vỡ/đổi giai đoạn, gắn vào cú trúng gần nhất của ô địch (cùng khung chạm).
-    const armorFx = (e: Extract<BattleEvent, { kind: 'mat-giap' | 'vo-giap' | 'doi-giai-doan' }>, at: number): void => {
+    const armorFx = (e: Extract<BattleEvent, { kind: 'mat-giap' | 'vo-giap' | 'doi-giai-doan' }>, at: number): number => {
       const slot = e.enemySlot;
       const when = (lastHit.get(`foe${slot}`) ?? at) + 0.04;
       this.fx(HANG_EVENT_VFX[e.kind] ?? null, foeCenter(slot), when - this.tl, { lift: (e.kind === 'doi-giai-doan' ? 0.9 : 0.5) * scaleOf(slot) });
       if (e.kind !== 'mat-giap') this.beats.push({ at: when, dur: SHAKE_SEC, ent: foeAt(slot), kind: 'shake', dx: 1, dz: 0, amp: e.kind === 'vo-giap' ? 0.3 : 0.22, fired: false });
+      return when;
     };
     for (let i = 0; i < events.length; i++) {
       const e = events[i]!;
@@ -311,25 +321,30 @@ export class BattleStage {
           hitAt(`foe${e.enemySlot}`, at + HIT_SEC, foeAt(e.enemySlot));
           this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', e.via), to, at - this.tl + HIT_SEC);
         }
+        showAt[i] = at + HIT_SEC;
         beat++;
       } else if (e.kind === 'pet-phong-thu') {
         // Kỹ năng phòng thủ (Tán Che): dải kỹ năng ngay tại ô của pet.
         if (e.via === 'ky-nang') this.fx(attackVfxId(this.pets.get(e.uid)?.view.speciesId ?? '', 'ky-nang'), oursPos(e.slot), at - this.tl);
+        showAt[i] = at;
         beat++;
       } else if (e.kind === 'mat-giap' || e.kind === 'vo-giap' || e.kind === 'doi-giai-doan') {
         // Gắn vào cú đánh vừa trúng (cùng khung chạm); đổi giai đoạn chiếm thêm một nhịp.
-        armorFx(e, at);
+        showAt[i] = armorFx(e, at);
         if (e.kind === 'doi-giai-doan') beat++;
       } else if (e.kind === 'dich-danh' || e.kind === 'truot') {
         // Đòn diện rộng: các sự kiện liên tiếp cùng ô địch và cùng ý định gộp thành một beat, mọi ô trúng cùng lúc.
         const def = INTENTS[e.intentId];
         const area = def?.area ?? 'don';
         const group: Array<typeof e> = [e];
-        const deferred: BattleEvent[] = []; // pet-guc, phan-don xen giữa các ô trúng: vẫn xử lý, sau khi các ô đã trúng cùng lúc
+        const groupIdx: number[] = [i];
+        // pet-guc, phan-don xen giữa các ô trúng: vẫn xử lý, sau khi các ô đã trúng cùng lúc. `k`: chỉ số sự kiện (mốc HUD).
+        const deferred: Array<{ d: BattleEvent; k: number }> = [];
         if (area !== 'don') {
           for (let j = nextVolley(i, e.enemySlot, e.intentId); j >= 0; j = nextVolley(i, e.enemySlot, e.intentId)) {
-            for (let k = i + 1; k < j; k++) deferred.push(events[k]!);
+            for (let k = i + 1; k < j; k++) deferred.push({ d: events[k]!, k });
             group.push(events[j] as typeof e);
+            groupIdx.push(j);
             i = j;
           }
         }
@@ -343,22 +358,28 @@ export class BattleStage {
           // Mọi ô trúng của một ý định dùng cùng một dải (luật trừ cùng một tỉ lệ cho các ô).
           this.fx(enemyHitVfxId(e.intentId, area), oursPos(g.slot), at - this.tl + HIT_SEC);
         }
-        for (const d of deferred) {
+        for (const k of groupIdx) showAt[k] = at + HIT_SEC;
+        for (const { d, k } of deferred) {
+          showAt[k] = at + HIT_SEC; // phản đòn, hiệu ứng: cùng khung chạm của đòn gộp
           if (d.kind === 'phan-don' && this.foes.has(d.enemySlot)) hitAt(`foe${d.enemySlot}`, at + HIT_SEC, foeAt(d.enemySlot));
-          else if (d.kind === 'pet-guc') downAfterHit(d.uid, petAt(d.uid), at);
+          else if (d.kind === 'pet-guc') showAt[k] = downAfterHit(d.uid, petAt(d.uid), at);
         }
         beat++;
         // Phản đòn kéo boss qua ngưỡng giữa đòn diện rộng: đổi giai đoạn diễn sau nhịp gộp, chiếm thêm một nhịp.
-        for (const d of deferred) {
+        for (const { d, k } of deferred) {
           if (d.kind === 'doi-giai-doan') {
-            armorFx(d, base + (beat - 1) * BEAT_SEC);
+            showAt[k] = armorFx(d, base + (beat - 1) * BEAT_SEC);
             beat++;
           }
         }
       } else if (e.kind === 'o-gai-dat') {
         // Gộp các ô gai cùng ô địch thành một beat: địch ra đòn, gai mọc rồi giữ ở khung thấp sát nền (GAI_HOLD_FRAME) tới khi hết hạn, để pet đứng trên ô không bị che.
         const group: Array<typeof e> = [e];
-        while (events[i + 1]?.kind === 'o-gai-dat' && (events[i + 1] as typeof e).enemySlot === e.enemySlot) group.push(events[++i] as typeof e);
+        showAt[i] = at + HIT_SEC;
+        while (events[i + 1]?.kind === 'o-gai-dat' && (events[i + 1] as typeof e).enemySlot === e.enemySlot) {
+          group.push(events[++i] as typeof e);
+          showAt[i] = at + HIT_SEC; // gai mọc đúng khung chạm của đòn đặt gai
+        }
         if (this.foes.has(e.enemySlot)) this.act(at, foeAt(e.enemySlot), 'danh');
         for (const g of group) {
           const key = `gai:${g.slot}`;
@@ -373,9 +394,11 @@ export class BattleStage {
       } else if (e.kind === 'o-gai-dam') {
         hitAt(e.uid, at + HIT_SEC * 0.5, () => petAt(e.uid));
         this.fx(HANG_EVENT_VFX['o-gai-dam'] ?? null, oursPos(e.slot), at - this.tl);
+        showAt[i] = at + HIT_SEC * 0.5;
         beat++;
       } else if (e.kind === 'o-gai-het') {
         const key = `gai:${e.slot}`;
+        showAt[i] = at;
         call(at, () => {
           this.vfx?.stopHeld(key);
           this.heldKeys.delete(key);
@@ -384,14 +407,37 @@ export class BattleStage {
         beat++;
       } else if (e.kind === 'phan-don') {
         if (this.foes.has(e.enemySlot)) hitAt(`foe${e.enemySlot}`, at, foeAt(e.enemySlot));
+        showAt[i] = at;
         beat++;
       } else if (e.kind === 'pet-guc') {
-        downAfterHit(e.uid, petAt(e.uid), at);
+        showAt[i] = downAfterHit(e.uid, petAt(e.uid), at);
       } else if (e.kind === 'dich-guc') {
-        downAfterHit(`foe${e.enemySlot}`, this.foeEnt(e.enemySlot), at);
+        showAt[i] = downAfterHit(`foe${e.enemySlot}`, this.foeEnt(e.enemySlot), at);
       }
     }
     if (beat > 0) this.queueEnd = base + beat * BEAT_SEC;
+    if (onShow) this.scheduleShow(events.length, showAt, base, onShow);
+  }
+
+  /**
+   * T-155. Xếp mốc HUD: sự kiện có beat theo giờ của nó; sự kiện không có beat riêng (đổi chỗ, chuẩn bị, choáng, thắng...)
+   * theo giờ muộn nhất của các sự kiện trước nó (đầu vòng thì `base`). Gom theo giờ, xếp tăng dần để trong một bước cập nhật
+   * các mốc vẫn báo theo thứ tự thời gian.
+   */
+  private scheduleShow(n: number, showAt: ReadonlyArray<number | undefined>, base: number, onShow: (indices: number[]) => void): void {
+    const byTime = new Map<number, number[]>();
+    let latest = base;
+    for (let i = 0; i < n; i++) {
+      const t = showAt[i] ?? latest;
+      latest = Math.max(latest, t);
+      const list = byTime.get(t);
+      if (list) list.push(i);
+      else byTime.set(t, [i]);
+    }
+    for (const t of [...byTime.keys()].sort((a, b) => a - b)) {
+      const idx = byTime.get(t)!;
+      this.beats.push({ at: t, dur: 0.001, ent: () => null, kind: 'call', dx: 0, dz: 0, amp: 0, fired: false, onStart: () => onShow(idx) });
+    }
   }
 
   /** Phát một động tác khung T-104 B cho thực thể tại thời điểm `at` của dòng thời gian sân. */
