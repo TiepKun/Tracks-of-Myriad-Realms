@@ -48,7 +48,7 @@ Các giới nổi nối nhau bằng cổng. Hội Điều Cổng lắp **Neo Đ�
 
 Hạ **Chúa Gai** thì giới đó "nở": mở vùng mới, xuất hiện loài mới, và cắm Cờ Dấu Chân.
 
-**Hang Gai** là dungeon tím than, đen, magenta độc, gai tinh thể (xem Hướng V2 trong GAME-BRIEF). Chuỗi phòng của hang có Chúa Gai. **Nhạn** mất tích trong **Hang Rễ Gai** dưới Rừng Mưa Ngược. **Kha** muốn giữ Neo Đồng để cộng đồng quanh trạm có lương thực.
+**Hang Gai** là dungeon tím than, đen, magenta độc, gai tinh thể (xem Hướng V2 trong GAME-BRIEF). Chuỗi phòng của hang có Chúa Gai. **Nhạn** mất tích trong **Hang Rễ Gai** dưới Rừng Mưa Ngược và được cứu ở Lòng Rễ khi người chơi hạ Mẹ Rễ Ngược (chương I½). **Kha** muốn giữ Neo Đồng để cộng đồng quanh trạm có lương thực.
 
 ### Năm giới chính
 
@@ -91,7 +91,7 @@ Nhiều năm mất mùa khiến Hội Điều Cổng lắp **Neo Đồng** để
 |---|---|
 | **Lam** | Học việc theo nghề dò dấu. Thấy các dấu vết ở xa hơn. Qua hành trình, Lam học đọc tập tính của pet từ môi trường. |
 | **Vũ** | Học việc theo nghề chăm thú. Mỗi loài có thêm một gợi ý khi tiếp cận. Vũ học cách để pet tự chọn thời điểm và hướng di chuyển. |
-| **Nhạn** | Người hướng dẫn đã vào rừng khảo sát trước khi cổng hỏng. Nhạn mắc lại ở thế giới bên kia vì đang giữ đường sơ tán. Dấu khắc của Nhạn là sợi dây dẫn qua các chương. |
+| **Nhạn** | Người hướng dẫn đã vào rừng khảo sát trước khi cổng hỏng. Nhạn để lại ghi âm chỉ đường sang Biển Treo, nơi đoàn sơ tán còn kẹt, rồi xuống Hang Rễ Gai xem gai tím mọc từ đâu thì bị rễ trói. Được cứu ở chương I½, Nhạn về trạm và sẽ dẫn người chơi sang đoàn sơ tán. Nhạn xưng "chị", gọi người chơi là "em". Dấu khắc của Nhạn là sợi dây dẫn qua các chương. |
 | **Diệp** | Người trông trạm. Cho mượn Bọ Đèn, dạy chăm pet và vận hành Đài Dò Vết. Diệp giữ cho trạm hoạt động trong lúc Nhạn vắng mặt. |
 | **Kha** | Trưởng Hội Điều Cổng, người duy trì Neo Đồng để cộng đồng quanh trạm có lương thực. Kha định đóng hẳn các cổng hỏng sau đợt sơ tán. Người chơi phải chứng minh một lịch mở theo đường di cư có thể cứu cả hai phía. |
 
@@ -109,9 +109,17 @@ Nhiều năm mất mùa khiến Hội Điều Cổng lắp **Neo Đồng** để
 |---|---|---|
 | **Mở đầu · Trạm Giao Giới** | Trong buổi nhận giấy phép, mưa dâng khỏi máng nước và bay qua cổng. Trạm mất liên lạc với Nhạn. Diệp đưa Bọ Đèn cho người chơi để kiểm tra Lối Rễ. | Người chơi nhận trách nhiệm tìm Nhạn và xác định nguồn nước. |
 | **I · Rừng Mưa Ngược** | Tìm Nấm Ô, chăm và nâng cấp nó, rồi băng qua mưa ngược. Dùng Đài Dò Vết tìm Cú La Bàn. Tại đài quan sát, Cú chỉ tới dấu khắc “đường về” của Nhạn đằng sau một cổng trông như đã tắt. | Người chơi thấy bằng chứng cổng vẫn dẫn tới Biển Treo. **Demo kết thúc ở đây.** |
-| **II · Biển Treo** | Những dải nước nằm lơ lửng và rạn cá mắc cạn. Người chơi thuần hóa **Cá Chuông**, nghe các khoang dưới cánh ngân lên để tìm đường nước ổn định. Tìm thấy Nhạn đang đưa cư dân lên phần bờ còn vững. | Nhạn chỉ cho người chơi cách Neo Đồng ở trạm kéo nước sai hướng. Đoàn sơ tán cần một cổng mở thêm một nhịp triều. |
+| **I½ · Hang Rễ Gai** | Sau kết demo, Khe Gai ở rìa Lối Rễ mở. Người chơi theo dấu khắc của Nhạn qua năm phòng (Cửa Rễ, Lõi Gai, Hành Lang Gai, Thềm Rễ, Lòng Rễ), nghỉ ở Đài Lửa Tinh và hạ **Mẹ Rễ Ngược**. Rễ trói rút vào vách, Nhạn được cứu. Nhạn nhờ người chơi về báo Diệp và chỉ hướng Biển Treo, nơi đoàn sơ tán còn kẹt. | Nhạn về đứng ở Trạm Giao Giới, Diệp có lời mới. Biển Treo thành đích của chương sau. |
+| **II · Biển Treo** | Những dải nước nằm lơ lửng và rạn cá mắc cạn. Nhạn dẫn người chơi sang Biển Treo, tới đoàn sơ tán đang kẹt trên phần bờ còn vững. Người chơi thuần hóa **Cá Chuông**, nghe các khoang dưới cánh ngân lên để tìm đường nước ổn định. | Nhạn chỉ cho người chơi cách Neo Đồng ở trạm kéo nước sai hướng. Đoàn sơ tán cần một cổng mở thêm một nhịp triều. |
 | **III · Sa Mạc Gương** | Tới nơi đúc Neo Đồng để lấy bản ghi chu kỳ cũ. **Cua Kim Chỉ** khâu các tấm gương thành lối đi và nối lại mảnh bản ghi. Kha đến ngắt neo vì trạm sắp ngập. Hai bên thống nhất một lần mở cổng có kiểm soát nếu người chơi khôi phục được mốc dẫn đường. | Có lịch di cư và một phương án sơ tán. Trở về trạm trước nhịp triều cuối. |
 | **IV · Lần Mở Cuối** | Cú La Bàn xác định đúng cổng, Cá Chuông báo cửa nước ổn định và Cua Kim Chỉ nối mốc điều hướng. Người chơi bảo vệ mốc qua trận theo lượt với **Hươu Vòm**, pet canh cổng đi lạc, rồi thuần hóa nó bằng cách trả mảnh vòm gãy về tổ. Hươu mở luồng cho đoàn sơ tán và đàn pet đi qua. | Người chơi tháo Neo Đồng sau khi người cuối cùng về trạm. Các cổng trở lại nhịp mở theo mùa. |
+
+**Lời thoại chính chương I½ (M6 §5, T-140).** Lời trong game ở `src/core/data/npcs.ts` và `src/core/data/dungeons.ts`.
+
+- **Lần đầu vào Hang Rễ Gai.** Nhà Chinh Phục: “Dấu khắc của Nhạn trên vách, vết còn mới. Nhạn đã đi sâu vào trong.”
+- **Lòng Rễ, sau khi hạ Mẹ Rễ Ngược.** Rễ trói rút dần vào vách, Nhạn được thả ra. Nhạn: “Em lần theo dấu khắc của chị tới tận đây sao? Cảm ơn em. Chị xuống xem gai tím mọc từ đâu thì bị rễ giữ lại. Đoàn sơ tán vẫn kẹt ở Biển Treo, trên phần bờ còn vững. Họ không chờ được lâu nữa. Em về trạm báo Diệp là chị còn sống nhé. Chị gom đồ rồi theo ra ngay.”
+- **Trạm, gặp Nhạn lần đầu sau khi cứu.** Nhạn: “Diệp mắng chị một trận vì đi một mình, mà mắng cũng phải. Gai tím trong hang mọc ra từ khe nứt giữa các giới. Neo Đồng còn kéo cổng mở thì gai còn mọc. Đoàn sơ tán vẫn chờ ở Biển Treo. Cổng bên đó mở lại là chị dẫn em sang gặp họ.” Gặp lại: “Chị đang chép đường qua Biển Treo vào sổ. Cổng mở là mình đi.”
+- **Trạm, báo Diệp.** Diệp: “Nhạn về rồi, cháu thấy chưa? Ta cứ ngỡ mất nó dưới đám rễ ấy. Cảm ơn cháu. Nghỉ ngơi đi, rồi nghe Nhạn kể chuyện Biển Treo.”
 
 **Cảnh kết.** Kha ghi ngày mở cổng tiếp theo lên bảng trạm. Nhạn trả lại tấm bản đồ ban đầu. Trên giấy, đường tới Biển Treo hiện lên cùng những nhánh mà pet của người chơi đã mở. Người chơi điều khiển nhân vật ra sân trạm và gọi pet đang đi theo.
 
