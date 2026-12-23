@@ -51,6 +51,8 @@ test('sân trận có đủ ba pet ta và địch, vòng sáng và dấu nhắm 
   // Rời trận (thua hoặc thắng đều gỡ sân): đánh tới khi kết quả hiện, bấm Tiếp tục.
   for (let i = 0; i < 20 && !(await page.locator('.dcb-result').isVisible()); i++) {
     const label = await page.locator('.dcb-round').textContent();
+    // T-155: sân còn diễn vòng trước thì nút Chốt khóa tới khi ý định vòng mới hiện; Enter tua cho hiện ngay (không chốt).
+    if (!(await page.locator('.dcb-submit').isEnabled()) && (await page.locator('.dcb-submit.is-playing').count())) await page.keyboard.press('Enter');
     for (let k = 0; k < 4 && !(await page.locator('.dcb-submit').isEnabled()); k++) {
       await page.keyboard.press((await page.locator('.dcb-act.is-dim').count()) ? 'Digit1' : 'Digit2');
     }
