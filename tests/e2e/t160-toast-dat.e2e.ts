@@ -56,9 +56,27 @@ test('viewport hẹp 960x540: toast dài không đè túi đồ, gợi ý phím'
   await walkTo(page, TRAM.diep);
   await expect(hud(page).hint).toBeVisible();
   const toasts = await boxes(page, '.dc-toast');
+  expect(toasts.length).toBeGreaterThan(0);
   const fixed = await boxes(page, '.dc-hud-region, .dc-hud-seeds, .dc-hud-kit, .dc-hud-keys, .dc-hud-hint');
   expect(fixed.length).toBeGreaterThan(3);
   for (const f of fixed) for (const t of toasts) expect(overlap(f, t)).toBe(false);
+});
+
+test('viewport 960x540, hai toast cùng lúc (ca T-154): không giao nhau, không đè HUD, toast mới nhất nằm trọn trong viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 540 });
+  await seedSave(page, save('hrg-5-long-re', FLAGS, false), 'Lòng Rễ');
+  await expect(page.locator('.dc-toast').first()).toBeVisible();
+  const toasts = await boxes(page, '.dc-toast');
+  expect(toasts.length).toBeGreaterThan(0);
+  for (let i = 0; i < toasts.length; i++) for (let j = i + 1; j < toasts.length; j++) expect(overlap(toasts[i]!, toasts[j]!)).toBe(false);
+  const fixed = await boxes(page, '.dc-hud-region, .dc-hud-seeds, .dc-hud-kit, .dc-hud-keys');
+  expect(fixed.length).toBeGreaterThan(0);
+  for (const f of fixed) for (const t of toasts) expect(overlap(f, t)).toBe(false);
+  const last = toasts[toasts.length - 1]!;
+  expect(last.y).toBeGreaterThanOrEqual(0);
+  expect(last.y + last.h).toBeLessThanOrEqual(540);
+  expect(last.x).toBeGreaterThanOrEqual(0);
+  expect(last.x + last.w).toBeLessThanOrEqual(960);
 });
 
 test('ô đất của Nhạn chỉ có khi Nhạn hiện: chưa cứu thì là nền thường, đã cứu thì như Diệp', async ({ page, browser }) => {

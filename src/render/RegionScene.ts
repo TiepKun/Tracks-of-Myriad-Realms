@@ -88,10 +88,11 @@ export class RegionScene {
   constructor(
     readonly def: RegionDef,
     private readonly cache: AssetCache,
+    initialFlags: readonly string[] = [],
   ) {
     this.group.name = `region:${def.id}`;
     this.cave = def.continentId === 'hang-re-gai';
-    this.buildGround();
+    this.buildGround(initialFlags);
     this.buildLedges();
     this.buildColliders();
     this.buildRainWalls();
@@ -145,8 +146,8 @@ export class RegionScene {
     return this.def.props.some((p) => Math.hypot(p.x - x, p.z - z) < 0.6);
   }
 
-  private buildGround(): void {
-    const g = this.groundFor([]);
+  private buildGround(flags: readonly string[]): void {
+    const g = this.groundFor(flags);
     const m = this.cache.toonVertex();
     this.held.push(m.key);
     const mesh = new Mesh(g.geometry, m.material);
@@ -170,7 +171,8 @@ export class RegionScene {
     const old = this.groundKey;
     mesh.geometry = this.groundFor(flags).geometry;
     this.cache.release(old);
-    this.held.splice(this.held.indexOf(old), 1);
+    const at = this.held.indexOf(old);
+    if (at >= 0) this.held.splice(at, 1);
   }
 
   private buildColliders(): void {

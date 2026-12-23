@@ -125,8 +125,9 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   closeStage(); // sân trận nằm trên nền vùng cũ
   fader.reset(); // trả material gốc trước khi RegionScene dispose
   current?.dispose();
-  current = new RegionScene(def, cache);
-  current.setFlags(session?.getState().persistent.flags ?? []);
+  const flags = session?.getState().persistent.flags ?? [];
+  current = new RegionScene(def, cache, flags);
+  current.setFlags(flags);
   current.setTraces(session?.getState().persistent.traces ?? []);
   syncDungeon(session?.getState().persistent);
   scene.add(current.group);
