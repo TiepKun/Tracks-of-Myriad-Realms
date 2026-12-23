@@ -34,6 +34,8 @@ export interface Probe {
   rendererInfo: { geometries: number; textures: number; programs: number };
   /** T-140: NPC đang hiện trong vùng. */
   npcs: string[];
+  /** T-160: màu ô nền dưới chân từng NPC. */
+  npcGround: Record<string, string>;
 }
 export interface Pt { x: number; z: number }
 

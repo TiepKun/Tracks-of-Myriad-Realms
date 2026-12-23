@@ -49,12 +49,26 @@ class Quads {
   }
 }
 
+/** NPC đang hiện khi đủ mọi cờ yêu cầu (cùng điều kiện RegionScene.setFlags dùng cho mô hình). */
+export function npcShown(it: { requiresFlags?: readonly string[] }, flags: readonly string[]): boolean {
+  return (it.requiresFlags ?? []).every((f) => flags.includes(f));
+}
+
+/** Khóa biến thể của ground theo cờ: danh sách NPC có cờ đang hiện (rỗng với vùng không có NPC có cờ). */
+export function groundVariant(def: RegionDef, flags: readonly string[]): string {
+  return def.interactables
+    .filter((i) => i.kind === 'npc' && i.requiresFlags && i.requiresFlags.length > 0 && npcShown(i, flags))
+    .map((i) => i.id)
+    .join(',');
+}
+
 /** Ô (i, j) có nằm trong bán kính ô quanh vật tương tác cần nền đất không. */
-function padCells(def: RegionDef, cw: number, cd: number): Set<number> {
+function padCells(def: RegionDef, cw: number, cd: number, flags: readonly string[]): Set<number> {
   const out = new Set<number>();
   const kinds = new Set(['npc', 'care-bench', 'trace-shrine', 'gate', 'observatory', 'brazier']);
   for (const it of def.interactables) {
     if (!kinds.has(it.kind)) continue;
+    if (it.kind === 'npc' && !npcShown(it, flags)) continue; // T-160: NPC chưa hiện thì chưa có ô đất
     const i0 = Math.floor(it.x / cw);
     const j0 = Math.floor(it.z / cd);
     for (let di = -1; di <= 0; di++) for (let dj = -1; dj <= 0; dj++) out.add((i0 + di) * 1000 + (j0 + dj));
@@ -62,12 +76,12 @@ function padCells(def: RegionDef, cw: number, cd: number): Set<number> {
   return out;
 }
 
-export function buildGround(def: RegionDef): BufferGeometry {
+export function buildGround(def: RegionDef, flags: readonly string[] = []): BufferGeometry {
   const { w, d } = def.size;
   const ramp = RAMP_BY_REGION[def.id] ?? RAMP_BY_CONTINENT[def.continentId] ?? GRASS;
   const cw = w / GROUND_CELLS;
   const cd = d / GROUND_CELLS;
-  const pads = padCells(def, cw, cd);
+  const pads = padCells(def, cw, cd, flags);
   const q = new Quads();
   for (let i = 0; i < GROUND_CELLS; i++) {
     for (let j = 0; j < GROUND_CELLS; j++) {

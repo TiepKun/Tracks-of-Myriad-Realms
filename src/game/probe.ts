@@ -29,6 +29,8 @@ export interface ProbeSnapshot {
   heroY: number;
   /** T-140. NPC đang hiện trong vùng (mô hình dựng và không bị ẩn theo cờ). */
   npcs: string[];
+  /** T-160. Màu ô nền (hex đỉnh đầu) ngay dưới chân từng NPC của vùng; NPC chưa hiện thì ô là nền thường. */
+  npcGround: Record<string, string>;
 }
 
 export interface ProbeSource {
@@ -48,6 +50,7 @@ export interface ProbeSource {
   vfx?(): ProbeSnapshot['vfx'];
   gait?(): ProbeSnapshot['gait'];
   npcs?(): string[];
+  npcGround?(): Record<string, string>;
 }
 
 export const PROBE_KEY = '__dcvgProbe';
@@ -73,6 +76,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       vfx: src.vfx?.() ?? null,
       gait: src.gait?.() ?? null,
       npcs: src.npcs?.() ?? [],
+      npcGround: src.npcGround?.() ?? {},
     };
   };
   Object.defineProperty(target, PROBE_KEY, { value: read, writable: false, configurable: false, enumerable: false });

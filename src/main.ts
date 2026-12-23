@@ -660,6 +660,7 @@ installProbe(window, window.location.search, {
   vfx: () => ({ active: vfx.active(), played: [...vfx.history()], held: vfx.heldKeys() }),
   gait: () => ({ hero: hero.gait, follower: followerView?.gait ?? null, heroShown: hero.group.visible }),
   npcs: () => current?.visibleNpcs() ?? [],
+  npcGround: () => current?.npcGroundColors() ?? {},
   screen: () => (brazierScreen ? 'dai-lua' : ketDemo ? 'ket-demo' : outfitScreen ? 'tu-do' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,

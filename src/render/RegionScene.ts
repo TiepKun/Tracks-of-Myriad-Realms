@@ -21,7 +21,7 @@ import { P } from './palette';
 import { groundHeight } from '../core/world/ground';
 import { isStill } from './still';
 import { brazierBase, brazierCold, brazierFlame, thornCluster } from './props/cave';
-import { buildGround } from './props/ground';
+import { buildGround, GROUND_CELLS, groundVariant } from './props/ground';
 import { PartBuilder } from './props/geo';
 import * as M from './props/models';
 import { rainTexture } from './props/rain';
@@ -82,6 +82,8 @@ export class RegionScene {
   // T-140: NPC có cờ (Nhạn ở Trạm sau khi được cứu) chỉ hiện khi đủ cờ; mô hình và dấu cùng ẩn/hiện.
   private readonly npcs: Array<{ id: string; flags: readonly string[]; meshes: Mesh[] }> = [];
   private readonly cave: boolean;
+  private groundMesh: Mesh | null = null;
+  private groundKey = '';
 
   constructor(
     readonly def: RegionDef,
@@ -144,12 +146,31 @@ export class RegionScene {
   }
 
   private buildGround(): void {
-    const g = this.cache.built(`ground:${this.def.id}`, () => buildGround(this.def));
+    const g = this.groundFor([]);
     const m = this.cache.toonVertex();
-    this.held.push(g.key, m.key);
+    this.held.push(m.key);
     const mesh = new Mesh(g.geometry, m.material);
     mesh.receiveShadow = true;
+    this.groundMesh = mesh;
     this.group.add(mesh);
+  }
+
+  /** Ground theo biến thể cờ (T-160: ô đất NPC có cờ); giữ một tham chiếu tới khóa hiện dùng. */
+  private groundFor(flags: readonly string[]): { geometry: BufferGeometry } {
+    const variant = groundVariant(this.def, flags);
+    const g = this.cache.built(`ground:${this.def.id}:${variant}`, () => buildGround(this.def, flags));
+    this.held.push(g.key);
+    this.groundKey = g.key;
+    return g;
+  }
+
+  private refreshGround(flags: readonly string[]): void {
+    const mesh = this.groundMesh;
+    if (!mesh || this.groundKey === `ground:${this.def.id}:${groundVariant(this.def, flags)}`) return;
+    const old = this.groundKey;
+    mesh.geometry = this.groundFor(flags).geometry;
+    this.cache.release(old);
+    this.held.splice(this.held.indexOf(old), 1);
   }
 
   private buildColliders(): void {
@@ -254,6 +275,7 @@ export class RegionScene {
 
   /** Cập nhật hiển thị theo cờ (chỉ đọc): vách mưa ẩn khi đã có cờ mở, bậc đá hiện, vật trên gờ hiện. */
   setFlags(flags: readonly string[]): void {
+    this.refreshGround(flags);
     for (const w of this.rainWalls) w.group.visible = !flags.includes(w.flag);
     for (const s of this.ledgeStairs) {
       const on = flags.includes(s.flag);
@@ -276,6 +298,24 @@ export class RegionScene {
       for (const mesh of n.meshes) mesh.visible = on;
       n.meshes[0]!.userData.occluder = on; // tia làm mờ vật che không xét `visible`: NPC đang ẩn không được tính là vật che
     }
+  }
+
+  /** Màu ô nền (hex đỉnh đầu của ô) tại chân từng NPC (đầu dò e2e, T-160). */
+  npcGroundColors(): Record<string, string> {
+    const geo = this.groundMesh?.geometry;
+    const out: Record<string, string> = {};
+    if (!geo) return out;
+    const col = geo.getAttribute('color');
+    const { w, d } = this.def.size;
+    for (const i of this.def.interactables) {
+      if (i.kind !== 'npc') continue;
+      // Ô đất của NPC phủ ô chứa nó và các ô lùi một về phía gốc (padCells): lấy ô (i0 - 1, j0 - 1).
+      const ci = Math.max(0, Math.floor(i.x / (w / GROUND_CELLS)) - 1);
+      const cj = Math.max(0, Math.floor(i.z / (d / GROUND_CELLS)) - 1);
+      const k = (ci * GROUND_CELLS + cj) * 6;
+      out[i.id] = [col.getX(k), col.getY(k), col.getZ(k)].map((v) => v.toFixed(3)).join(',');
+    }
+    return out;
   }
 
   /** NPC đang hiện trong vùng (đầu dò e2e, T-140). */
