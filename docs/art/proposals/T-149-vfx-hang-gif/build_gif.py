@@ -13,6 +13,9 @@ BG1, BG2, BGL = PAL['n1'][:3], PAL['n2'][:3], PAL['n4'][:3]
 NAMES = {'o-gai-dat':'Ô Gai đặt','o-gai-dam':'Ô Gai đâm','o-gai-het':'Ô Gai hết hạn','mat-giap':'Mất 1 mảnh giáp','vo-giap':'Vỡ giáp (kèm choáng)',
  'dien-rong':'Diện rộng','dien-rong-phu':'Diện rộng phụ','boss-dap-re':'Boss đập rễ','boss-doi-giai-doan':'Boss đổi giai đoạn','dai-lua-kich':'Đài Lửa kích','dai-lua-chay':'Đài Lửa cháy'}
 
+# Neo thực (texel trong khung 30x30) theo docstring script vẽ; khác neo (15,22) cũ trong khung.json. mat/vo-giap và boss-doi-giai-doan (15,15), dai-lua (15,27).
+ANCHOR = {'mat-giap': (15, 15), 'vo-giap': (15, 15), 'boss-doi-giai-doan': (15, 15), 'dai-lua-kich': (15, 27), 'dai-lua-chay': (15, 27)}
+
 def cave(size):
     bg = Image.new('RGB', (size, size), BG1)
     px = bg.load(); c = size // 15
@@ -45,7 +48,7 @@ def build(v, ids=None, spec=None):
         # hiệu ứng không lặp: dừng ở khung cuối thêm 500 ms để dễ nhìn, rồi lặp lại cả GIF
         save_gif(OUT / f'{v}-{sid}.gif', fr, [ms] * (n - 1) + [ms if loop else ms + 500])
         meta.append({'id': sid, 'name': NAMES[sid], 'frames': n, 'msPerFrame': ms, 'totalMs': n * ms, 'loop': loop,
-                     'frameTexels': [30, 30], 'anchor': {'x': 15, 'y': 22},
+                     'frameTexels': [30, 30], 'anchor': dict(zip('xy', ANCHOR.get(sid, (15, 22)))),
                      'gifNote': '' if loop else 'GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp'})
     json.dump(meta, open(OUT / f'{v}-khung.json', 'w'), ensure_ascii=False, indent=1)
     # GIF tổng: lưới 4x3 (11 ô + 1 trống), mỗi ô 120 px (x4), chạy theo thời gian thực, chu kỳ 2400 ms, bước 60 ms

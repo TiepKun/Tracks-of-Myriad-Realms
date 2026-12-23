@@ -1,15 +1,42 @@
 {
-  "id": "T-149",
-  "title": "VFX Hang Rễ Gai: khung chuyển động và GIF (A, B, C)",
-  "stage": "M6",
-  "kind": "khac",
-  "tier": "codex:astra63max",
-  "summary": "GIF xem chuyển động. Bản 8 khung tạm (tam-8-khung) đủ 11 hiệu ứng; bản 12-16 khung mới mới xong một phần (thiếu nhóm diện rộng + boss, và Ô Gai của B) do Codex hết credit.",
-  "options": [
-    {"key": "A", "name": "Tinh thể hồng, tia vàng", "images": ["tam-8-khung/a-preview.png", "a-preview.png"], "pros": "Đồng bộ Ô Gai tinh thể, sạch, hợp bảng tím đen.", "cons": "Hồng trên tím đen kém nổi hơn B."},
-    {"key": "B", "name": "Cam đỏ rực viền sáng", "images": ["tam-8-khung/b-preview.png", "b-preview.png"], "pros": "Tương phản cao nhất, lửa Đài và đòn boss nổi.", "cons": "Ô Gai bớt cảm giác gai tinh thể."},
-    {"key": "C", "name": "B làm chính, Ô Gai kiểu A", "images": ["tam-8-khung/c-preview.png", "c-preview.png"], "pros": "Tương phản của B, Ô Gai tinh thể của A.", "cons": "Trộn hai kiểu, cần giữ bảng màu đồng nhất."}
-  ],
-  "recommended": "C",
-  "round": 1
+ "id": "T-149",
+ "title": "VFX Hang Rễ Gai: khung chuyển động và GIF (A, B, C)",
+ "stage": "M6",
+ "kind": "khac",
+ "tier": "codex:astra63max",
+ "summary": "Người dùng đã chọn C. Bộ C (B + Ô Gai của A) đủ 11 hiệu ứng 12-16 khung (Codex astra63max dựng nốt diện rộng + boss B). Bản 8 khung tạm vẫn ở tam-8-khung/. Neo thực đã ghi trong c-khung.json.",
+ "options": [
+  {
+   "key": "A",
+   "name": "Tinh thể hồng, tia vàng",
+   "images": [
+    "tam-8-khung/a-preview.png",
+    "a-preview.png"
+   ],
+   "pros": "Đồng bộ Ô Gai tinh thể, sạch, hợp bảng tím đen.",
+   "cons": "Hồng trên tím đen kém nổi hơn B."
+  },
+  {
+   "key": "B",
+   "name": "Cam đỏ rực viền sáng",
+   "images": [
+    "tam-8-khung/b-preview.png",
+    "b-preview.png"
+   ],
+   "pros": "Tương phản cao nhất, lửa Đài và đòn boss nổi.",
+   "cons": "Ô Gai bớt cảm giác gai tinh thể."
+  },
+  {
+   "key": "C",
+   "name": "B làm chính, Ô Gai kiểu A",
+   "images": [
+    "tam-8-khung/c-preview.png",
+    "c-preview.png"
+   ],
+   "pros": "Tương phản của B, Ô Gai tinh thể của A.",
+   "cons": "Trộn hai kiểu, cần giữ bảng màu đồng nhất."
+  }
+ ],
+ "recommended": "C",
+ "round": 2
 }

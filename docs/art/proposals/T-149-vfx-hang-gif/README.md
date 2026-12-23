@@ -1,6 +1,6 @@
-# T-149: VFX Hang Rễ Gai, khung chuyển động và GIF (CHƯA ĐỦ)
+# T-149: VFX Hang Rễ Gai, khung chuyển động và GIF (bộ C đủ 11 hiệu ứng 12-16 khung)
 
-Trạng thái: Codex hết credit giữa chừng (2026-12-23), nên bộ 12-16 khung chỉ xong một phần. Việc T-149 đang `[!]`.
+Trạng thái 2026-12-23: người dùng đã chọn T-148 C (bộ B, Ô Gai của A). Codex (astra63max) đã dựng nốt nhóm diện rộng + boss của B (b-ve-dien.py, b-ve-boss.py), nên **bộ C 12-16 khung đủ 11 hiệu ứng**. Chưa làm (không cần cho C): a-rong, b-gai.
 
 ## Có gì
 
@@ -15,15 +15,15 @@ Trạng thái: Codex hết credit giữa chừng (2026-12-23), nên bộ 12-16 k
 - B: giáp, Đài Lửa.
 - C = B + Ô Gai của A: có Ô Gai (A), giáp và Đài Lửa (B). **Chỉ thiếu nhóm diện rộng + boss.**
 
-## Còn thiếu (cần chạy lại Codex khi có credit)
-- A: diện rộng + boss (dien-rong 16, dien-rong-phu 12, boss-dap-re 16, boss-doi-giai-doan 16).
-- B: Ô Gai (3 hiệu ứng) và diện rộng + boss (4 hiệu ứng).
-- Đề bài: `.codex-tasks/T-149-<a|b>-<gai|rong>.md` (không vào git); script mẫu đã xong: `<x>-ve-gai|giap|dai.py`.
+## Còn thiếu (không cần cho C)
+- A: diện rộng + boss (4 hiệu ứng). B: Ô Gai (3 hiệu ứng). Có thể làm sau nếu người dùng đổi hướng.
+
+## Neo đúng (kiểm theo script vẽ, 2026-12-23)
+CHOSEN.md ghi lệch neo giáp (15,15) so với khung.json (15,22): đúng là giáp neo (15,15). Toàn bộ neo thực, đã ghi vào `b-khung.json` và `c-khung.json` (texel trong khung 30x30): mat-giap, vo-giap, boss-doi-giai-doan (15,15); dien-rong, dien-rong-phu, boss-dap-re, o-gai-* (15,22); dai-lua-kich, dai-lua-chay (15,27, chân đài). Tích hợp phải dùng giá trị trong json.
 
 ## Số khung và ms/khung (bản 12-16)
 o-gai-dat 14x60, o-gai-dam 12x55, o-gai-het 14x60, mat-giap 12x55, vo-giap 16x60, dien-rong 16x55, dien-rong-phu 12x60, boss-dap-re 16x60, boss-doi-giai-doan 16x70, dai-lua-kich 14x70, dai-lua-chay 12x90 (lặp). GIF không lặp giữ khung cuối thêm 500 ms trước khi lặp cho dễ xem; trong game không lặp.
 
-Ghi chú: b-ve-giap báo neo (15,15) cho hai hiệu ứng giáp, khác neo (15,22) ghi trong `<x>-khung.json`; sửa khi tích hợp.
 
 Dựng lại GIF: `python build_gif.py` (cần Pillow trong venv ngoài repo).
 

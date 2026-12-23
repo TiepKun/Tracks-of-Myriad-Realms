@@ -63,7 +63,7 @@
   ],
   "anchor": {
    "x": 15,
-   "y": 22
+   "y": 15
   },
   "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
  },
@@ -80,7 +80,75 @@
   ],
   "anchor": {
    "x": 15,
+   "y": 15
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "dien-rong",
+  "name": "Diện rộng",
+  "frames": 16,
+  "msPerFrame": 55,
+  "totalMs": 880,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
    "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "dien-rong-phu",
+  "name": "Diện rộng phụ",
+  "frames": 12,
+  "msPerFrame": 60,
+  "totalMs": 720,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "boss-dap-re",
+  "name": "Boss đập rễ",
+  "frames": 16,
+  "msPerFrame": 60,
+  "totalMs": 960,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 22
+  },
+  "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
+ },
+ {
+  "id": "boss-doi-giai-doan",
+  "name": "Boss đổi giai đoạn",
+  "frames": 16,
+  "msPerFrame": 70,
+  "totalMs": 1120,
+  "loop": false,
+  "frameTexels": [
+   30,
+   30
+  ],
+  "anchor": {
+   "x": 15,
+   "y": 15
   },
   "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
  },
@@ -97,7 +165,7 @@
   ],
   "anchor": {
    "x": 15,
-   "y": 22
+   "y": 27
   },
   "gifNote": "GIF giữ khung cuối thêm 500 ms trước khi lặp; trong game không lặp"
  },
@@ -114,7 +182,7 @@
   ],
   "anchor": {
    "x": 15,
-   "y": 22
+   "y": 27
   },
   "gifNote": ""
  }
