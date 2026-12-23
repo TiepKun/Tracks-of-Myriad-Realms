@@ -16,6 +16,7 @@ const CAM_BACK = 40;
 const FAR = 120;
 const FOLLOW_K = 8; // 1/s
 const ZOOM_K = 10;
+const SHOT_K = 7; // camera sân trận nhìn nghiêng lia êm hơn
 const SETTLE_EPS = 1e-3; // m: gần tới đích thì dừng hẳn để khung hình đứng yên
 
 /** Hệ số nội suy không phụ thuộc FPS. */
@@ -81,6 +82,9 @@ export class CameraRig {
   private fz = 0;
   private dist = DIST_DEFAULT;
   private targetDist = DIST_DEFAULT;
+  /** T-156. Góc hạ và khoảng cách riêng của sân trận nhìn nghiêng; null là camera khám phá. */
+  private shot: { pitchDeg: number; dist: number } | null = null;
+  private pitchDeg = PITCH_DEG;
   /** Yaw của camera (rad), cố định. Lớp game dùng để đổi hướng phím theo màn hình sang hướng thế giới. */
   readonly yaw: number;
 
@@ -99,6 +103,9 @@ export class CameraRig {
   setDistance(d: number): void {
     this.targetDist = clampDist(d);
   }
+  setShot(shot: { pitchDeg: number; dist: number } | null): void {
+    this.shot = shot;
+  }
   /** Chiều cao khung nhìn hiện tại (mét), đã làm mượt zoom. */
   viewHeight(): number {
     return viewHeightFor(this.dist);
@@ -113,9 +120,11 @@ export class CameraRig {
   }
 
   update(x: number, z: number, dtSec: number): void {
-    this.fx = settle(this.fx, x, FOLLOW_K, dtSec);
-    this.fz = settle(this.fz, z, FOLLOW_K, dtSec);
-    this.dist = settle(this.dist, this.targetDist, ZOOM_K, dtSec);
+    const k = this.shot ? SHOT_K : FOLLOW_K;
+    this.fx = settle(this.fx, x, k, dtSec);
+    this.fz = settle(this.fz, z, k, dtSec);
+    this.dist = settle(this.dist, this.shot?.dist ?? this.targetDist, this.shot ? SHOT_K : ZOOM_K, dtSec);
+    this.pitchDeg = settle(this.pitchDeg, this.shot?.pitchDeg ?? PITCH_DEG, ZOOM_K, dtSec);
     this.apply(0, 0);
   }
 
@@ -124,7 +133,7 @@ export class CameraRig {
    * Trục phải của camera là `right` (ngang), trục lên là `forward * sin(pitch) + y * cos(pitch)`; điểm nhìn nằm ở mặt đất (y = 0).
    */
   framePixels(rtW: number, rtH: number, texel: number): PixelFrame {
-    const pitch = (PITCH_DEG * Math.PI) / 180;
+    const pitch = (this.pitchDeg * Math.PI) / 180;
     const { right, forward } = cameraBasis(this.yaw);
     const a = this.fx * right.x + this.fz * right.z; // tọa độ điểm nhìn theo trục phải
     const b = (this.fx * forward.x + this.fz * forward.z) * Math.sin(pitch); // theo trục lên
@@ -142,7 +151,7 @@ export class CameraRig {
 
   /** `da`, `db`: dịch camera theo trục phải và trục lên của camera. */
   private apply(da: number, db: number): void {
-    const p = (PITCH_DEG * Math.PI) / 180;
+    const p = (this.pitchDeg * Math.PI) / 180;
     const s = Math.sin(p);
     const c = Math.cos(p);
     const { right, forward, back } = cameraBasis(this.yaw);

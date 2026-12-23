@@ -23,9 +23,11 @@ export interface E2eParams {
   gaitFrame: number | null;
   /** T-152. Ẩn nhân vật để chụp riêng pet đi theo, không bị người che. */
   hideHero: boolean;
+  /** T-156. Góc nhìn trận đang thử. */
+  goc: 'A' | 'B' | 'C' | null;
 }
 
-const NONE: E2eParams = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null, heroGait: null, gaitFrame: null, hideHero: false };
+const NONE: E2eParams = { seed: null, still: false, hero: null, outfit: null, fx: null, heroAct: null, heroGait: null, gaitFrame: null, hideHero: false, goc: null };
 
 export function parseE2eParams(search: string, isFx: (id: string) => boolean): E2eParams {
   const q = new URLSearchParams(search);
@@ -37,6 +39,7 @@ export function parseE2eParams(search: string, isFx: (id: string) => boolean): E
   const act = q.get('heroAct');
   const gait = q.get('heroGait');
   const gf = q.get('gaitFrame');
+  const goc = q.get('goc');
   return {
     seed: seedRaw !== null && /^\d+$/.test(seedRaw) ? Number(seedRaw) >>> 0 : null,
     still: q.get('still') === '1',
@@ -47,5 +50,6 @@ export function parseE2eParams(search: string, isFx: (id: string) => boolean): E
     heroGait: gait === 'di' || gait === 'chay' || gait === 'idle' ? gait : null,
     gaitFrame: gf !== null && /^\d{1,2}$/.test(gf) ? Number(gf) : null,
     hideHero: q.get('hideHero') === '1',
+    goc: goc === 'A' || goc === 'B' || goc === 'C' ? goc : null,
   };
 }

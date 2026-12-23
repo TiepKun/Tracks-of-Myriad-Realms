@@ -7,12 +7,12 @@ import type { StageView } from '../game/stage-view';
 import { AssetCache } from './AssetCache';
 import { P } from './palette';
 import { PetView } from './pets/PetView';
-import { BOSS_BACK, BOSS_SCALE, stageLayout } from './stage-layout';
+import { BOSS_BACK, BOSS_SCALE, sideStageLayout, stageLayout } from './stage-layout';
 import { HANG_EVENT_VFX, attackVfxId, enemyHitVfxId } from './vfx-defs';
 import { motionHitMs, motionTotalMs } from './motion-defs';
 import type { OneShotAction } from './motion-defs';
 import type { PlayOpts, VfxLayer } from './Vfx';
-import type { StageLayout } from './stage-layout';
+import type { StageLayout, StageShot } from './stage-layout';
 import { isStill } from './still';
 import type { Vec2Like } from './CameraRig';
 
@@ -100,19 +100,35 @@ export class BattleStage {
   private queueEnd = 0;
   private beats: Beat[] = [];
   private disposed = false;
+  /** T-156. Điểm camera nhìn khi cận cảnh: giữa bên đánh và bên trúng của từng nhịp. */
+  private cues: Array<{ at: number; x: number; z: number }> = [];
   private readonly ring: Group;
   private readonly pickRing: Group;
   private readonly marks: Group[];
   private readonly owned: Array<{ dispose(): void }> = [];
 
-  constructor(cache: AssetCache, center: Vec2Like, yaw: number, private readonly vfx: VfxLayer | null = null) {
+  constructor(cache: AssetCache, center: Vec2Like, yaw: number, private readonly vfx: VfxLayer | null = null, readonly shot: StageShot | null = null) {
     this.cache = cache;
-    this.layout = stageLayout(center, yaw);
+    this.layout = shot ? sideStageLayout(center, yaw, shot) : stageLayout(center, yaw);
     this.group.name = 'battle-stage';
     this.ring = this.buildRing();
     this.pickRing = this.buildRing();
     this.marks = [0, 1, 2].map(() => this.buildMark());
+    if (shot) for (const g of [this.ring, ...this.marks]) g.scale.setScalar(shot.markScale);
     this.group.add(this.ring, this.pickRing, ...this.marks);
+  }
+
+  /** T-156. Khung camera lúc này; null khi sân dùng góc cũ. */
+  cameraShot(): { x: number; z: number; pitchDeg: number; dist: number } | null {
+    const s = this.shot;
+    if (!s) return null;
+    const f = this.layout.focus;
+    const cue = s.closeDist !== null && this.busy ? this.cues.filter((c) => c.at <= this.tl).at(-1) : undefined;
+    if (!cue || s.closeDist === null) return { x: f.x, z: f.z, pitchDeg: s.pitchDeg, dist: s.dist };
+    const dist = this.foes.get(1)?.variant === 'boss' ? s.dist : s.closeDist; // boss cao: chỉ lia ngang, không phóng để khỏi mất đầu
+    const k = dist / s.dist; // giữ cùng độ dời của điểm nhìn trên màn khi cận cảnh
+    const c = this.layout.center;
+    return { x: cue.x + (f.x - c.x) * k, z: cue.z + (f.z - c.z) * k, pitchDeg: s.pitchDeg, dist };
   }
 
   /** Vị trí thế giới của ô ta (0..2) và của địch, để gắn hiệu ứng. */
@@ -235,7 +251,8 @@ export class BattleStage {
     if (pk !== null && pf) {
       const pp = this.foePos(pk);
       this.pickRing.position.set(pp.x, 0.07, pp.z);
-      this.pickRing.scale.set(pf.ent.scale, 1, pf.ent.scale);
+      const k = pf.ent.scale * (this.shot?.markScale ?? 1);
+      this.pickRing.scale.set(k, 1, k);
     }
     this.marks.forEach((m, i) => {
       const t = v.targetSlots.includes(i as Slot) ? L.slots[i] : null;
@@ -250,6 +267,11 @@ export class BattleStage {
     if (this.disposed) return;
     const L = this.layout;
     let beat = 0;
+    const BEAT = this.shot?.beatSec ?? BEAT_SEC;
+    if (!this.busy) this.cues = [];
+    const cue = (at: number, a: Vec2Like, b: Vec2Like): void => {
+      this.cues.push({ at: at - 0.12, x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 });
+    };
     // T-131. Người chơi chốt vòng mới ngay khi giao diện đổi vòng, lúc sân còn đang diễn vòng trước. Xếp vòng mới sau đuôi
     // vòng trước: nếu chạy chồng, đòn dở của vòng trước chạm vào bên đã chịu cú đánh cuối và đẩy nháy trắng sát lúc gục.
     const base = Math.max(this.tl, this.queueEnd);
@@ -302,9 +324,10 @@ export class BattleStage {
     };
     for (let i = 0; i < events.length; i++) {
       const e = events[i]!;
-      const at = base + beat * BEAT_SEC;
+      const at = base + beat * BEAT;
       if (e.kind === 'pet-danh') {
         const to = foeCenter(e.enemySlot);
+        cue(at, oursPos(e.slot), to);
         lunge(at, () => petAt(e.uid), dir(oursPos(e.slot), to), 0.9);
         this.act(at, () => petAt(e.uid), 'danh');
         if (this.foes.has(e.enemySlot)) {
@@ -334,6 +357,7 @@ export class BattleStage {
           }
         }
         const centre = group.reduce((a, g) => ({ x: a.x + oursPos(g.slot).x / group.length, z: a.z + oursPos(g.slot).z / group.length }), { x: 0, z: 0 });
+        cue(at, foeCenter(e.enemySlot), centre);
         if (this.foes.has(e.enemySlot)) {
           lunge(at, foeAt(e.enemySlot), dir(foeCenter(e.enemySlot), centre), 1.5);
           this.act(at, foeAt(e.enemySlot), 'danh');
@@ -359,6 +383,7 @@ export class BattleStage {
         // Gộp các ô gai cùng ô địch thành một beat: địch ra đòn, gai mọc rồi giữ ở khung thấp sát nền (GAI_HOLD_FRAME) tới khi hết hạn, để pet đứng trên ô không bị che.
         const group: Array<typeof e> = [e];
         while (events[i + 1]?.kind === 'o-gai-dat' && (events[i + 1] as typeof e).enemySlot === e.enemySlot) group.push(events[++i] as typeof e);
+        cue(at, foeCenter(e.enemySlot), oursPos(group[0]!.slot));
         if (this.foes.has(e.enemySlot)) this.act(at, foeAt(e.enemySlot), 'danh');
         for (const g of group) {
           const key = `gai:${g.slot}`;
@@ -391,7 +416,7 @@ export class BattleStage {
         downAfterHit(`foe${e.enemySlot}`, this.foeEnt(e.enemySlot), at);
       }
     }
-    if (beat > 0) this.queueEnd = base + beat * BEAT_SEC;
+    if (beat > 0) this.queueEnd = base + beat * BEAT;
   }
 
   /** Phát một động tác khung T-104 B cho thực thể tại thời điểm `at` của dòng thời gian sân. */
