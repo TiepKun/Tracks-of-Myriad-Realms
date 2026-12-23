@@ -49,7 +49,9 @@ describe('T-147 G2 · vỡ giáp và đổi giai đoạn trong cùng một vòng
     expect(foe(r.battle).intent.intentId).toBe('quet-re');
   });
 
-  it('đổi giai đoạn trước rồi vỡ giáp sau trong cùng vòng (ba pet khắc hệ): không choáng, giáp theo chuỗi sự kiện', () => {
+  // T-154 (PM chốt cách 2, M6 §3.7): vòng có đổi giai đoạn luôn kết thúc với giáp đầy (giá trị khai báo), kể cả khi đòn
+  // khắc hệ sau lúc đổi đã trừ hay làm vỡ giáp. Không choáng; phần ×150 trong 2 vòng của lần vỡ vẫn giữ.
+  it('đổi giai đoạn trước rồi vỡ giáp sau trong cùng vòng (ba pet khắc hệ): không choáng, cuối vòng giáp đặt lại về 2', () => {
     const b = boss([pet('a', 'nam-o'), pet('b', 'nam-o'), pet('c', 'nam-o')], { hp: 64, armor: 2 });
     const r = ok(resolveFrozen(b, plan(1, { a: ATK, b: ATK, c: ATK })));
     expect(kinds(r.events).slice(0, 8)).toEqual([
@@ -57,7 +59,22 @@ describe('T-147 G2 · vỡ giáp và đổi giai đoạn trong cùng một vòng
       'pet-danh', 'mat-giap', // b: giáp 1
       'pet-danh', 'mat-giap', 'vo-giap', // c: giáp 0, vỡ
     ]);
-    expect(foe(r.battle)).toMatchObject({ phase: 2, armor: 0, exposedRounds: 2, exposedPct: 150 });
+    expect(foe(r.battle)).toMatchObject({ phase: 2, armor: 2, exposedRounds: 2, exposedPct: 150 });
+    expect(foe(r.battle).intent.intentId).toBe('quet-re');
+    expect(r.events.some((e) => e.kind === 'dich-choang')).toBe(false);
+
+    // Vòng 2: boss ra Quét Rễ (không choáng), đòn khắc hệ lại trừ giáp từ 2 (giáp không kẹt ở 0 suốt giai đoạn 2).
+    const r2 = ok(resolveFrozen(r.battle, plan(2, { a: ATK, b: GUARD, c: GUARD })));
+    expect(r2.events.some((e) => e.kind === 'dich-choang')).toBe(false);
+    expect(r2.events.find((e) => e.kind === 'mat-giap')).toMatchObject({ armor: 1 });
+    expect(foe(r2.battle)).toMatchObject({ armor: 1, exposedRounds: 1, exposedPct: 150 });
+  });
+
+  it('đổi giai đoạn rồi mất một mảnh (chưa vỡ) trong cùng vòng: cuối vòng giáp vẫn 2, không lộ thêm', () => {
+    const b = boss([pet('a', 'nam-o'), pet('b', 'nam-o'), null], { hp: 64, armor: 2 });
+    const r = ok(resolveFrozen(b, plan(1, { a: ATK, b: ATK })));
+    expect(kinds(r.events).slice(0, 5)).toEqual(['pet-danh', 'mat-giap', 'doi-giai-doan', 'pet-danh', 'mat-giap']);
+    expect(foe(r.battle)).toMatchObject({ phase: 2, armor: 2, exposedRounds: 0, exposedPct: 100 });
     expect(foe(r.battle).intent.intentId).toBe('quet-re');
   });
 

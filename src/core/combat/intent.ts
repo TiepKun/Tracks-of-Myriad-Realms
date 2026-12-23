@@ -42,8 +42,8 @@ export function announceIntent(slots: Slots, fighters: FighterTable, intent: Int
   const area = intent.area ?? 'don';
   let targetSlot: Slot | null = null;
   if (intent.preferSlot !== null) {
-    // Ô Gai một ô (M6 §3.5, T-147 G3) khóa đúng ô ưu tiên kể cả ô trống hay pet đã gục: gai nằm trên ô,
-    // vẫn đâm pet đổi vào sau đó. Ý định khác đổi sang ô còn HP đầu tiên từ trái.
+    // Ô Gai một ô (M6 §3.5, T-147 G3) khóa đúng ô ưu tiên kể cả ô trống hay pet đã gục, để vòng gai tất định.
+    // Gai ở ô đó không đâm ai: chỉ đổi chỗ được giữa hai pet còn HP. Ý định khác đổi sang ô còn HP đầu tiên từ trái.
     if (area === 'don' && intent.effect === 'o-gai') targetSlot = intent.preferSlot;
     else if (isSlotAlive(slots, fighters, intent.preferSlot)) targetSlot = intent.preferSlot;
     else targetSlot = SLOTS.find((s) => isSlotAlive(slots, fighters, s)) ?? null;

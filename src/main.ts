@@ -344,7 +344,13 @@ function attach(s: Session): void {
         tameFxAt = encounterPoint(e.encounterId);
       } else if (e.kind === 'loans-returned') {
         const names = [...new Set(e.speciesIds.map((id) => getOwn(SPECIES, id)?.name ?? id))];
-        showToast(uiRoot, `Đã trả ${names.join(', ')} cho Diệp.`);
+        // T-154: pet sở hữu được đưa vào ô của pet mượn thì báo luôn, để người chơi biết đội mới.
+        const joined = e.joinedUids.map((uid) => {
+          const sp = n.state.persistent.pets.find((x) => x.uid === uid)?.speciesId;
+          return (sp === undefined ? undefined : getOwn(SPECIES, sp)?.name) ?? uid;
+        });
+        const tail = joined.length > 0 ? ` ${joined.join(', ')} vào đội.` : '';
+        showToast(uiRoot, `Đã trả ${names.join(', ')} cho Diệp.${tail}`, joined.length > 0 ? 6000 : 4000);
       } else if (e.kind === 'pet-upgraded' && e.lines) {
         showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
       } else if (e.kind === 'dungeon-entered' && e.lines.length > 0) {

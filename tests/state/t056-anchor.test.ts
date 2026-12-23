@@ -18,11 +18,14 @@ describe('T-056 StartEncounter kiểm vật neo của vùng', () => {
     expect(ok(s, startCmd('gap-nam-o')).state.session.battle?.encounterId).toBe('gap-nam-o');
   });
 
-  it.each(['gap-oc'])('%s: vùng không có vật neo tương ứng → từ chối bằng tiếng Việt', (id) => {
-    expect(ENCOUNTERS[id]!.regionId).toBe('loi-re');
-    expect(REGIONS['loi-re']!.interactables.some((i) => i.id === ENCOUNTERS[id]!.anchorId)).toBe(false);
-    const why = reason(s, startCmd(id));
-    expect(why).toMatch(/điểm gặp/i);
+  // T-154: gap-oc đã có vật neo (hốc rễ phía đông Lối Rễ, cần cờ mo-luong-mua); ca "vùng không có vật neo" dùng dữ liệu
+  // tiêm ở dưới. Ở đây kiểm vật neo có cờ: chưa có cờ thì từ chối và không đổi state.
+  it('gap-oc có vật neo ở Lối Rễ; chưa mở luồng mưa thì từ chối bằng tiếng Việt', () => {
+    expect(ENCOUNTERS['gap-oc']!.regionId).toBe('loi-re');
+    expect(REGIONS['loi-re']!.interactables.some((i) => i.id === ENCOUNTERS['gap-oc']!.anchorId && i.kind === 'encounter')).toBe(true);
+    expect(reason(s, startCmd('gap-oc'))).toMatch(/điểm gặp/i);
+    const open = { ...s, persistent: { ...s.persistent, flags: ['nhan-bo-den', 'mo-luong-mua'] } };
+    expect(ok(open, startCmd('gap-oc')).state.session.battle?.encounterId).toBe('gap-oc');
   });
 
   it('từ chối không đổi state', () => {

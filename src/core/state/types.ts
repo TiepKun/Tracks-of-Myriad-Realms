@@ -233,8 +233,11 @@ export type GameEvent =
   | { kind: 'outfit-set'; outfitId: OutfitId }
   | { kind: 'follower-set'; uid: PetUid | null; visible: boolean }
   | { kind: 'field-ability-used'; obstacleId: string; abilityId: string; flag: string }
-  /** Kết demo (Chỉ Cổng) trả các pet mượn: đã bỏ khỏi sổ và đội. `speciesIds` song song `uids`, để UI báo tên. */
-  | { kind: 'loans-returned'; uids: PetUid[]; speciesIds: SpeciesId[] }
+  /**
+   * Kết demo (Chỉ Cổng) trả các pet mượn: đã bỏ khỏi sổ và đội. `speciesIds` song song `uids`, để UI báo tên.
+   * `joinedUids`: pet sở hữu vừa được đưa vào ô của pet mượn (theo thứ tự ô), rỗng nếu không có ai (T-154).
+   */
+  | { kind: 'loans-returned'; uids: PetUid[]; speciesIds: SpeciesId[]; joinedUids: PetUid[] }
   | { kind: 'taming-feedback'; actionId: string; feedback: string; wrongTries: number }
   | {
       kind: 'pet-tamed'; uid: PetUid; speciesId: SpeciesId; encounterId: EncounterId; actionId: string;

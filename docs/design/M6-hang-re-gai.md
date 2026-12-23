@@ -90,7 +90,7 @@ Mọi trận M1–M5 phải ra **cùng kết quả và cùng thứ tự sự ki�
 - Có ý định mang `effect: 'o-gai'`: đặt gai lên các ô nó khóa, mỗi ô **2 vòng**. Đặt lại thì làm mới về 2, không cộng dồn. Ý định này có thể kèm hoặc không kèm sát thương.
 - Gai nằm trên **ô**, không nằm trên pet. Pet đổi ra khỏi ô thì không mất HP. Pet đổi vào ô thì mất.
 - Sự kiện mới: `o-gai-dat` (ô, số vòng), `o-gai-dam` (uid, ô, sát thương, hp), `o-gai-het` (ô).
-- Ý định Ô Gai một ô **khóa đúng ô ưu tiên** kể cả khi ô đó trống hoặc pet đã gục: không đổi sang ô sống khác. Gai trên ô trống vẫn đâm pet đổi vào sau đó (PM chốt sau T-135 G3, 2026-12-23).
+- Ý định Ô Gai một ô **khóa đúng ô ưu tiên** kể cả khi ô đó trống hoặc pet đã gục: không đổi sang ô sống khác (PM chốt sau T-135 G3, 2026-12-23). Gai đặt lên ô trống hoặc ô có pet đã gục **không đâm ai**: luật chỉ cho đổi chỗ giữa hai pet còn HP và không có pet vào sân giữa trận, nên ô đó không bao giờ có pet sống trong 2 vòng gai. Mục đích của luật khóa ô là giữ vòng ý định Lõi Gai tất định, dễ đoán (sửa câu cũ ở T-154).
 
 ### 3.6 Hệ khắc
 
@@ -117,11 +117,12 @@ Mọi trận M1–M5 phải ra **cùng kết quả và cùng thứ tự sự ki�
   - boss nhận ×150 sát thương trong 2 vòng (`exposedPct`).
 - **Mẹ Rễ Ngược**:
   - hệ **Đá**, nên Nấm Ô (Mầm) phá giáp. Nấm Ô là pet đầu tiên người chơi luôn có, nên không bị chặn tiến trình;
-  - HP 120;
+  - HP **250** (T-137 cân bằng; 120 là số tạm của đặc tả);
   - giai đoạn 1: vòng ý định `ruoc-re` (đơn, ô ưu tiên giữa), `gai-tran` (Ô Gai hai ô), `dap-re` (đơn, mạnh);
   - khi HP ≤ 50%: phát `doi-giai-doan`, giáp hồi về 2 **một lần duy nhất**, chuyển sang vòng giai đoạn 2: `quet-re` (cả hàng), `gai-tran`, `dap-re`.
   - **Vỡ giáp và đổi giai đoạn trong cùng một vòng** (PM chốt sau T-135 G2, 2026-12-23): đổi giai đoạn thắng. Boss **không** choáng, giáp hồi về 2, ý định công bố cho vòng kế là ý định đầu của giai đoạn 2 (`quet-re`). Phần thưởng vỡ giáp vẫn giữ: ×150 trong 2 vòng. Mục đích: không có mẹo canh vỡ giáp đúng ngưỡng 50% để bỏ qua `quet-re`.
-  - Số liệu cụ thể dev cân bằng sao cho đội Nấm Ô Lv. 2 + Cú + một pet nữa thắng được trong khoảng 8–12 vòng mà không cần cày. Ghi số vào dữ liệu và GAME-BRIEF.
+  - **Đổi giai đoạn rồi vỡ giáp trong cùng một vòng** (một đòn đẩy HP qua 50% làm giáp hồi về 2, các đòn khắc hệ sau đó trong cùng vòng bóc hết hai mảnh vừa hồi; PM chốt ở T-154, 2026-12-23): cuối vòng có đổi giai đoạn, giáp **đặt lại về 2** (`e.armor = def.armor`), dù trong vòng giáp đã bị bóc mấy mảnh. Boss **không** choáng, ý định vòng kế vẫn là `quet-re`, ×150 vẫn áp 2 vòng. Không phát sự kiện mới cho lần đặt lại giáp. Hai thứ tự trong cùng một vòng vì vậy cho cùng kết quả về giáp và choáng. Giao diện hiện chưa đọc giáp từ trạng thái: nhật ký chỉ in theo sự kiện, nên ca này vẫn hiện "(còn 0)" và "… vỡ! Nó choáng và lộ điểm yếu." mà không báo giáp về 2. Hiển thị giáp từ trạng thái và sửa câu vỡ giáp thuộc T-138.
+  - Số liệu cụ thể dev cân bằng sao cho đội Nấm Ô Lv. 2 + Cú + một pet nữa thắng được trong khoảng **8–12 vòng** mà không cần cày; **13 vòng được chấp nhận** khi người chơi phòng thủ liên tục (mô phỏng: chỉ gặp ở chiến lược phòng thủ nhiều, không đổi chỗ). Số đo đội thật (Nấm Ô Lv. 2 + Cú Lv. 1 + Ốc Lv. 1) ở GAME-BRIEF M6 và `tests/combat/t137-balance.test.ts`.
 - Quái NG:
   - lấy chỉ số loài gốc, HP ×120 / 100;
   - Nấm Ô NG và Bọ Đèn NG mỗi loài có vòng ý định riêng, ít nhất một ý định có Ô Gai hoặc diện rộng;

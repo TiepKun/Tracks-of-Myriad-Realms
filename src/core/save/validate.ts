@@ -10,7 +10,7 @@ import { withLoan } from '../state/npc';
 import { createInitialState, START_REGION_ID } from '../state/initial';
 import type { DungeonProgress, HeroBody, HeroCalling, PetInstance, TraceState } from '../state/types';
 import { getOwn, hasKey, setOwn } from '../util/record';
-import type { SaveLatest } from './types';
+import { LATEST_VERSION, type SaveLatest } from './types';
 
 /** Dữ liệu loài (nếu có) để kiểm speciesId và kẹp HP theo `hpByLevel`. Chưa có thì chỉ kẹp HP ≥ 0. */
 export interface ValidateContext {
@@ -372,7 +372,8 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
   }
 
   // dungeons (V2, T-136). Mỗi hang chuẩn hóa độc lập theo `DungeonDef`; phòng/Đài không có trong dữ liệu bị lọc,
-  // `activeBrazier` phải thuộc `litBraziers`, `bossDefeated` thì phòng boss phải đã xong. Một lượt, nên chạy lại không đổi gì.
+  // `activeBrazier` phải thuộc `litBraziers`, `bossDefeated` và phòng boss đã xong đi cùng nhau (thiếu bên nào thì suy từ
+  // bên kia, T-154). Một lượt, nên chạy lại không đổi gì.
   const dungeonDefs = ctx.dungeons ?? DUNGEONS;
   const dungeons: Record<string, DungeonProgress> = {};
   if (!missing('dungeons')) {
@@ -424,6 +425,11 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
         if (bossDefeated && !clearedRooms.includes(def.bossRoomId)) {
           clearedRooms.push(def.bossRoomId);
           note(`Hang "${dId}": đã thắng boss mà thiếu phòng "${def.bossRoomId}" trong clearedRooms, đã thêm.`);
+        } else if (!bossDefeated && clearedRooms.includes(def.bossRoomId)) {
+          // T-154: phòng boss đã xong mà chưa thắng boss là trạng thái kẹt (trận boss bị chặn vì phòng đã xong, clearRoom
+          // không chạy lại nên bossDefeated không bao giờ thành true). Phòng boss chỉ xong khi thắng boss: suy ra đã thắng.
+          bossDefeated = true;
+          note(`Hang "${dId}": phòng boss "${def.bossRoomId}" đã xong mà "bossDefeated" là false, đặt về true.`);
         }
         setOwn(dungeons, dId, { clearedRooms, activeBrazier, litBraziers, bossDefeated });
       }
@@ -447,7 +453,7 @@ export function validateSave(input: unknown, ctx: ValidateContext = {}): { save:
   }
 
   const save: SaveLatest = {
-    version: 2,
+    version: LATEST_VERSION,
     savedAt,
     hero,
     regionId,

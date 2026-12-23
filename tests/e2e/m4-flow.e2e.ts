@@ -201,12 +201,12 @@ test('4+5. ba pet đấu Cú 72 HP, thuần hóa (dời mảnh quặng), Chỉ C
   await page.keyboard.press('KeyE');
   await expectScreen(page, 'ban-do');
   expect((await readSave(page)).flags).toContain('chi-cong-xong');
-  // T-097: kết demo trả pet mượn, đội còn Nấm Ô, Cú vẫn đi theo.
+  // T-097: kết demo trả pet mượn, Cú vẫn đi theo. T-154: Cú (thuần hóa lúc đội đầy, chỉ vào sổ) vào ô Bọ Đèn vừa trống.
   const afterGate = await readSave(page);
   expect(afterGate.pets.some((p) => p.uid.startsWith('loan:') || p.isLoan)).toBe(false);
-  expect(afterGate.party.filter((u) => u !== null)).toEqual(['pet:gap-nam-o']);
+  expect(afterGate.party).toEqual(['pet:gap-nam-o', 'pet:gap-cu-la-ban', null]);
   expect(afterGate.followerUid).toBe('pet:gap-cu-la-ban');
-  await expect(page.locator('.dc-toast')).toContainText('Đã trả Bọ Đèn cho Diệp');
+  await expect(page.locator('.dc-toast')).toContainText('Đã trả Bọ Đèn cho Diệp. Cú La Bàn vào đội.');
   const scene = page.locator('.dct-map.is-reveal');
   await expect(scene).toHaveCount(1);
   await expect(scene.locator('.dct-record-line')).toContainText('Biển Treo', { timeout: 6000 });
@@ -228,7 +228,7 @@ test('4+5. ba pet đấu Cú 72 HP, thuần hóa (dời mảnh quặng), Chỉ C
   s = await readSave(page);
   expect(s.flags).toContain('chi-cong-xong');
   expect(s.pets.some((p) => p.isLoan)).toBe(false);
-  expect(s.party.filter((u) => u !== null)).toEqual(['pet:gap-nam-o']);
+  expect(s.party).toEqual(['pet:gap-nam-o', 'pet:gap-cu-la-ban', null]);
   await expect(page.locator('.dct-map, .dct-ket')).toHaveCount(0);
   expect((await probe(page)).uiBlocking).toBe(false);
   expect(errors).toEqual([]);
