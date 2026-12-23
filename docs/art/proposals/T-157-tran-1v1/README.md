@@ -6,6 +6,10 @@ Lời người dùng (chat dự án, 2026-12-23):
 
 Thay cho T-156 (góc nghiêng A/B/C), đã bỏ.
 
+## Đã chọn
+- 2026-12-23, thẻ chọn trong chat dự án: **Đổi cả game sang nét mịn, làm trận trước** (bản đồ, nhân vật, hang đổi sau). Thay quyết định pixel T-091.
+- Kiểu nét A hay B: đang chờ người dùng.
+
 ## Hình
 - **A · Viền mực** (khuyên): bóng hai mảng, viền tối quanh pet, pet tách rõ khỏi nền.
 - **B · Tô mềm**: không viền, bóng chuyển mềm, sáng hơn.
