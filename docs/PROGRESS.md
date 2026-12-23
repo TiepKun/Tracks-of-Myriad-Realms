@@ -1,7 +1,7 @@
 # Tiến độ Dấu Chân Vạn Giới
 
-**Mốc hiện tại** · M6 · Hang Rễ Gai. **Tạm dừng 2026-12-18** theo yêu cầu người dùng (hết usage tuần). Đặc tả: docs/design/M6-hang-re-gai.md. Hình: T-093 B.
-**Bước tiếp theo** · (1) `scripts/team/status.sh`; (2) chạy lại `npm run check` + `npm run e2e` trên main (đã gộp T-134 luật nhiều địch + T-136 bản lưu V2, kết quả e2e lần trước bị mất); (3) giao lại T-135 reviewer (luật combat + bản lưu V2); (4) artist làm tiếp T-139 VFX hang (thư mục dở chưa commit), có ảnh thì hỏi trong chat dự án; (5) T-137 dữ liệu 5 phòng + cân bằng boss (hiện thắng ~5 vòng, cần 8–12); rồi T-138, T-140, T-141.
+**Mốc hiện tại** · M6 · Hang Rễ Gai, đang làm (cập nhật 2026-12-23). M0–M5 đóng (M5 đóng 2026-12-13). Đặc tả: docs/design/M6-hang-re-gai.md. Hướng mới do người dùng chốt 2026-12-23: trận 1v1 nhìn từ sau lưng pet ta, mang 3 pet, đổi pet mất lượt; cả game đổi sang nét mịn (docs/art/CHOSEN.md, T-091-huong-render-v3), làm trận trước, rồi bản đồ, nhân vật, hang. Kiểu nét cụ thể chưa chốt.
+**Bước tiếp theo** · (1) `scripts/team/status.sh` trước mỗi báo cáo; (2) chờ thiết kế và luật trận 1v1 (T-156, T-157, nhánh claude/project-thread-4tftww) và kiểu nét mịn (người dùng chọn "Vẽ lại"); (3) T-141 reviewer duyệt đóng M6, sau khi có hai thứ trên; (4) người dùng duyệt lời thoại cứu Nhạn (Hộp thư đến); (5) PM quyết nhánh worktree-wf_2deafd7d-d26-1 (T-155, chưa gộp) gộp hay bỏ, sau khi có thiết kế 1v1; (6) sửa CLAUDE.md mục "Quyết định đã chốt" (đang ghi pixel 2.5D) khi kiểu nét chốt.
 ## Checklist
 
 - [x] M0 · Chốt engine và camera, viết ARCHITECTURE, scaffold repo, đề xuất hình ảnh đầu tiên.
@@ -10,7 +10,7 @@
 - [x] M3 · Gọi một pet theo chân, cho ăn/nâng Lv. 2, dùng Che Mưa và thử đủ ba pet ra sân.
 - [x] M4 · Hai dạng dấu vết dẫn tới cùng cuộc gặp Cú La Bàn. Dấu vết giữ qua tải lại và thua trận.
 - [x] M5 · Pixel 2.5D, nhân vật nam/nữ, 4 pet, sân trận 3D, VFX, khung chuyển động, trang phục, bản đồ M, lối tắt Gờ Đá của Ốc. Đóng 2026-12-13.
-- [ ] M6 · Hang Rễ Gai (dungeon tím đen, lần đầu dựng tay, vào lại xếp ngẫu nhiên).
+- [ ] M6 · Hang Rễ Gai (dungeon tím đen, lần đầu dựng tay, vào lại xếp ngẫu nhiên). Đang làm: logic, cốt truyện và VFX xong; render và trận 1v1 chờ thiết kế mới (2026-12-23).
 
 ## Nhật ký
 
@@ -43,6 +43,14 @@
 | T-083, T-096…T-099, M4 đóng | Xong 2026-12-12 | Reviewer: ĐẠT, không lỗi chặn. Sửa trước khi đóng: validate dấu vết theo HUNTS (id lạ, manh mối đổi tên, clueIds rỗng không còn kẹt); kết demo trả pet mượn (sự kiện loans-returned, Diệp không cho mượn lại); lý do hết vé, ghim Điểm gặp ở Bãi Đá; ARCHITECTURE | worktree HEAD 68095b7 sạch: 615 test, build qua (PM kiểm); e2e m4-flow + t080 + t081 11/11. Để sau: T-100 e2e ép nhánh bằng cấy bản lưu; discardPending khi ghi lỗi cho quay lại (rủi ro thấp) |
 | Đợt 2026-12-12 (T-090…T-095, T-055, T-053, T-100) | Xong / tạm dừng | Thiết kế lại V2 được duyệt: pixel 2.5D dạng 3D lọc pixel (T-091 v2 A), bản đồ các tầng (T-092 C), lộ trình M5 demo → M6 Hang Rễ Gai → M7 Tiên Giới, thu phục A, Hang Gai C, giới thêm để hậu truyện. GAME-BRIEF/GDD/CLAUDE.md cập nhật. Dọn toast Diệp, encounter-preview, seed e2e. T-101 mở rồi tạm dừng | worktree HEAD sạch 612 test; npm run e2e 57/57 (13,9 phút). Codex: sol61 6, sol62 4 |
 | M5 đóng | 2026-12-13 | T-101…T-132: render pixel 2.5D, T-075 C nam/nữ, T-076 C Ốc, T-104 B chuyển động, T-105 C trang phục + Tủ đồ, T-107/T-120 VFX, T-108 B bản đồ, T-114 sân trận, T-128 Gờ Đá; reviewer T-127 → T-130/T-131 (lỗi chồng vòng ở sân trận) /T-132 (tua sân) | Worktree sạch 30eafb9+: npm run check 765 test qua; npm run e2e 91 qua 1 bỏ qua (22,2 phút); Metal 60 FPS đi bộ + trận (M4, 1280×720) |
+| 2026-12-23 · T-152 | Xong | Hoạt ảnh đi/chạy/đứng (người B, pet A), Shift chạy; commit 8b7fef4 (đóng), 15dd5b9 (GIF) | Theo báo cáo PM, chưa chạy lại trong đợt này |
+| 2026-12-23 · T-154 | Xong | Ốc ở hốc rễ Lối Rễ, trả pet mượn, giáp, bù bản lưu; commit 8b7fef4 (đóng) | Theo báo cáo PM, chưa chạy lại trong đợt này |
+| 2026-12-23 · T-149 | Xong | VFX hang bộ C 12–16 khung, Codex astra63max; docs/art/proposals/T-149-vfx-hang-gif/; commit ca1acdf, 8b7fef4 | Theo báo cáo PM |
+| 2026-12-23 · T-138 | Xong | Trận nhiều địch, Ô Gai, giáp boss, VFX dải; commit 53e530c (đóng) | Trên main: check 1031 test, e2e 121 qua (theo báo cáo PM) |
+| 2026-12-23 · T-155 | [!] Dừng | HUD trận theo nhịp sân; reviewer vòng 2 đạt có điều kiện; commit df797f6 (giao), 98a355e (dừng). Nhánh worktree-wf_2deafd7d-d26-1 đã đẩy GitHub, chưa gộp main | Dừng vì đổi hướng trận sang 1v1 |
+| 2026-12-23 · T-140 | Xong | Cứu Nhạn: cốt truyện, cờ, bản lưu bù; ảnh docs/art/ingame/T-140; commit 98b3db3 (đóng), 7e4d9fa (ảnh) | Check 1057 test, e2e liên quan 18/18 (theo báo cáo PM) |
+| 2026-12-23 · T-153 | [!] Dừng hẳn | Bản render pixel phòng hang; commit 6771a18 | Thay bằng hướng nét mịn |
+| 2026-12-23 · Đổi hướng | Người dùng chốt | docs/art/CHOSEN.md dòng T-091-huong-render-v3; commit 6771a18, 98a355e | (1) Trận đổi sang 1v1 nhìn từ sau lưng pet ta, mang 3 pet, đổi pet mất lượt; thiết kế và luật ở nhánh claude/project-thread-4tftww (T-156, T-157). (2) Cả game đổi sang nét mịn, làm trận trước, rồi bản đồ, nhân vật, hang; thay hướng pixel T-091. Kiểu nét cụ thể chưa chốt (người dùng chọn "Vẽ lại") |
 
 ## Đo hiệu năng M1
 
@@ -97,6 +105,14 @@ Với Metal, 16,7 ms là trần vsync 60 Hz nên chưa biết khoảng dư thậ
 ## Lỗi còn lại và việc chưa kiểm chứng
 
 Cập nhật theo kết quả thực tế khi bắt đầu triển khai. Ghi cách tái hiện, điều kiện môi trường và bước xử lý tiếp theo nếu có.
+
+2026-12-23 (lấy từ mục Hộp thư đến của docs/TODO.md, chưa ID):
+
+- T-155 còn lại (việc dừng, dùng khi dựng HUD 1v1): chữ nổi nằm trong thẻ địch nên mờ theo `.is-down` khi đòn kết liễu (BattleScreen.ts:131/299, battle.css:103); vòng cuối lộ kết quả trước hình, thanh lệnh ẩn và nhắc "vòng cuối" ngay lúc chốt (BattleScreen.ts:493/618); nhỏ: Tập trung trên thẻ lệch nút Kỹ năng lúc sân diễn, người dùng chuột không tua được, chữ nổi ô phải có thể đè nhãn Vòng, ARCHITECTURE chưa ghi hợp đồng onRound(events,onBeat) và BattleStage.play(events,onShow).
+- T-140 còn lại: F5 khi màn kết quả boss còn mở thì mất lời cứu (cờ đã ghi, toast chưa hiện); ground.ts padCells vẫn tô ô đất ở (12; 18,5) khi Nhạn chưa xuất hiện; toast sửa lỗi và toast lời cứu đè nhau khi nạp bản lưu ca T-154.
+- Phần render M6 §5 còn thiếu (làm sau khi chốt nét mịn): hang đã thanh tẩy nhạt màu khi vào lại; Cờ Dấu Chân và nút node-hang-re-gai trên bản đồ M; Nhạn bị rễ trói sau boss ở Lòng Rễ trước trận; mô hình Nhạn thật (đang là khối tạm).
+- Chờ người dùng: duyệt lời thoại cứu Nhạn và hai ý cốt truyện mới (docs/GDD-NARRATIVE.md chương I½).
+- Chưa kiểm chứng: docs/TODO.md trên main chưa có dòng T-156, T-157; thiết kế 1v1 chỉ thấy ở nhánh claude/project-thread-4tftww (GitHub, a054ea9). Số test và e2e nêu trong nhật ký 2026-12-23 là theo báo cáo PM, đợt viết tài liệu này không chạy lại.
 
 T-021 (e2e M1, bản production): không có lỗi game. Chưa kiểm chứng: ca e (blur) dùng sự kiện `blur` phát từ mã vì headless không có focus cửa sổ thật; e2e chỉ chạy 1280×720 (HUD ở 1920×1080 chưa kiểm bằng e2e, chỉ có đo hiệu năng); chưa thử Firefox/Safari; đường đi giữa các vách dựa vào thời gian giữ phím nên nếu máy chậm dưới ~10 FPS (dt bị kẹp 0,1 s) ca b có thể lệch. → Đã sửa ở T-034 (đi theo đầu dò; HUD 1920×1080 có e2e).
 
