@@ -585,7 +585,8 @@ export class BattleScreen {
     this.submit.classList.toggle('is-playing', this.lastBusy && !this.locked);
     const pickWho = picking && this.active ? `Chọn địch cho ${petName(real, this.active)}: ←/→ hoặc bấm thẻ địch, Enter xác nhận, Esc quay lại.` : '';
     const who = pickWho || (this.active ? `Đang chọn lệnh cho ${petName(real, this.active)} (Tab hoặc ←/→ đổi pet).` : '');
-    this.note.textContent = this.message || (closed ? '' : who);
+    // T-155: trận đã kết thúc mà sân còn diễn vòng cuối: báo Enter để xem kết quả ngay.
+    this.note.textContent = this.message || (over ? '' : closed ? 'Đang diễn vòng cuối… (Enter: xem kết quả)' : who);
     this.note.classList.toggle('is-warn', this.message !== '');
     this.actionBar.hidden = closed;
     this.submit.hidden = closed;

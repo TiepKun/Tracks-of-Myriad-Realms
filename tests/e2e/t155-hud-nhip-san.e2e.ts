@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { expectScreen, petSave, probe, seedSave, startNamOBattle, waitNearest, walkTo } from './helpers';
+import { expectScreen, fightAll, petSave, probe, seedSave, startNamOBattle, waitNearest, walkTo } from './helpers';
 import type { SavedPet } from './helpers';
 
 // T-155: HUD trận theo nhịp sân. Sau khi chốt, HP thẻ, giáp, nhật ký, ý định vòng sau chỉ đổi khi sân diễn tới beat tương ứng;
@@ -9,7 +9,7 @@ import type { SavedPet } from './helpers';
 
 type Box = [number, number, number, number];
 interface Frame {
-  t: number; round: string; foeHp: string[]; cardHp: string[]; armor: string; intent: string; log: string; busy: boolean | null;
+  t: number; round: string; foeHp: string[]; cardHp: string[]; armor: string; intent: string; log: string; busy: boolean | null; result: boolean;
   co: Array<{ id: number; text: string; op: number; r: Box }>;
   avoid: Box[];
 }
@@ -34,6 +34,7 @@ async function installRecorder(page: Page): Promise<void> {
           intent: [...txt('.dcb-intent'), ...txt('.dcb-foe-intent')].join('|'),
           log: document.querySelector('.dcb-log')?.textContent ?? '',
           busy: w.__dcvgProbe().stage?.busy ?? null,
+          result: !!document.querySelector('.dcb-result:not([hidden])'),
           co: [...document.querySelectorAll('.dcb-foe-callout')].filter(shown).map((el) => {
             if (!ids.has(el)) ids.set(el, next++);
             return { id: ids.get(el)!, text: el.textContent ?? '', op: Number(getComputedStyle(el).opacity), r: box(el) };
@@ -116,6 +117,23 @@ test('HP địch, HP thẻ pet, nhật ký, ý định vòng sau đổi theo nh�
   console.log(`[T-155] vòng 2: HP thẻ pet đổi sau ${Math.round(rec[cardAt]!.t - rec[r2]!.t)} ms`);
   expect(rec[cardAt]!.t - rec[r2]!.t).toBeGreaterThanOrEqual(1200);
   expect(await page.locator('.dcb-card-hp').allTextContents()).toEqual(rec[rec.length - 1]!.cardHp);
+});
+
+test('kết quả trận chỉ hiện khi sân diễn xong cú đánh cuối, không trước', async ({ page }) => {
+  await seedSave(page, petSave(TRIO, TRIO.map((p) => p.uid)), 'Lối Rễ');
+  await startNamOBattle(page);
+  await page.waitForTimeout(800);
+  await installRecorder(page);
+  await fightAll(page, 30);
+  await expect(page.locator('.dcb-result-text')).toContainText('Nấm Ô');
+  const rec = await frames(page);
+  const shown = firstAt(rec, 0, (f) => f.result);
+  const dead = firstAt(rec, 0, (f) => /^HP 0\//.test(f.foeHp[0] ?? ''));
+  expect(shown).toBeGreaterThan(0);
+  expect(dead, 'HP địch về 0 trên thẻ trước khi kết quả hiện').toBeGreaterThanOrEqual(0);
+  expect(dead).toBeLessThanOrEqual(shown);
+  expect(rec[shown]!.busy).toBe(false);
+  console.log(`[T-155] kết quả hiện sau khi HP địch về 0 trên thẻ ${Math.round(rec[shown]!.t - rec[dead]!.t)} ms`);
 });
 
 // Trận hang vào bằng bản lưu v2 đặt sẵn ở phòng (cùng cách t138).
