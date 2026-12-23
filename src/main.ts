@@ -23,6 +23,8 @@ import { BrazierScreen } from './ui/BrazierScreen';
 import { installProbe } from './game/probe';
 import { FollowTrail } from './game/follow';
 import { planRecovery } from './game/recovery';
+import { storyToast } from './game/story';
+import type { StoryToast } from './game/story';
 import { defaultSpawn } from './game/spawns';
 import { HeroSelect } from './ui/HeroSelect';
 import { LoadErrorScreen } from './ui/LoadErrorScreen';
@@ -239,6 +241,8 @@ let session: Session | null = null;
 let battleScreen: BattleScreen | null = null;
 /** Đổi vùng hiển thị hoãn tới khi màn kết quả trận đóng (T-130 G4). */
 let pendingRegion: { id: string; spawn?: string } | null = null;
+/** T-140: lời cốt truyện (cứu Nhạn) phát trong lúc màn trận còn mở; hiện khi màn kết quả đóng. */
+const pendingStories: StoryToast[] = [];
 let tamingScreen: TamingScreen | null = null;
 let partyScreen: PartyScreen | null = null;
 let outfitScreen: OutfitScreen | null = null;
@@ -354,6 +358,11 @@ function attach(s: Session): void {
         showToast(uiRoot, `Đã trả ${names.join(', ')} cho Diệp.${tail}`, joined.length > 0 ? 6000 : 4000);
       } else if (e.kind === 'pet-upgraded' && e.lines) {
         showToast(uiRoot, e.lines.join(' '), 4000 + 2500 * e.lines.length);
+      } else if (e.kind === 'npc-rescued') {
+        // T-140 (M6 §5): móc sau boss đã cứu Nhạn. Màn trận (nào cũng vậy) còn mở thì để sau khi đóng.
+        const t = storyToast(e);
+        if (t && battleScreen) pendingStories.push(t);
+        else if (t) showToast(uiRoot, t.text, t.ms);
       } else if (e.kind === 'dungeon-entered' && e.lines.length > 0) {
         // T-137 (M6 §1): lần đầu vào hang, một câu của Nhà Chinh Phục về dấu khắc của Nhạn; bộ Trùm Rễ Đêm mở theo cờ.
         showToast(uiRoot, `${e.lines.join(' ')} (Mở bộ Trùm Rễ Đêm trong Tủ đồ.)`, 4000 + 2500 * e.lines.length);
@@ -419,6 +428,7 @@ if (plan.screen === 'load-error') {
   hud.setVisible(true);
   openTamingIfPending(); // tải lại giữa lúc chờ thuần hóa: về lại màn thuần hóa
   if (plan.toast) showToast(uiRoot, plan.toast);
+  for (const t of plan.stories ?? []) showToast(uiRoot, t.text, t.ms); // T-140: bản lưu cũ được bù móc sau boss
 }
 
 function dispatchCmd(cmd: GameCommand): ReturnType<Session['dispatch']> {
@@ -447,6 +457,7 @@ function openBattle(state: GameState): void {
         loadRegion(r.id, r.spawn);
         hud.setVisible(true);
       }
+      for (const t of pendingStories.splice(0)) showToast(uiRoot, t.text, t.ms);
       openTamingIfPending();
     },
   });
@@ -648,6 +659,7 @@ installProbe(window, window.location.search, {
   stage: () => stage?.info() ?? null,
   vfx: () => ({ active: vfx.active(), played: [...vfx.history()], held: vfx.heldKeys() }),
   gait: () => ({ hero: hero.gait, follower: followerView?.gait ?? null, heroShown: hero.group.visible }),
+  npcs: () => current?.visibleNpcs() ?? [],
   screen: () => (brazierScreen ? 'dai-lua' : ketDemo ? 'ket-demo' : outfitScreen ? 'tu-do' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,
