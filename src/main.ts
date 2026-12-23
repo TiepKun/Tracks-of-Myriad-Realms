@@ -1,7 +1,6 @@
 import { Color, Scene } from 'three';
 import './ui/ui.css';
 import './ui/battle.css';
-import './ui/battle-side.css';
 import './ui/party.css';
 import './ui/trace.css';
 import { loadGame } from './core/save/load';
@@ -46,7 +45,7 @@ import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
 import { AssetCache } from './render/AssetCache';
 import { BattleStage } from './render/BattleStage';
-import { STAGE_SHOTS, clampCenter } from './render/stage-layout';
+import { clampCenter } from './render/stage-layout';
 import { CameraRig, DIST_MIN } from './render/CameraRig';
 import { FollowerView } from './render/FollowerView';
 import { HeroView } from './render/HeroView';
@@ -160,7 +159,7 @@ function openStage(battle: BattleState): void {
   if (getOwn(ENCOUNTERS, battle.encounterId)?.elementCounter === true) vfx.preloadGroup('hang'); // T-138: dải trận hang nạp theo vùng
   const anchor = current.def.interactables.find((i) => i.kind === 'encounter' && i.id === getOwn(ENCOUNTERS, battle.encounterId)?.anchorId);
   const c = clampCenter(anchor ?? pos, current.def.size);
-  stage = new BattleStage(cache, c, rig.yaw, vfx, e2e.goc ? STAGE_SHOTS[e2e.goc] : null);
+  stage = new BattleStage(cache, c, rig.yaw, vfx);
   scene.add(stage.group);
   hero.setPosition(stage.layout.hero.x, stage.layout.hero.z);
   hero.setFacing(stage.layout.oursFacing);
@@ -178,7 +177,6 @@ function closeStage(): void {
   if (!stage) return;
   stage.dispose();
   stage = null;
-  rig.setShot(null);
   hero.setPosition(pos.x, pos.z, heroY);
   rig.setDistance(savedDist);
 }
@@ -187,15 +185,13 @@ renderer.onTick((dt) => {
   syncFollower();
   const ph = session?.getState().persistent.hero ?? null;
   hero.setBody(ph?.body ?? 'nam', e2eOutfit ?? heroOutfit(ph)); // T-118/T-125: nam/nữ và bộ đang mặc theo bản lưu (không làm gì khi không đổi)
-  vfx.update(dt, rig.camera, renderer.texelMeters(), stage?.shot?.vfxScale);
+  vfx.update(dt, rig.camera, renderer.texelMeters());
   if (!current) return;
   if (stage) {
     current.update(dt);
     stage.update(dt);
     hero.update(dt, false);
-    const shot = stage.cameraShot();
-    rig.setShot(shot);
-    rig.update(shot?.x ?? stage.layout.focus.x, shot?.z ?? stage.layout.focus.z, dt);
+    rig.update(stage.layout.focus.x, stage.layout.focus.z, dt);
     hero.chestPoint(chest);
     fader.update(rig.camera, current.group, chest, dt);
     return;
@@ -455,7 +451,6 @@ function openBattle(state: GameState): void {
     },
   });
   battleScreen = screen;
-  screen.el.classList.toggle('is-side', e2e.goc !== null);
   uiRoot.append(screen.el);
 }
 

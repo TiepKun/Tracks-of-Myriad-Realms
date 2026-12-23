@@ -105,8 +105,7 @@ export class VfxLayer {
   }
 
   /** `texel`: mét trên mỗi texel của hậu kỳ, để texel sprite trùng texel màn (không méo khi zoom). */
-  update(dtSec: number, camera: Camera, screenTexel: number, scale = 1): void {
-
+  update(dtSec: number, camera: Camera, texel: number): void {
     if (this.disposed) return;
     camera.matrixWorld.extractBasis(R, U, Z);
     for (const p of [...this.plays]) {
@@ -121,7 +120,6 @@ export class VfxLayer {
       }
       p.mesh.visible = f !== null;
       if (f === null) continue;
-      const texel = screenTexel * (p.hold === undefined ? scale : 1); // dải giữ (Ô Gai) không phóng để không che pet
       p.map.offset.x = f / p.def.frames;
       p.mesh.quaternion.copy(camera.quaternion);
       p.mesh.scale.setScalar(FRAME_TEXELS * texel);
