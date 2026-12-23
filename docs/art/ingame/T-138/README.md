@@ -5,8 +5,8 @@ Quay bằng Playwright (`recordVideo` 1280x720) trên bản production, bản l�
 | Cảnh | GIF | Bảng khung | Cho thấy gì |
 |---|---|---|---|
 | `chon-o-dich` | `chon-o-dich.gif` (74 khung) | `chon-o-dich-khung.png` | Hành Lang Gai, ba Bọ Đèn/Nấm Nhiễm Gai. Bấm 1 (Đánh thường), vòng sáng chọn ô địch, ←/→ đổi giữa Trái, Giữa, Phải (thẻ địch viền sáng), Enter chốt ô, thẻ pet ghi lệnh kèm ô. |
-| `dien-rong-o-gai` | `dien-rong-o-gai.gif` (51 khung) | `dien-rong-o-gai-khung.png` | Chốt vòng 1; địch tung đòn diện rộng (Quét Sáng Gai, thẻ ta bị nhắm), "Khắc hệ!", Ô Gai mọc trên ô ta (nhãn "Ô Gai · còn 2 vòng" trên thẻ Cú và Ốc). |
-| `boss-vo-giap` | `boss-vo-giap.gif` (90 khung) | `boss-vo-giap-khung.png` | Lòng Rễ, Mẹ Rễ Ngược: Nấm Ô khắc hệ ("Khắc hệ!", Giáp Gai 2/2 xuống 1/2), vòng 4 giáp 0/2, chữ nổi "Khắc hệ! Vỡ giáp!", thẻ ý định "Choáng - không làm gì" và "Địch lộ điểm yếu x1,5" (khung 66 đến 78). |
+| `dien-rong-o-gai` | `dien-rong-o-gai.gif` (77 khung) | `dien-rong-o-gai-khung.png` | Chốt vòng 1; sân diễn đòn diện rộng Bào Tử Gai (diện rộng 2 ô + đặt Ô Gai): Nấm Ô Nhiễm Gai tung bào tử trúng ô Giữa và Phải (khung 41 đến 51, "Khắc hệ!"), tinh thể gai mọc trên hai ô đó (khung 51 đến 76), thẻ Cú và Ốc hiện nhãn "Ô Gai · còn 2 vòng". HUD đã sang ý định vòng 2 (Quét Sáng Gai) từ lúc chốt, đó chưa phải đòn đang diễn. GIF ghi tới khi nút chốt hết "Đang diễn…" cộng 0,8 giây. |
+| `boss-vo-giap` | `boss-vo-giap.gif` (90 khung) | `boss-vo-giap-khung.png` | Lòng Rễ, Mẹ Rễ Ngược: Nấm Ô khắc hệ ("Khắc hệ!", Giáp Gai 2/2 xuống 1/2); giáp vỡ khi giải quyết vòng 3 (chữ nổi "Khắc hệ! Vỡ giáp!", giáp 0/2); HUD sang vòng 4 hiện ý định "Choáng - không làm gì" và "Địch lộ điểm yếu x1,5" (khung 66 đến 78). |
 | `boss-doi-giai-doan` | `boss-doi-giai-doan.gif` (72 khung) | `boss-doi-giai-doan-khung.png` | Boss còn 121/250 HP: chữ nổi "Khắc hệ! Giai đoạn 2!" (khung 34 đến 44), Giáp Gai hồi 2/2, ý định đổi thành "Quét Rễ - 4 sát thương mỗi ô (40%) -> cả hàng". |
 
 Bảng khung: 16 khung chọn đều, ghi "khung i/n" theo số thứ tự trong GIF.
@@ -24,7 +24,7 @@ ffmpeg -ss <bắt đầu> -t <dài> -i raw-<cảnh>/*.webm \
   -loop 0 <cảnh>.gif
 ```
 
-Đoạn cắt đã dùng (giây trong video): chon-o-dich 3.6 +6.2; dien-rong-o-gai 2.9 +4.2; boss-vo-giap 4.0 +7.5; boss-doi-giai-doan 16.8 +6.0 (hai cảnh boss cùng một video).
+Đoạn cắt đã dùng (giây trong video): chon-o-dich 3.6 +6.2; dien-rong-o-gai 3.4 +6.4; boss-vo-giap 4.0 +7.5; boss-doi-giai-doan 16.8 +6.0 (hai cảnh boss cùng một video).
 
 ## Lưu ý khi quay
 

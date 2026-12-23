@@ -82,7 +82,10 @@ test('cảnh b: dien-rong-o-gai', async ({ browser }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('.dcb-card-spike:visible').first()).toContainText('Ô Gai', { timeout: 15000 });
   m.spike = now();
-  await page.waitForTimeout(2200);
+  // Mốc theo nhịp sân, không theo HUD: nút chốt có lớp is-playing suốt lúc sân diễn đòn; chờ nó hết rồi thêm 0,8 giây.
+  await page.locator('.dcb-submit.is-playing').first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => undefined);
+  await page.locator('.dcb-submit.is-playing').first().waitFor({ state: 'detached', timeout: 30000 });
+  await page.waitForTimeout(800);
   m.end = now();
   marks['dien-rong-o-gai'] = m; saveMarks();
   await ctx.close();
@@ -122,7 +125,6 @@ test('cảnh c và d: boss Lòng Rễ', async ({ browser }) => {
   await page.waitForTimeout(3500);
   m.end = now();
   const ev = await page.evaluate(() => (window as unknown as { __ev: { t: number; s: string }[] }).__ev);
-  m.events = 0;
   const evs = ev.map((e) => ({ at: e.t - wallStart, s: e.s }));
   writeFileSync(`${DIR}/boss-events.json`, JSON.stringify(evs, null, 1));
   marks['boss'] = m; saveMarks();
