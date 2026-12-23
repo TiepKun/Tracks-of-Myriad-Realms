@@ -66,6 +66,7 @@ test('viewport 960x540, hai toast cùng lúc (ca T-154): không giao nhau, khôn
   await page.setViewportSize({ width: 960, height: 540 });
   await seedSave(page, save('hrg-5-long-re', FLAGS, false), 'Lòng Rễ');
   await expect(page.locator('.dc-toast').first()).toBeVisible();
+  await expect(page.locator('.dc-toast')).toHaveCount(2);
   const toasts = await boxes(page, '.dc-toast');
   expect(toasts.length).toBeGreaterThan(0);
   for (let i = 0; i < toasts.length; i++) for (let j = i + 1; j < toasts.length; j++) expect(overlap(toasts[i]!, toasts[j]!)).toBe(false);

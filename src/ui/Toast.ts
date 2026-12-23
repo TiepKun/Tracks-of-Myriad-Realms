@@ -36,7 +36,10 @@ function drop(stack: HTMLElement, t: HTMLElement): void {
 function arm(root: HTMLElement, stack: HTMLElement, t: HTMLElement, ms: number): void {
   const old = timers.get(t);
   if (old !== undefined) clearTimeout(old);
-  t.dataset.deadline = String(Date.now() + ms);
+  const now = Date.now();
+  const prev = Number(t.dataset.deadline);
+  const deadline = Number.isFinite(prev) && t.dataset.deadline !== undefined ? Math.max(prev, now + ms) : now + ms; // gia hạn không rút ngắn
+  t.dataset.deadline = String(deadline);
   timers.set(
     t,
     setTimeout(() => {
@@ -45,7 +48,7 @@ function arm(root: HTMLElement, stack: HTMLElement, t: HTMLElement, ms: number):
         stack.remove();
         if (stacks.get(root) === stack) stacks.delete(root);
       }
-    }, ms),
+    }, deadline - now),
   );
 }
 

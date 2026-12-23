@@ -53,4 +53,19 @@ describe('T-160: ô đất NPC theo cờ', () => {
     scene.dispose();
     expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
   });
+
+  it('RegionScene dựng sẵn với cờ: ô Nhạn là ô đất ngay, setFlags cùng cờ không tăng cache, dispose trả hết', () => {
+    const cache = new AssetCache();
+    const plain = new RegionScene(tram, new AssetCache());
+    const [i, j] = nhanCell();
+    const hidden = cellColor(groundOf(plain), i, j);
+    plain.dispose();
+    const scene = new RegionScene(tram, cache, [FLAG_NHAN_DUOC_CUU]);
+    expect(cellColor(groundOf(scene), i, j)).not.toBe(hidden);
+    const before = cache.stats();
+    scene.setFlags([FLAG_NHAN_DUOC_CUU]);
+    expect(cache.stats()).toEqual(before);
+    scene.dispose();
+    expect(cache.stats()).toEqual({ entries: 0, refs: 0 });
+  });
 });
