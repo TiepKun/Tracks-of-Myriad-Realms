@@ -23,7 +23,7 @@ async function seedRoom(page: Page, roomId: string, regionName: string, cleared:
   await expect(page.getByText(/Đã sửa \d+ lỗi nhỏ/)).toHaveCount(0); // bản lưu cấy vào phải sạch, không để validator che lỗi
 }
 
-interface StageProbe { enemies: number; pick: number | null; marks: number[]; enemyScale: number }
+interface StageProbe { enemies: number; pick: number | null; marks: number[]; enemyScale: number; busy: boolean }
 interface VfxProbe { played: string[]; held: string[] }
 const stageOf = async (page: Page): Promise<StageProbe> => ((await probe(page)) as unknown as { stage: StageProbe }).stage;
 const vfxOf = async (page: Page): Promise<VfxProbe> => ((await probe(page)) as unknown as { vfx: VfxProbe }).vfx;
@@ -162,6 +162,8 @@ test('Lòng Rễ: vỡ giáp, Choáng, đổi giai đoạn hiện chữ nổi, n
   // Nấm Ô khắc hệ mỗi vòng; Cú và Ốc cũng đánh. Đánh tới khi hết giáp rồi tới giai đoạn 2 (hoặc hết trận).
   let maxTargets = 0;
   await fightAll(page, 40, async () => {
+    // T-155: nhật ký, ý định và giáp đổi theo nhịp sân: chờ sân diễn xong vòng trước rồi mới đọc HUD.
+    await expect.poll(async () => (await stageOf(page)).busy, { timeout: 10_000 }).toBe(false);
     maxTargets = Math.max(maxTargets, await page.locator('.dcb-card.is-target').count());
     if ((await page.locator('.dcb-log').textContent())?.includes('giai đoạn 2')) throw new Error('stop');
   }).catch(() => undefined);
