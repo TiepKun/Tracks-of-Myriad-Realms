@@ -49,7 +49,7 @@ test('hai toast cùng lúc (sửa lỗi + lời cứu): xếp dọc, hộp khôn
 });
 
 test('ô đất của Nhạn chỉ có khi Nhạn hiện: chưa cứu thì là nền thường, đã cứu thì như Diệp', async ({ page, browser }) => {
-  await seedSave(page, save('tram-giao-gioi', FLAGS, false), 'Trạm Giao Giới');
+  await seedSave(page, petSave([NAM, CU, OC], [CU.uid, NAM.uid, OC.uid], { regionId: 'tram-giao-gioi', flags: FLAGS }), 'Trạm Giao Giới'); // chưa vào hang: chưa cứu Nhạn
   await expect.poll(async () => (await probe(page)).npcs).toEqual(['diep']);
   const before = (await probe(page)).npcGround;
   await page.screenshot({ path: '.playwright-mcp/T-160-tram-chua-cuu.png' });
