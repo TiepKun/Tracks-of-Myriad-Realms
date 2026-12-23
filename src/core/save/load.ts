@@ -1,7 +1,8 @@
 import { DUNGEONS } from '../data/dungeons';
 import { speciesHpTable } from '../data/species';
 import { HUNTS } from '../data/traces';
-import type { GameState } from '../state/types';
+import { backfillBossHooks } from '../state/dungeon';
+import type { GameEvent, GameState } from '../state/types';
 import { createInitialState } from '../state/initial';
 import { migrate } from './migrate';
 import { fromSave } from './serialize';
@@ -10,7 +11,15 @@ import { validateSave, type ValidateContext } from './validate';
 
 export type LoadResult =
   | { kind: 'moi' }
-  | { kind: 'da-nap'; state: GameState; repaired: string[] }
+  | {
+      kind: 'da-nap'; state: GameState; repaired: string[];
+      /**
+       * T-140. Sự kiện của móc sau boss chạy bù (bản lưu đã thắng boss ở bản build chưa có móc, ví dụ thiếu cờ cứu Nhạn):
+       * `state` đã có hiệu lực của móc; tầng game hiện lời (một lần cho tới khi bản lưu được ghi lại). Không tính là sửa
+       * lỗi (`repaired`), không chép `.bak`: chỉ thêm cờ, không bỏ dữ liệu nào.
+       */
+      backfill?: GameEvent[];
+    }
   | { kind: 'loi'; reason: string; canStartNew: boolean };
 
 /**
@@ -98,7 +107,13 @@ export function loadGame(store: SaveStore, ctx: ValidateContext = defaultValidat
       return { kind: 'loi', canStartNew: false, reason: `Bản lưu ${what} nhưng không chép được bản dự phòng: ${bad}` };
     }
   }
-  return { kind: 'da-nap', state: { persistent: fromSave(save), session: createInitialState().session }, repaired };
+  const caught = backfillBossHooks(fromSave(save), ctx.dungeons ?? DUNGEONS);
+  return {
+    kind: 'da-nap',
+    state: { persistent: caught.persistent, session: createInitialState().session },
+    repaired,
+    ...(caught.events.length > 0 ? { backfill: caught.events } : {}),
+  };
 }
 
 function errText(e: unknown): string {

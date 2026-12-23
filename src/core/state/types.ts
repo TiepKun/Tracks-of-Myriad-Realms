@@ -260,8 +260,14 @@ export type GameEvent =
   | { kind: 'dungeon-entered'; dungeonId: DungeonId; roomId: RoomId; lines: string[] }
   /** T-137 (M6 §2). Phòng vừa xong: cửa sang phòng sau mở. */
   | { kind: 'room-cleared'; dungeonId: DungeonId; roomId: RoomId }
-  /** T-137 (M6 §5). Vừa thắng boss: `bossDefeated` đã đặt. T-140 nối cảnh cứu Nhạn vào sau sự kiện này. */
+  /** T-137 (M6 §5). Vừa thắng boss: `bossDefeated` đã đặt. Móc `afterBossDefeated` chạy ngay sau (T-140). */
   | { kind: 'boss-defeated'; dungeonId: DungeonId; roomId: RoomId }
+  /**
+   * T-140 (M6 §5). Móc sau boss đã cứu `npcId` (cờ `DungeonDef.rescue.flag` đã đặt). `narration` là lời dẫn, `lines` là
+   * lời người được cứu (dữ liệu `data/npcs.ts`). Phát một lần: ngay sau `boss-defeated`, hoặc khi tải bản lưu cũ đã thắng
+   * boss mà thiếu cờ (`LoadResult.backfill`).
+   */
+  | { kind: 'npc-rescued'; dungeonId: DungeonId; roomId: RoomId; npcId: string; narration: string; lines: string[] }
   /** T-137 (M6 §2). Thắng trận có quái Nhiễm Gai: gai tan, các loài này chạy về rừng (không thuần hóa). */
   | { kind: 'gai-tan'; encounterId: EncounterId; speciesIds: SpeciesId[] }
   /** T-137 (M6 §4). Đã dùng Đài Lửa Tinh: đội hồi đầy, điểm hồi sinh ở đây. `first` = lần đầu thắp Đài này. */

@@ -150,6 +150,8 @@ export function findInteractable(
     if (i.kind === 'clue' && huntClueByAnchor(i.id) && clueView(ctx?.traces ?? [], i.id) === 'an') continue;
     // Vật chỉ hiện khi đã có cờ (phần thưởng trên gờ đá, T-128): chưa có cờ thì không gợi ý.
     if (i.kind === 'clue' && ctx && i.requiresFlags?.some((f) => !ctx.flags.includes(f))) continue;
+    // NPC chỉ có mặt khi đủ cờ (T-140: Nhạn ở Trạm sau khi được cứu). Không có ctx thì coi như chưa có cờ nào.
+    if (i.kind === 'npc' && i.requiresFlags?.some((f) => !(ctx?.flags ?? []).includes(f))) continue;
     if (!standingOk(region, i, pos, ctx?.flags ?? [])) continue;
     const dist = Math.hypot(i.x - pos.x, i.z - pos.z);
     if (dist > i.radius + reach) continue;

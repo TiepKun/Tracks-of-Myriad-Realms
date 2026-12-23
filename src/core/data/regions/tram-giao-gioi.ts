@@ -1,4 +1,5 @@
 import type { RegionDef } from '../../world/region';
+import { FLAG_NHAN_DUOC_CUU } from '../flags';
 
 // TODO(PM): continentId/worldId là giá trị tạm, chờ chốt tên lục địa và thế giới.
 // Gốc tọa độ ở góc tây-bắc; cổng Lối Rễ ở rìa z nhỏ (phía bắc).
@@ -23,6 +24,9 @@ export const TRAM_GIAO_GIOI: RegionDef = {
   ],
   interactables: [
     { id: 'diep', kind: 'npc', x: 18, z: 17, radius: 1.5 },
+    // T-140 (M6 §5): Nhạn về trạm sau khi được cứu ở Hang Rễ Gai; đứng trước góc nhà trạm, cách Diệp 6,2 m, cách điểm
+    // xuất hiện bat-dau 6,3 m (ngoài tầm gợi ý 4 m), nên lối từ cổng hay từ bat-dau tới Diệp không bị Nhạn chen gợi ý.
+    { id: 'nhan', kind: 'npc', x: 12, z: 18.5, radius: 1.5, requiresFlags: [FLAG_NHAN_DUOC_CUU] },
     { id: 'ban-cham-pet', kind: 'care-bench', x: 8, z: 22, radius: 1.5 },
     { id: 'dai-do-vet', kind: 'trace-shrine', x: 23, z: 21, radius: 1.5 },
     { id: 'cong-loi-re', kind: 'gate', x: 15, z: 2.5, radius: 1.5, requiresFlags: ['nhan-bo-den'] },

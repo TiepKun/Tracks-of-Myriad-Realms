@@ -236,6 +236,28 @@ export function diep(): BufferGeometry {
   return b.build();
 }
 
+/**
+ * Nhạn (T-140): hình khối tạm cùng dáng Diệp, áo choàng lục thông và mũ vải kem (theo hướng T-093, chưa phải asset
+ * đã chọn), túi đeo chéo và cọc đo của khảo sát viên. Cao khoảng 1,8 m.
+ */
+export function nhan(): BufferGeometry {
+  const b = new PartBuilder();
+  b.box(0.2, 0.55, 0.22, P.goToi, { x: -0.16, y: 0.28 });
+  b.box(0.2, 0.55, 0.22, P.goToi, { x: 0.16, y: 0.28 });
+  b.box(0.66, 0.8, 0.46, P.coToi, { y: 0.92 });
+  b.box(0.16, 0.55, 0.2, P.coToi, { x: -0.41, y: 0.95 });
+  b.box(0.16, 0.55, 0.2, P.coToi, { x: 0.41, y: 0.95 });
+  b.box(0.3, 0.26, 0.14, P.goGiua, { x: 0.22, y: 0.78, z: 0.28 });
+  b.box(0.06, 1.5, 0.06, P.goSang, { x: 0.56, y: 0.75, z: 0.12 });
+  b.dodeca(0.3, P.daNguoi, { y: 1.68 });
+  b.dome(0.34, 6, P.tocNau, { y: 1.72, sy: 0.9 });
+  b.box(0.78, 0.06, 0.78, P.kem, { y: 1.9 });
+  b.box(0.42, 0.16, 0.42, P.kem, { y: 2.0 });
+  b.box(0.1, 0.1, 0.05, P.vien, { x: -0.1, y: 1.66, z: 0.28 });
+  b.box(0.1, 0.1, 0.05, P.vien, { x: 0.1, y: 1.66, z: 0.28 });
+  return b.build();
+}
+
 /** Vách rễ (đất nổi) cho collider hộp: thân đất, nắp cỏ, rễ nổi dọc chân. Cao `h`. */
 export function rootCliff(w: number, d: number, h: number): BufferGeometry {
   const b = new PartBuilder();

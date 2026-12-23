@@ -91,11 +91,41 @@ export function clearRoom(p: PersistentState, ref: RoomRef): { persistent: Persi
 }
 
 /**
- * Móc sau khi thắng boss của hang (M6 §5). T-140 đặt cờ `nhan-duoc-cuu` và lời Nhạn ở đây, trong cùng kết quả với
- * `bossDefeated`. Hiện chưa làm gì.
+ * Móc sau khi thắng boss của hang (M6 §5, T-140). `clearRoom` gọi ngay khi `bossDefeated` chuyển true, trong cùng kết
+ * quả, nên mọi đường thắng boss (màn trận nào cũng vậy) đều đi qua đây. Hang có `rescue`: đặt cờ cứu và phát
+ * `npc-rescued` (lời dẫn + lời người được cứu). Idempotent theo chính cờ cứu: đã có cờ thì không đổi gì, không phát gì,
+ * nên `backfillBossHooks` gọi lại an toàn.
  */
-export function afterBossDefeated(p: PersistentState, _ref: RoomRef): { persistent: PersistentState; events: GameEvent[] } {
-  return { persistent: p, events: [] };
+export function afterBossDefeated(p: PersistentState, ref: RoomRef): { persistent: PersistentState; events: GameEvent[] } {
+  const rescue = ref.dungeon.rescue;
+  if (!rescue || p.flags.includes(rescue.flag)) return { persistent: p, events: [] };
+  return {
+    persistent: { ...p, flags: [...p.flags, rescue.flag] },
+    events: [{
+      kind: 'npc-rescued', dungeonId: ref.dungeon.id, roomId: ref.room.id, npcId: rescue.npcId,
+      narration: rescue.narration, lines: [...rescue.lines],
+    }],
+  };
+}
+
+/**
+ * Bù móc sau boss cho bản lưu đã thắng boss ở bản build chưa có móc (T-140: `bossDefeated` = true mà thiếu cờ cứu Nhạn).
+ * `loadGame` gọi sau `validateSave` (lúc đó `bossDefeated` đã khớp phòng boss). Chạy móc cho từng hang đã thắng boss;
+ * móc tự bỏ qua khi đã có hiệu lực. Hang không có trong dữ liệu thì bỏ qua. Không đổi gì thì trả đúng `p`.
+ */
+export function backfillBossHooks(p: PersistentState, dungeons: Dungeons): { persistent: PersistentState; events: GameEvent[] } {
+  let next = p;
+  const events: GameEvent[] = [];
+  for (const [dungeonId, prog] of Object.entries(p.dungeons)) {
+    const dungeon = getOwn(dungeons, dungeonId);
+    if (!dungeon || !prog.bossDefeated) continue;
+    const index = dungeon.rooms.findIndex((r) => r.id === dungeon.bossRoomId);
+    if (index < 0) continue;
+    const after = afterBossDefeated(next, { dungeon, room: dungeon.rooms[index]!, index });
+    next = after.persistent;
+    events.push(...after.events);
+  }
+  return { persistent: next, events };
 }
 
 /**
