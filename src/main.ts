@@ -54,7 +54,7 @@ import { OcclusionFader } from './render/OcclusionFader';
 import { Renderer } from './render/Renderer';
 import { RegionScene } from './render/RegionScene';
 import { VfxLayer } from './render/Vfx';
-import { setStill, stillFromSearch } from './render/still';
+import { isStill, setStill, stillFromSearch } from './render/still';
 
 const HERO_SPEED = 5; // m/s
 const HERO_RUN_SPEED = 7; // m/s, giữ Shift (T-152, GDD-NARRATIVE: tăng tốc bằng Shift). Bước chạy 7×0,36 = 2,52 m ≈ bước đi 5×0,48 = 2,4 m nên chân không trượt.
@@ -434,7 +434,12 @@ function openBattle(state: GameState): void {
   const screen = new BattleScreen(battle, {
     dispatch: dispatchCmd,
     onView: (v) => stage?.setView(v),
-    onRound: (events) => stage?.play(events),
+    // T-155: sân báo mốc beat để HUD đổi đúng lúc đòn trúng. Không có sân hoặc ảnh tĩnh e2e (still) thì HUD hiện ngay cả vòng.
+    onRound: (events, onBeat) => {
+      if (!stage) return false;
+      stage.play(events, onBeat);
+      return !isStill();
+    },
     stageBusy: () => stage?.busy ?? false,
     onFastForward: () => stage?.fastForward(),
     onDone: () => {

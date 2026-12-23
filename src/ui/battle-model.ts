@@ -451,6 +451,24 @@ export function stageView(battle: BattleState, active: PetUid | null, ended: boo
   };
 }
 
+/**
+ * T-155. `StageView` khi HUD đi theo nhịp sân. Pet, địch, gục, ô đang chọn lệnh và ô địch đang chọn theo trạng thái thật
+ * (`real`; sân tự hoãn gục tới sau cú đánh cuối). Dấu ô bị nhắm và giáp theo trạng thái HUD đang hiển thị (`shown`): dấu nhắm
+ * giữ ý định đang diễn tới khi sân diễn xong, giáp mất đúng lúc mat-giap/vo-giap diễn. `ended`: trận đã kết thúc theo luật
+ * (hết chọn lệnh); `over`: sân đã diễn xong vòng cuối (hết dấu nhắm).
+ */
+export function pacedStageView(real: BattleState, shown: BattleState, active: PetUid | null, ended: boolean, over: boolean, pick: Slot | null = null): StageView {
+  const v = stageView(real, active, ended, pick);
+  const enemies = v.enemies.map((e, i) => (e ? { ...e, armor: shown.enemies[i]?.armor ?? null } : null)) as StageEnemies;
+  return {
+    ...v,
+    enemies,
+    targetSlot: over ? null : intentBanner(shown).targetSlot,
+    targetSlots: over ? [] : threatSlots(shown),
+    spikes: [shown.spikes[0] ?? 0, shown.spikes[1] ?? 0, shown.spikes[2] ?? 0],
+  };
+}
+
 /** T-132. Việc làm khi bấm Chốt vòng/Enter: sân đang diễn thì tua trước, rồi chốt ngay nếu đã đủ lệnh; sân rảnh thì chốt. */
 export function submitIntent(stageBusy: boolean, ready: boolean): { fastForward: boolean; submit: boolean } {
   return stageBusy ? { fastForward: true, submit: ready } : { fastForward: false, submit: true };
