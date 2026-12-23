@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { petSave, probe, seedSave } from './helpers';
+import { hud, petSave, probe, seedSave, TRAM, walkTo } from './helpers';
 import type { SavedPet } from './helpers';
 
 // T-160: (1) toast xếp dọc trong một hộp, không chồng nhau; (2) ô đất của NPC có cờ chỉ có khi NPC hiện.
@@ -41,11 +41,24 @@ test('hai toast cùng lúc (sửa lỗi + lời cứu): xếp dọc, hộp khôn
   const fixed = await boxes(page, '.dc-hud-region, .dc-hud-seeds, .dc-hud-kit, .dc-hud-keys');
   expect(fixed.length).toBeGreaterThan(0);
   for (const f of fixed) for (const t of [a!, b!]) expect(overlap(f, t)).toBe(false);
+  expect(await page.locator('.dc-toasts').evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none');
   await page.screenshot({ path: '.playwright-mcp/T-160-hai-toast.png' });
   // Cái hết hạn (4 s) gỡ thì cái còn lại dồn lên vị trí đầu.
   await expect(toasts).toHaveCount(1, { timeout: 8000 });
   const [rest] = await boxes(page, '.dc-toast');
   expect(rest!.y).toBeCloseTo(a!.y, 0);
+});
+
+test('viewport hẹp 960x540: toast dài không đè túi đồ, gợi ý phím', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 540 });
+  await seedSave(page, save('tram-giao-gioi', FLAGS, true), 'Trạm Giao Giới'); // thắng boss, chưa cứu Nhạn: toast lời cứu dài
+  await expect(page.locator('.dc-toast').first()).toBeVisible();
+  await walkTo(page, TRAM.diep);
+  await expect(hud(page).hint).toBeVisible();
+  const toasts = await boxes(page, '.dc-toast');
+  const fixed = await boxes(page, '.dc-hud-region, .dc-hud-seeds, .dc-hud-kit, .dc-hud-keys, .dc-hud-hint');
+  expect(fixed.length).toBeGreaterThan(3);
+  for (const f of fixed) for (const t of toasts) expect(overlap(f, t)).toBe(false);
 });
 
 test('ô đất của Nhạn chỉ có khi Nhạn hiện: chưa cứu thì là nền thường, đã cứu thì như Diệp', async ({ page, browser }) => {
