@@ -104,6 +104,19 @@ describe('T-138 ý định, Ô Gai, giáp, hệ', () => {
     expect(armorView(made('hang-loi-gai', [pet('a', 'nam-o'), null, null]), 1)).toBeNull();
     expect(armorView(lane(), 1)).toBeNull();
   });
+  it('thanh giáp đọc trạng thái: sự kiện kết thúc ở vo-giap (giáp 0) nhưng state cuối vòng đã đặt giáp về 2 (T-154)', () => {
+    const boss = made('hang-me-re', [pet('a', 'nam-o'), null, null]);
+    const events: BattleEvent[] = [
+      { kind: 'mat-giap', enemySlot: 1, armor: 1 },
+      { kind: 'vo-giap', enemySlot: 1 },
+    ];
+    const folded = foldEvents(boss, events);
+    expect(armorView(folded, 1)).toEqual({ armor: 0, max: 2 });
+    // state sau resolve: giáp đặt lại 2 mà không có sự kiện nào báo; BattleScreen gán battle = state nên phải đọc ra 2/2.
+    const enemies = [...boss.enemies] as BattleState['enemies'];
+    enemies[1] = { ...enemies[1]!, armor: 2 };
+    expect(armorView({ ...boss, enemies }, 1)).toEqual({ armor: 2, max: 2 });
+  });
   it('roundCallouts: Khắc hệ!, Vỡ giáp!, Giai đoạn 2!', () => {
     const ev: BattleEvent[] = [
       { kind: 'pet-danh', uid: 'a', slot: 0, enemySlot: 1, via: 'danh-thuong', damage: 9, enemyHp: 20, focus: 1, elementCounter: true },

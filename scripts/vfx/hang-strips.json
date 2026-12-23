@@ -1,11 +1,11 @@
 [
-  { "id": "o-gai-dat", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-o-gai-dat.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "o-gai-dat", "lift": 0, "note": "Ô Gai của A (T-148 C), 14 khung" },
-  { "id": "o-gai-dam", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-o-gai-dam.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "o-gai-dam", "lift": 0, "note": "12 khung" },
-  { "id": "o-gai-het", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-o-gai-het.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "o-gai-het", "lift": 0, "note": "14 khung" },
-  { "id": "mat-giap", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-mat-giap.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "mat-giap", "anchor": { "x": 15, "y": 15 }, "lift": 0.5, "note": "giáp của B: hình neo (15,15), c-khung.json ghi (15,22); 12 khung" },
-  { "id": "vo-giap", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-vo-giap.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "vo-giap", "anchor": { "x": 15, "y": 15 }, "lift": 0.5, "note": "giáp của B: neo (15,15); 16 khung" },
-  { "id": "dien-rong", "src": "docs/art/proposals/T-139-vfx-hang/b-dien-rong.png", "khung": "docs/art/proposals/T-139-vfx-hang/khung.json", "khungId": "dien-rong", "lift": 0.35, "note": "bản 8 khung tạm (T-139 B); ô trúng 60%" },
-  { "id": "dien-rong-phu", "src": "docs/art/proposals/T-139-vfx-hang/b-dien-rong-phu.png", "khung": "docs/art/proposals/T-139-vfx-hang/khung.json", "khungId": "dien-rong-phu", "lift": 0.35, "note": "bản 8 khung tạm; ô phụ 40%" },
-  { "id": "boss-dap-re", "src": "docs/art/proposals/T-139-vfx-hang/b-boss-dap-re.png", "khung": "docs/art/proposals/T-139-vfx-hang/khung.json", "khungId": "boss-dap-re", "lift": 0.2, "note": "bản 8 khung tạm" },
-  { "id": "boss-doi-giai-doan", "src": "docs/art/proposals/T-139-vfx-hang/b-boss-doi-giai-doan.png", "khung": "docs/art/proposals/T-139-vfx-hang/khung.json", "khungId": "boss-doi-giai-doan", "lift": 0.5, "note": "bản 8 khung tạm" }
+  {"id": "o-gai-dat", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-o-gai-dat.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "o-gai-dat", "lift": 0, "note": "Ô Gai của A (T-148 C), 14 khung"},
+  {"id": "o-gai-dam", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-o-gai-dam.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "o-gai-dam", "lift": 0, "note": "12 khung"},
+  {"id": "o-gai-het", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-o-gai-het.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "o-gai-het", "lift": 0, "note": "14 khung"},
+  {"id": "mat-giap", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-mat-giap.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "mat-giap", "lift": 0.5, "note": "giáp của B; neo (15,15) theo c-khung.json"},
+  {"id": "vo-giap", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-vo-giap.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "vo-giap", "lift": 0.5, "note": "giáp của B; neo (15,15) theo c-khung.json"},
+  {"id": "dien-rong", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-dien-rong.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "dien-rong", "lift": 0.17, "note": "bản 12–16 khung (T-149 B)"},
+  {"id": "dien-rong-phu", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-dien-rong-phu.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "dien-rong-phu", "lift": 0.17, "note": "bản 12–16 khung (T-149 B)"},
+  {"id": "boss-dap-re", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-boss-dap-re.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "boss-dap-re", "lift": 0.11, "note": "bản 12–16 khung (T-149 B)"},
+  {"id": "boss-doi-giai-doan", "src": "docs/art/proposals/T-149-vfx-hang-gif/c-boss-doi-giai-doan.png", "khung": "docs/art/proposals/T-149-vfx-hang-gif/c-khung.json", "khungId": "boss-doi-giai-doan", "lift": 0.5, "note": "bản 12–16 khung (T-149 B)"}
 ]

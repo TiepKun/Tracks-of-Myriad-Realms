@@ -83,6 +83,23 @@ describe('T-138 sân ba địch', () => {
     run(st, vfx, 1);
     expect(vfx.history().filter((id) => id === 'dien-rong' || id === 'dien-rong-phu').length).toBe(3);
   });
+  it('phản đòn kéo boss qua ngưỡng giữa đòn diện rộng: vẫn một cú lao, đổi giai đoạn diễn sau nhịp gộp', () => {
+    const { vfx, st } = rig();
+    const dd = (uid: string, slot: number): BattleEvent => ({ kind: 'dich-danh', enemySlot: 1, intentId: 'bao-tu-gai', uid, slot, damage: 3, hp: 20 }) as unknown as BattleEvent;
+    st.play([
+      { kind: 'dich-chuan-bi', enemySlot: 1, intentId: 'bao-tu-gai' },
+      dd('a', 0),
+      { kind: 'phan-don', enemySlot: 1, uid: 'a', slot: 0, damage: 2, enemyHp: 10 },
+      { kind: 'doi-giai-doan', enemySlot: 1, phase: 2, armor: 2 } as unknown as BattleEvent,
+      dd('b', 1),
+      dd('c', 2),
+    ]);
+    const beats = (st as unknown as { beats: Array<{ kind: string }> }).beats;
+    expect(beats.filter((b) => b.kind === 'lunge').length).toBe(1);
+    run(st, vfx, 1.5);
+    expect(vfx.history().filter((id) => id === 'dien-rong' || id === 'dien-rong-phu').length).toBe(3);
+    expect(vfx.history()).toContain('boss-doi-giai-doan');
+  });
   it('Ô Gai đặt thì giữ khóa gai tới khi hết, rồi gỡ và phát dải hết', () => {
     const { vfx, st } = rig();
     st.play([{ kind: 'o-gai-dat', enemySlot: 1, slot: 1, rounds: 2 }]);

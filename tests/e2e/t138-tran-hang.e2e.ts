@@ -84,6 +84,9 @@ test('Hành Lang Gai: ba địch, chọn ô địch, diện rộng, Ô Gai, hệ
   await expect(page.locator('.dcb-card-spike:visible').first()).toContainText('Ô Gai');
   await expect(page.locator('.dcb-card-spike:visible').first()).toContainText('vòng');
   await expect.poll(async () => (await vfxOf(page)).held.length).toBeGreaterThan(0);
+  const drawsPeak = await drawsPerFrame(page);
+  console.log(`T-138 draws giữa vòng (dải giữ + diện rộng): ${drawsPeak}`);
+  expect(drawsPeak).toBeLessThanOrEqual(170);
   await expect(page.locator('.dcb-log')).toContainText(/khắc hệ/i);
   await page.screenshot({ path: '.playwright-mcp/T-138-sau-vong-1.png' });
   // Nhật ký đang mở không được đè nút lệnh (review vòng 2): đáy nhật ký phải ở trên mọi nút lệnh và thẻ pet.
@@ -122,6 +125,9 @@ test('Lòng Rễ: boss to, thanh giáp 2/2, thẻ địch không che thân boss,
   await enterBattle(page, 'gap-hang-me-re', { x: 12, z: 12 });
   await expect(page.locator('.dcb-foe')).toHaveCount(1);
   await expect(page.locator('.dcb-foe-armor')).toContainText('Giáp Gai 2/2');
+  const drawsBoss = await drawsPerFrame(page);
+  console.log(`T-138 draws phòng boss (thân, giáp, lõi, viền): ${drawsBoss}`);
+  expect(drawsBoss).toBeLessThanOrEqual(170);
   await expect(page.locator('.dcb-foe-intent:visible')).toHaveCount(1);
   await expect(page.locator('.dcb-intent')).toBeHidden();
   await key(page, 'KeyL');

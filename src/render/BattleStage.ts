@@ -288,10 +288,17 @@ export class BattleStage {
       for (let j = i + 1; j < events.length; j++) {
         const n = events[j]!;
         if ((n.kind === 'dich-danh' || n.kind === 'truot') && n.enemySlot === slot && n.intentId === intentId) return j;
-        const between = n.kind === 'pet-guc' || (n.kind === 'phan-don' && n.enemySlot === slot) || (n.kind === 'hieu-ung' && n.enemySlot === slot && n.intentId === intentId);
+        const between = n.kind === 'pet-guc' || (n.kind === 'phan-don' && n.enemySlot === slot) || (n.kind === 'doi-giai-doan' && n.enemySlot === slot) || (n.kind === 'hieu-ung' && n.enemySlot === slot && n.intentId === intentId);
         if (!between) return -1;
       }
       return -1;
+    };
+    // VFX và rung cho giáp vỡ/đổi giai đoạn, gắn vào cú trúng gần nhất của ô địch (cùng khung chạm).
+    const armorFx = (e: Extract<BattleEvent, { kind: 'mat-giap' | 'vo-giap' | 'doi-giai-doan' }>, at: number): void => {
+      const slot = e.enemySlot;
+      const when = (lastHit.get(`foe${slot}`) ?? at) + 0.04;
+      this.fx(HANG_EVENT_VFX[e.kind] ?? null, foeCenter(slot), when - this.tl, { lift: (e.kind === 'doi-giai-doan' ? 0.9 : 0.5) * scaleOf(slot) });
+      if (e.kind !== 'mat-giap') this.beats.push({ at: when, dur: SHAKE_SEC, ent: foeAt(slot), kind: 'shake', dx: 1, dz: 0, amp: e.kind === 'vo-giap' ? 0.3 : 0.22, fired: false });
     };
     for (let i = 0; i < events.length; i++) {
       const e = events[i]!;
@@ -311,10 +318,7 @@ export class BattleStage {
         beat++;
       } else if (e.kind === 'mat-giap' || e.kind === 'vo-giap' || e.kind === 'doi-giai-doan') {
         // Gắn vào cú đánh vừa trúng (cùng khung chạm); đổi giai đoạn chiếm thêm một nhịp.
-        const slot = e.enemySlot;
-        const when = (lastHit.get(`foe${slot}`) ?? at) + 0.04;
-        this.fx(HANG_EVENT_VFX[e.kind] ?? null, foeCenter(slot), when - this.tl, { lift: (e.kind === 'doi-giai-doan' ? 0.9 : 0.5) * scaleOf(slot) });
-        if (e.kind !== 'mat-giap') this.beats.push({ at: when, dur: SHAKE_SEC, ent: foeAt(slot), kind: 'shake', dx: 1, dz: 0, amp: e.kind === 'vo-giap' ? 0.3 : 0.22, fired: false });
+        armorFx(e, at);
         if (e.kind === 'doi-giai-doan') beat++;
       } else if (e.kind === 'dich-danh' || e.kind === 'truot') {
         // Đòn diện rộng: các sự kiện liên tiếp cùng ô địch và cùng ý định gộp thành một beat, mọi ô trúng cùng lúc.
@@ -344,6 +348,13 @@ export class BattleStage {
           else if (d.kind === 'pet-guc') downAfterHit(d.uid, petAt(d.uid), at);
         }
         beat++;
+        // Phản đòn kéo boss qua ngưỡng giữa đòn diện rộng: đổi giai đoạn diễn sau nhịp gộp, chiếm thêm một nhịp.
+        for (const d of deferred) {
+          if (d.kind === 'doi-giai-doan') {
+            armorFx(d, base + (beat - 1) * BEAT_SEC);
+            beat++;
+          }
+        }
       } else if (e.kind === 'o-gai-dat') {
         // Gộp các ô gai cùng ô địch thành một beat: địch ra đòn, gai mọc rồi giữ ở khung thấp sát nền (GAI_HOLD_FRAME) tới khi hết hạn, để pet đứng trên ô không bị che.
         const group: Array<typeof e> = [e];
