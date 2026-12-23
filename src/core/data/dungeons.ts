@@ -1,5 +1,6 @@
 import type { DungeonId, EncounterId, RegionId, RoomId } from '../ids';
-import { FLAG_VAO_HANG_RE_GAI } from './flags';
+import { FLAG_NHAN_DUOC_CUU, FLAG_VAO_HANG_RE_GAI } from './flags';
+import { NHAN_RESCUE_LINES, NHAN_RESCUE_NARRATION } from './npcs';
 
 // Dữ liệu hang (M6 §1, §2, §4). T-136 dựng khung bản lưu cần (id phòng ổn định, thứ tự, Đài, phòng boss); T-137 thêm
 // trận của từng phòng, lối vào (Khe Gai), lời lần đầu vào hang. Mỗi phòng là một vùng (`RegionDef` trong
@@ -25,6 +26,19 @@ export interface DungeonEntrance {
   spawnId: string;
 }
 
+/**
+ * Người được cứu khi thắng boss (T-140, M6 §5). Móc `afterBossDefeated` đặt `flag` và phát `npc-rescued` một lần.
+ * NPC `npcId` đứng ở vùng của nó (vật `npc` có `requiresFlags` chứa `flag`), nên có cờ là có người ở đó.
+ */
+export interface DungeonRescueDef {
+  npcId: string;
+  flag: string;
+  /** Lời dẫn (không phải lời ai nói), ví dụ rễ rút. */
+  narration: string;
+  /** Lời người được cứu. */
+  lines: readonly string[];
+}
+
 export interface DungeonDef {
   id: DungeonId;
   name: string;
@@ -38,6 +52,8 @@ export interface DungeonDef {
   enterFlag?: string;
   /** Lời Nhà Chinh Phục khi lần đầu vào hang. */
   firstEntryLines?: readonly string[];
+  /** Cứu người khi thắng boss (T-140). Bỏ trống = thắng boss không cứu ai. */
+  rescue?: DungeonRescueDef;
 }
 
 /** Điểm xuất hiện chuẩn trong mỗi phòng: vào từ phòng trước (hoặc từ ngoài), quay về từ phòng sau, cạnh Đài. */
@@ -79,5 +95,6 @@ export const DUNGEONS: Readonly<Record<DungeonId, DungeonDef>> = {
     entrance: { regionId: 'loi-re', gateId: GATE_KHE_GAI, spawnId: 'tu-khe-gai' },
     enterFlag: FLAG_VAO_HANG_RE_GAI,
     firstEntryLines: ['Dấu khắc của Nhạn trên vách, vết còn mới. Nhạn đã đi sâu vào trong.'],
+    rescue: { npcId: 'nhan', flag: FLAG_NHAN_DUOC_CUU, narration: NHAN_RESCUE_NARRATION, lines: NHAN_RESCUE_LINES },
   },
 };

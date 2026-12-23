@@ -27,6 +27,8 @@ export interface ProbeSnapshot {
   gait: { hero: { g: string; f: number } | null; follower: { g: string; f: number } | null; heroShown: boolean } | null;
   /** T-128. Độ cao đang hiển thị của nhân vật (trên gờ đá). */
   heroY: number;
+  /** T-140. NPC đang hiện trong vùng (mô hình dựng và không bị ẩn theo cờ). */
+  npcs: string[];
 }
 
 export interface ProbeSource {
@@ -45,6 +47,7 @@ export interface ProbeSource {
   stage?(): ProbeSnapshot['stage'];
   vfx?(): ProbeSnapshot['vfx'];
   gait?(): ProbeSnapshot['gait'];
+  npcs?(): string[];
 }
 
 export const PROBE_KEY = '__dcvgProbe';
@@ -69,6 +72,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       stage: src.stage?.() ?? null,
       vfx: src.vfx?.() ?? null,
       gait: src.gait?.() ?? null,
+      npcs: src.npcs?.() ?? [],
     };
   };
   Object.defineProperty(target, PROBE_KEY, { value: read, writable: false, configurable: false, enumerable: false });

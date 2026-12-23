@@ -1,6 +1,7 @@
 import { DUNGEONS, SPAWN_DAI, SPAWN_TU_SAU, SPAWN_VAO, type DungeonDef } from './dungeons';
 import { isKnownFlag } from './flags';
 import { ENCOUNTERS } from './encounters';
+import { NPCS } from './npcs';
 import { REGIONS } from './regions';
 import type { RegionDef } from '../world/region';
 import { CHOANG_INTENT_ID, INTENTS } from './intents';
@@ -157,6 +158,17 @@ export function validateDungeonLayout(
       }
     }
     if (d.enterFlag !== undefined && !isKnownFlag(d.enterFlag)) errors.push(`${tag}: cờ vào hang "${d.enterFlag}" không có trong danh sách cờ`);
+    // T-140: người được cứu khi thắng boss phải là NPC có thật, đứng ở vùng của nó và chỉ hiện khi đã có cờ cứu.
+    if (d.rescue) {
+      const { npcId, flag } = d.rescue;
+      if (!isKnownFlag(flag)) errors.push(`${tag}: cờ cứu "${flag}" không có trong danh sách cờ`);
+      const npc = getOwn(NPCS, npcId);
+      const spot = npc ? getOwn(regions, npc.regionId)?.interactables.find((x) => x.id === npcId && x.kind === 'npc') : undefined;
+      if (!npc) errors.push(`${tag}: người được cứu "${npcId}" không có trong NPCS`);
+      else if (!spot) errors.push(`${tag}: NPC "${npcId}" không có vật npc ở vùng "${npc.regionId}"`);
+      else if (!(spot.requiresFlags ?? []).includes(flag)) errors.push(`${tag}: NPC "${npcId}" ở "${npc.regionId}" phải chờ cờ cứu "${flag}"`);
+      if (d.rescue.lines.length === 0) errors.push(`${tag}: lời người được cứu rỗng`);
+    }
     d.rooms.forEach((room, i) => {
       roomIds.add(room.id);
       const where = `${tag} phòng "${room.id}"`;
@@ -247,6 +259,11 @@ export function validateData(): string[] {
     for (const id of e.intentLoop) {
       if (!INTENTS[id]) errors.push(`encounter "${key}": intent "${id}" không tồn tại`);
     }
+  }
+  for (const [key, n] of Object.entries(NPCS)) {
+    if (n.id !== key) errors.push(`npc "${key}": id lệch "${n.id}"`);
+    if (n.metFlag !== undefined && !isKnownFlag(n.metFlag)) errors.push(`npc "${key}": cờ đã gặp "${n.metFlag}" không có trong danh sách cờ`);
+    if (n.metFlag !== undefined && n.loan) errors.push(`npc "${key}": metFlag chỉ dùng cho NPC không giao pet`);
   }
   errors.push(...validateTamings(TAMINGS, SPECIES));
   errors.push(...validateHunts(HUNTS, SPECIES, ENCOUNTERS));

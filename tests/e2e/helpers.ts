@@ -32,6 +32,8 @@ export interface Probe {
   nearest: string | null;
   uiBlocking: boolean;
   rendererInfo: { geometries: number; textures: number; programs: number };
+  /** T-140: NPC đang hiện trong vùng. */
+  npcs: string[];
 }
 export interface Pt { x: number; z: number }
 

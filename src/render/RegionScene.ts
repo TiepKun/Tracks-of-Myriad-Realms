@@ -79,6 +79,8 @@ export class RegionScene {
   private readonly kheGai: Array<{ flags: readonly string[]; mesh: Mesh }> = [];
   private readonly doorThorns = new Map<string, Mesh>();
   private readonly braziers = new Map<string, { flame: Mesh; cold: Mesh }>();
+  // T-140: NPC có cờ (Nhạn ở Trạm sau khi được cứu) chỉ hiện khi đủ cờ; mô hình và dấu cùng ẩn/hiện.
+  private readonly npcs: Array<{ id: string; flags: readonly string[]; meshes: Mesh[] }> = [];
   private readonly cave: boolean;
 
   constructor(
@@ -269,6 +271,16 @@ export class RegionScene {
       const m = this.markers.get(i.id);
       if (m && i.kind === 'clue' && i.requiresFlags && !isTraceClueAnchor(i.id)) m.visible = i.requiresFlags.every((f) => flags.includes(f));
     }
+    for (const n of this.npcs) {
+      const on = n.flags.every((f) => flags.includes(f));
+      for (const mesh of n.meshes) mesh.visible = on;
+      n.meshes[0]!.userData.occluder = on; // tia làm mờ vật che không xét `visible`: NPC đang ẩn không được tính là vật che
+    }
+  }
+
+  /** NPC đang hiện trong vùng (đầu dò e2e, T-140). */
+  visibleNpcs(): string[] {
+    return this.def.interactables.filter((i) => i.kind === 'npc' && (this.npcs.find((n) => n.id === i.id)?.meshes[0]?.visible ?? true)).map((i) => i.id);
   }
 
   /** Manh mối của dấu vết ẩn khi chưa theo dấu mờ, đổi màu khi đã xem; điểm gặp nổi bật khi đã mở (T-079). */
@@ -334,7 +346,14 @@ export class RegionScene {
       this.markers.set(i.id, m);
 
       if (i.kind === 'care-bench') this.part('bench', M.careBench, { x: i.x, z: i.z }, true);
-      else if (i.kind === 'npc') this.part('diep', M.diep, { x: i.x, z: i.z }, true);
+      else if (i.kind === 'npc') {
+        const body = i.id === 'nhan' ? this.part('nhan', M.nhan, { x: i.x, z: i.z }, true) : this.part('diep', M.diep, { x: i.x, z: i.z }, true);
+        if (i.requiresFlags && i.requiresFlags.length > 0) {
+          body.visible = m.visible = false; // chưa đủ cờ cho tới khi setFlags báo
+          body.userData.occluder = false;
+          this.npcs.push({ id: i.id, flags: i.requiresFlags, meshes: [body, m] });
+        }
+      }
       else if (i.kind === 'trace-shrine') {
         this.part('shrine', M.shrineBase, { x: i.x, z: i.z }, true);
         this.spinners.push(this.part('shrine-disc', M.shrineDisc, { x: i.x, y: M.SHRINE_DISC_Y, z: i.z }));

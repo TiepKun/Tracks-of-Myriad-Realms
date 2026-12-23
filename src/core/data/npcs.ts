@@ -17,7 +17,15 @@ export interface NpcDef {
   /** Lời thoại khi gặp lại, ngắn. */
   repeatLines: string[];
   loan?: NpcLoanDef;
+  /**
+   * NPC không giao pet (T-140): cờ đặt ở lần nói chuyện đầu (`firstLines`, lưu); có cờ thì dùng `repeatLines`.
+   * Bỏ trống = luôn nói `repeatLines`.
+   */
+  metFlag?: string;
 }
+
+/** Cờ đã nói chuyện với Nhạn ở Trạm lần đầu (T-140). `flags.ts` xuất lại và đưa vào KNOWN_FLAGS. */
+export const FLAG_GAP_NHAN_O_TRAM = 'gap-nhan-o-tram';
 
 export const NPCS: Record<string, NpcDef> = {
   diep: {
@@ -32,7 +40,37 @@ export const NPCS: Record<string, NpcDef> = {
     repeatLines: ['Bọ Đèn vẫn đang theo cháu đấy. Chăm nó cho tử tế rồi hãy vào rừng.'],
     loan: { uid: 'loan:bo-den-1', speciesId: 'bo-den', flag: 'nhan-bo-den' },
   },
+  // T-140 (M6 §5): Nhạn về Trạm sau khi được cứu ở Lòng Rễ. Vật `nhan` ở Trạm chỉ hiện khi có cờ `nhan-duoc-cuu`.
+  // Nhạn xưng "chị", gọi Nhà Chinh Phục là "em".
+  nhan: {
+    id: 'nhan',
+    name: 'Nhạn',
+    regionId: 'tram-giao-gioi',
+    firstLines: [
+      'Diệp mắng chị một trận vì đi một mình, mà mắng cũng phải.',
+      'Gai tím trong hang mọc ra từ khe nứt giữa các giới. Neo Đồng còn kéo cổng mở thì gai còn mọc.',
+      'Đoàn sơ tán vẫn chờ ở Biển Treo. Cổng bên đó mở lại là chị dẫn em sang gặp họ.',
+    ],
+    repeatLines: ['Chị đang chép đường qua Biển Treo vào sổ. Cổng mở là mình đi.'],
+    metFlag: FLAG_GAP_NHAN_O_TRAM,
+  },
 };
+
+// --- Cứu Nhạn (T-140, M6 §5): thắng Mẹ Rễ Ngược ở Lòng Rễ. `dungeons.ts` (`DungeonDef.rescue`) trỏ tới các lời này. ---
+/** Lời dẫn khi rễ rút (không phải lời ai nói). */
+export const NHAN_RESCUE_NARRATION = 'Mẹ Rễ Ngược gục xuống. Rễ trói rút dần vào vách, Nhạn được thả ra.';
+/** Nhạn nói 3–4 câu: nhờ báo Diệp, chỉ hướng Biển Treo nơi đoàn sơ tán còn kẹt. */
+export const NHAN_RESCUE_LINES: readonly string[] = [
+  'Em lần theo dấu khắc của chị tới tận đây sao? Cảm ơn em.',
+  'Chị xuống xem gai tím mọc từ đâu thì bị rễ giữ lại.',
+  'Đoàn sơ tán vẫn kẹt ở Biển Treo, trên phần bờ còn vững. Họ không chờ được lâu nữa.',
+  'Em về trạm báo Diệp là chị còn sống nhé. Chị gom đồ rồi theo ra ngay.',
+];
+/** Diệp sau khi Nhạn được cứu (lời lặp, thay `REPEAT_D03_LINES` sau kết demo). */
+export const DIEP_AFTER_RESCUE_LINES: string[] = [
+  'Nhạn về rồi, cháu thấy chưa? Ta cứ ngỡ mất nó dưới đám rễ ấy.',
+  'Cảm ơn cháu. Nghỉ ngơi đi, rồi nghe Nhạn kể chuyện Biển Treo.',
+];
 
 /** Cờ cổng Lối Rễ đòi (cũng là cờ của lần giao Bọ Đèn). */
 export const FLAG_NHAN_BO_DEN = 'nhan-bo-den';

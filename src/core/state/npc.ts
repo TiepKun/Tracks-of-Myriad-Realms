@@ -1,9 +1,9 @@
 import type { GameData } from '../data/game-data';
 import {
-  D03_ENCOUNTER_ID, D03_LINES, D03_PET_UID, D03_REWARD_ID, EXTRA_LOANS, FLAG_D03, FLAG_MUON_DOI,
+  D03_ENCOUNTER_ID, D03_LINES, D03_PET_UID, D03_REWARD_ID, DIEP_AFTER_RESCUE_LINES, EXTRA_LOANS, FLAG_D03, FLAG_MUON_DOI,
   FLAG_NANG_CAP_DAU, LEND_FULL_LINES, LEND_LINES, NPCS, REPEAT_D03_LINES, TICKET_REWARD_ID, WAIT_UPGRADE_LINES,
 } from '../data/npcs';
-import { FLAG_CHI_CONG_XONG } from '../data/flags';
+import { FLAG_CHI_CONG_XONG, FLAG_NHAN_DUOC_CUU } from '../data/flags';
 import { REWARDS } from '../data/rewards';
 import type { NpcLoanDef } from '../data/npcs';
 import { REGIONS } from '../data/regions';
@@ -68,12 +68,24 @@ function talkToNpcCore(state: GameState, cmd: TalkToNpcCommand, data: GameData):
   if (busy) return fail(busy);
   const npc = typeof cmd.npcId === 'string' ? getOwn(NPCS, cmd.npcId) : undefined;
   const region = getOwn(REGIONS, p.regionId);
-  const here = region?.interactables.some((i) => i.id === cmd.npcId && i.kind === 'npc');
+  const spot = region?.interactables.find((i) => i.id === cmd.npcId && i.kind === 'npc');
+  // T-140: NPC chỉ có mặt khi đủ cờ của vật đứng (Nhạn ở Trạm sau khi được cứu).
+  const here = !!spot && (spot.requiresFlags ?? []).every((f) => p.flags.includes(f));
   if (!npc || !here || npc.regionId !== p.regionId) return fail('Không có ai như vậy ở đây.');
   const loan = npc.loan;
   if (npc.id === 'diep' && loan && p.flags.includes(loan.flag)) {
     const next = diepAfterFirstLoan(state, npc.id, data);
     if (next) return next;
+  }
+  // T-140: NPC không giao pet mà có cờ đã gặp: lần đầu nói `firstLines` và đặt cờ (lưu), sau đó lời lặp.
+  const met = npc.metFlag;
+  if (!loan && met !== undefined && !p.flags.includes(met)) {
+    return {
+      ok: true,
+      persist: true,
+      state: { ...state, persistent: { ...p, flags: [...p.flags, met] } },
+      events: [{ kind: 'npc-talked', npcId: npc.id, lines: npc.firstLines }],
+    };
   }
   if (!loan || p.flags.includes(loan.flag)) {
     return {
@@ -103,8 +115,11 @@ function diepAfterFirstLoan(state: GameState, npcId: string, data: GameData): Co
     if (!p.flags.includes(tamedFlag(D03_ENCOUNTER_ID))) return null;
     return homecoming(state, npcId, data);
   }
-  // Kết demo đã trả pet mượn: không mượn thêm.
-  if (p.flags.includes(FLAG_CHI_CONG_XONG)) return { ok: true, persist: false, state, events: [talked(npcId, REPEAT_D03_LINES)] };
+  // Kết demo đã trả pet mượn: không mượn thêm. Đã cứu Nhạn (T-140, chỉ có sau kết demo): Diệp có lời mới.
+  if (p.flags.includes(FLAG_CHI_CONG_XONG)) {
+    const lines = p.flags.includes(FLAG_NHAN_DUOC_CUU) ? DIEP_AFTER_RESCUE_LINES : REPEAT_D03_LINES;
+    return { ok: true, persist: false, state, events: [talked(npcId, lines)] };
+  }
   const nam = p.pets.find((x) => x.uid === D03_PET_UID && !x.isLoan);
   if (!nam || nam.level < 2) return { ok: true, persist: false, state, events: [talked(npcId, WAIT_UPGRADE_LINES)] };
   if (p.flags.includes(FLAG_MUON_DOI)) {
