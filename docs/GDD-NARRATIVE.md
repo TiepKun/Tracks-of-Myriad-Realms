@@ -121,6 +121,8 @@ Nhiều năm mất mùa khiến Hội Điều Cổng lắp **Neo Đồng** để
 - **Trạm, gặp Nhạn lần đầu sau khi cứu.** Nhạn: “Diệp mắng chị một trận vì đi một mình, mà mắng cũng phải. Gai tím trong hang mọc ra từ khe nứt giữa các giới. Neo Đồng còn kéo cổng mở thì gai còn mọc. Đoàn sơ tán vẫn chờ ở Biển Treo. Cổng bên đó mở lại là chị dẫn em sang gặp họ.” Gặp lại: “Chị đang chép đường qua Biển Treo vào sổ. Cổng mở là mình đi.”
 - **Trạm, báo Diệp.** Diệp: “Nhạn về rồi, cháu thấy chưa? Ta cứ ngỡ mất nó dưới đám rễ ấy. Cảm ơn cháu. Nghỉ ngơi đi, rồi nghe Nhạn kể chuyện Biển Treo.”
 
+*Duyệt (2026-12-23 23:13, người dùng chọn "Giữ cả hai" trong chat dự án):* giữ hai ý cốt truyện (1) Nhạn xuống hang để xem gai tím mọc từ đâu, rồi bị rễ giữ lại; (2) gai mọc ra từ khe nứt giữa các giới, Neo Đồng còn kéo cổng mở thì gai còn mọc. Từng câu thoại ở trên chưa được người dùng duyệt riêng.
+
 **Cảnh kết.** Kha ghi ngày mở cổng tiếp theo lên bảng trạm. Nhạn trả lại tấm bản đồ ban đầu. Trên giấy, đường tới Biển Treo hiện lên cùng những nhánh mà pet của người chơi đã mở. Người chơi điều khiển nhân vật ra sân trạm và gọi pet đang đi theo.
 
 **Hậu truyện.** Các cổng mở theo lịch ghi trên bản đồ. Đường phụ và các cuộc săn mở rộng bộ sưu tập. Cổng chính ưu tiên pet thuần hóa qua nhiệm vụ. Các cuộc dò vết hiếm có thể bổ sung loài phụ hoặc cá thể có ngoại hình riêng khi roster đủ lớn.
