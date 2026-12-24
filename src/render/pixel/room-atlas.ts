@@ -2,9 +2,11 @@ import type { Collider } from '../../core/world/region';
 import type { Clip, Sheet } from './pixel';
 import type { RoomProjection } from './project';
 
-// T-153. Mô tả atlas của một phòng pixel 2D (src/assets/pixel/<phòng>/manifest.json, do scripts/pixel/xuat-phong-mau.py
-// sinh). Mỗi tấm theo `Sheet` của pixel.ts: khung đều nhau, điểm chân `ax`, `ay`. Vật có vật cản ghi lại collider mà
-// nó vẽ cho (test so với dữ liệu vùng thật). Kiểm hình dạng khi nạp để JSON hỏng báo lỗi rõ thay vì vẽ sai.
+// T-153. Mô tả atlas của một phòng pixel 2D (src/assets/pixel/<phòng>/manifest.json) và của nhân vật dùng chung
+// (src/assets/pixel/chung/manifest.json), do scripts/pixel/xuat-phong-mau.py sinh. Mỗi tấm theo `Sheet` của pixel.ts:
+// khung đều nhau, điểm chân `ax`, `ay`. Vật có vật cản ghi lại collider mà nó vẽ cho (test so với dữ liệu vùng thật).
+// Vật có trạng thái (gai cửa, Đài Lửa, Lõi Gai, bậc gờ, kén rễ) ghi điều kiện hiện theo trạng thái phòng của tầng game
+// (`RoomState`), nên T-162 thay hình chỉ bằng PNG + manifest. Kiểm hình dạng khi nạp để JSON hỏng báo lỗi rõ.
 
 export type SheetDef = Sheet & { file: string };
 
@@ -31,18 +33,78 @@ export interface GateArtDef {
   whenLocked: boolean;
 }
 
+/** Gờ đá (T-128) vẽ thành một khối: mọi vật cản có `ledgeId` này. Nhân vật đứng trên mặt gờ luôn vẽ trước khối. */
+export interface LedgeArtDef {
+  ledgeId: string;
+  sheet: string;
+  x: number;
+  z: number;
+  sortZ: number;
+  /** Mặt gờ (mét), chép từ `Ledge` của vùng: dùng cho thứ tự sâu. */
+  box: { x: number; z: number; w: number; d: number };
+  h: number;
+}
+
+/** Đài Lửa Tinh (vật `brazier`). Tấm có clip `tat` (chưa thắp), `chay` (đang cháy, lặp), `kich` (vừa thắp, không lặp). */
+export interface BrazierArtDef {
+  id: string;
+  sheet: string;
+  /** Ánh lửa hắt lên sàn khi đã thắp (tấm vẽ ngay trên ảnh nền, dưới bóng), hoặc null. */
+  glow: string | null;
+  x: number;
+  z: number;
+  sortZ: number;
+}
+
+/** Hình ở điểm gặp (vật `encounter`): `whenCleared` false = chỉ khi trận chưa thắng (Lõi Gai), true = sau khi thắng. */
+export interface EncounterArtDef {
+  anchorId: string;
+  sheet: string;
+  x: number;
+  z: number;
+  sortZ: number;
+  whenCleared: boolean;
+}
+
+/** Hình hiện theo cờ: `whenSet` true = khi có cờ (bậc gờ đã dựng), false = khi chưa có (Nhạn còn bị rễ trói). */
+export interface FlagArtDef {
+  id: string;
+  sheet: string;
+  x: number;
+  z: number;
+  sortZ: number;
+  flag: string;
+  whenSet: boolean;
+}
+
 export interface RoomManifest {
   id: string;
   proj: RoomProjection;
-  /** `nen`: sàn, vách bắc, vách hai bên, cửa (vẽ trước mọi thứ). `truoc`: Khe Gai ở mép nam (vẽ sau nhân vật). */
+  /** `nen`: sàn, vách bắc, vách hai bên, cửa (vẽ trước mọi thứ). `truoc`: lối nam ở mép nam (vẽ sau nhân vật). */
   layers: { nen: string; truoc: string };
   sheets: Record<string, SheetDef>;
   props: PropDef[];
   gates: GateArtDef[];
+  ledges: LedgeArtDef[];
+  braziers: BrazierArtDef[];
+  encounters: EncounterArtDef[];
+  flagArt: FlagArtDef[];
   hud: { name: { sheet: string; x: number; y: number; text: string } };
   /** Nguồn từng tệp: nét Codex dùng nguyên, hay ghép tạm từ hàm của Codex (chờ vẽ lại). */
-  sources: Record<string, 'codex' | 'ghep-tam'>;
+  sources: Record<string, Source>;
 }
+
+export type Source = 'codex' | 'ghep-tam';
+
+/** Nhân vật dùng chung mọi phòng: `nguoi` (Nhà Chinh Phục), `bong` (bóng tiếp xúc), pet đi theo (`cu-la-ban`). */
+export interface ActorManifest {
+  id: string;
+  sheets: Record<string, SheetDef>;
+  sources: Record<string, Source>;
+}
+
+/** Tấm bắt buộc của atlas nhân vật. */
+export const ACTOR_SHEETS = ['nguoi', 'bong', 'cu-la-ban'] as const;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -85,7 +147,48 @@ function parseCollider(raw: unknown, where: string): Collider {
   throw new Error(`${where}.kind phải là box hoặc circle`);
 }
 
-/** Đọc và kiểm manifest (JSON đã parse). Ném lỗi kèm đường dẫn trường khi sai. */
+function parseSheets(raw: Obj, where: string): Record<string, SheetDef> {
+  const sheets: Record<string, SheetDef> = {};
+  for (const [name, s] of Object.entries(obj(raw, 'sheets', where))) {
+    const at = `sheets.${name}`;
+    if (!isObj(s)) throw new Error(`${at} phải là object`);
+    const clips: Record<string, Clip> = {};
+    for (const [c, clip] of Object.entries(obj(s, 'clips', at))) clips[c] = parseClip(clip, `${at}.clips.${c}`);
+    const sheet: SheetDef = {
+      file: str(s, 'file', at), w: num(s, 'w', at), h: num(s, 'h', at), ax: num(s, 'ax', at), ay: num(s, 'ay', at),
+      cols: num(s, 'cols', at), clips,
+    };
+    if (!(sheet.w > 0 && sheet.h > 0 && sheet.cols >= 1)) throw new Error(`${at}: cỡ khung phải dương`);
+    sheets[name] = sheet;
+  }
+  return sheets;
+}
+
+function parseSources(raw: Obj): Record<string, Source> {
+  const sources: Record<string, Source> = {};
+  for (const [k, v] of Object.entries(obj(raw, 'sources', 'manifest'))) {
+    if (v !== 'codex' && v !== 'ghep-tam') throw new Error(`sources.${k} phải là codex hoặc ghep-tam`);
+    sources[k] = v;
+  }
+  return sources;
+}
+
+const bool = (o: Obj, k: string, where: string): boolean => {
+  if (typeof o[k] !== 'boolean') throw new Error(`${where}.${k} phải là boolean`);
+  return o[k] as boolean;
+};
+
+/** Mảng tùy chọn (manifest cũ thiếu trường thì coi là rỗng), mỗi phần tử là object. */
+function items<T>(raw: Obj, k: string, read: (v: Obj, where: string) => T): T[] {
+  if (raw[k] === undefined) return [];
+  return arr(raw, k, 'manifest').map((v, i) => {
+    const where = `${k}[${i}]`;
+    if (!isObj(v)) throw new Error(`${where} phải là object`);
+    return read(v, where);
+  });
+}
+
+/** Đọc và kiểm manifest phòng (JSON đã parse). Ném lỗi kèm đường dẫn trường khi sai. */
 export function parseRoomManifest(raw: unknown): RoomManifest {
   if (!isObj(raw)) throw new Error('manifest phải là object');
   const p = obj(raw, 'proj', 'manifest');
@@ -93,48 +196,53 @@ export function parseRoomManifest(raw: unknown): RoomManifest {
     ppmX: num(p, 'ppmX', 'proj'), ppmZ: num(p, 'ppmZ', 'proj'), ppmY: num(p, 'ppmY', 'proj'),
     left: num(p, 'left', 'proj'), top: num(p, 'top', 'proj'), w: num(p, 'w', 'proj'), h: num(p, 'h', 'proj'),
   };
-  const sheets: Record<string, SheetDef> = {};
-  for (const [name, s] of Object.entries(obj(raw, 'sheets', 'manifest'))) {
-    const where = `sheets.${name}`;
-    if (!isObj(s)) throw new Error(`${where} phải là object`);
-    const clips: Record<string, Clip> = {};
-    for (const [c, clip] of Object.entries(obj(s, 'clips', where))) clips[c] = parseClip(clip, `${where}.clips.${c}`);
-    const sheet: SheetDef = {
-      file: str(s, 'file', where), w: num(s, 'w', where), h: num(s, 'h', where), ax: num(s, 'ax', where), ay: num(s, 'ay', where),
-      cols: num(s, 'cols', where), clips,
-    };
-    if (!(sheet.w > 0 && sheet.h > 0 && sheet.cols >= 1)) throw new Error(`${where}: cỡ khung phải dương`);
-    sheets[name] = sheet;
-  }
+  const sheets = parseSheets(raw, 'manifest');
   const sheetRef = (o: Obj, where: string): string => {
     const s = str(o, 'sheet', where);
     if (!(s in sheets)) throw new Error(`${where}.sheet "${s}" không có trong sheets`);
     return s;
   };
+  const at = (v: Obj, where: string): { sheet: string; x: number; z: number; sortZ: number } => ({
+    sheet: sheetRef(v, where), x: num(v, 'x', where), z: num(v, 'z', where), sortZ: num(v, 'sortZ', where),
+  });
   const props = arr(raw, 'props', 'manifest').map((v, i): PropDef => {
     const where = `props[${i}]`;
     if (!isObj(v)) throw new Error(`${where} phải là object`);
-    return {
-      id: str(v, 'id', where), sheet: sheetRef(v, where), x: num(v, 'x', where), z: num(v, 'z', where), sortZ: num(v, 'sortZ', where),
-      collider: parseCollider(v.collider, `${where}.collider`),
-    };
+    return { id: str(v, 'id', where), ...at(v, where), collider: parseCollider(v.collider, `${where}.collider`) };
   });
   const gates = arr(raw, 'gates', 'manifest').map((v, i): GateArtDef => {
     const where = `gates[${i}]`;
     if (!isObj(v)) throw new Error(`${where} phải là object`);
-    if (typeof v.whenLocked !== 'boolean') throw new Error(`${where}.whenLocked phải là boolean`);
+    return { gateId: str(v, 'gateId', where), ...at(v, where), whenLocked: bool(v, 'whenLocked', where) };
+  });
+  const ledges = items(raw, 'ledges', (v, where): LedgeArtDef => {
+    const bx = obj(v, 'box', where);
     return {
-      gateId: str(v, 'gateId', where), sheet: sheetRef(v, where), x: num(v, 'x', where), z: num(v, 'z', where), sortZ: num(v, 'sortZ', where),
-      whenLocked: v.whenLocked,
+      ledgeId: str(v, 'ledgeId', where), ...at(v, where),
+      box: { x: num(bx, 'x', `${where}.box`), z: num(bx, 'z', `${where}.box`), w: num(bx, 'w', `${where}.box`), d: num(bx, 'd', `${where}.box`) },
+      h: num(v, 'h', where),
     };
   });
+  const braziers = items(raw, 'braziers', (v, where): BrazierArtDef => {
+    const base = at(v, where);
+    for (const clip of ['tat', 'chay']) {
+      if (!(clip in sheets[base.sheet]!.clips)) throw new Error(`${where}.sheet "${base.sheet}" thiếu clip ${clip}`);
+    }
+    let glow: string | null = null;
+    if (v.glow !== null) {
+      glow = str(v, 'glow', where);
+      if (!(glow in sheets)) throw new Error(`${where}.glow "${glow}" không có trong sheets`);
+    }
+    return { id: str(v, 'id', where), ...base, glow };
+  });
+  const encounters = items(raw, 'encounters', (v, where): EncounterArtDef => ({
+    anchorId: str(v, 'anchorId', where), ...at(v, where), whenCleared: bool(v, 'whenCleared', where),
+  }));
+  const flagArt = items(raw, 'flagArt', (v, where): FlagArtDef => ({
+    id: str(v, 'id', where), ...at(v, where), flag: str(v, 'flag', where), whenSet: bool(v, 'whenSet', where),
+  }));
   const layers = obj(raw, 'layers', 'manifest');
   const name = obj(obj(raw, 'hud', 'manifest'), 'name', 'hud');
-  const sources: RoomManifest['sources'] = {};
-  for (const [k, v] of Object.entries(obj(raw, 'sources', 'manifest'))) {
-    if (v !== 'codex' && v !== 'ghep-tam') throw new Error(`sources.${k} phải là codex hoặc ghep-tam`);
-    sources[k] = v;
-  }
   return {
     id: str(raw, 'id', 'manifest'),
     proj,
@@ -142,7 +250,41 @@ export function parseRoomManifest(raw: unknown): RoomManifest {
     sheets,
     props,
     gates,
+    ledges,
+    braziers,
+    encounters,
+    flagArt,
     hud: { name: { sheet: sheetRef(name, 'hud.name'), x: num(name, 'x', 'hud.name'), y: num(name, 'y', 'hud.name'), text: str(name, 'text', 'hud.name') } },
+    sources: parseSources(raw),
+  };
+}
+
+/** Đọc và kiểm atlas nhân vật dùng chung. */
+export function parseActorManifest(raw: unknown): ActorManifest {
+  if (!isObj(raw)) throw new Error('manifest phải là object');
+  const sheets = parseSheets(raw, 'manifest');
+  for (const name of ACTOR_SHEETS) if (!(name in sheets)) throw new Error(`sheets.${name} bắt buộc trong atlas nhân vật`);
+  return { id: str(raw, 'id', 'manifest'), sheets, sources: parseSources(raw) };
+}
+
+/**
+ * Gộp atlas phòng với atlas nhân vật thành một manifest cho RoomView2D. Đường dẫn tệp đổi thành `<thư mục>/<tệp>`
+ * (tương đối với src/assets/pixel/), khóa ảnh nạp theo đúng chuỗi đó. Tên tấm trùng nhau là lỗi.
+ */
+export function withActors(room: RoomManifest, actors: ActorManifest, dirs: { room: string; actors: string }): RoomManifest {
+  const sheets: Record<string, SheetDef> = {};
+  for (const [name, s] of Object.entries(room.sheets)) sheets[name] = { ...s, file: `${dirs.room}/${s.file}` };
+  for (const [name, s] of Object.entries(actors.sheets)) {
+    if (name in sheets) throw new Error(`Tấm ${name} có ở cả phòng ${room.id} và atlas nhân vật`);
+    sheets[name] = { ...s, file: `${dirs.actors}/${s.file}` };
+  }
+  const sources: Record<string, Source> = {};
+  for (const [k, v] of Object.entries(room.sources)) sources[`${dirs.room}/${k}`] = v;
+  for (const [k, v] of Object.entries(actors.sources)) sources[`${dirs.actors}/${k}`] = v;
+  return {
+    ...room,
+    layers: { nen: `${dirs.room}/${room.layers.nen}`, truoc: `${dirs.room}/${room.layers.truoc}` },
+    sheets,
     sources,
   };
 }

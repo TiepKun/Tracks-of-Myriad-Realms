@@ -6,7 +6,7 @@ import type { PixelView } from './pixel';
 //   texel_x = left + x · ppmX
 //   texel_y = top + z · ppmZ − cao · ppmY
 //
-// Ảnh nền của phòng (scripts/pixel/xuat-phong-mau.py) vẽ theo đúng các số này; test room-atlas so hai bên.
+// Ảnh nền của mỗi phòng (scripts/pixel/xuat-phong-mau.py) vẽ theo đúng các số này; test room-atlas so hai bên.
 
 export interface RoomProjection {
   /** Texel cho một mét theo x (ngang màn). */
@@ -23,8 +23,20 @@ export interface RoomProjection {
   h: number;
 }
 
-/** Phòng Cửa Rễ 20 × 28 m: 32 texel/m ngang, 24 texel/m sâu (sàn co 3/4), lề 64/112/64/48. */
-export const ROOM_PROJ: RoomProjection = { ppmX: 32, ppmZ: 24, ppmY: 32, left: 64, top: 112, w: 768, h: 832 };
+/** Lề quanh sàn phòng (texel): tây, bắc (chỗ vẽ vách bắc và cửa), đông, nam (lối nam). */
+export const ROOM_MARGIN = { left: 64, top: 112, right: 64, bottom: 48 } as const;
+
+/**
+ * Phép chiếu chuẩn của một phòng hang cỡ `size` (mét): 32 texel/m ngang, 24 texel/m sâu (sàn co 3/4), 32 texel/m cao,
+ * lề ROOM_MARGIN. scripts/pixel/xuat-phong-mau.py (lớp `Room` của phong_ve.py) vẽ ảnh nền theo đúng các số này.
+ */
+export function roomProjection(size: { w: number; d: number }): RoomProjection {
+  const m = ROOM_MARGIN;
+  return { ppmX: 32, ppmZ: 24, ppmY: 32, left: m.left, top: m.top, w: m.left + size.w * 32 + m.right, h: m.top + size.d * 24 + m.bottom };
+}
+
+/** Phòng Cửa Rễ 20 × 28 m: ảnh nền 768 × 832 texel. */
+export const ROOM_PROJ: RoomProjection = roomProjection({ w: 20, d: 28 });
 
 export interface Texel {
   x: number;

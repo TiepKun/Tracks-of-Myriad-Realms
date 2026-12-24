@@ -88,3 +88,14 @@ describe('RoomWalk trong Cửa Rễ', () => {
     expect(w.pet!.moving).toBe(false);
   });
 });
+
+describe('RoomWalk: đồng hồ khung và độ cao chỗ đứng', () => {
+  it('đồng hồ cộng dồn thời gian các bước (tất định), độ cao 0 trên sàn', () => {
+    const w = new RoomWalk(HRG_CUA_RE, SPAWN_VAO);
+    expect(w.clockMs).toBe(0);
+    hold(w, { up: true }, 320);
+    expect(w.clockMs).toBe(320);
+    expect(w.hero.y).toBe(0);
+    expect(w.pet!.y).toBe(0);
+  });
+});

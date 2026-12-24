@@ -1,0 +1,136 @@
+{
+ "id": "chung",
+ "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153), đừng sửa tay.",
+ "sheets": {
+  "nguoi": {
+   "w": 43,
+   "h": 57,
+   "ax": 21,
+   "ay": 55,
+   "cols": 4,
+   "clips": {
+    "dung-phai": {
+     "frames": [
+      0
+     ],
+     "ms": 1000,
+     "loop": true
+    },
+    "di-phai": {
+     "frames": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "ms": 120,
+     "loop": true
+    },
+    "chay-phai": {
+     "frames": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "ms": 90,
+     "loop": true
+    },
+    "dung-trai": {
+     "frames": [
+      2
+     ],
+     "ms": 1000,
+     "loop": true
+    },
+    "di-trai": {
+     "frames": [
+      2,
+      3,
+      2,
+      3
+     ],
+     "ms": 120,
+     "loop": true
+    },
+    "chay-trai": {
+     "frames": [
+      2,
+      3,
+      2,
+      3
+     ],
+     "ms": 90,
+     "loop": true
+    }
+   },
+   "file": "nguoi.png"
+  },
+  "cu-la-ban": {
+   "w": 41,
+   "h": 46,
+   "ax": 20,
+   "ay": 43,
+   "cols": 6,
+   "clips": {
+    "dung-phai": {
+     "frames": [
+      0,
+      1
+     ],
+     "ms": [
+      500,
+      300
+     ],
+     "loop": true
+    },
+    "di-phai": {
+     "frames": [
+      0,
+      1,
+      2,
+      1
+     ],
+     "ms": 150,
+     "loop": true
+    },
+    "dung-trai": {
+     "frames": [
+      3,
+      4
+     ],
+     "ms": [
+      500,
+      300
+     ],
+     "loop": true
+    },
+    "di-trai": {
+     "frames": [
+      3,
+      4,
+      5,
+      4
+     ],
+     "ms": 150,
+     "loop": true
+    }
+   },
+   "file": "cu-la-ban.png"
+  },
+  "bong": {
+   "w": 36,
+   "h": 12,
+   "ax": 18,
+   "ay": 6,
+   "cols": 2,
+   "clips": {},
+   "file": "bong.png"
+  }
+ },
+ "sources": {
+  "nguoi": "codex",
+  "cu-la-ban": "codex",
+  "bong": "codex"
+ }
+}

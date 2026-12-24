@@ -4,20 +4,22 @@ import { FADE_OPACITY, stepOpacity } from '../fade';
 import { coverFraction, FADE_COVER, maskFromRGBA, opaqueCount } from './occlude';
 import type { AlphaMask, Placed } from './occlude';
 import { cell, frameAt, PixelSprite, pixelView, snap } from './pixel';
-import type { PixelView } from './pixel';
+import type { Clip, PixelView } from './pixel';
 import { cameraAt, toTexel } from './project';
 import type { Texel } from './project';
-import type { RoomManifest } from './room-atlas';
+import type { BrazierArtDef, RoomManifest } from './room-atlas';
 import { depthOrder } from './ysort';
-import type { DepthItem } from './ysort';
+import type { DepthItem, DepthShape } from './ysort';
 
-// T-153. Vẽ một phòng pixel 2D lên Canvas 2D: ảnh nền, bóng, vật và nhân vật theo thứ tự sâu, lớp trước, bảng tên.
-// Chỉ đọc `RoomFrame` (tầng game), không sửa trạng thái game. Mỗi texel là k × k điểm ảnh vật lý (k nguyên, không làm
-// mịn); vị trí làm tròn theo điểm ảnh vật lý (`snap`), hoặc theo texel khi `wholeTexel` (ảnh chụp khớp đúng bản 1x).
-// Thứ tự sâu theo `depthOrder` (ysort.ts). Vật vẽ sau Nhà Chinh Phục (hoặc pet đi theo) mà che từ FADE_COVER phần hình
-// trở lên thì mờ xuống FADE_OPACITY trong FADE_SEC như cảnh 3D (occlude.ts); renderer chỉ giữ độ đục đang mờ dở.
+// T-153. Vẽ một phòng pixel 2D lên Canvas 2D: ảnh nền, ánh lửa Đài, bóng, vật và nhân vật theo thứ tự sâu, lớp trước,
+// bảng tên. Chỉ đọc `RoomFrame` (tầng game), không sửa trạng thái game. Mỗi texel là k × k điểm ảnh vật lý (k nguyên,
+// không làm mịn); vị trí làm tròn theo điểm ảnh vật lý (`snap`), hoặc theo texel khi `wholeTexel` (ảnh chụp khớp đúng
+// bản 1x). Thứ tự sâu theo `depthOrder` (ysort.ts). Vật vẽ sau Nhà Chinh Phục (hoặc pet đi theo) mà che từ FADE_COVER
+// phần hình trở lên thì mờ xuống FADE_OPACITY trong FADE_SEC như cảnh 3D (occlude.ts). Vật có trạng thái (gai cửa, Đài
+// Lửa, Lõi Gai, bậc gờ, kén rễ) chọn hình theo `RoomState` của khung. Renderer chỉ giữ phần hiển thị: độ đục đang mờ dở
+// và lúc Đài vừa thắp (để diễn clip `kich` một lần rồi sang `chay`).
 
-/** Ảnh đã nạp, khóa là tên tệp trong manifest (`nen.png`, `nguoi.png`…). */
+/** Ảnh đã nạp, khóa là đường dẫn tệp trong manifest (đã gộp: `cua-re/nen.png`, `chung/nguoi.png`…). */
 export type RoomImages = Readonly<Record<string, HTMLImageElement | HTMLCanvasElement>>;
 
 export interface RoomDebug {
@@ -48,7 +50,11 @@ export interface RoomRenderInfo {
   faded: Record<string, number>;
   /** Khung hình Nhà Chinh Phục trong khung nhìn (texel; 0, 0 là góc trên trái khung nhìn) và số texel đục của khung đang vẽ. */
   hero: { x: number; y: number; w: number; h: number; opaque: number } | null;
+  /** Clip đang diễn của từng Đài Lửa Tinh (id vật `brazier`). */
+  braziers: Record<string, BrazierClip>;
 }
+
+export type BrazierClip = 'tat' | 'kich' | 'chay';
 
 /** Phần cảnh luôn thấy đủ: khung 480 × 270 texel của T-161 C (×4 ở 1080p). */
 export const VIEW_MIN = { w: 480, h: 270 };
@@ -83,6 +89,9 @@ export class RoomView2D {
   private readonly nen: CanvasImageSource & { width: number; height: number };
   private readonly truoc: CanvasImageSource & { width: number; height: number };
   private v: PixelView;
+  /** Lúc (timeMs của khung) Đài được thấy vừa thắp; −∞ khi đã thắp sẵn từ lúc dựng cảnh. */
+  private readonly litAt = new Map<string, number>();
+  private rendered = false;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -128,7 +137,7 @@ export class RoomView2D {
     const { ctx, v, m } = this;
     const whole = opts.wholeTexel === true;
     const at = (x: number, z: number, height = 0): Texel => toTexel({ x, z }, m.proj, height);
-    const cam = cameraAt(at(f.hero.x, f.hero.z), v, m.proj, whole);
+    const cam = cameraAt(at(f.hero.x, f.hero.z, f.hero.y), v, m.proj, whole);
     // Vị trí trong khung nhìn (texel); `whole` thì làm tròn texel để mọi điểm ảnh khớp lưới của ảnh nền.
     const local = (t: Texel): Texel => (whole ? { x: Math.round(t.x - cam.x), y: Math.round(t.y - cam.y) } : { x: t.x - cam.x, y: t.y - cam.y });
 
@@ -144,15 +153,25 @@ export class RoomView2D {
     this.layer(this.nen, cam);
 
     const sprite = (name: string): PixelSprite | undefined => this.sprites.get(name);
+    const lit = new Set(f.litBraziers);
+    // Ánh lửa của Đài đã thắp nằm trên sàn: ngay trên ảnh nền, dưới bóng và mọi vật.
+    for (const b of m.braziers) {
+      const g = b.glow === null || !lit.has(b.id) ? undefined : sprite(b.glow);
+      if (!g) continue;
+      const q = local(at(b.x, b.z));
+      g.draw(ctx, v, 0, q.x, q.y);
+    }
     const bong = sprite('bong');
     const actors: Array<{ id: 'hero' | 'pet'; a: ActorView; sheet: string; shadow: number }> = [{ id: 'hero', a: f.hero, sheet: 'nguoi', shadow: 0 }];
     if (f.pet) actors.push({ id: 'pet', a: f.pet, sheet: 'cu-la-ban', shadow: 1 });
-    // Bóng nằm trên sàn: vẽ trước mọi vật dựng đứng để vật phía trước che được bóng.
-    for (const { a, shadow } of actors) {
-      if (!bong) break;
-      const p = local(at(a.x, a.z));
-      bong.draw(ctx, v, shadow, p.x, p.y);
-    }
+    const drawShadow = (a: ActorView, frame: number): void => {
+      if (!bong) return;
+      const p = local(at(a.x, a.z, a.y));
+      bong.draw(ctx, v, frame, p.x, p.y);
+    };
+    // Bóng nằm trên sàn: vẽ trước mọi vật dựng đứng để vật phía trước che được bóng. Nhân vật đứng trên gờ đá thì bóng
+    // nằm trên mặt gờ, vẽ cùng nhân vật (sau khối gờ).
+    for (const { a, shadow } of actors) if (a.y <= 0) drawShadow(a, shadow);
 
     // Khung hình của một tấm ở điểm chân (texel của cảnh), làm tròn texel nguyên: dùng cho khung chồng và mặt nạ che.
     const place = (name: string, frame: number, t: Texel): Placed => {
@@ -162,35 +181,49 @@ export class RoomView2D {
     };
     const rectOf = (p: Placed): DepthItem['rect'] => ({ x0: p.x, y0: p.y, x1: p.x + p.w, y1: p.y + p.h });
     const items: Drawable[] = [];
-    for (const p of m.props) {
-      const s = sprite(p.sheet);
-      if (!s) continue;
-      const placed = place(p.sheet, 0, at(p.x, p.z));
-      items.push({ id: p.id, sortZ: p.sortZ, tie: 0, shape: { kind: 'collider', collider: p.collider }, placed, rect: rectOf(placed), fades: true, draw: () => {
-        const q = local(at(p.x, p.z));
-        s.draw(ctx, v, 0, q.x, q.y);
+    /** Một vật đứng yên ở điểm chân (x, z) trên sàn, khung `frame` của tấm `name`. */
+    const still = (id: string, name: string, x: number, z: number, sortZ: number, shape: DepthShape, frame = 0): void => {
+      const s = sprite(name);
+      if (!s) return;
+      const placed = place(name, frame, at(x, z));
+      items.push({ id, sortZ, tie: 0, shape, placed, rect: rectOf(placed), fades: true, draw: () => {
+        const q = local(at(x, z));
+        s.draw(ctx, v, frame, q.x, q.y);
       } });
-    }
+    };
+    for (const p of m.props) still(p.id, p.sheet, p.x, p.z, p.sortZ, { kind: 'collider', collider: p.collider });
+    for (const l of m.ledges) still(`ledge:${l.ledgeId}`, l.sheet, l.x, l.z, l.sortZ, { kind: 'ledge', box: l.box });
     for (const g of m.gates) {
-      const s = sprite(g.sheet);
-      if (!s || g.whenLocked !== f.lockedGates.includes(g.gateId)) continue;
-      const placed = place(g.sheet, 0, at(g.x, g.z));
-      items.push({ id: `gate:${g.gateId}`, sortZ: g.sortZ, tie: 0, shape: { kind: 'flat' }, placed, rect: rectOf(placed), fades: true, draw: () => {
-        const q = local(at(g.x, g.z));
-        s.draw(ctx, v, 0, q.x, q.y);
-      } });
+      if (g.whenLocked === f.lockedGates.includes(g.gateId)) still(`gate:${g.gateId}`, g.sheet, g.x, g.z, g.sortZ, { kind: 'flat' });
+    }
+    const braziers: Record<string, BrazierClip> = {};
+    for (const b of m.braziers) {
+      const s = sprite(b.sheet);
+      if (!s) continue;
+      const [clip, frame] = this.brazierFrame(b, s, lit.has(b.id), f.timeMs);
+      braziers[b.id] = clip;
+      still(`brazier:${b.id}`, b.sheet, b.x, b.z, b.sortZ, { kind: 'flat' }, frame);
+    }
+    const cleared = new Set(f.clearedEncounters);
+    for (const e of m.encounters) {
+      if (e.whenCleared === cleared.has(e.anchorId)) still(`encounter:${e.anchorId}:${e.sheet}`, e.sheet, e.x, e.z, e.sortZ, { kind: 'flat' });
+    }
+    const flags = new Set(f.flags);
+    for (const a of m.flagArt) {
+      if (a.whenSet === flags.has(a.flag)) still(`flag:${a.id}`, a.sheet, a.x, a.z, a.sortZ, { kind: 'flat' });
     }
     let hero: Drawable | null = null;
     const shown: Drawable[] = [];
-    for (const { id, a, sheet } of actors) {
+    for (const { id, a, sheet, shadow } of actors) {
       const s = sprite(sheet);
       if (!s) continue;
       const frame = actorFrame(s, a);
-      const placed = place(sheet, frame, at(a.x, a.z));
+      const placed = place(sheet, frame, at(a.x, a.z, a.y));
       // Bằng z thì pet vẽ trước người (người là nhân vật chính, không bị pet che).
       const it: Drawable = { id, sortZ: a.z, tie: id === 'hero' ? 2 : 1, shape: { kind: 'actor', x: a.x, z: a.z }, placed, rect: rectOf(placed), fades: false, draw: () => {
+        if (a.y > 0) drawShadow(a, shadow);
         if (id === 'hero' && opts.hideHero) return;
-        const q = local(at(a.x, a.z));
+        const q = local(at(a.x, a.z, a.y));
         s.draw(ctx, v, frame, q.x, q.y);
       } };
       if (id === 'hero') hero = it;
@@ -212,10 +245,32 @@ export class RoomView2D {
     if (plate) plate.draw(ctx, v, 0, m.hud.name.x + plate.sheet.ax, m.hud.name.y + plate.sheet.ay);
     if (opts.debug) this.drawDebug(opts.debug, cam);
     ctx.restore();
+    this.rendered = true;
     const heroInfo = hero
       ? { x: Math.round(hero.placed.x - cam.x), y: Math.round(hero.placed.y - cam.y), w: hero.placed.w, h: hero.placed.h, opaque: opaqueCount(hero.placed) }
       : null;
-    return { k: v.k, w: v.w, h: v.h, camX: cam.x, camY: cam.y, order: order.map((it) => it.id), faded, hero: heroInfo };
+    return { k: v.k, w: v.w, h: v.h, camX: cam.x, camY: cam.y, order: order.map((it) => it.id), faded, hero: heroInfo, braziers };
+  }
+
+  /**
+   * Clip và khung của Đài: chưa thắp thì `tat`. Vừa thắp trong lúc cảnh đang chạy thì diễn `kich` một lần (tính từ khung
+   * thấy thắp), rồi `chay` lặp theo đồng hồ khung. Đã thắp sẵn từ khung đầu (vào phòng có Đài đã thắp) thì `chay` ngay.
+   */
+  private brazierFrame(b: BrazierArtDef, s: PixelSprite, lit: boolean, timeMs: number): [BrazierClip, number] {
+    const clips = s.sheet.clips;
+    if (!lit) {
+      this.litAt.delete(b.id);
+      return ['tat', frameAt(clips['tat']!, timeMs / 1000)];
+    }
+    let since = this.litAt.get(b.id);
+    if (since === undefined) {
+      since = this.rendered ? timeMs : -Infinity;
+      this.litAt.set(b.id, since);
+    }
+    const kich = clips['kich'];
+    const t = timeMs - since;
+    if (kich && t >= 0 && t < clipMs(kich)) return ['kich', frameAt(kich, t / 1000)];
+    return ['chay', frameAt(clips['chay']!, timeMs / 1000)];
   }
 
   /**
@@ -291,6 +346,11 @@ export function actorClipName(a: Pick<ActorView, 'moving' | 'running' | 'faceRig
   const side = a.faceRight ? 'phai' : 'trai';
   const gait = !a.moving ? 'dung' : a.running && `chay-${side}` in clips ? 'chay' : 'di';
   return `${gait}-${side}`;
+}
+
+/** Tổng thời lượng một lượt clip (ms). */
+function clipMs(c: Clip): number {
+  return typeof c.ms === 'number' ? c.ms * c.frames.length : c.ms.reduce((t, ms) => t + ms, 0);
 }
 
 function actorFrame(s: PixelSprite, a: ActorView): number {

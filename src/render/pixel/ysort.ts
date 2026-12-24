@@ -108,8 +108,24 @@ export interface Rect {
 
 export const rectsOverlap = (a: Rect, b: Rect): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
-/** Hình dạng dùng để so sâu: nhân vật (điểm chân), vật cản của vùng, hay tấm phẳng chỉ có khóa `sortZ` (gai cửa). */
-export type DepthShape = { kind: 'actor'; x: number; z: number } | { kind: 'collider'; collider: Collider } | { kind: 'flat' };
+/**
+ * Hình dạng dùng để so sâu: nhân vật (điểm chân), vật cản của vùng, gờ đá (mặt gờ, nhân vật đứng lên được), hay tấm
+ * chỉ có khóa `sortZ` (gai cửa, Đài Lửa, Lõi Gai, bậc gờ, kén rễ: nhân vật nam hơn khóa thì ở trước).
+ */
+export type DepthShape =
+  | { kind: 'actor'; x: number; z: number }
+  | { kind: 'collider'; collider: Collider }
+  | { kind: 'ledge'; box: { x: number; z: number; w: number; d: number } }
+  | { kind: 'flat' };
+
+/**
+ * Nhân vật ở `p` vẽ sau (che lên) khối gờ đá `box`? Đứng trên mặt gờ (chân trong mặt gờ, chỉ có được khi đã dựng bậc)
+ * thì luôn ở trước khối. Ngoài mặt gờ thì như một hộp vật cản (`actorInFront`).
+ */
+export function actorInFrontOfLedge(p: { x: number; z: number }, box: { x: number; z: number; w: number; d: number }): boolean {
+  if (Math.abs(p.x - box.x) <= box.w / 2 && Math.abs(p.z - box.z) <= box.d / 2) return true;
+  return actorInFront(p, { kind: 'box', ...box });
+}
 
 export interface DepthItem extends Sortable {
   rect: Rect;
@@ -124,6 +140,7 @@ export function depthCompare(a: DepthItem, b: DepthItem): number {
   if (sa.kind === 'actor' && sb.kind === 'actor') return byKey;
   if (sa.kind === 'actor') {
     if (sb.kind === 'collider') return actorInFront(sa, sb.collider) ? 1 : -1;
+    if (sb.kind === 'ledge') return actorInFrontOfLedge(sa, sb.box) ? 1 : -1;
     return a.sortZ >= b.sortZ ? 1 : -1;
   }
   if (sb.kind === 'actor') return -depthCompare(b, a);
