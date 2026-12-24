@@ -146,7 +146,7 @@ def rock_floor(a, back, edge, deep=False, size=None):
 # Mỗi bảng là ba vòng (ngoài, giữa, trong) thay cho các bậc N1..N5 của đá.
 GLOW_BANDS = {
     # Tím than lạnh của Hành Lang Gai: V0..V3 của B.
-    'tim': [(N2, N3, N4, N5, N6), (N2, N3, b.V0, N6, N7), (N2, b.V0, b.V1, b.V2, b.V3)],
+    'tim': [(N2, N3, N4, N5, N6), (N2, N3, b.V0, N5, N6), (N2, N3, b.V0, b.V1, b.V2)],
     # Đỏ thịt rễ của Lòng Rễ: D, RED, P của B và WINE của C.
     'do': [(N2, N3, N4, N5, N6), (N2, N3, b.D, c.WINE, N7), (N2, b.D, c.WINE, b.RED, b.P)],
 }
@@ -709,3 +709,31 @@ def thorn_core_broken(seed):
     for x0, y0, h in [(-26, 6, 12), (4, 2, 16), (30, 8, 10), (-46, 12, 8), (48, 12, 8), (14, 14, 7)]:
         b.crystals(a, cx + x0, cy + y0, h, rng.choice((-1, 1)))
     return cut(a, cx, cy)
+
+
+def root_pillar(seed, flip=False):
+    """GHÉP TẠM: trụ rễ hai bên Hành Lang Gai (khớp collider tròn r 1,3 m): ba rễ b.thorn xoắn vươn lên ~4 m, ngọn tỏa
+    gai, chân có ụ đất tối và b.crystals. `flip` lật ngang cho trụ phía đông."""
+    rng.seed(seed)
+    a = Art((130, 176))
+    cx, cy = 65, 156
+    a.oval(cx, cy + 2, 46, 12, N2)
+    a.oval(cx, cy + 3, 36, 9, N1)
+    for i, (x0, phase, r) in enumerate([(-20, 0.0, 10), (20, 2.1, 10), (0, 4.2, 11)]):
+        knots = []
+        for j in range(7):
+            t = j / 6
+            knots.append((round(cx + x0 * (1 - t * .7) + math.sin(phase + t * 5) * 9), round(cy - 6 - t * 124),
+                          max(2, round(r - t * 5))))
+        b.thorn(a, knots, [(f / 9, rng.choice((-1, 1)), rng.randint(6, 10)) for f in range(1, 9)], shine=(i == 2))
+    for d in (-1, 1):
+        b.thorn(a, [(cx, cy - 126, 6), (cx + d * 18, cy - 142, 4), (cx + d * 34, cy - 146, 2), (cx + d * 44, cy - 140, 0)],
+                [(.4, d, 7), (.7, -d, 6)], shine=d > 0)
+    b.crystals(a, cx - 28, cy + 4, 20, -1)
+    b.crystals(a, cx + 26, cy + 6, 15, 1)
+    b.sparkle(a, cx + 30, cy - 120, 2, Q4)
+    img, ax, ay = cut(a, cx, cy)
+    if flip:
+        img = img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        ax = img.width - 1 - ax
+    return img, ax, ay

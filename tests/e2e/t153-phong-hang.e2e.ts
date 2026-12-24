@@ -95,6 +95,11 @@ const ROOMS: RoomCase[] = [
     wall: { from: [6, 10], key: 'KeyA', axis: 'x', stop: 4.35 },
     shot: { x: 12.6, z: 12.2, px: 14.2, pz: 13.0, nhin: 'trai' },
   },
+  {
+    dir: 'hanh-lang-gai', region: 'hrg-3-hanh-lang-gai', name: 'Hành Lang Gai', spawn: [8, 27],
+    wall: { from: [5.6, 22], key: 'KeyA', axis: 'x', stop: 4.65 },
+    shot: { x: 8, z: 18.5, px: 6.8, pz: 19.6 },
+  },
 ];
 
 for (const r of ROOMS) {
@@ -187,5 +192,30 @@ test('Lõi Gai: Lõi Gai đứng giữa phòng tới khi thắng (vỡ ra sau tr
   const door = await state(page2);
   expect(door.info!.order).not.toContain('gate:cua-hrg-3');
   expect(door.hint).toBe('E · Đi tới Hành Lang Gai');
+  expect([...errors, ...errors2]).toEqual([]);
+});
+
+test('Hành Lang Gai: trụ rễ che người phía bắc thì mờ; gai cửa bắc đóng tới khi thắng trận hành lang', async ({ page }) => {
+  const errors = await open(page, 'phong=hanh-lang-gai&luoi=1&dung=1&pet=0');
+  await page.evaluate(() => window.__phongMau!.place(3, 8.2));
+  const behind = await page.evaluate(() => window.__phongMau!.heroVisibility());
+  expect(behind.order.indexOf('hero')).toBeLessThan(behind.order.indexOf('tru-re-tay-bac'));
+  expect(behind.faded['tru-re-tay-bac']).toBeCloseTo(0.35, 5);
+  expect(behind.visible / behind.opaque).toBeGreaterThan(0.9);
+  await page.evaluate(() => window.__phongMau!.place(8, 17.5));
+  expect((await state(page)).hint).toBe('E · Tiếp cận');
+  await page.evaluate(() => window.__phongMau!.place(8.6, 2.8, false));
+  const locked = await state(page);
+  expect(locked.lockedGates).toEqual(['cua-hrg-4']);
+  expect(locked.info!.order).toContain('gate:cua-hrg-4');
+  expect(locked.hint).toBe('Cửa gai còn đóng. Hãy phá gai trong phòng này trước.');
+
+  const page2 = await page.context().newPage();
+  const errors2 = await open(page2, 'phong=hanh-lang-gai&xong=1&luoi=1&dung=1&x=8.6&z=2.8&nhin=trai&pet=0');
+  const door = await state(page2);
+  expect(door.lockedGates).toEqual([]);
+  expect(door.info!.order).not.toContain('gate:cua-hrg-4');
+  expect(door.hint).toBe('E · Đi tới Thềm Rễ');
+  save('hanh-lang-gai-xong.png', await shotBig(page2));
   expect([...errors, ...errors2]).toEqual([]);
 });

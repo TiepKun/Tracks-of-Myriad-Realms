@@ -121,7 +121,47 @@ LOI_GAI = dict(
     preview=((10, 16), (8.8, 17.3)),
 )
 
-ROOMS = {r['slug']: r for r in [CUA_RE, LOI_GAI]}
+# Phòng 3 · Hành Lang Gai: hành lang hẹp 16 × 34 m, bốn trụ rễ hai bên, ba ổ quái giữa hành lang (trận ba địch có diện
+# rộng). Màu: sàn đá sâu tối hơn, ánh tím than lạnh (V0..V3 của B) thay cho hồng, gai hồng chỉ ở tinh thể.
+HANH_LANG = dict(
+    slug='hanh-lang-gai', region='hrg-3-hanh-lang-gai', name='Hành Lang Gai', size=(16, 34), south_x=8, door_x=8,
+    seeds=dict(nen=1571, truoc=1572),
+    wall_drop=40, deep=True,
+    lights=lambda R: [(R.DOOR_X, R.TOP + 20, 50, 'tim'), (R.tx(8), R.ty(16), 120, 'tim'), (R.tx(8), R.ty(16), 56, False),
+                      (R.tx(3), R.ty(22), 52, False), (R.tx(13), R.ty(10), 52, False), (R.tx(3), R.ty(10), 44, 'tim'),
+                      (R.tx(13), R.ty(22), 44, 'tim'), (R.tx(8), R.ty(5), 70, 'tim'), (R.tx(8), R.ty(27), 80, 'tim'),
+                      ((R.GAP[0] + R.GAP[1]) // 2, R.SOUTH - 20, 56, False), (R.tx(5), R.ty(31), 40, None),
+                      (R.tx(11), R.ty(3), 40, None)],
+    cracks=lambda R: [(R.tx(1) + rng.randint(-6, 6), R.ty(z) + rng.randint(-3, 3), 1) for z in (4, 13, 19, 28, 32)] +
+                     [(R.tx(15) + rng.randint(-6, 6), R.ty(z) + rng.randint(-3, 3), -1) for z in (6, 15, 25, 30)] +
+                     [(R.tx(x), R.ty(z), d) for x, z, d in [(6, 8, 1), (10, 12, -1), (5, 20, 1), (11, 24, -1), (7, 29, 1),
+                                                           (9, 2.5, -1), (8, 33, 1)]],
+    pebbles=[(5, 6), (11, 7.5), (6.5, 13), (9.5, 19.5), (4.5, 25), (12, 27.5), (7, 31.5), (10, 3), (3.5, 16), (12.5, 16)],
+    boulders=[(0.7, 3, 5), (0.6, 16, 6), (0.7, 28, 5), (15.3, 4, 6), (15.4, 17, 5), (15.3, 31, 6), (5.2, 0.6, 3),
+              (10.8, 0.6, 3), (2.5, 33.2, 4), (13.5, 33.2, 4)],
+    edge_crystals=[(0.6, 7, 11, 1), (0.5, 19, 13, 1), (0.6, 31, 10, 1), (15.5, 13, 12, -1), (15.4, 26, 11, -1),
+                   (5.6, 0.4, 9, 1), (10.4, 0.4, 10, -1)],
+    side_roots=[(1, 2.5, 2.6), (1, 7, 3.2), (1, 14, 3.0), (1, 19.5, 3.4), (1, 26.5, 3.0), (1, 31, 2.4),
+                (-1, 4, 3.0), (-1, 13.5, 3.2), (-1, 18.5, 2.8), (-1, 25, 3.4), (-1, 30.5, 2.6)],
+    north_roots=[(1, 1.8, 2.4), (-1, 14.2, 2.4)],
+    # Ba ổ quái ngang hành lang (Bọ Đèn NG, Nấm Ô NG, Bọ Đèn NG) quanh điểm gặp gap-hang-hanh-lang.
+    rings=[(5, 16, 5, 1.2, (5, 8)), (8, 16, 5, 1.2, (6, 9)), (11, 16, 5, 1.2, (5, 8))],
+    floor_crystals=[(5.5, 4, 7), (10.5, 8, 6), (6, 12, 6), (10, 21, 7), (5.5, 27.5, 6), (10.5, 30.5, 7), (8, 9, 5),
+                    (8, 23.5, 5)],
+    columns=(-84, 84),
+    back_crystals=lambda R: [(R.DOOR_X - 132, 24, -1), (R.DOOR_X + 128, 22, 1), (R.tx(1.6), 28, 1), (R.tx(14.4), 26, -1)],
+    carving=True, dots=150,
+    props=[
+        dict(kind='tru', id='tru-re-tay-nam', sheet='tru-re-tay', collider=circle(3, 22, 1.3), seed=1581),
+        dict(kind='tru', id='tru-re-dong-nam', sheet='tru-re-dong', collider=circle(13, 22, 1.3), seed=1582, flip=True),
+        dict(kind='tru', id='tru-re-tay-bac', sheet='tru-re-tay', collider=circle(3, 10, 1.3), seed=1581),
+        dict(kind='tru', id='tru-re-dong-bac', sheet='tru-re-dong', collider=circle(13, 10, 1.3), seed=1582, flip=True),
+    ],
+    gates=[dict(gateId='cua-hrg-4', x=8, z=0.4, sortZ=0, seed=1575)],
+    preview=((8, 18.5), (6.8, 19.6)),
+)
+
+ROOMS = {r['slug']: r for r in [CUA_RE, LOI_GAI, HANH_LANG]}
 ENCOUNTER_ART = {'loi-gai': v.thorn_core, 'loi-gai-vo': v.thorn_core_broken}
 
 
@@ -159,8 +199,8 @@ def background(R, cfg):
     for x, z, h, d in cfg['edge_crystals']:
         b.crystals(a, R.tx(x), R.ty(z), h, d)
     v.floor_roots(a, R, cfg['side_roots'], cfg['north_roots'])
-    for x, z in cfg['rings']:
-        v.floor_ring(a, R, x, z)
+    for ring in cfg['rings']:
+        v.floor_ring(a, R, *ring)
     v.floor_crystals(a, R, cfg['floor_crystals'])
     if 'detail_art' in cfg:
         cfg['detail_art'](a, R)
@@ -207,6 +247,8 @@ def prop_art(R, p):
         return (*v.root_stump(p['seed']), 'ghep-tam')
     if kind == 'tinh-the':
         return (*v.crystal_cluster(p['seed'], p.get('h', 46)), 'codex')
+    if kind == 'tru':
+        return (*v.root_pillar(p['seed'], p.get('flip', False)), 'ghep-tam')
     raise ValueError(f'loại vật lạ: {kind}')
 
 
