@@ -32,11 +32,10 @@ type Hook = {
   canvas: () => HTMLCanvasElement;
   heroVisibility: () => { opaque: number; visible: number; order: string[]; faded: Record<string, number> };
 };
-declare global {
-  interface Window { __phongMau?: Hook }
-}
+// Không khai báo lại Window.__phongMau (t153-phong-mau.e2e.ts đã khai báo với kiểu riêng): ép kiểu tại chỗ.
+type PM = { __phongMau?: Hook };
 
-const state = (page: Page): Promise<State> => page.evaluate(() => window.__phongMau!.state());
+const state = (page: Page): Promise<State> => page.evaluate(() => (window as unknown as PM).__phongMau!.state());
 
 async function open(page: Page, query: string): Promise<string[]> {
   const errors: string[] = [];
@@ -46,7 +45,7 @@ async function open(page: Page, query: string): Promise<string[]> {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(`/phong-mau.html?e2e=1&${query}`);
-  await page.waitForFunction(() => (window.__phongMau?.state().frames ?? 0) > 3);
+  await page.waitForFunction(() => ((window as unknown as PM).__phongMau?.state().frames ?? 0) > 3);
   return errors;
 }
 
@@ -54,13 +53,13 @@ function save(file: string, dataUrl: string): void {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, file), Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64'));
 }
-const shotBig = (page: Page): Promise<string> => page.evaluate(() => window.__phongMau!.canvas().toDataURL('image/png'));
-const shot1x = (page: Page): Promise<string> => page.evaluate(() => window.__phongMau!.canvas1x().toDataURL('image/png'));
+const shotBig = (page: Page): Promise<string> => page.evaluate(() => (window as unknown as PM).__phongMau!.canvas().toDataURL('image/png'));
+const shot1x = (page: Page): Promise<string> => page.evaluate(() => (window as unknown as PM).__phongMau!.canvas1x().toDataURL('image/png'));
 
 /** Số điểm ảnh khác nhau giữa canvas chính và bản 1x phóng ×k nearest. 0 = ảnh lớn đúng là ảnh 1x phóng nguyên. */
 const gridMismatch = (page: Page): Promise<{ k: number; diff: number; total: number }> =>
   page.evaluate(() => {
-    const pm = window.__phongMau!;
+    const pm = (window as unknown as PM).__phongMau!;
     const big = pm.canvas();
     const small = pm.canvas1x();
     const k = pm.state().view.k;
@@ -122,7 +121,7 @@ for (const r of ROOMS) {
     await page.waitForTimeout(400);
     expect((await state(page)).pet!.z).toBeLessThan(s.pet!.z); // pet đã đi theo
 
-    await page.evaluate(([x, z]) => window.__phongMau!.place(x as number, z as number), r.wall.from);
+    await page.evaluate(([x, z]) => (window as unknown as PM).__phongMau!.place(x as number, z as number), r.wall.from);
     await page.keyboard.down(r.wall.key);
     await page.waitForTimeout(1200);
     await page.keyboard.up(r.wall.key);
@@ -167,16 +166,16 @@ test('Lõi Gai: Đài Lửa Tinh tắt, E thắp (kích rồi cháy lặp), ánh
 test('Lõi Gai: Lõi Gai đứng giữa phòng tới khi thắng (vỡ ra sau trận), gai cửa bắc tan theo luật hang', async ({ page }) => {
   const errors = await open(page, 'phong=loi-gai&luoi=1&dung=1&pet=0');
   // Đứng phía bắc Lõi: Lõi vẽ sau người và mờ xuống, người vẫn thấy rõ.
-  await page.evaluate(() => window.__phongMau!.place(10, 9.4));
-  const behind = await page.evaluate(() => window.__phongMau!.heroVisibility());
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(10, 9.4));
+  const behind = await page.evaluate(() => (window as unknown as PM).__phongMau!.heroVisibility());
   expect(behind.order.indexOf('hero')).toBeLessThan(behind.order.indexOf('encounter:gap-hang-loi-gai:loi-gai'));
   expect(behind.faded['encounter:gap-hang-loi-gai:loi-gai']).toBeCloseTo(0.35, 5);
   expect(behind.visible / behind.opaque).toBeGreaterThan(0.9);
-  await page.evaluate(() => window.__phongMau!.place(10, 13.5));
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(10, 13.5));
   const locked = await state(page);
   expect(locked.hint).toBe('E · Tiếp cận');
   expect(locked.lockedGates).toEqual(['cua-hrg-3']);
-  await page.evaluate(() => window.__phongMau!.place(10.6, 2.8, false));
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(10.6, 2.8, false));
   expect((await state(page)).info!.order).toContain('gate:cua-hrg-3');
   expect((await state(page)).hint).toBe('Cửa gai còn đóng. Hãy phá gai trong phòng này trước.');
 
@@ -188,7 +187,7 @@ test('Lõi Gai: Lõi Gai đứng giữa phòng tới khi thắng (vỡ ra sau tr
   expect(done.info!.order).not.toContain('encounter:gap-hang-loi-gai:loi-gai');
   expect(done.hint).toBeNull(); // điểm gặp đã thắng thì không còn gì để tiếp cận
   save('loi-gai-xong.png', await shotBig(page2));
-  await page2.evaluate(() => window.__phongMau!.place(10.6, 2.8, false));
+  await page2.evaluate(() => (window as unknown as PM).__phongMau!.place(10.6, 2.8, false));
   const door = await state(page2);
   expect(door.info!.order).not.toContain('gate:cua-hrg-3');
   expect(door.hint).toBe('E · Đi tới Hành Lang Gai');
@@ -197,14 +196,14 @@ test('Lõi Gai: Lõi Gai đứng giữa phòng tới khi thắng (vỡ ra sau tr
 
 test('Hành Lang Gai: trụ rễ che người phía bắc thì mờ; gai cửa bắc đóng tới khi thắng trận hành lang', async ({ page }) => {
   const errors = await open(page, 'phong=hanh-lang-gai&luoi=1&dung=1&pet=0');
-  await page.evaluate(() => window.__phongMau!.place(3, 8.2));
-  const behind = await page.evaluate(() => window.__phongMau!.heroVisibility());
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(3, 8.2));
+  const behind = await page.evaluate(() => (window as unknown as PM).__phongMau!.heroVisibility());
   expect(behind.order.indexOf('hero')).toBeLessThan(behind.order.indexOf('tru-re-tay-bac'));
   expect(behind.faded['tru-re-tay-bac']).toBeCloseTo(0.35, 5);
   expect(behind.visible / behind.opaque).toBeGreaterThan(0.9);
-  await page.evaluate(() => window.__phongMau!.place(8, 17.5));
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(8, 17.5));
   expect((await state(page)).hint).toBe('E · Tiếp cận');
-  await page.evaluate(() => window.__phongMau!.place(8.6, 2.8, false));
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(8.6, 2.8, false));
   const locked = await state(page);
   expect(locked.lockedGates).toEqual(['cua-hrg-4']);
   expect(locked.info!.order).toContain('gate:cua-hrg-4');
