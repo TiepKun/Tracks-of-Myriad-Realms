@@ -256,6 +256,7 @@ export class PixelHang {
     if (this.shown === on) return;
     this.shown = on;
     this.canvas.style.display = on ? 'block' : 'none';
+    this.canvas.classList.toggle('is-on', on); // ui.css: HUD kiểu pixel khi đang ở phòng hang
     if (on) this.fitRounded();
   }
 

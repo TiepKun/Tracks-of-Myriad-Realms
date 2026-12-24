@@ -1,6 +1,6 @@
 {
  "id": "hrg-4-them-re",
- "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153), đừng sửa tay.",
+ "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153, T-164), đừng sửa tay.",
  "proj": {
   "ppmX": 32,
   "ppmZ": 24,
@@ -16,22 +16,46 @@
  },
  "sheets": {
   "vach-re-tay": {
-   "w": 80,
-   "h": 272,
-   "ax": 40,
-   "ay": 263,
+   "w": 73,
+   "h": 262,
+   "ax": 39,
+   "ay": 257,
    "cols": 1,
    "clips": {},
    "file": "vach-re-tay.png"
   },
   "goc-re": {
-   "w": 108,
-   "h": 108,
-   "ax": 54,
-   "ay": 90,
+   "w": 95,
+   "h": 76,
+   "ax": 50,
+   "ay": 57,
    "cols": 1,
    "clips": {},
    "file": "goc-re.png"
+  },
+  "lua": {
+   "w": 28,
+   "h": 32,
+   "ax": 14,
+   "ay": 28,
+   "cols": 8,
+   "clips": {
+    "chay": {
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "ms": 90,
+     "loop": true
+    }
+   },
+   "file": "lua.png"
   },
   "dai-lua": {
    "w": 33,
@@ -89,37 +113,37 @@
    "file": "dai-lua.png"
   },
   "anh-lua-1": {
-   "w": 142,
-   "h": 71,
-   "ax": 72,
-   "ay": 35,
+   "w": 281,
+   "h": 231,
+   "ax": 143,
+   "ay": 116,
    "cols": 1,
    "clips": {},
    "file": "anh-lua-1.png"
   },
   "go-go-them-re": {
-   "w": 218,
-   "h": 144,
-   "ax": 108,
+   "w": 199,
+   "h": 137,
+   "ax": 97,
    "ay": 136,
    "cols": 1,
    "clips": {},
    "file": "go-go-them-re.png"
   },
   "bac-go-them-re": {
-   "w": 57,
-   "h": 57,
-   "ax": 28,
-   "ay": 55,
+   "w": 55,
+   "h": 55,
+   "ax": 27,
+   "ay": 54,
    "cols": 1,
    "clips": {},
    "file": "bac-go-them-re.png"
   },
   "da-vun-go-them-re": {
-   "w": 55,
-   "h": 30,
-   "ax": 27,
-   "ay": 21,
+   "w": 53,
+   "h": 20,
+   "ax": 26,
+   "ay": 11,
    "cols": 1,
    "clips": {},
    "file": "da-vun-go-them-re.png"
@@ -170,6 +194,93 @@
     "z": 21,
     "r": 1.4
    }
+  }
+ ],
+ "flames": [
+  {
+   "sheet": "lua",
+   "x": 210,
+   "y": 45,
+   "layer": "nen",
+   "phaseMs": 0
+  },
+  {
+   "sheet": "lua",
+   "x": 374,
+   "y": 45,
+   "layer": "nen",
+   "phaseMs": 210
+  },
+  {
+   "sheet": "lua",
+   "x": 522,
+   "y": 45,
+   "layer": "nen",
+   "phaseMs": 420
+  },
+  {
+   "sheet": "lua",
+   "x": 690,
+   "y": 45,
+   "layer": "nen",
+   "phaseMs": 630
+  },
+  {
+   "sheet": "lua",
+   "x": 56,
+   "y": 300,
+   "layer": "nen",
+   "phaseMs": 120
+  },
+  {
+   "sheet": "lua",
+   "x": 56,
+   "y": 610,
+   "layer": "nen",
+   "phaseMs": 330
+  },
+  {
+   "sheet": "lua",
+   "x": 840,
+   "y": 160,
+   "layer": "nen",
+   "phaseMs": 540
+  },
+  {
+   "sheet": "lua",
+   "x": 840,
+   "y": 410,
+   "layer": "nen",
+   "phaseMs": 30
+  },
+  {
+   "sheet": "lua",
+   "x": 840,
+   "y": 660,
+   "layer": "nen",
+   "phaseMs": 240
+  },
+  {
+   "sheet": "lua",
+   "x": 128,
+   "y": 307,
+   "layer": "vat",
+   "phaseMs": 450,
+   "prop": "vach-re-tay"
+  },
+  {
+   "sheet": "lua",
+   "x": 386,
+   "y": 729,
+   "layer": "truoc",
+   "phaseMs": 660
+  },
+  {
+   "sheet": "lua",
+   "x": 510,
+   "y": 729,
+   "layer": "truoc",
+   "phaseMs": 150
   }
  ],
  "gates": [],
@@ -241,15 +352,16 @@
   }
  },
  "sources": {
-  "nen": "ghep-tam",
-  "truoc": "ghep-tam",
-  "vach-re-tay": "ghep-tam",
-  "goc-re": "ghep-tam",
+  "nen": "claude",
+  "truoc": "claude",
+  "vach-re-tay": "claude",
+  "goc-re": "claude",
+  "lua": "claude",
   "dai-lua": "ghep-tam",
-  "anh-lua-1": "ghep-tam",
-  "go-go-them-re": "ghep-tam",
-  "bac-go-them-re": "ghep-tam",
-  "da-vun-go-them-re": "ghep-tam",
+  "anh-lua-1": "claude",
+  "go-go-them-re": "claude",
+  "bac-go-them-re": "claude",
+  "da-vun-go-them-re": "claude",
   "hat-them-re": "ghep-tam",
   "bang-ten": "codex"
  }
