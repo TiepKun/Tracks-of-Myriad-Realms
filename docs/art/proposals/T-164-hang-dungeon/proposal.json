@@ -1,0 +1,15 @@
+{
+  "id": "T-164",
+  "title": "Vẽ lại Hang Rễ Gai theo kiểu dungeon",
+  "stage": "M6",
+  "kind": "moi-truong",
+  "tier": "claude (Codex hết credit; chỉ vẽ cảnh, không vẽ nhân vật, pet, boss, Nhạn)",
+  "summary": "Ba chất dungeon cho phòng Cửa Rễ, dựng trên đúng khổ phòng và vật cản của game, lưới 480×270.",
+  "options": [
+    { "key": "A", "name": "Đền cổ bị rễ nuốt", "images": ["A-1-cua.png", "A-2-giua.png", "A-3-vao.png", "A-ca-phong.png"], "pros": "Ấm, rực nhất; hợp truyện dấu chân, la bàn", "cons": "Giống đền hơn hang" },
+    { "key": "B", "name": "Hang đá có thác và nấm sáng", "images": ["B-1-cua.png", "B-2-giua.png", "B-3-vao.png", "B-ca-phong.png"], "pros": "Nhiều màu, nhiều chuyển động, gần ảnh rừng đã chọn", "cons": "Ít cảm giác dungeon nhất" },
+    { "key": "C", "name": "Hầm ngục đuốc lửa", "images": ["C-1-cua.png", "C-2-giua.png", "C-3-vao.png", "C-ca-phong.png"], "pros": "Đọc ra dungeon ngay: gạch, song sắt, đuốc, xích, rương", "cons": "Tối nhất trong ba" }
+  ],
+  "recommended": "C",
+  "round": 1
+}
