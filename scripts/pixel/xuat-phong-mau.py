@@ -310,11 +310,11 @@ def background():
         a.line(N7, l + 2, y + 2, l + 7, y + 2)
         a.line(N7, r - 8, y + 2, r - 2, y + 2)
     # Ánh sáng: tinh thể hồng, ánh ấm từ Khe Gai (ngoài là Lối Rễ), ánh gem trên cửa, vài vũng mờ.
-    for x, y, r, warm in [(DOOR_X, TOP + 20, 46, False), (tx(15), ty(22), 56, False), (tx(5.5), ty(6), 50, False),
+    for x, y, r, warm in [(DOOR_X, TOP + 20, 46, None), (tx(15), ty(22), 56, False), (tx(5.5), ty(6), 50, False),
                           ((GAP[0] + GAP[1]) // 2, SOUTH + 8, 70, True), ((GAP[0] + GAP[1]) // 2, SOUTH - 30, 44, True),
                           (tx(10), ty(13), 70, None), (tx(3), ty(24), 40, None), (tx(17), ty(20), 46, None),
-                          (tx(13), ty(5), 40, None), (tx(7), ty(17), 50, None), (tx(2.5), ty(8), 30, False),
-                          (tx(17.5), ty(4), 34, False)]:
+                          (tx(13), ty(5), 40, None), (tx(7), ty(17), 50, None), (tx(2.5), ty(8), 30, None),
+                          (tx(17.5), ty(4), 34, None)]:
         reflected(a, x, y, r, warm)
     cracks(a, [(tx(2) + rng.randint(-6, 6), ty(z) + rng.randint(-3, 3), rng.choice((-1, 1)))
                for z in (3, 7, 12, 18, 23, 26)] +
@@ -511,16 +511,25 @@ def crystal_cluster(seed):
 
 
 def door_thorns():
-    """GHÉP TẠM: gai chặn cửa bắc khi phòng chưa xong (rễ b.thorn bắt chéo trước cổng b.gate)."""
+    """GHÉP TẠM: gai chặn cửa bắc khi phòng chưa xong: hàng gai tinh thể (mẫu gai chân vách của b.wall) và hai rễ gai
+    b.thorn bắt chéo trước cổng b.gate."""
     rng.seed(1535)
     a = Art((96, 96))
-    b.thorn(a, [(6, 14, 3), (24, 34, 7), (48, 56, 8), (70, 74, 6), (90, 92, 2)],
-            [(.2, 1, 9), (.35, -1, 10), (.5, 1, 11), (.65, -1, 10), (.8, 1, 8)], shine=True)
-    b.thorn(a, [(90, 12, 3), (72, 32, 7), (48, 54, 8), (24, 76, 6), (4, 92, 2)],
-            [(.2, -1, 9), (.35, 1, 10), (.5, -1, 11), (.65, 1, 10), (.8, -1, 8)], shine=True)
-    b.thorn(a, [(48, 6, 2), (44, 30, 5), (50, 52, 7), (46, 76, 5), (48, 94, 2)],
-            [(.3, 1, 8), (.5, -1, 9), (.7, 1, 8)], shine=False)
-    b.sparkle(a, 48, 54, 3, Q5)
+    b.thorn(a, [(10, 22, 2), (28, 40, 5), (48, 58, 6), (68, 74, 4), (86, 88, 1)],
+            [(.2, 1, 8), (.35, -1, 9), (.5, 1, 10), (.65, -1, 9), (.8, 1, 7)], shine=True)
+    b.thorn(a, [(86, 20, 2), (70, 38, 5), (48, 56, 6), (28, 74, 4), (10, 88, 1)],
+            [(.2, -1, 8), (.35, 1, 9), (.5, -1, 10), (.65, 1, 9), (.8, -1, 7)], shine=True)
+    for i, x in enumerate(range(18, 80, 6)):
+        h = 14 + (i * 7) % 15
+        y = 90 - abs(x - 48) // 6
+        a.poly(Q0, x - 3, y, x, y - h, x + 3, y)
+        a.line(Q2, x, y - h, x, y - h + 5)
+        a.line(Q1, x, y - h + 5, x, y - 2)
+        if i % 3 == 0:
+            a.dot(x, y - h, Q4)
+    b.sparkle(a, 48, 56, 3, Q5)
+    b.sparkle(a, 30, 70, 2, Q4)
+    b.sparkle(a, 68, 44, 2, Q4)
     # Chân gai trùng chân bậc cổng (z = 0,4 m): giữa cạnh dưới khung.
     return cut(a, 48, 90)
 

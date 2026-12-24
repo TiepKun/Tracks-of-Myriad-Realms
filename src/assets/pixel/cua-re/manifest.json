@@ -177,10 +177,10 @@
    "file": "tinh-the.png"
   },
   "gai-cua": {
-   "w": 92,
-   "h": 91,
-   "ax": 46,
-   "ay": 85,
+   "w": 81,
+   "h": 74,
+   "ax": 40,
+   "ay": 72,
    "cols": 1,
    "clips": {},
    "file": "gai-cua.png"
