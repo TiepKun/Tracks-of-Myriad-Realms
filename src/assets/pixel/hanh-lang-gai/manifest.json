@@ -1,6 +1,6 @@
 {
  "id": "hrg-3-hanh-lang-gai",
- "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153), đừng sửa tay.",
+ "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153, T-164), đừng sửa tay.",
  "proj": {
   "ppmX": 32,
   "ppmZ": 24,
@@ -15,29 +15,71 @@
   "truoc": "truoc.png"
  },
  "sheets": {
-  "tru-re-tay": {
-   "w": 95,
-   "h": 170,
-   "ax": 47,
-   "ay": 154,
+  "tru-re-tay-nam": {
+   "w": 89,
+   "h": 153,
+   "ax": 44,
+   "ay": 132,
    "cols": 1,
    "clips": {},
-   "file": "tru-re-tay.png"
+   "file": "tru-re-tay-nam.png"
   },
-  "tru-re-dong": {
-   "w": 95,
-   "h": 170,
-   "ax": 47,
-   "ay": 154,
+  "tru-re-dong-nam": {
+   "w": 89,
+   "h": 153,
+   "ax": 44,
+   "ay": 132,
    "cols": 1,
    "clips": {},
-   "file": "tru-re-dong.png"
+   "file": "tru-re-dong-nam.png"
+  },
+  "tru-re-tay-bac": {
+   "w": 89,
+   "h": 153,
+   "ax": 44,
+   "ay": 132,
+   "cols": 1,
+   "clips": {},
+   "file": "tru-re-tay-bac.png"
+  },
+  "tru-re-dong-bac": {
+   "w": 89,
+   "h": 153,
+   "ax": 44,
+   "ay": 132,
+   "cols": 1,
+   "clips": {},
+   "file": "tru-re-dong-bac.png"
+  },
+  "lua": {
+   "w": 28,
+   "h": 32,
+   "ax": 14,
+   "ay": 28,
+   "cols": 8,
+   "clips": {
+    "chay": {
+     "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "ms": 90,
+     "loop": true
+    }
+   },
+   "file": "lua.png"
   },
   "gai-cua": {
-   "w": 81,
-   "h": 74,
-   "ax": 40,
-   "ay": 72,
+   "w": 87,
+   "h": 89,
+   "ax": 42,
+   "ay": 80,
    "cols": 1,
    "clips": {},
    "file": "gai-cua.png"
@@ -55,7 +97,7 @@
  "props": [
   {
    "id": "tru-re-tay-nam",
-   "sheet": "tru-re-tay",
+   "sheet": "tru-re-tay-nam",
    "x": 3,
    "z": 22,
    "sortZ": 22,
@@ -68,7 +110,7 @@
   },
   {
    "id": "tru-re-dong-nam",
-   "sheet": "tru-re-dong",
+   "sheet": "tru-re-dong-nam",
    "x": 13,
    "z": 22,
    "sortZ": 22,
@@ -81,7 +123,7 @@
   },
   {
    "id": "tru-re-tay-bac",
-   "sheet": "tru-re-tay",
+   "sheet": "tru-re-tay-bac",
    "x": 3,
    "z": 10,
    "sortZ": 10,
@@ -94,7 +136,7 @@
   },
   {
    "id": "tru-re-dong-bac",
-   "sheet": "tru-re-dong",
+   "sheet": "tru-re-dong-bac",
    "x": 13,
    "z": 10,
    "sortZ": 10,
@@ -104,6 +146,110 @@
     "z": 10,
     "r": 1.3
    }
+  }
+ ],
+ "flames": [
+  {
+   "sheet": "lua",
+   "x": 160,
+   "y": 573,
+   "layer": "vat",
+   "phaseMs": 0,
+   "prop": "tru-re-tay-nam"
+  },
+  {
+   "sheet": "lua",
+   "x": 480,
+   "y": 573,
+   "layer": "vat",
+   "phaseMs": 210,
+   "prop": "tru-re-dong-nam"
+  },
+  {
+   "sheet": "lua",
+   "x": 160,
+   "y": 285,
+   "layer": "vat",
+   "phaseMs": 420,
+   "prop": "tru-re-tay-bac"
+  },
+  {
+   "sheet": "lua",
+   "x": 480,
+   "y": 285,
+   "layer": "vat",
+   "phaseMs": 630,
+   "prop": "tru-re-dong-bac"
+  },
+  {
+   "sheet": "lua",
+   "x": 236,
+   "y": 45,
+   "layer": "nen",
+   "phaseMs": 120
+  },
+  {
+   "sheet": "lua",
+   "x": 404,
+   "y": 45,
+   "layer": "nen",
+   "phaseMs": 330
+  },
+  {
+   "sheet": "lua",
+   "x": 56,
+   "y": 220,
+   "layer": "nen",
+   "phaseMs": 540
+  },
+  {
+   "sheet": "lua",
+   "x": 56,
+   "y": 400,
+   "layer": "nen",
+   "phaseMs": 30
+  },
+  {
+   "sheet": "lua",
+   "x": 56,
+   "y": 740,
+   "layer": "nen",
+   "phaseMs": 240
+  },
+  {
+   "sheet": "lua",
+   "x": 584,
+   "y": 220,
+   "layer": "nen",
+   "phaseMs": 450
+  },
+  {
+   "sheet": "lua",
+   "x": 584,
+   "y": 400,
+   "layer": "nen",
+   "phaseMs": 660
+  },
+  {
+   "sheet": "lua",
+   "x": 584,
+   "y": 740,
+   "layer": "nen",
+   "phaseMs": 150
+  },
+  {
+   "sheet": "lua",
+   "x": 258,
+   "y": 921,
+   "layer": "truoc",
+   "phaseMs": 360
+  },
+  {
+   "sheet": "lua",
+   "x": 382,
+   "y": 921,
+   "layer": "truoc",
+   "phaseMs": 570
   }
  ],
  "gates": [
@@ -129,11 +275,14 @@
   }
  },
  "sources": {
-  "nen": "ghep-tam",
-  "truoc": "ghep-tam",
-  "tru-re-tay": "ghep-tam",
-  "tru-re-dong": "ghep-tam",
-  "gai-cua": "ghep-tam",
+  "nen": "claude",
+  "truoc": "claude",
+  "tru-re-tay-nam": "claude",
+  "tru-re-dong-nam": "claude",
+  "tru-re-tay-bac": "claude",
+  "tru-re-dong-bac": "claude",
+  "lua": "claude",
+  "gai-cua": "claude",
   "bang-ten": "codex"
  }
 }

@@ -1,6 +1,6 @@
 {
  "id": "chung",
- "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153), đừng sửa tay.",
+ "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153, T-164), đừng sửa tay.",
  "sheets": {
   "nguoi": {
    "w": 43,
@@ -67,10 +67,10 @@
    "file": "nguoi.png"
   },
   "cu-la-ban": {
-   "w": 41,
-   "h": 46,
-   "ax": 20,
-   "ay": 43,
+   "w": 39,
+   "h": 44,
+   "ax": 19,
+   "ay": 42,
    "cols": 6,
    "clips": {
     "dung-phai": {

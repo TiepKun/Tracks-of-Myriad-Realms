@@ -8,7 +8,7 @@ import type { Clip, PixelView } from './pixel';
 import { cameraAt, toTexel } from './project';
 import type { Texel } from './project';
 import { ledgeUnder } from './room-atlas';
-import type { BrazierArtDef, RoomManifest } from './room-atlas';
+import type { BrazierArtDef, FlameDef, RoomManifest } from './room-atlas';
 import { depthOrder } from './ysort';
 import type { DepthItem, DepthShape } from './ysort';
 
@@ -18,7 +18,8 @@ import type { DepthItem, DepthShape } from './ysort';
 // bản 1x). Thứ tự sâu theo `depthOrder` (ysort.ts). Vật vẽ sau Nhà Chinh Phục (hoặc pet đi theo) mà che từ FADE_COVER
 // phần hình trở lên thì mờ xuống FADE_OPACITY trong FADE_SEC như cảnh 3D (occlude.ts). Vật có trạng thái (gai cửa, Đài
 // Lửa, Lõi Gai, bậc gờ, kén rễ) chọn hình theo `RoomState` của khung. Renderer chỉ giữ phần hiển thị: độ đục đang mờ dở
-// và lúc Đài vừa thắp (để diễn clip `kich` một lần rồi sang `chay`).
+// và lúc Đài vừa thắp (để diễn clip `kich` một lần rồi sang `chay`). Đuốc (T-164) cháy lặp theo
+// đồng hồ khung: đuốc trên tường vẽ cùng ảnh nền, đuốc gắn trên vật vẽ và mờ cùng vật, đuốc tường nam vẽ sau lớp trước.
 
 /** Ảnh đã nạp, khóa là đường dẫn tệp trong manifest (đã gộp: `cua-re/nen.png`, `chung/nguoi.png`…). */
 export type RoomImages = Readonly<Record<string, HTMLImageElement | HTMLCanvasElement>>;
@@ -177,6 +178,15 @@ export class RoomView2D {
       const q = local(at(b.x, b.z));
       g.draw(ctx, v, 0, q.x, q.y);
     }
+    const flames = (layer: FlameDef['layer'], prop?: string): void => {
+      for (const fl of m.flames) {
+        if (fl.layer !== layer || fl.prop !== prop) continue;
+        const s = this.sprites.get(fl.sheet)!;
+        const q = local({ x: fl.x, y: fl.y });
+        s.draw(ctx, v, frameAt(s.sheet.clips['chay']!, (f.timeMs + fl.phaseMs) / 1000), q.x, q.y);
+      }
+    };
+    flames('nen');
     const bong = sprite('bong');
     const heroSheet = this.heroSheet(f);
     const petSheet = f.pet ? this.petSheet(f) : null;
@@ -207,6 +217,7 @@ export class RoomView2D {
       items.push({ id, sortZ, tie: 0, shape, placed, rect: rectOf(placed), fades: true, draw: () => {
         const q = local(at(x, z, y));
         s.draw(ctx, v, frame, q.x, q.y);
+        flames('vat', id);
       } });
     };
     /**
@@ -272,6 +283,7 @@ export class RoomView2D {
     ctx.globalAlpha = 1;
 
     this.layer(this.truoc, cam);
+    flames('truoc');
 
     const plate = opts.namePlate === false ? undefined : sprite(m.hud.name.sheet);
     if (plate) plate.draw(ctx, v, 0, m.hud.name.x + plate.sheet.ax, m.hud.name.y + plate.sheet.ay);
