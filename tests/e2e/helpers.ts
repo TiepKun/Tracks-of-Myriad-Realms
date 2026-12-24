@@ -36,29 +36,55 @@ export interface Probe {
   npcs: string[];
   /** T-160: màu ô nền dưới chân từng NPC. */
   npcGround: Record<string, string>;
+  /** T-153: cảnh pixel 2D của phòng hang (`window.__dcvgHang`), null khi trang không có. */
+  hang: HangProbe | null;
+}
+
+/** T-153. Đầu dò cảnh pixel 2D của phòng hang (src/pixel-hang.ts `PixelHangProbe`). */
+export interface HangProbe {
+  active: boolean;
+  regionId: string | null;
+  shown: boolean;
+  ready: boolean;
+  /** Yaw áp cho phím trong phòng 2D (0); null khi phím theo yaw camera 3D. */
+  inputYaw: number | null;
+  frames: number;
+  glFrames: number;
+  glDrawing: boolean;
+  view: { k: number; w: number; h: number; ox: number; oy: number } | null;
+  canvas: { w: number; h: number; cssW: number; cssH: number };
+  room: { lockedGates: string[]; clearedEncounters: string[]; litBraziers: string[] } | null;
+  info: { order: string[]; faded: Record<string, number>; braziers: Record<string, string>; heroSheet: string; petSheet: string | null } | null;
+  error: string | null;
+  atlasErrors: string[];
+  images: { cached: number; started: number };
 }
 export interface Pt { x: number; z: number }
 
 /** Đọc đầu dò chỉ đọc (cần mở trang bằng ?e2e=1). */
 export async function probe(page: Page): Promise<Probe> {
-  return page.evaluate(() => (window as unknown as { __dcvgProbe: () => Probe }).__dcvgProbe());
+  return page.evaluate(() => {
+    const w = window as unknown as { __dcvgProbe: () => Probe; __dcvgHang?: () => HangProbe };
+    return { ...w.__dcvgProbe(), hang: w.__dcvgHang?.() ?? null };
+  });
 }
 
 const KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const;
 
 // T-109: camera yaw 45°, phím theo màn hình. Hướng thế giới = (sx cos + sz sin, -sx sin + sz cos) với sx = phải, sz = xuống màn.
 // Tám hướng thế giới (bắc, đông bắc, ...) khớp đúng tám tổ hợp phím: bắc (-z) là W+D, đông bắc (+x,-z) là D, đông (+x) là D+S, ...
+// T-153: phòng hang pixel 2D không xoay camera (yaw 0: W là bắc, D là đông); `walkTo` đọc yaw đó từ đầu dò `hang.inputYaw`.
 const YAW = Math.PI / 4;
 const sgn = (v: number): number => (Math.abs(v) < 1e-9 ? 0 : Math.sign(v));
 
-/** Tổ hợp phím để đi theo hướng thế giới có dấu (wx, wz) mỗi trục (-1, 0, 1). */
-export function keysForWorldDir(wx: number, wz: number): Set<string> {
+/** Tổ hợp phím để đi theo hướng thế giới có dấu (wx, wz) mỗi trục (-1, 0, 1), với camera yaw `yaw` (mặc định 45°). */
+export function keysForWorldDir(wx: number, wz: number, yaw = YAW): Set<string> {
   const out = new Set<string>();
   if (wx === 0 && wz === 0) return out;
   for (const sx of [-1, 0, 1]) {
     for (const sz of [-1, 0, 1]) {
       if (sx === 0 && sz === 0) continue;
-      if (sgn(sx * Math.cos(YAW) + sz * Math.sin(YAW)) !== wx || sgn(-sx * Math.sin(YAW) + sz * Math.cos(YAW)) !== wz) continue;
+      if (sgn(sx * Math.cos(yaw) + sz * Math.sin(yaw)) !== wx || sgn(-sx * Math.sin(yaw) + sz * Math.cos(yaw)) !== wz) continue;
       if (sz < 0) out.add('KeyW');
       if (sz > 0) out.add('KeyS');
       if (sx < 0) out.add('KeyA');
@@ -70,7 +96,7 @@ export function keysForWorldDir(wx: number, wz: number): Set<string> {
 }
 
 /**
- * Đi tới `target` bằng phím WASD (theo màn hình, camera yaw 45°: xem `keysForWorldDir`), đọc đầu dò mỗi ~50 ms.
+ * Đi tới `target` bằng phím WASD (theo màn hình: camera yaw 45°, phòng hang 2D yaw 0; xem `keysForWorldDir`), đọc đầu dò mỗi ~50 ms.
  * Giữ tổ hợp phím theo hướng thế giới còn thiếu, nhả khi trục đó tới trong `tolerance` (đổi hướng thì nhả phím cũ).
  * Luôn nhả hết phím khi thoát. `stopWhenNearest`: dừng sớm khi vật gần nhất khớp id.
  */
@@ -97,7 +123,7 @@ export async function walkTo(
       const dist = Math.hypot(dx, dz);
       if (dist < best - MIN_GAIN) { best = dist; stall = 0; } else if (++stall >= STALL_READS) break;
       if (Math.abs(dx) <= tol && Math.abs(dz) <= tol) return p;
-      const want = keysForWorldDir(dx < -tol ? -1 : dx > tol ? 1 : 0, dz < -tol ? -1 : dz > tol ? 1 : 0);
+      const want = keysForWorldDir(dx < -tol ? -1 : dx > tol ? 1 : 0, dz < -tol ? -1 : dz > tol ? 1 : 0, p.hang?.inputYaw ?? YAW);
       for (const k of KEYS) {
         if (held.has(k) && !want.has(k)) { await page.keyboard.up(k); held.delete(k); }
       }

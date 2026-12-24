@@ -1,0 +1,139 @@
+{
+ "id": "hrg-3-hanh-lang-gai",
+ "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153), đừng sửa tay.",
+ "proj": {
+  "ppmX": 32,
+  "ppmZ": 24,
+  "ppmY": 32,
+  "left": 64,
+  "top": 112,
+  "w": 640,
+  "h": 976
+ },
+ "layers": {
+  "nen": "nen.png",
+  "truoc": "truoc.png"
+ },
+ "sheets": {
+  "tru-re-tay": {
+   "w": 95,
+   "h": 170,
+   "ax": 47,
+   "ay": 154,
+   "cols": 1,
+   "clips": {},
+   "file": "tru-re-tay.png"
+  },
+  "tru-re-dong": {
+   "w": 95,
+   "h": 170,
+   "ax": 47,
+   "ay": 154,
+   "cols": 1,
+   "clips": {},
+   "file": "tru-re-dong.png"
+  },
+  "gai-cua": {
+   "w": 81,
+   "h": 74,
+   "ax": 40,
+   "ay": 72,
+   "cols": 1,
+   "clips": {},
+   "file": "gai-cua.png"
+  },
+  "bang-ten": {
+   "w": 114,
+   "h": 22,
+   "ax": 0,
+   "ay": 0,
+   "cols": 1,
+   "clips": {},
+   "file": "bang-ten.png"
+  }
+ },
+ "props": [
+  {
+   "id": "tru-re-tay-nam",
+   "sheet": "tru-re-tay",
+   "x": 3,
+   "z": 22,
+   "sortZ": 22,
+   "collider": {
+    "kind": "circle",
+    "x": 3,
+    "z": 22,
+    "r": 1.3
+   }
+  },
+  {
+   "id": "tru-re-dong-nam",
+   "sheet": "tru-re-dong",
+   "x": 13,
+   "z": 22,
+   "sortZ": 22,
+   "collider": {
+    "kind": "circle",
+    "x": 13,
+    "z": 22,
+    "r": 1.3
+   }
+  },
+  {
+   "id": "tru-re-tay-bac",
+   "sheet": "tru-re-tay",
+   "x": 3,
+   "z": 10,
+   "sortZ": 10,
+   "collider": {
+    "kind": "circle",
+    "x": 3,
+    "z": 10,
+    "r": 1.3
+   }
+  },
+  {
+   "id": "tru-re-dong-bac",
+   "sheet": "tru-re-dong",
+   "x": 13,
+   "z": 10,
+   "sortZ": 10,
+   "collider": {
+    "kind": "circle",
+    "x": 13,
+    "z": 10,
+    "r": 1.3
+   }
+  }
+ ],
+ "gates": [
+  {
+   "gateId": "cua-hrg-4",
+   "sheet": "gai-cua",
+   "x": 8,
+   "z": 0.4,
+   "sortZ": 0,
+   "whenLocked": true
+  }
+ ],
+ "ledges": [],
+ "braziers": [],
+ "encounters": [],
+ "flagArt": [],
+ "hud": {
+  "name": {
+   "sheet": "bang-ten",
+   "x": 8,
+   "y": 8,
+   "text": "Hành Lang Gai"
+  }
+ },
+ "sources": {
+  "nen": "ghep-tam",
+  "truoc": "ghep-tam",
+  "tru-re-tay": "ghep-tam",
+  "tru-re-dong": "ghep-tam",
+  "gai-cua": "ghep-tam",
+  "bang-ten": "codex"
+ }
+}

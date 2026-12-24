@@ -1,8 +1,8 @@
 import { Raycaster, Vector3 } from 'three';
 import type { Camera, Material, Mesh, Object3D, OrthographicCamera } from 'three';
+import { FADE_OPACITY, stepOpacity } from './fade';
 
-export const FADE_OPACITY = 0.35;
-export const FADE_SEC = 0.15;
+export { FADE_OPACITY, FADE_SEC, stepOpacity } from './fade';
 
 export interface Hit<T> {
   object: T;
@@ -14,12 +14,6 @@ export function pickOccluders<T>(hits: Hit<T>[], targetDist: number, isOccluder:
   const out: T[] = [];
   for (const h of hits) if (h.distance < targetDist - 0.05 && isOccluder(h.object) && !out.includes(h.object)) out.push(h.object);
   return out;
-}
-
-/** Thuần: bước opacity về đích với tốc độ (1-0.35)/0.15 mỗi giây. */
-export function stepOpacity(cur: number, target: number, dtSec: number): number {
-  const rate = ((1 - FADE_OPACITY) / FADE_SEC) * Math.max(0, dtSec);
-  return cur < target ? Math.min(target, cur + rate) : Math.max(target, cur - rate);
 }
 
 interface Entry {

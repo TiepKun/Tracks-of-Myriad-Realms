@@ -1,0 +1,256 @@
+{
+ "id": "hrg-4-them-re",
+ "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153), đừng sửa tay.",
+ "proj": {
+  "ppmX": 32,
+  "ppmZ": 24,
+  "ppmY": 32,
+  "left": 64,
+  "top": 112,
+  "w": 896,
+  "h": 784
+ },
+ "layers": {
+  "nen": "nen.png",
+  "truoc": "truoc.png"
+ },
+ "sheets": {
+  "vach-re-tay": {
+   "w": 80,
+   "h": 272,
+   "ax": 40,
+   "ay": 263,
+   "cols": 1,
+   "clips": {},
+   "file": "vach-re-tay.png"
+  },
+  "goc-re": {
+   "w": 108,
+   "h": 108,
+   "ax": 54,
+   "ay": 90,
+   "cols": 1,
+   "clips": {},
+   "file": "goc-re.png"
+  },
+  "dai-lua": {
+   "w": 33,
+   "h": 55,
+   "ax": 16,
+   "ay": 49,
+   "cols": 27,
+   "clips": {
+    "tat": {
+     "frames": [
+      0
+     ],
+     "ms": 1000,
+     "loop": true
+    },
+    "kich": {
+     "frames": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "ms": 70,
+     "loop": false
+    },
+    "chay": {
+     "frames": [
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+     ],
+     "ms": 90,
+     "loop": true
+    }
+   },
+   "file": "dai-lua.png"
+  },
+  "anh-lua-1": {
+   "w": 142,
+   "h": 71,
+   "ax": 72,
+   "ay": 35,
+   "cols": 1,
+   "clips": {},
+   "file": "anh-lua-1.png"
+  },
+  "go-go-them-re": {
+   "w": 218,
+   "h": 144,
+   "ax": 108,
+   "ay": 136,
+   "cols": 1,
+   "clips": {},
+   "file": "go-go-them-re.png"
+  },
+  "bac-go-them-re": {
+   "w": 57,
+   "h": 57,
+   "ax": 28,
+   "ay": 55,
+   "cols": 1,
+   "clips": {},
+   "file": "bac-go-them-re.png"
+  },
+  "da-vun-go-them-re": {
+   "w": 55,
+   "h": 30,
+   "ax": 27,
+   "ay": 21,
+   "cols": 1,
+   "clips": {},
+   "file": "da-vun-go-them-re.png"
+  },
+  "hat-them-re": {
+   "w": 19,
+   "h": 26,
+   "ax": 9,
+   "ay": 22,
+   "cols": 1,
+   "clips": {},
+   "file": "hat-them-re.png"
+  },
+  "bang-ten": {
+   "w": 81,
+   "h": 22,
+   "ax": 0,
+   "ay": 0,
+   "cols": 1,
+   "clips": {},
+   "file": "bang-ten.png"
+  }
+ },
+ "props": [
+  {
+   "id": "vach-re-tay",
+   "sheet": "vach-re-tay",
+   "x": 2,
+   "z": 10.0,
+   "sortZ": 10.0,
+   "collider": {
+    "kind": "box",
+    "x": 2,
+    "z": 6,
+    "w": 2,
+    "d": 8
+   }
+  },
+  {
+   "id": "goc-re",
+   "sheet": "goc-re",
+   "x": 21,
+   "z": 21,
+   "sortZ": 21,
+   "collider": {
+    "kind": "circle",
+    "x": 21,
+    "z": 21,
+    "r": 1.4
+   }
+  }
+ ],
+ "gates": [],
+ "ledges": [
+  {
+   "ledgeId": "go-them-re",
+   "sheet": "go-go-them-re",
+   "x": 19,
+   "z": 11.0,
+   "sortZ": 11.0,
+   "box": {
+    "x": 19,
+    "z": 9,
+    "w": 6,
+    "d": 4
+   },
+   "h": 0.9
+  }
+ ],
+ "braziers": [
+  {
+   "id": "dai-lua-tinh-2",
+   "sheet": "dai-lua",
+   "glow": "anh-lua-1",
+   "x": 4,
+   "z": 15,
+   "sortZ": 15
+  }
+ ],
+ "encounters": [],
+ "flagArt": [
+  {
+   "id": "bac-go-them-re",
+   "sheet": "bac-go-them-re",
+   "x": 19,
+   "z": 12.4,
+   "sortZ": 11.01,
+   "flag": "bac:hrg-them-re",
+   "whenSet": true,
+   "ledge": "go-them-re"
+  },
+  {
+   "id": "da-vun-go-them-re",
+   "sheet": "da-vun-go-them-re",
+   "x": 19,
+   "z": 11.9,
+   "sortZ": 11.01,
+   "flag": "bac:hrg-them-re",
+   "whenSet": false,
+   "ledge": "go-them-re"
+  },
+  {
+   "id": "hat-them-re",
+   "sheet": "hat-them-re",
+   "x": 19,
+   "z": 8.8,
+   "sortZ": 8.8,
+   "flag": "bac:hrg-them-re",
+   "whenSet": true,
+   "clue": "hat-them-re"
+  }
+ ],
+ "hud": {
+  "name": {
+   "sheet": "bang-ten",
+   "x": 8,
+   "y": 8,
+   "text": "Thềm Rễ"
+  }
+ },
+ "sources": {
+  "nen": "ghep-tam",
+  "truoc": "ghep-tam",
+  "vach-re-tay": "ghep-tam",
+  "goc-re": "ghep-tam",
+  "dai-lua": "ghep-tam",
+  "anh-lua-1": "ghep-tam",
+  "go-go-them-re": "ghep-tam",
+  "bac-go-them-re": "ghep-tam",
+  "da-vun-go-them-re": "ghep-tam",
+  "hat-them-re": "ghep-tam",
+  "bang-ten": "codex"
+ }
+}

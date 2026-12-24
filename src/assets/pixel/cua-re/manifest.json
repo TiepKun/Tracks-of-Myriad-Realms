@@ -1,0 +1,161 @@
+{
+ "id": "hrg-1-cua-re",
+ "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153), đừng sửa tay.",
+ "proj": {
+  "ppmX": 32,
+  "ppmZ": 24,
+  "ppmY": 32,
+  "left": 64,
+  "top": 112,
+  "w": 768,
+  "h": 832
+ },
+ "layers": {
+  "nen": "nen.png",
+  "truoc": "truoc.png"
+ },
+ "sheets": {
+  "vach-re-tay": {
+   "w": 115,
+   "h": 321,
+   "ax": 57,
+   "ay": 312,
+   "cols": 1,
+   "clips": {},
+   "file": "vach-re-tay.png"
+  },
+  "vach-re-dong": {
+   "w": 117,
+   "h": 268,
+   "ax": 58,
+   "ay": 259,
+   "cols": 1,
+   "clips": {},
+   "file": "vach-re-dong.png"
+  },
+  "goc-re": {
+   "w": 109,
+   "h": 110,
+   "ax": 54,
+   "ay": 92,
+   "cols": 1,
+   "clips": {},
+   "file": "goc-re.png"
+  },
+  "tinh-the": {
+   "w": 86,
+   "h": 63,
+   "ax": 42,
+   "ay": 51,
+   "cols": 1,
+   "clips": {},
+   "file": "tinh-the.png"
+  },
+  "gai-cua": {
+   "w": 81,
+   "h": 74,
+   "ax": 40,
+   "ay": 72,
+   "cols": 1,
+   "clips": {},
+   "file": "gai-cua.png"
+  },
+  "bang-ten": {
+   "w": 73,
+   "h": 22,
+   "ax": 0,
+   "ay": 0,
+   "cols": 1,
+   "clips": {},
+   "file": "bang-ten.png"
+  }
+ },
+ "props": [
+  {
+   "id": "vach-re-tay",
+   "sheet": "vach-re-tay",
+   "x": 2.5,
+   "z": 20.0,
+   "sortZ": 20.0,
+   "collider": {
+    "kind": "box",
+    "x": 2.5,
+    "z": 15,
+    "w": 3,
+    "d": 10
+   }
+  },
+  {
+   "id": "vach-re-dong",
+   "sheet": "vach-re-dong",
+   "x": 17.5,
+   "z": 16.0,
+   "sortZ": 16.0,
+   "collider": {
+    "kind": "box",
+    "x": 17.5,
+    "z": 12,
+    "w": 3,
+    "d": 8
+   }
+  },
+  {
+   "id": "goc-re",
+   "sheet": "goc-re",
+   "x": 5.5,
+   "z": 6,
+   "sortZ": 6,
+   "collider": {
+    "kind": "circle",
+    "x": 5.5,
+    "z": 6,
+    "r": 1.4
+   }
+  },
+  {
+   "id": "tinh-the",
+   "sheet": "tinh-the",
+   "x": 15,
+   "z": 22,
+   "sortZ": 22,
+   "collider": {
+    "kind": "circle",
+    "x": 15,
+    "z": 22,
+    "r": 1.2
+   }
+  }
+ ],
+ "gates": [
+  {
+   "gateId": "cua-hrg-2",
+   "sheet": "gai-cua",
+   "x": 10,
+   "z": 0.4,
+   "sortZ": 0,
+   "whenLocked": true
+  }
+ ],
+ "ledges": [],
+ "braziers": [],
+ "encounters": [],
+ "flagArt": [],
+ "hud": {
+  "name": {
+   "sheet": "bang-ten",
+   "x": 8,
+   "y": 8,
+   "text": "Cửa Rễ"
+  }
+ },
+ "sources": {
+  "nen": "ghep-tam",
+  "truoc": "ghep-tam",
+  "vach-re-tay": "ghep-tam",
+  "vach-re-dong": "ghep-tam",
+  "goc-re": "ghep-tam",
+  "tinh-the": "codex",
+  "gai-cua": "ghep-tam",
+  "bang-ten": "codex"
+ }
+}

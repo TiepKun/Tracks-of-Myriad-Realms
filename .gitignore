@@ -1,4 +1,5 @@
-node_modules/
+# Không có dấu / cuối: bắt cả node_modules dạng symlink trong worktree (T-153).
+node_modules
 dist/
 .DS_Store
 .claude/settings.local.json

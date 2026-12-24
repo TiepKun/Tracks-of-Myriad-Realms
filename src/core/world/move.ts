@@ -17,6 +17,10 @@ export interface Vec2 {
 }
 
 export const HERO_RADIUS = 0.35;
+/** Tốc độ đi của Nhà Chinh Phục (m/s). Dùng chung cho cảnh 3D (main.ts) và phòng pixel 2D (game/room-walk.ts). */
+export const HERO_WALK_SPEED = 5;
+/** Tốc độ chạy khi giữ Shift (m/s; T-152, GDD-NARRATIVE). Bước chạy 7×0,36 = 2,52 m ≈ bước đi 5×0,48 = 2,4 m nên chân không trượt. */
+export const HERO_RUN_SPEED = 7;
 export const MAX_STEP_MS = 100;
 const MAX_ITER = 4;
 const EPS = 1e-6;

@@ -45,7 +45,7 @@ import type { OutfitId } from './core/data/outfits';
 import { heroOutfit, outfitRows } from './core/state/outfit';
 import type { Interactable } from './core/world/region';
 import { groundHeight } from './core/world/ground';
-import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
+import { HERO_RADIUS, HERO_RUN_SPEED, HERO_WALK_SPEED, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
 import { AssetCache } from './render/AssetCache';
 import { BattleStage } from './render/BattleStage';
@@ -60,9 +60,7 @@ import { Renderer } from './render/Renderer';
 import { RegionScene } from './render/RegionScene';
 import { VfxLayer } from './render/Vfx';
 import { setStill, stillFromSearch } from './render/still';
-
-const HERO_SPEED = 5; // m/s
-const HERO_RUN_SPEED = 7; // m/s, giữ Shift (T-152, GDD-NARRATIVE: tăng tốc bằng Shift). Bước chạy 7×0,36 = 2,52 m ≈ bước đi 5×0,48 = 2,4 m nên chân không trượt.
+import { PixelHang } from './pixel-hang';
 
 setStill(stillFromSearch(window.location.search));
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -147,6 +145,7 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   followerView?.dispose(); // dựng lại ở tick kế tiếp, vệt đặt cạnh spawn
   followerView = null;
   trail.reset(pos);
+  hang.enter(def, sp?.facing ?? 0); // T-153: phòng hang vẽ bằng pixel 2D, vùng khác 3D
 }
 /** T-137: gai chặn cửa phòng hang, dấu điểm gặp đã xong, lửa Đài theo tiến trình hang (chỉ đọc). */
 function syncDungeon(p: PersistentState | undefined): void {
@@ -206,10 +205,10 @@ renderer.onTick((dt) => {
     hero.update(dt, false);
     return;
   }
-  const dir = screenToWorldDir(inputToDir(input.read()), rig.yaw); // phím theo màn hình -> hướng thế giới (T-109)
+  const dir = screenToWorldDir(inputToDir(input.read()), hang.inputYaw(rig.yaw)); // phím theo màn hình -> hướng thế giới (T-109; phòng 2D: yaw 0)
   const persistent = session?.getState().persistent;
   const running = input.running();
-  pos = stepHero(pos, dir, running ? HERO_RUN_SPEED : HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
+  pos = stepHero(pos, dir, running ? HERO_RUN_SPEED : HERO_WALK_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
   current.update(dt);
   hero.setPosition(pos.x, pos.z, heroY);
   const before = trail.position;
@@ -232,8 +231,19 @@ renderer.onTick((dt) => {
   hud.setHint(found ? found.hint : null);
   rig.update(pos.x, pos.z, dt);
   hero.chestPoint(chest);
-  fader.update(rig.camera, current.group, chest, dt);
+  if (!hang.shown2d) fader.update(rig.camera, current.group, chest, dt); // T-153: phòng 2D không vẽ 3D, bỏ dò vật che
 });
+// T-153: phòng Hang Rễ Gai vẽ bằng pixel 2D (src/pixel-hang.ts), đọc kết quả tick trên; `?hang3d=1` dùng lại 3D.
+const hang = new PixelHang(renderer, canvas, {
+  hero: () => pos,
+  heroY: () => heroY,
+  keys: () => input.read(),
+  running: () => input.running(),
+  exploring: () => !uiBlocking && !stage,
+  battleStage: () => stage !== null,
+  follower: () => (followerView?.group.visible ? { x: trail.position.x, z: trail.position.z, y: followerY, speciesId: followerView.speciesId } : null),
+  persistent: () => session?.getState().persistent ?? null,
+}, window.location.search);
 
 const uiRoot = document.getElementById('ui') as HTMLElement;
 let uiBlocking = true; // đang ở màn UI: chặn WASD
