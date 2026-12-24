@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phòng mẫu pixel 2D · Cửa Rễ</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23392253'/%3E%3Cpath d='M4 1L6 4L4 7L2 4Z' fill='%23ff3da6'/%3E%3C/svg%3E" />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0719; }
+      #man { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+      .pm-goi-y {
+        position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); max-width: 80vw;
+        padding: 0.5em 1em; border: 2px solid #b779c8; border-radius: 6px; background: #190f2bdd; color: #fff1c5;
+        font: 600 clamp(13px, 1.6vw, 22px) / 1.3 system-ui, sans-serif; text-align: center; pointer-events: none;
+      }
+      .pm-goi-y[hidden] { display: none; }
+      .pm-phim {
+        position: fixed; right: 1.2vw; bottom: 1.2vh; color: #b779c8; font: 12px / 1.4 system-ui, sans-serif;
+        opacity: 0.8; pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="man"></canvas>
+    <div class="pm-goi-y" hidden></div>
+    <div class="pm-phim">WASD / mũi tên: đi · Shift: chạy · ?xong=1: phòng đã xong · ?va-cham=1: khung va chạm</div>
+    <script type="module" src="/src/dev/phong-mau.ts"></script>
+  </body>
+</html>
