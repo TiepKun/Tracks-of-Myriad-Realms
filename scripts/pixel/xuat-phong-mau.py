@@ -79,7 +79,50 @@ CUA_RE = dict(
     gates=[dict(gateId='cua-hrg-2', x=10, z=0.4, sortZ=0, seed=1535)],
 )
 
-ROOMS = {r['slug']: r for r in [CUA_RE]}
+# Phòng 2 · Lõi Gai: Đài Lửa Tinh 1 gần cửa vào; Lõi Gai (vật thể) giữa phòng, gân gai hồng lan khắp sàn từ Lõi.
+# Màu: hồng tinh thể đậm nhất hang (T-093 B: gai magenta chói), Đài là điểm ấm duy nhất.
+LOI_GAI = dict(
+    slug='loi-gai', region='hrg-2-loi-gai', name='Lõi Gai', size=(20, 28), south_x=10, door_x=10,
+    seeds=dict(nen=1551, truoc=1552),
+    wall_drop=36, deep=False,
+    floor_art=lambda a, R: v.veins(a, R, 10, 11, 13, 8.5),
+    lights=lambda R: [(R.DOOR_X, R.TOP + 20, 46, None), (R.tx(10), R.ty(11), 120, False), (R.tx(10), R.ty(11.5), 70, False),
+                      (R.tx(14.5), R.ty(5), 60, False), ((R.GAP[0] + R.GAP[1]) // 2, R.SOUTH - 24, 56, None),
+                      (R.tx(3), R.ty(22), 44, None), (R.tx(16.5), R.ty(24), 44, None), (R.tx(5), R.ty(3), 40, None),
+                      (R.tx(16), R.ty(9), 36, None), (R.tx(7.5), R.ty(17), 40, None)],
+    cracks=lambda R: [(R.tx(18) + rng.randint(-6, 6), R.ty(z) + rng.randint(-3, 3), rng.choice((-1, 1)))
+                      for z in (3, 8, 23, 26)] +
+                     [(R.tx(x), R.ty(z), d) for x, z, d in [(6, 4, 1), (13, 3, -1), (4, 17, 1), (15, 21, -1), (8, 24, 1),
+                                                           (12, 26, -1), (3, 25, 1)]],
+    pebbles=[(6.5, 8), (13.5, 16), (4, 21), (16, 25.5), (9, 22.5), (7, 2.5), (15.5, 10), (5.5, 15.5), (18.5, 3.5),
+             (12, 19), (3.5, 26)],
+    boulders=[(0.8, 3, 5), (0.6, 18, 6), (19.3, 2.5, 6), (19.4, 25, 5), (12.5, 0.6, 4), (7, 0.5, 3), (16, 7.5, 3),
+              (5.5, 23, 4), (2.5, 27, 4), (17.5, 27.2, 5)],
+    edge_crystals=[(0.6, 16, 13, 1), (0.5, 24, 10, 1), (19.5, 8, 12, -1), (19.5, 23, 11, -1), (7, 0.4, 10, 1),
+                   (13.2, 0.4, 9, -1)],
+    side_roots=[(1, 3.5, 3.4), (1, 17.5, 4.4), (1, 24, 3.0), (-1, 3.2, 3.2), (-1, 8.5, 4.8), (-1, 24.5, 3.4)],
+    north_roots=[(1, 3.2, 3.0), (-1, 16.0, 3.4)],
+    rings=[],
+    floor_crystals=[(7, 6.5, 8), (13.5, 14, 9), (6, 13.5, 7), (13, 22.5, 7), (8, 25, 6), (12.5, 7.5, 8), (15, 12.5, 6),
+                    (10.5, 19.5, 6), (4.5, 4.5, 7)],
+    columns=(-84, 84),
+    back_crystals=lambda R: [(R.DOOR_X - 132, 30, -1), (R.DOOR_X + 128, 26, 1), (R.tx(2.4), 32, 1), (R.tx(17.6), 30, -1),
+                             (R.DOOR_X - 206, 20, 1), (R.DOOR_X + 200, 18, -1)],
+    carving=True, dots=200,
+    props=[
+        dict(kind='khoi', id='vach-re-tay', collider=box(2.5, 10, 3, 8), height=2.4, seed=1561),
+        dict(kind='khoi', id='vach-re-dong', collider=box(17.5, 16, 3, 10), height=2.1, seed=1562),
+        dict(kind='tinh-the', id='tinh-the', collider=circle(14.5, 5, 1.3), seed=1563, h=54),
+    ],
+    gates=[dict(gateId='cua-hrg-3', x=10, z=0.4, sortZ=0, seed=1555)],
+    braziers=[dict(id='dai-lua-tinh-1', x=5, z=19, seed=1564)],
+    encounter_art=[dict(anchorId='gap-hang-loi-gai', x=10, z=11, kind='loi-gai', whenCleared=False, seed=1565),
+                   dict(anchorId='gap-hang-loi-gai', x=10, z=11, kind='loi-gai-vo', whenCleared=True, seed=1566)],
+    preview=((10, 16), (8.8, 17.3)),
+)
+
+ROOMS = {r['slug']: r for r in [CUA_RE, LOI_GAI]}
+ENCOUNTER_ART = {'loi-gai': v.thorn_core, 'loi-gai-vo': v.thorn_core_broken}
 
 
 # ------------------------------------------------------------------------
@@ -215,7 +258,6 @@ def build_room(cfg):
     nen = background(R, cfg)
     walls, truoc = foreground(R, cfg)
     nen.alpha_composite(walls)
-    extra = cfg['extras'](R, nen, put) if 'extras' in cfg else {}
     nen.save(out / 'nen.png', optimize=True)
     truoc.save(out / 'truoc.png', optimize=True)
     files['nen'] = 'ghep-tam'
@@ -238,6 +280,25 @@ def build_room(cfg):
             put('gai-cua', img, v.single(img, ax, ay), 'ghep-tam')
         gates.append({'gateId': g['gateId'], 'sheet': 'gai-cua', 'x': g['x'], 'z': g['z'], 'sortZ': g['sortZ'],
                       'whenLocked': True})
+    braziers = []
+    for i, d in enumerate(cfg.get('braziers', [])):
+        if 'dai-lua' not in sheets:
+            img, s = v.brazier_sheet()
+            put('dai-lua', img, s, 'ghep-tam')
+        glow = f'anh-lua-{i + 1}'
+        img, ax, ay = v.glow_patch(nen, R.tx(d['x']), R.ty(d['z']), d.get('glow_r', 72), d['seed'])
+        put(glow, img, v.single(img, ax, ay), 'ghep-tam')
+        braziers.append({'id': d['id'], 'sheet': 'dai-lua', 'glow': glow, 'x': d['x'], 'z': d['z'], 'sortZ': d['z']})
+
+    encounters = []
+    for d in cfg.get('encounter_art', []):
+        name = d['kind']
+        if name not in sheets:
+            img, ax, ay = ENCOUNTER_ART[name](d['seed'])
+            put(name, img, v.single(img, ax, ay), 'ghep-tam')
+        encounters.append({'anchorId': d['anchorId'], 'sheet': name, 'x': d['x'], 'z': d['z'], 'sortZ': d['z'],
+                           'whenCleared': d['whenCleared']})
+
     plate = v.name_plate(cfg['name'])
     put('bang-ten', plate, v.single(plate, 0, 0), 'codex')
 
@@ -249,10 +310,10 @@ def build_room(cfg):
         'sheets': sheets,
         'props': props,
         'gates': gates,
-        'ledges': extra.get('ledges', []),
-        'braziers': extra.get('braziers', []),
-        'encounters': extra.get('encounters', []),
-        'flagArt': extra.get('flagArt', []),
+        'ledges': [],
+        'braziers': braziers,
+        'encounters': encounters,
+        'flagArt': [],
         'hud': {'name': {'sheet': 'bang-ten', 'x': 8, 'y': 8, 'text': cfg['name']}},
         'sources': files,
     }

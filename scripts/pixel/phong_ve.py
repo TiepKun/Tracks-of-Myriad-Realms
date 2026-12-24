@@ -529,3 +529,183 @@ def name_plate(text):
     a.line(Q5, 10, 7, 10, 12)
     b.write(a, 18, 8, text, b.W, True, shadow=N0)
     return a.im.crop(a.im.getbbox())
+
+
+# ------------------------------------------------------------------------
+# Bước 2: Đài Lửa Tinh, ánh lửa, Lõi Gai.
+def pedestal(a, x, y, blocks=2):
+    """GHÉP TẠM: chân Đài = b.stone_column (nguyên nét từng khối) rút còn `blocks` khối. Trả y mặt trên của nắp cột."""
+    a.oval(x, y, 15, 4, N1)
+    for j in range(blocks):
+        v = y-10-j*10
+        a.box(x-9, v, x+9, v+9, N0)
+        a.box(x-8, v, x+8, v+8, N3)
+        a.box(x-5, v, x+5, v+8, N4)
+        a.line(N5, x-5, v+1, x+4, v+1)
+        a.line(N5, x+5, v, x+5, v+8)
+        a.line(N2, x-2, v+2, x-2, v+8)
+        a.line(N3, x+1, v+2, x+1, v+8)
+        a.line(Q0, x+8, v, x+8, v+8)
+    cap = y-10-(blocks-1)*10-5
+    for v, r in [(y-7, 12), (y-3, 14), (cap, 13)]:
+        a.box(x-r, v, x+r, v+4, N1)
+        a.box(x-r+1, v+1, x+r-1, v+3, N3)
+        a.line(N6, x-r+1, v, x+r-1, v)
+        a.line(N5, x-r+4, v+1, x+r-4, v+1)
+        a.line(Q1, x+r-2, v+1, x+r, v+1)
+    return cap
+
+
+def vfx_strip(name):
+    """Dải khung VFX T-149 (bộ C người dùng chọn) thu về 1 texel. Dải lưu ×4 nên mỗi ô 4×4 phải một màu (kiểm)."""
+    im = Image.open(VFX / f'c-{name}.png').convert('RGBA')
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            assert px[x, y] == px[x - x % 4, y - y % 4], (name, x, y)
+    small = im.resize((im.width // 4, im.height // 4), Image.Resampling.NEAREST)
+    n = small.width // 30
+    return [small.crop((i*30, 0, i*30 + 30, 30)) for i in range(n)]
+
+
+# Than tro khi Đài chưa thắp: bậc lửa của khung T-149 đổi về bậc đá N (GHÉP TẠM).
+ASH = {'#d92532': N2, '#ff4925': N3, '#ff902a': N3, '#ffdd54': N4, '#fff6be': N5, '#fff3cd': N5}
+
+
+def recolour(img, table):
+    lut = {rgba(k): rgba(val) for k, val in table.items()}
+    out = img.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            p = px[x, y]
+            if p[3] and p in lut:
+                px[x, y] = lut[p]
+    return out
+
+
+def brazier_sheet():
+    """GHÉP TẠM: Đài Lửa Tinh = chân Đài (pedestal) + chậu lửa của khung VFX T-149 (dai-lua-kich 14 khung 70 ms,
+    dai-lua-chay 12 khung 90 ms lặp; neo chân chậu (15, 27) theo c-khung.json). Khung 0 `tat`: khung đầu của kich với
+    than đổi về tro. Mọi khung cùng cỡ, cùng điểm chân (giữa đế cột)."""
+    kich, chay = vfx_strip('dai-lua-kich'), vfx_strip('dai-lua-chay')
+    assert len(kich) == 14 and len(chay) == 12, (len(kich), len(chay))
+    flames = [recolour(kich[0], ASH)] + kich + chay
+    arts = []
+    fx, fy = 24, 78
+    for fl in flames:
+        a = Art((48, 84))
+        cap = pedestal(a, fx, fy)
+        a.im.alpha_composite(fl, (fx - 15, cap + 3 - 27))
+        arts.append(a)
+    frames, ax, ay = cut_frames(arts, fx, fy)
+    sheet, s = sheet_of(frames, ax, ay)
+    s['clips'] = {
+        'tat': {'frames': [0], 'ms': 1000, 'loop': True},
+        'kich': {'frames': list(range(1, 15)), 'ms': 70, 'loop': False},
+        'chay': {'frames': list(range(15, 27)), 'ms': 90, 'loop': True},
+    }
+    return sheet, s
+
+
+def glow_patch(nen, x, y, r, seed, fire=True):
+    """Ánh lửa hắt lên sàn khi Đài đã thắp: b.reflected (bảng lửa) áp lên bản sao ảnh nền quanh chân Đài, giữ lại đúng
+    các texel đổi màu. Trả (ảnh, ax, ay) để vẽ ngay trên ảnh nền."""
+    rng.seed(seed)
+    l, t = max(0, x - r - 2), max(0, y - r // 2 - 2)
+    crop = nen.crop((l, t, min(nen.width, x + r + 3), min(nen.height, y + r // 2 + 3)))
+    a = Art(crop.size)
+    a.im = crop.copy()
+    a.d = ImageDraw.Draw(a.im)
+    reflected(a, x - l, y - t, r, fire)
+    src, dst = crop.load(), a.im.load()
+    out = Image.new('RGBA', crop.size)
+    px = out.load()
+    for v_ in range(crop.height):
+        for u in range(crop.width):
+            if dst[u, v_] != src[u, v_]:
+                px[u, v_] = dst[u, v_]
+    bb = out.getbbox()
+    return out.crop(bb), x - l - bb[0], y - t - bb[1]
+
+
+def veins(a, R, x, z, n, reach):
+    """GHÉP TẠM: gân gai hồng lan trên sàn từ một tâm (Lõi Gai): vết nứt kiểu b.grotto tô bằng bậc tinh thể Q0..Q3,
+    sáng dần về phía tâm, có nhánh rẽ."""
+    cx, cy = R.tx(x), R.ty(z)
+
+    def vein(pts, bright):
+        a.line(N0, *[(u, w + 1) for u, w in pts])
+        a.line(Q0, *[(u + 1, w) for u, w in pts])
+        a.line(Q1, *pts)
+        a.line(Q2, *pts[:bright])
+        a.line(Q3, *pts[:max(2, bright // 2)])
+
+    for k in range(n):
+        ang = k * 2 * math.pi / n + rng.uniform(-.25, .25)
+        length = reach * rng.uniform(.55, 1.0)
+        pts = [(cx + round(math.cos(ang) * 30), cy + round(math.sin(ang) * 18))]
+        px, py = pts[0]
+        steps = 9
+        for _ in range(steps):
+            ang += rng.uniform(-.35, .35)
+            px += math.cos(ang) * length / steps * R.PPM_X
+            py += math.sin(ang) * length / steps * R.PPM_Z
+            pts.append((round(px), round(py)))
+        vein(pts, 5)
+        for _ in range(2):
+            i = rng.randint(2, 7)
+            bx, by = pts[i]
+            bang = ang + rng.choice((-1, 1)) * rng.uniform(.6, 1.1)
+            ln = rng.randint(20, 40)
+            mid = (round(bx + math.cos(bang) * ln * .5), round(by + math.sin(bang) * ln * .35))
+            end = (round(bx + math.cos(bang + .3) * ln), round(by + math.sin(bang + .3) * ln * .7))
+            a.line(Q0, (bx + 1, by), (mid[0] + 1, mid[1]), (end[0] + 1, end[1]))
+            a.line(Q1, (bx, by), mid, end)
+        a.dot(*pts[-1], Q2)
+
+
+def thorn_core(seed):
+    """GHÉP TẠM: Lõi Gai (vật thể ở điểm gặp, M6 §2): lồng rễ b.thorn vươn từ đế khép lên đỉnh, ôm một cụm b.crystals lớn
+    có tim ngọc b.gem phát sáng. Chỉ hiện khi trận Lõi Gai chưa thắng."""
+    rng.seed(seed)
+    a = Art((180, 170))
+    cx, cy = 90, 146
+    a.oval(cx, cy + 2, 62, 15, N2)
+    a.oval(cx, cy + 3, 50, 11, N1)
+    a.oval(cx, cy + 2, 30, 6, Q0)
+    top = (cx + 2, cy - 112)
+
+    def strand(x0, y0, bend, r, shine):
+        k = [(cx + x0, cy + y0, 3), (cx + x0 * 1.05 + bend, cy + y0 - 34, r), (cx + x0 * .55 + bend, cy - 74, r - 2),
+             (top[0] + x0 * .08, top[1] + 8, 4), (top[0], top[1], 1)]
+        b.thorn(a, [(round(u), round(w), rr) for u, w, rr in k], [(.2, 1, 9), (.4, -1, 10), (.6, 1, 8), (.8, -1, 6)], shine=shine)
+
+    for x0, y0, bend, r in [(-30, -8, -10, 9), (34, -6, 8, 9), (-6, -12, 0, 8)]:
+        strand(x0, y0, bend, r, False)
+    b.crystals(a, cx, cy - 8, 64, 1)
+    b.crystals(a, cx - 30, cy, 22, -1)
+    b.crystals(a, cx + 32, cy + 2, 26, 1)
+    for r, h, col in [(13, 20, N0), (11, 18, Q1), (8, 14, Q2), (5, 10, Q3), (2, 5, Q5)]:
+        b.gem(a, cx, cy - 62, r, h, col)
+    b.sparkle(a, cx, cy - 62, 5, b.W)
+    for x0, y0, bend, r in [(-56, 2, -16, 11), (58, 4, 14, 11)]:
+        strand(x0, y0, bend, r, True)
+    for u, w in [(cx - 40, cy - 90), (cx + 44, cy - 70), (cx - 20, cy - 118), (cx + 30, cy - 104)]:
+        b.sparkle(a, u, w, 2, Q4)
+    return cut(a, cx, cy)
+
+
+def thorn_core_broken(seed):
+    """GHÉP TẠM: Lõi Gai đã vỡ (sau khi thắng): đế tối, gốc rễ cụt b.thorn (bậc xa, xỉn màu), mảnh b.crystals nhỏ."""
+    rng.seed(seed)
+    a = Art((150, 80))
+    cx, cy = 75, 60
+    a.oval(cx, cy + 2, 56, 13, N2)
+    a.oval(cx, cy + 3, 44, 9, N1)
+    for x0, d in [(-40, 1), (38, -1), (-14, 1), (18, -1)]:
+        b.thorn(a, [(cx + x0, cy + 4, 7), (cx + x0 + d * 8, cy - 14, 5), (cx + x0 + d * 16, cy - 22, 2)],
+                [(.5, d, 6)], distant=True)
+    for x0, y0, h in [(-26, 6, 12), (4, 2, 16), (30, 8, 10), (-46, 12, 8), (48, 12, 8), (14, 14, 7)]:
+        b.crystals(a, cx + x0, cy + y0, h, rng.choice((-1, 1)))
+    return cut(a, cx, cy)

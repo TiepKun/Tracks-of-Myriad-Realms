@@ -1,0 +1,191 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+// T-153 bước 2: bốn phòng còn lại của Hang Rễ Gai trên trang phong-mau.html?phong=<thư mục> (bản production). Mỗi phòng:
+// mở đúng vùng, đi bằng phím thật, va chạm theo collider của vùng, lưới pixel ×4 khớp bản 1x, không lỗi console; cộng
+// phần riêng của phòng (Đài Lửa tắt/thắp, Lõi Gai vỡ, gai cửa tan, gờ đá và bậc, kén rễ của Nhạn).
+// Ảnh chụp ghi ở test-results/t153-hang/; đặt DCVG_T153_SHOTS=1 để ghi thẳng vào docs/art/ingame/T-153/ (ảnh nghiệm thu).
+
+const OUT = process.env.DCVG_T153_SHOTS === '1' ? 'docs/art/ingame/T-153' : 'test-results/t153-hang';
+
+interface Actor { x: number; z: number; y: number; faceRight: boolean; moving: boolean; running: boolean; animMs: number }
+interface Info { k: number; w: number; h: number; order: string[]; faded: Record<string, number>; braziers: Record<string, string> }
+interface State {
+  room: string;
+  hero: Actor;
+  pet: Actor | null;
+  lockedGates: string[];
+  roomState: { lockedGates: string[]; clearedEncounters: string[]; litBraziers: string[]; flags: string[] };
+  hint: string | null;
+  info: Info | null;
+  frames: number;
+  view: { k: number; w: number; h: number; ox: number; oy: number };
+}
+type Hook = {
+  state: () => State;
+  step: (keys: Record<string, boolean>, running: boolean, ms: number) => void;
+  place: (x: number, z: number, faceRight?: boolean) => void;
+  placePet: (x: number, z: number) => void;
+  canvas1x: (dtMs?: number) => HTMLCanvasElement;
+  canvas: () => HTMLCanvasElement;
+  heroVisibility: () => { opaque: number; visible: number; order: string[]; faded: Record<string, number> };
+};
+declare global {
+  interface Window { __phongMau?: Hook }
+}
+
+const state = (page: Page): Promise<State> => page.evaluate(() => window.__phongMau!.state());
+
+async function open(page: Page, query: string): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`/phong-mau.html?e2e=1&${query}`);
+  await page.waitForFunction(() => (window.__phongMau?.state().frames ?? 0) > 3);
+  return errors;
+}
+
+function save(file: string, dataUrl: string): void {
+  mkdirSync(OUT, { recursive: true });
+  writeFileSync(join(OUT, file), Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ''), 'base64'));
+}
+const shotBig = (page: Page): Promise<string> => page.evaluate(() => window.__phongMau!.canvas().toDataURL('image/png'));
+const shot1x = (page: Page): Promise<string> => page.evaluate(() => window.__phongMau!.canvas1x().toDataURL('image/png'));
+
+/** Số điểm ảnh khác nhau giữa canvas chính và bản 1x phóng ×k nearest. 0 = ảnh lớn đúng là ảnh 1x phóng nguyên. */
+const gridMismatch = (page: Page): Promise<{ k: number; diff: number; total: number }> =>
+  page.evaluate(() => {
+    const pm = window.__phongMau!;
+    const big = pm.canvas();
+    const small = pm.canvas1x();
+    const k = pm.state().view.k;
+    const c = document.createElement('canvas');
+    c.width = big.width;
+    c.height = big.height;
+    const x = c.getContext('2d')!;
+    x.imageSmoothingEnabled = false;
+    x.drawImage(small, 0, 0, small.width * k, small.height * k);
+    const a = big.getContext('2d')!.getImageData(0, 0, big.width, big.height).data;
+    const b = x.getImageData(0, 0, c.width, c.height).data;
+    let diff = 0;
+    for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) diff++;
+    return { k, diff, total: a.length / 4 };
+  });
+
+interface RoomCase {
+  dir: string;
+  region: string;
+  name: string;
+  /** Điểm xuất hiện `vao` của vùng. */
+  spawn: [number, number];
+  /** Va chạm: đặt người ở `from`, giữ phím `key`, dừng ở trục `axis` = `stop` (mép vật cản + bán kính 0,35). */
+  wall: { from: [number, number]; key: string; axis: 'x' | 'z'; stop: number };
+  /** Chỗ đứng cho ảnh nghiệm thu `<dir>.png` (thêm tham số URL nếu cần). */
+  shot: { x: number; z: number; px: number; pz: number; nhin?: 'trai'; query?: string };
+}
+
+const ROOMS: RoomCase[] = [
+  {
+    dir: 'loi-gai', region: 'hrg-2-loi-gai', name: 'Lõi Gai', spawn: [10, 21],
+    wall: { from: [6, 10], key: 'KeyA', axis: 'x', stop: 4.35 },
+    shot: { x: 12.6, z: 12.2, px: 14.2, pz: 13.0, nhin: 'trai' },
+  },
+];
+
+for (const r of ROOMS) {
+  test(`${r.name}: mở đúng phòng, texel ×4 ở 1080p, đi bằng phím thật, va chạm, không lỗi console`, async ({ page }) => {
+    const errors = await open(page, `phong=${r.dir}`);
+    const s = await state(page);
+    expect(s.room).toBe(r.region);
+    expect(s.view).toEqual({ k: 4, w: 480, h: 270, ox: 0, oy: 0 });
+    expect(await page.title()).toContain(r.name);
+    expect(s.hero.x).toBeCloseTo(r.spawn[0], 3);
+    expect(s.hero.z).toBeCloseTo(r.spawn[1], 3);
+    expect(s.pet!.z).toBeGreaterThan(s.hero.z); // pet sau lưng (người nhìn lên bắc)
+    expect(await page.locator('#man').evaluate((c: HTMLCanvasElement) => [c.width, c.height])).toEqual([1920, 1080]);
+
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(500);
+    await page.keyboard.up('KeyW');
+    const up = await state(page);
+    expect(up.hero.z).toBeLessThan(r.spawn[1] - 1.2);
+    await page.waitForTimeout(400);
+    expect((await state(page)).pet!.z).toBeLessThan(s.pet!.z); // pet đã đi theo
+
+    await page.evaluate(([x, z]) => window.__phongMau!.place(x as number, z as number), r.wall.from);
+    await page.keyboard.down(r.wall.key);
+    await page.waitForTimeout(1200);
+    await page.keyboard.up(r.wall.key);
+    const wall = await state(page);
+    expect(wall.hero[r.wall.axis]).toBeCloseTo(r.wall.stop, 2);
+    expect(errors).toEqual([]);
+  });
+
+  test(`${r.name}: ảnh 1920 × 1080 đúng là bản 480 × 270 phóng ×4 nearest; ảnh nghiệm thu`, async ({ page }) => {
+    const q = r.shot;
+    const errors = await open(page, `phong=${r.dir}&luoi=1&dung=1&x=${q.x}&z=${q.z}&px=${q.px}&pz=${q.pz}${q.nhin ? '&nhin=trai' : ''}${q.query ?? ''}`);
+    const m = await gridMismatch(page);
+    expect(m.k).toBe(4);
+    expect(m.diff, `${m.diff}/${m.total} điểm ảnh lệch`).toBe(0);
+    save(`${r.dir}.png`, await shotBig(page));
+    save(`${r.dir}-1x.png`, await shot1x(page));
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Lõi Gai: Đài Lửa Tinh tắt, E thắp (kích rồi cháy lặp), ánh lửa; ?dai=1 cháy ngay', async ({ page }) => {
+  const errors = await open(page, 'phong=loi-gai&vao=dai');
+  const s = await state(page);
+  expect(s.info!.braziers).toEqual({ 'dai-lua-tinh-1': 'tat' });
+  expect(s.hint).toBe('E · Thắp Đài Lửa Tinh');
+  await page.keyboard.press('KeyE');
+  await page.waitForTimeout(120);
+  const lit = await state(page);
+  expect(lit.roomState.litBraziers).toEqual(['dai-lua-tinh-1']);
+  expect(lit.info!.braziers['dai-lua-tinh-1']).toBe('kich');
+  expect(lit.hint).toBe('E · Đài Lửa Tinh');
+  await page.waitForTimeout(1300);
+  expect((await state(page)).info!.braziers['dai-lua-tinh-1']).toBe('chay');
+
+  const page2 = await page.context().newPage();
+  const errors2 = await open(page2, 'phong=loi-gai&dai=1&luoi=1&dung=1&x=6.4&z=20.2&px=7.6&pz=21&nhin=trai');
+  expect((await state(page2)).info!.braziers['dai-lua-tinh-1']).toBe('chay');
+  save('loi-gai-dai.png', await shotBig(page2));
+  expect([...errors, ...errors2]).toEqual([]);
+});
+
+test('Lõi Gai: Lõi Gai đứng giữa phòng tới khi thắng (vỡ ra sau trận), gai cửa bắc tan theo luật hang', async ({ page }) => {
+  const errors = await open(page, 'phong=loi-gai&luoi=1&dung=1&pet=0');
+  // Đứng phía bắc Lõi: Lõi vẽ sau người và mờ xuống, người vẫn thấy rõ.
+  await page.evaluate(() => window.__phongMau!.place(10, 9.4));
+  const behind = await page.evaluate(() => window.__phongMau!.heroVisibility());
+  expect(behind.order.indexOf('hero')).toBeLessThan(behind.order.indexOf('encounter:gap-hang-loi-gai:loi-gai'));
+  expect(behind.faded['encounter:gap-hang-loi-gai:loi-gai']).toBeCloseTo(0.35, 5);
+  expect(behind.visible / behind.opaque).toBeGreaterThan(0.9);
+  await page.evaluate(() => window.__phongMau!.place(10, 13.5));
+  const locked = await state(page);
+  expect(locked.hint).toBe('E · Tiếp cận');
+  expect(locked.lockedGates).toEqual(['cua-hrg-3']);
+  await page.evaluate(() => window.__phongMau!.place(10.6, 2.8, false));
+  expect((await state(page)).info!.order).toContain('gate:cua-hrg-3');
+  expect((await state(page)).hint).toBe('Cửa gai còn đóng. Hãy phá gai trong phòng này trước.');
+
+  const page2 = await page.context().newPage();
+  const errors2 = await open(page2, 'phong=loi-gai&xong=1&luoi=1&dung=1&x=11.8&z=13.4&px=13.2&pz=14.2&nhin=trai');
+  const done = await state(page2);
+  expect(done.lockedGates).toEqual([]);
+  expect(done.info!.order).toContain('encounter:gap-hang-loi-gai:loi-gai-vo');
+  expect(done.info!.order).not.toContain('encounter:gap-hang-loi-gai:loi-gai');
+  expect(done.hint).toBeNull(); // điểm gặp đã thắng thì không còn gì để tiếp cận
+  save('loi-gai-xong.png', await shotBig(page2));
+  await page2.evaluate(() => window.__phongMau!.place(10.6, 2.8, false));
+  const door = await state(page2);
+  expect(door.info!.order).not.toContain('gate:cua-hrg-3');
+  expect(door.hint).toBe('E · Đi tới Hành Lang Gai');
+  expect([...errors, ...errors2]).toEqual([]);
+});
