@@ -35,3 +35,4 @@
 | T-149-vfx-hang-gif | C (cùng lựa chọn với T-139-vfx-hang): bản 12–16 khung của 11 hiệu ứng, neo theo c-khung.json | 2026-12-23 | Người dùng chọn trên thẻ trong chat dự án (phiên Desktop chuyển về); tách dòng để scripts/team/status.sh nhận khóa |
 | T-157-tran-1v1 | A · Nắng vàng (vòng 2: pet vẽ véc-tơ kiểu anime chia khớp, bối cảnh tranh nhiều lớp, bảng nghiêng nền tối) | 2026-12-24 | Người dùng chọn trên thẻ trong chat dự án |
 | T-157-tran-1v1-v3 | Làm lại: bỏ nét mịn (A · Nắng vàng) và bỏ hướng T-091-huong-render-v3, quay về pixel 2.5D cho cả game | 2026-12-24 | Nguyên văn trong chat dự án: "Quay lại 2.5D đi 3D và mượt tôi không thích, trôing xấu. Build lại 2.5D và pixel đi". Hình mới chờ chọn ở T-161 |
+| T-161-pixel | C · Nét nhất (480×270), hướng pixel cho cả game | 2026-12-24 | Người dùng chọn trên thẻ trong chat dự án; trong trận pet ta phải nhìn từ sau lưng |
