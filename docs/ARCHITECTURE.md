@@ -249,8 +249,9 @@ Ca nghiệm thu bắt buộc phải có test: ví dụ Gió Quặt đổi chỗ 
 - Luật: `src/core/duel` (thuần TS). Số và luật phụ còn là đề xuất nằm gọn trong `rules.ts` (`foeHpPct.boss = 50`, tức trùm 125 HP).
 - Phiên: `StartEncounter.mode` là `'mot-mot'` hoặc `'ba-o'`; trạng thái ở `SessionState.duel`, lệnh `submitTurn`, sự kiện `duel-started`, `turn-resolved`. **Không ghi vào bản lưu**, định dạng bản lưu không đổi.
 - `src/game/duel-playback.ts` đổi sự kiện của lượt thành nhịp diễn. HP, chữ và kết quả trên màn chỉ đổi khi đòn chạm.
-- `src/render/duel` vẽ canvas 2D, `src/ui/DuelScreen.ts` là HUD; hai bên không import nhau, `main.ts` nối. Renderer 3D dừng khi trận mở và chạy lại khi đóng.
-- Hình: `src/assets/duel`, sinh bằng `node scripts/duel/gen-art.mjs` từ `scripts/duel/nguon`.
+- `src/render/duel` vẽ pixel bằng phần mềm (T-163): `raster.ts` là lưới 688×384 ô số thứ tự màu, bảng 41 màu, `rig.ts` ghép pet từ mảnh bằng phép dời nguyên texel, `fx.ts` là chiêu. Canvas chỉ lớn bằng phần nhìn thấy rồi phóng số nguyên bằng CSS. `src/game/pixel-view.ts` tính cỡ texel, sân và HUD dùng chung (`--px`).
+- `src/ui/DuelScreen.ts` là HUD (DOM, phông DCVG Pixel, khung 9 mảnh); hai bên không import nhau, `main.ts` nối. Renderer 3D dừng khi trận mở và chạy lại khi đóng.
+- Hình: `src/assets/duel-px`, sinh bằng `scripts/duel/pixel/dung.sh` (xem README cùng thư mục).
 - Trận ba ô cũ chỉ còn mở bằng `?e2e=1&tran=cu` để giữ các bài kiểm tra cũ.
 - Chơi thử riêng trận: `/thu-tran.html` khi `npm run dev`, hoặc `node scripts/duel/build-thu.mjs <thư mục ra>`.
 

@@ -1,48 +1,49 @@
+import bgHang from '../../assets/duel-px/nen-hang.png';
+import bgNgoai from '../../assets/duel-px/nen-ngoai.png';
 import type { DuelEvent, DuelState } from '../../core/duel';
 import type { EnemyVariant } from '../../core/data/types';
 import type { DuelFrame, DuelScene, DuelStageView } from '../../game/duel-playback';
+import { DUEL_WORLD as WORLD, duelView } from '../../game/pixel-view';
+import type { PixelView } from '../../game/pixel-view';
 import {
-  beam, burst, clamp, ease, gather, groundRing, hold, INK, mix, mixP, rs, slash, spear, speedLines, star, thorn,
+  beam, burst, charge, clamp, ease, gather, groundRing, hold, inkStar, mix, mixP, needle, ROOT, rs, slash, spark, speedLines, THORN, thorn,
 } from './fx';
-import type { Ctx, P2 } from './fx';
+import type { P2 } from './fx';
+import { label } from './label';
 import { poseOf } from './poses';
-import { GROUND, PetSprite } from './sprites';
-import type { Facing } from './sprites';
+import { cellAt, DARK, LIT, loadBitmap, Raster } from './raster';
+import type { Hue } from './raster';
+import { FOOT, loadRig } from './rig';
+import type { Facing, PetRig } from './rig';
 
-// T-159. Sân trận 1v1 (T-157 vòng 2, A · Nắng vàng): canvas 2D, camera thấp sau lưng pet ta. Mọi khung hình chỉ phụ thuộc
+// T-163. Sân trận 1v1 bằng pixel 2.5D (hướng C, lưới 480x270): camera thấp sau lưng pet ta. Mọi khung hình chỉ phụ thuộc
 // `DuelFrame`, nên tua hay dừng ở đâu cũng vẽ đúng. Sân chỉ đọc, không đổi trạng thái trận.
 
-/** Khung thiết kế; nền rộng hơn mỗi bên để camera rung và lia không lộ mép. */
-const W = 1280;
-const H = 720;
-const BG = { x: -60, y: -35, w: 1400, h: 790 } as const;
-/** Bề ngang ít nhất luôn nhìn thấy, đủ cho cả hai pet. */
-const MIN_VISIBLE_W = 1120;
-const MAX_PIXEL_WIDTH = 2560;
+const BACKDROP: Readonly<Record<DuelScene, string>> = { ngoai: bgNgoai, hang: bgHang };
 
-const LAYERS = ['sky', 'mid', 'floor', 'side', 'near'] as const;
-type Layer = (typeof LAYERS)[number];
-const layerUrls = import.meta.glob<string>('../../assets/duel/*-{sky,mid,floor,side,near}.webp', { query: '?url', import: 'default', eager: true });
-const layerUrl = (scene: DuelScene, l: Layer): string => layerUrls[`../../assets/duel/${scene}-${l}.webp`] ?? '';
-
-interface Spot { x: number; y: number; s: number; /** Tâm thân, tính từ chân theo đơn vị thiết kế của pet. */ cy: number }
+interface Spot { x: number; y: number; /** Tâm thân so với chân. */ cy: number; /** Nửa bề ngang bóng đất. */ shade: number }
 const OWN: Readonly<Record<string, Spot>> = {
-  'cu-la-ban': { x: 330, y: 716, s: 0.665, cy: 400 },
-  'nam-o': { x: 432, y: 676, s: 0.52, cy: 400 },
-  'bo-den': { x: 430, y: 668, s: 0.53, cy: 380 },
-  'oc-bac-thang': { x: 440, y: 684, s: 0.52, cy: 380 },
+  'cu-la-ban': { x: 122, y: 201, cy: -62, shade: 56 },
+  'nam-o': { x: 128, y: 203, cy: -70, shade: 52 },
+  'bo-den': { x: 132, y: 202, cy: -70, shade: 44 },
+  'oc-bac-thang': { x: 128, y: 204, cy: -62, shade: 74 },
 };
 const FOE: Readonly<Record<string, Spot>> = {
-  'cu-la-ban': { x: 846, y: 486, s: 0.39, cy: 400 },
-  'nam-o': { x: 846, y: 506, s: 0.4, cy: 400 },
-  'bo-den': { x: 846, y: 474, s: 0.385, cy: 380 },
-  'oc-bac-thang': { x: 846, y: 512, s: 0.41, cy: 380 },
-  'loi-gai': { x: 840, y: 500, s: 0.4, cy: 420 },
-  'me-re-nguoc': { x: 800, y: 530, s: 0.52, cy: 460 },
+  'cu-la-ban': { x: 346, y: 162, cy: -52, shade: 26 },
+  'nam-o': { x: 344, y: 166, cy: -56, shade: 34 },
+  'bo-den': { x: 348, y: 151, cy: -46, shade: 34 },
+  'oc-bac-thang': { x: 346, y: 166, cy: -46, shade: 50 },
+  'loi-gai': { x: 344, y: 162, cy: -50, shade: 46 },
+  'me-re-nguoc': { x: 330, y: 178, cy: -64, shade: 62 },
 };
 const FLOATS_UP: ReadonlySet<string> = new Set(['bo-den', 'cu-la-ban']); // bay lơ lửng
-/** Nơi phát tia của Bọ Đèn (tâm đèn), theo tọa độ thiết kế. */
-const LAMP: Readonly<Record<Facing, P2>> = { sau: [222, 330], truoc: [640, 160] };
+const ROOTED: ReadonlySet<string> = new Set(['loi-gai', 'me-re-nguoc']);
+/** Tâm đèn của Bọ Đèn, tính từ chân. */
+const LAMP: Readonly<Record<Facing, P2>> = { sau: [-42, -114], truoc: [33, -68] };
+/** Hai đèn lồng trong nền. */
+const LANTERNS: readonly P2[] = [[181, 62], [266, 59]];
+/** Thác chảy ngược: ô nền cuộn lên. */
+const FALL = { x: 237, y: 46, w: 26, h: 52 } as const;
 
 type Style = 'lao' | 'tia' | 'gio' | 'bao-tu' | 're' | 'song';
 const INTENT_STYLE: Readonly<Record<string, Style>> = {
@@ -50,213 +51,177 @@ const INTENT_STYLE: Readonly<Record<string, Style>> = {
   'quet-sang-gai': 'tia', 'tia-gai': 'tia', 'ruoc-re': 're', 'dap-re': 're', 'quet-re': 'song',
 };
 
-const WARM = ['#ff4f35', '#ffc83d'] as const;
-const PINK = ['#d92a86', '#ff9ac6'] as const;
-const THORN_COLS = ['#ff5fa2', '#c22a78', '#3a0d2c'] as const;
-const LEAF_COLS = ['#a6e36f', '#3b9459', '#1f5a3d'] as const;
-const RAY: Readonly<Record<DuelScene, string>> = { ngoai: '255,236,170', hang: '255,160,200' };
+const WARM = ['org', 'yel'] as const satisfies readonly Hue[];
+const PINK = ['wine', 'cor'] as const satisfies readonly Hue[];
+const FIRE = ['org', 'gold', 'yel', 'wht'] as const satisfies readonly Hue[];
+const ROSE = ['wine', 'cor', 'pch', 'wht'] as const satisfies readonly Hue[];
 
-/** Vị trí và biến dạng của một con trong khung hình này. */
-interface Body { x: number; y: number; s: number; sx: number; sy: number; rot: number; alpha: number; flash: number; attack: number; hurt: number }
+/** Vị trí và dáng của một con trong khung hình này. */
+interface Body {
+  x: number; y: number; lean: number; squash: number;
+  /** Phần còn lại khi tan biến. */
+  keep: number;
+  /** Cỡ hiện ra khi đổi pet. */
+  scale: number;
+  flash: boolean; attack: number; hurt: number;
+  /** Bóng mờ kéo theo khi lao: vị trí cũ. */
+  trail: P2 | null;
+}
 
 export class DuelStage implements DuelStageView {
-  readonly el = document.createElement('canvas');
-  private readonly ctx: Ctx;
-  private readonly layers = new Map<Layer, HTMLImageElement>();
-  private readonly sprites = new Map<string, PetSprite>();
-  private view = { k: 1, ox: 0, oy: 0 };
+  readonly el = document.createElement('div');
+  private readonly canvas = document.createElement('canvas');
+  private readonly ctx: CanvasRenderingContext2D;
+  private readonly r = new Raster();
+  private readonly rigs = new Map<string, PetRig>();
+  private base: Uint8Array | null = null;
+  private image!: ImageData;
+  private out!: Uint32Array;
+  private view!: PixelView;
+  private pending = 0;
   private disposed = false;
+  /** Máy bật giảm chuyển động: không rung, không chớp nền. */
+  private readonly calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private readonly onResize = (): void => this.resize();
 
   constructor(duel: DuelState, scene: DuelScene) {
     this.el.className = 'dcd-stage';
-    this.ctx = this.el.getContext('2d') as Ctx;
+    this.el.append(this.canvas);
+    this.ctx = this.canvas.getContext('2d') as CanvasRenderingContext2D;
     this.resize();
     window.addEventListener('resize', this.onResize);
-    for (const l of LAYERS) {
-      const im = new Image();
-      im.src = layerUrl(scene, l);
-      im.decode().then(() => { if (!this.disposed) this.layers.set(l, im); }).catch((e: unknown) => console.error('[tran-1v1] nền', l, e));
-    }
-    // Pet ta nạp con đang đứng sân trước, địch theo thứ tự ra sân.
-    const team = [duel.active, ...duel.team.filter((u) => u !== duel.active)];
-    for (const uid of team) {
+    this.track('nền', loadBitmap(BACKDROP[scene]).then((b) => { this.base = b.px; }));
+    for (const uid of duel.team) {
       const sp = duel.fighters[uid]?.speciesId;
-      if (sp) this.load(sp, 'sau', 'thuong', OWN[sp]?.s ?? 0.5);
+      if (sp) this.load(sp, 'sau', 'thuong');
     }
-    for (const f of duel.foes) this.load(f.speciesId, 'truoc', f.variant, (FOE[f.speciesId]?.s ?? 0.4) * 1.3);
+    for (const f of duel.foes) this.load(f.speciesId, 'truoc', f.variant);
   }
 
   /** Mọi hình cần cho khung hình đầu đã sẵn sàng. */
   get ready(): boolean {
-    return this.layers.size === LAYERS.length && this.pending === 0;
+    return this.pending === 0;
   }
-  private pending = 0;
 
-  private load(speciesId: string, facing: Facing, variant: EnemyVariant, scale: number): void {
-    const key = `${speciesId}/${facing}/${variant}`;
-    if (this.sprites.has(key)) return;
+  private track(what: string, job: Promise<void>): void {
     this.pending++;
-    const res = Math.min(2, Math.max(0.5, scale * this.view.k));
-    PetSprite.load(speciesId, facing, variant, res)
-      .then((s) => { if (!this.disposed) this.sprites.set(key, s); })
-      .catch((e: unknown) => console.error('[tran-1v1] pet', key, e))
-      .finally(() => { this.pending--; });
+    job.catch((e: unknown) => console.error('[tran-1v1]', what, e)).finally(() => { this.pending--; });
+  }
+  private load(speciesId: string, facing: Facing, variant: EnemyVariant): void {
+    const key = `${speciesId}/${facing}/${variant}`;
+    if (this.rigs.has(key)) return;
+    this.track(`pet ${key}`, loadRig(speciesId, facing, variant).then((s) => { this.rigs.set(key, s); }));
   }
 
   private resize(): void {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2, MAX_PIXEL_WIDTH / Math.max(1, w));
-    this.el.width = Math.max(1, Math.round(w * dpr));
-    this.el.height = Math.max(1, Math.round(h * dpr));
-    // Phủ kín màn; màn quá rộng thì cắt trời nhiều hơn mặt đất một chút. Màn hẹp hoặc dọc luôn thấy đủ hai bên, phần thừa
-    // trên dưới để nền tối.
-    const k = Math.min(Math.max(this.el.width / W, this.el.height / H), this.el.width / MIN_VISIBLE_W);
-    const spare = this.el.height - H * k;
-    this.view = { k, ox: (this.el.width - W * k) / 2, oy: spare * (spare > 0 ? 0.5 : 0.6) };
+    const v = duelView();
+    const { dpr } = v;
+    this.view = v;
+    this.canvas.width = v.w;
+    this.canvas.height = v.h;
+    Object.assign(this.canvas.style, { left: `${v.ox / dpr}px`, top: `${v.oy / dpr}px`, width: `${(v.w * v.k) / dpr}px`, height: `${(v.h * v.k) / dpr}px` });
+    this.image = this.ctx.createImageData(v.w, v.h);
+    this.out = new Uint32Array(this.image.data.buffer);
   }
 
   dispose(): void {
+    if (this.disposed) return;
     this.disposed = true;
     window.removeEventListener('resize', this.onResize);
     this.el.remove();
-    this.layers.clear();
-    this.sprites.clear();
+    this.rigs.clear();
   }
 
   draw(f: DuelFrame): void {
-    const x = this.ctx;
-    const { k, ox, oy } = this.view;
-    x.setTransform(1, 0, 0, 1, 0, 0);
-    x.globalAlpha = 1;
-    x.fillStyle = '#2a1238';
-    x.fillRect(0, 0, this.el.width, this.el.height);
-    x.save();
-    if (oy > 0) {
-      x.beginPath();
-      x.rect(0, oy, this.el.width, H * k);
-      x.clip();
-    }
+    if (!this.base) return;
+    const { r } = this;
+    r.copy(this.base);
+    this.waterfall(f.t);
+    for (const [i, p] of LANTERNS.entries()) r.glow(p[0], p[1], 11 + 2.2 * Math.sin(f.t * 3 + i * 2), LIT);
+    this.risingDew(f.t, f.scene);
 
     const e = f.beat?.main ?? null;
     const hit = f.beat?.hit ?? 0;
+    const since = f.bt - hit;
     const own = this.ownBody(f);
     const foe = this.foeBody(f);
+    const power = this.calm ? 0 : shakePower(e);
+    if (power > 2 && since >= 0 && since < 0.06) r.remap(LIT);
+    else if (this.dimmed(f)) r.remap(DARK);
+    if (foe) this.shadow(foe, this.foeSpot(f), f);
+    if (own) this.shadow(own, this.ownSpot(f), f);
+    this.spikes(f, 'sau');
+    this.drawFoe(f, foe);
+    this.fxBehindOwn(f, own, foe);
+    this.drawOwn(f, own);
+    this.spikes(f, 'truoc');
+    this.fxFront(f, own, foe);
+    this.guardShield(f, own);
+    this.petals(f.t, f.scene);
+    this.floatTexts(f);
 
-    // Camera: lia về phía đang ra đòn, rung lúc trúng.
-    const toFoe = e?.kind === 'pet-danh' ? hold(0.05, hit * 0.5, hit + 0.35, f.beat!.dur, f.bt) : 0;
-    const toOwn = e?.kind === 'dich-danh' ? hold(0.05, hit * 0.6, hit + 0.35, f.beat!.dur, f.bt) : 0;
-    const power = shakePower(e);
-    const since = f.bt - hit;
-    const shake = power > 0 && since >= 0 && since < 0.4 ? (1 - since / 0.4) * power : 0;
-    const zoom = 1 + toFoe * 0.055 + toOwn * 0.03;
-    const pan = Math.sin(f.t * 0.45) * 7 - toFoe * 26 + toOwn * 20;
-    const cam = (par: number): void => {
-      x.setTransform(k, 0, 0, k, ox, oy);
-      x.translate(W * 0.62 + Math.sin(f.t * 83) * shake, H * 0.5 + Math.cos(f.t * 71) * shake * 0.7);
-      x.scale(zoom, zoom);
-      x.translate(-W * 0.62 + pan * par, -H * 0.5 + Math.sin(f.t * 0.6) * par * 1.5);
-    };
-    const layer = (l: Layer, par: number): void => {
-      const im = this.layers.get(l);
-      cam(par);
-      if (im) x.drawImage(im, BG.x, BG.y, BG.w, BG.h);
-    };
-
-    layer('sky', 0.25);
-    layer('mid', 0.5);
-    this.waterfall(x, f.t);
-    layer('floor', 0.8);
-    layer('side', 0.8);
-    cam(0.85);
-    this.risingRain(x, f.t, f.scene);
-
-    const dim = this.dimming(f);
-    if (dim > 0) {
-      x.fillStyle = `rgba(40,12,52,${dim})`;
-      x.fillRect(-120, -120, W + 240, H + 240);
-    }
-    if (foe) this.shadow(x, foe.x, foe.s, FOE[f.shown.foes[f.shown.foeIndex]!.speciesId]?.y ?? 500, 700);
-    if (own) this.shadow(x, own.x, own.s, 690, 780);
-    this.spikes(x, f, 'sau');
-    this.drawFoe(x, f, foe);
-    this.fxBehindOwn(x, f, own, foe);
-    this.drawOwn(x, f, own);
-    this.spikes(x, f, 'truoc');
-    this.fxFront(x, f, own, foe);
-    this.guardShield(x, f, own);
-
-    layer('near', 2.2);
-    cam(0);
-    this.light(x, f.t, f.scene);
-    const flash = power > 6 && since > -0.02 && since < 0.12 ? (since < 0.03 ? 0.2 : 0.2 * (1 - (since - 0.03) / 0.09)) : 0;
-    if (flash > 0) {
-      x.fillStyle = `rgba(255,248,224,${flash})`;
-      x.fillRect(-120, -120, W + 240, H + 240);
-    }
-    cam(0.85);
-    this.floatTexts(x, f);
-    x.restore();
+    const shake = power > 0 && since >= 0 && since < 0.3 ? (1 - since / 0.3) * power : 0;
+    r.present(this.out, this.view.w, this.view.h, Math.round(Math.cos(f.t * 77) * shake), Math.round(Math.sin(f.t * 90) * shake * 0.75));
+    this.ctx.putImageData(this.image, 0, 0);
   }
 
   // ---------- vị trí hai bên ----------
 
+  private ownSpot(f: DuelFrame): Spot {
+    return OWN[f.shown.fighters[f.shown.active]?.speciesId ?? ''] ?? OWN['nam-o']!;
+  }
+  private foeSpot(f: DuelFrame): Spot {
+    return FOE[f.shown.foes[f.shown.foeIndex]?.speciesId ?? ''] ?? FOE['nam-o']!;
+  }
+
   private ownBody(f: DuelFrame): Body | null {
     const e = f.beat?.main;
-    const swapping = e?.kind === 'doi-pet';
-    if (f.gone.ta && !swapping) return null;
-    const sp = f.shown.fighters[f.shown.active]?.speciesId ?? '';
-    const at = OWN[sp] ?? { x: 430, y: 680, s: 0.5, cy: 390 };
-    const b: Body = { x: at.x, y: at.y + (FLOATS_UP.has(sp) ? Math.sin(f.t * 2.7) * 4 : 0), s: at.s, sx: 1, sy: 1, rot: 0, alpha: 1, flash: 0, attack: 0, hurt: 0 };
+    if (f.gone.ta && e?.kind !== 'doi-pet') return null;
+    const at = this.ownSpot(f);
+    const b: Body = { x: at.x, y: at.y, lean: 0, squash: 1, keep: 1, scale: 1, flash: false, attack: 0, hurt: 0, trail: null };
     if (!e || !f.beat) return b;
     const { hit, dur } = f.beat;
     const t = f.bt;
     if (e.kind === 'pet-danh') {
       if (e.via === 'ky-nang') {
-        b.attack = hold(0.1, 0.55, hit - 0.25, hit + 0.3, t);
-        b.x += b.attack * 16;
-        b.y -= b.attack * 18;
+        // Vươn người tụ lực, rồi bung ngược lại lúc phóng.
+        b.attack = ease(0.1, 0.55, t) * (1 - ease(hit - 0.38, hit - 0.2, t)) - hold(hit - 0.36, hit - 0.2, hit, hit + 0.35, t) * 0.7;
+        b.x += hold(hit - 0.36, hit - 0.2, hit, hit + 0.4, t) * 12;
       } else {
-        const go = ease(0.16, hit, t) * (1 - ease(hit + 0.18, dur - 0.1, t));
-        const foe = this.foeSpot(f);
-        b.attack = hold(0.02, 0.2, hit, hit + 0.3, t);
-        b.x = mix(b.x, foe.x - 170, go) - hold(0, 0.12, 0.16, 0.3, t) * 26;
-        b.y = mix(b.y, foe.y + 26, go) - Math.sin(go * 3.14) * 70;
-        b.s = mix(b.s, b.s * 0.66, go);
-        b.rot = go * 7;
+        const go = ease(0.2, hit - 0.04, t) * (1 - ease(hit + 0.14, dur - 0.25, t));
+        b.attack = hold(0.02, 0.2, 0.3, hit, t) - hold(hit - 0.14, hit, hit + 0.1, hit + 0.4, t) * 0.8;
+        b.x += go * 92 - hold(0, 0.12, 0.16, 0.28, t) * 9;
+        b.y -= go * 22 + Math.sin(go * Math.PI) * 12;
+        b.lean = go * 5;
+        if (t > 0.2 && t < hit + 0.05) b.trail = [b.x - 26 * go, b.y + 6 * go];
       }
     } else if (e.kind === 'dich-danh' || e.kind === 'gai-dam') {
-      const h = t < hit ? 0 : 1 - ease(hit + 0.08, hit + 0.6, t);
-      const keep = f.guard ? 0.35 : 1;
-      b.hurt = h * keep;
-      b.x -= b.hurt * 34;
-      b.rot = -b.hurt * 4;
-      b.flash = t >= hit && t < hit + 0.07 ? keep : 0;
+      const h = t < hit ? 0 : 1 - ease(hit + 0.1, hit + 0.55, t);
+      b.hurt = h * (f.guard ? 0.35 : 1);
+      b.x -= b.hurt * 11;
+      if (b.hurt > 0.5) b.x += Math.sin(t * 75) * 2;
+      b.lean = -b.hurt * 4;
+      b.flash = !f.guard && t >= hit && t < hit + 0.06;
     } else if (e.kind === 'pet-phong-thu') {
-      b.attack = hold(0.05, hit, hit + 0.2, dur, t) * 0.6;
+      b.attack = hold(0.05, hit, hit + 0.2, dur, t) * 0.5;
     } else if (e.kind === 'pet-guc') {
       const k = ease(0.05, dur * 0.85, t);
-      b.rot = -k * 16;
-      b.y += k * 90;
-      b.alpha = 1 - ease(0.3, dur * 0.85, t);
+      b.lean = -k * 14;
+      b.y += k * 22;
+      b.squash = 1 - k * 0.12;
+      b.keep = 1 - ease(0.3, dur * 0.85, t);
       b.hurt = 0.6;
     } else if (e.kind === 'doi-pet') {
-      const k = t < hit ? 1 - ease(hit - 0.27, hit, t) : ease(hit + 0.12, hit + 0.3, t);
       if (t < hit && e.reason === 'thay-pet-guc') return null;
-      const jump = Math.max(0, t - hit - 0.12);
-      const sq = t < hit ? 0 : Math.sin(jump * 17) * 0.15 * Math.exp(-jump * 5.5);
-      b.s *= Math.max(0.02, k);
-      b.sx = 1 - sq;
-      b.sy = 1 + sq;
-      b.y -= (1 - k) * 120;
-      b.flash = 1 - k;
+      const k = t < hit ? 1 - ease(hit - 0.27, hit, t) : ease(hit + 0.12, hit + 0.3, t);
+      const land = Math.max(0, t - hit - 0.26);
+      b.squash = t < hit ? 1 : 1 - Math.max(0, Math.sin(land * 15)) * 0.16 * Math.exp(-land * 6);
+      b.scale = Math.max(0.05, k);
+      b.y -= (1 - k) * 34;
+      b.flash = k < 0.98;
+      if (k < 0.04) return null;
     }
     return b;
-  }
-
-  private foeSpot(f: DuelFrame): Spot {
-    return FOE[f.shown.foes[f.shown.foeIndex]?.speciesId ?? ''] ?? { x: 850, y: 500, s: 0.4, cy: 400 };
   }
 
   private foeBody(f: DuelFrame): Body | null {
@@ -264,495 +229,456 @@ export class DuelStage implements DuelStageView {
     const foe = f.shown.foes[f.shown.foeIndex];
     if (!foe) return null;
     const at = this.foeSpot(f);
-    const b: Body = { x: at.x, y: at.y + (FLOATS_UP.has(foe.speciesId) ? Math.sin(f.t * 2.2) * 7 : 0), s: at.s, sx: 1, sy: 1, rot: 0, alpha: 1, flash: 0, attack: 0, hurt: 0 };
+    const b: Body = {
+      x: at.x, y: at.y + (FLOATS_UP.has(foe.speciesId) ? Math.sin(f.t * 3.1) * 2.4 : 0), lean: 0, squash: 1, keep: 1, scale: 1, flash: false, attack: 0, hurt: 0, trail: null,
+    };
     const e = f.beat?.main;
     if (!e || !f.beat) return b;
     const { hit, dur } = f.beat;
     const t = f.bt;
     if (e.kind === 'pet-danh' || e.kind === 'phan-don') {
-      const big = e.kind === 'pet-danh' && e.via === 'ky-nang' ? 1 : 0.7;
-      b.hurt = t < hit ? 0 : (1 - ease(hit + 0.08, hit + 0.6, t)) * big;
-      b.x += b.hurt * 38 + Math.sin(t * 90) * b.hurt * 6;
-      b.y -= b.hurt * 20;
-      b.rot = b.hurt * 7;
-      b.flash = t >= hit && t < hit + 0.07 ? 1 : 0;
+      b.hurt = t < hit ? 0 : (1 - ease(hit + 0.12, hit + 0.6, t)) * (e.kind === 'pet-danh' && e.via === 'ky-nang' ? 1 : 0.7);
+      b.x += b.hurt * 13 + (b.hurt > 0.4 ? Math.sin(t * 75) * 2 : 0);
+      b.y -= b.hurt * 7;
+      b.lean = b.hurt * 7;
+      b.flash = t >= hit && t < hit + 0.08;
     } else if (e.kind === 'dich-danh') {
       const style = INTENT_STYLE[e.intentId] ?? 'lao';
       b.attack = hold(0.1, hit * 0.7, hit + 0.02, hit + 0.45, t);
       if (style === 'lao') {
-        const go = ease(hit - 0.4, hit, t) * (1 - ease(hit + 0.15, dur - 0.05, t));
-        b.x = mix(b.x, 585, go) + hold(0.1, 0.35, 0.5, 0.62, t) * 30;
-        b.y = mix(b.y, 610, go) - Math.sin(go * 3.14) * 60;
-        b.s = mix(b.s, b.s * 1.35, go);
-        b.rot = -go * 8;
+        const go = ease(hit - 0.34, hit, t) * (1 - ease(hit + 0.15, dur - 0.1, t));
+        b.x += hold(0.1, 0.35, 0.5, 0.66, t) * 10 - go * 104;
+        b.y += go * 26 - Math.sin(go * Math.PI) * 16;
+        b.lean = -go * 8;
+        if (t > hit - 0.3 && t < hit + 0.05) b.trail = [b.x + 24 * go, b.y - 6 * go];
       } else if (style === 're' || style === 'song') {
-        const up = hold(0.1, hit * 0.6, hit - 0.12, hit, t);
-        b.y -= up * 34;
-        b.sy = 1 + up * 0.06 - hold(hit - 0.02, hit + 0.05, hit + 0.1, hit + 0.4, t) * 0.08;
+        b.y -= hold(0.1, hit * 0.6, hit - 0.12, hit, t) * 13;
+        b.squash = 1 - hold(hit - 0.02, hit + 0.05, hit + 0.1, hit + 0.4, t) * 0.1;
+      } else {
+        b.y -= b.attack * 4;
       }
     } else if (e.kind === 'dich-chuan-bi') {
       b.attack = hold(0.05, hit, hit + 0.15, dur, t);
-      b.sx = 1 + b.attack * 0.05;
-      b.sy = 1 + b.attack * 0.05;
+      b.y -= b.attack * 4;
     } else if (e.kind === 'dich-choang') {
-      b.rot = Math.sin(t * 7) * 5;
+      b.lean = Math.sin(t * 7) * 5;
       b.hurt = 0.5;
     } else if (e.kind === 'doi-giai-doan') {
-      const g = hold(0.1, hit, hit + 0.3, dur, t);
-      b.attack = g;
-      b.sx = b.sy = 1 + g * 0.12;
-      b.x += Math.sin(t * 80) * hold(0, 0.3, hit, hit + 0.2, t) * 7;
-      b.flash = t >= hit && t < hit + 0.1 ? 1 : 0;
+      b.attack = hold(0.1, hit, hit + 0.3, dur, t);
+      b.x += Math.sin(t * 80) * hold(0, 0.3, hit, hit + 0.2, t) * 2.4;
+      b.y -= b.attack * 6;
+      b.flash = t >= hit && t < hit + 0.1;
     } else if (e.kind === 'dich-guc') {
       const g = ease(0.1, 0.7, t);
       b.hurt = 1;
-      b.rot = g * 12;
-      b.y -= g * 26;
-      b.flash = ease(0.1, 0.5, t);
-      b.alpha = 1 - ease(0.45, 0.85, t);
-      b.sx = b.sy = 1 + g * 0.1;
+      b.lean = g * 12;
+      b.y -= g * 9;
+      b.flash = t > 0.3;
+      b.keep = 1 - ease(0.4, 0.85, t);
     } else if (e.kind === 'dich-vao') {
       const g = ease(0.05, 0.45, t);
-      const jump = Math.max(0, t - 0.4);
-      const sq = Math.sin(jump * 17) * 0.12 * Math.exp(-jump * 6);
-      b.x += (1 - g) * 420;
-      b.y -= Math.sin(g * 3.14) * 80;
-      b.alpha = ease(0.02, 0.2, t);
-      b.sx = 1 - sq;
-      b.sy = 1 + sq;
+      const land = Math.max(0, t - 0.42);
+      b.x += (1 - g) * 190;
+      b.y -= Math.sin(g * Math.PI) * 28;
+      b.squash = 1 - Math.max(0, Math.sin(land * 15)) * 0.14 * Math.exp(-land * 6);
     }
     return b;
   }
 
-  private drawOwn(x: Ctx, f: DuelFrame, b: Body | null): void {
-    if (!b) return;
-    const sp = f.shown.fighters[f.shown.active]?.speciesId ?? ''; // đang đổi pet: con cũ tới lúc đổi, rồi con mới
-    this.sprites.get(`${sp}/sau/thuong`)?.draw(x, poseOf(sp, 'sau', f.t, b.attack, b.hurt), {
-      x: b.x, y: b.y, scale: b.s, sx: b.sx, sy: b.sy, rot: b.rot, alpha: b.alpha, flash: b.flash,
-    });
+  private drawPet(key: string, speciesId: string, facing: Facing, t: number, b: Body): void {
+    const rig = this.rigs.get(key);
+    if (!rig) return;
+    const shut = b.hurt > 0.35 || t % 2.9 < 0.12;
+    const bmp = rig.compose(poseOf(speciesId, facing, t, b.attack, b.hurt), b.lean, b.squash, shut);
+    const at = (x: number, y: number): P2 => [Math.round(x) - FOOT.x, Math.round(y) - FOOT.y];
+    if (b.trail) this.r.blit(bmp, ...at(...b.trail), { solid: 'pch', keep: 0.4 });
+    if (facing === 'truoc' && ROOTED.has(speciesId) && b.keep === 1) { // viền sáng để thân rễ tối tách khỏi nền hang
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1]] as const) this.r.blit(bmp, ...at(b.x + dx, b.y + dy), { solid: 'cor' });
+    }
+    this.r.blit(bmp, ...at(b.x, b.y), { solid: b.flash ? 'wht' : null, keep: b.keep, scale: b.scale, cx: FOOT.x, cy: FOOT.y - 60 });
   }
 
-  private drawFoe(x: Ctx, f: DuelFrame, b: Body | null): void {
+  private drawOwn(f: DuelFrame, b: Body | null): void {
+    if (!b) return;
+    const sp = f.shown.fighters[f.shown.active]?.speciesId ?? ''; // đang đổi pet: con cũ tới lúc đổi, rồi con mới
+    this.drawPet(`${sp}/sau/thuong`, sp, 'sau', f.t, b);
+  }
+
+  private drawFoe(f: DuelFrame, b: Body | null): void {
     const foe = f.shown.foes[f.shown.foeIndex];
     if (!b || !foe) return;
-    this.sprites.get(`${foe.speciesId}/truoc/${foe.variant}`)?.draw(x, poseOf(foe.speciesId, 'truoc', f.t, b.attack, b.hurt), {
-      x: b.x, y: b.y, scale: b.s, sx: b.sx, sy: b.sy, rot: b.rot, alpha: b.alpha, flash: b.flash,
-    });
-    const e = f.beat?.main;
-    if (e?.kind === 'dich-choang') {
-      const top = b.y - 800 * b.s;
+    const { r } = this;
+    if (foe.speciesId === 'bo-den') { // quầng đèn sau lưng
+      const lp = this.lamp(b, 'truoc');
+      r.glow(lp[0], lp[1], 17 + 2 * Math.sin(f.t * 4), LIT, 12);
+    }
+    this.drawPet(`${foe.speciesId}/truoc/${foe.variant}`, foe.speciesId, 'truoc', f.t, b);
+    const kind = f.beat?.main.kind;
+    if (kind === 'dich-choang') {
+      const top = b.y + this.foeSpot(f).cy * 1.9;
       for (let i = 0; i < 4; i++) {
         const a = f.t * 4 + (i * Math.PI) / 2;
-        star(x, b.x + Math.cos(a) * 78, top + Math.sin(a) * 18, 18, 8, 5, a, '#ffd84a');
+        inkStar(r, b.x + Math.cos(a) * 28, top + Math.sin(a) * 7, 6, 2.6, 5, a, 'yel');
       }
-    }
-    if (e?.kind === 'dich-guc') {
+    } else if (kind === 'dich-guc') {
       for (let i = 0; i < 26; i++) {
         const q = clamp((f.bt - 0.3 - rs(i) * 0.15) / 0.55);
-        if (q <= 0 || q >= 1) continue;
-        star(x, b.x + (rs(i + 3) - 0.5) * 240, b.y - rs(i + 5) * 330 - q * 150, 22 * (1 - q), 6 * (1 - q), 4, i + q * 3, i % 2 ? '#fff6cf' : '#ffc83d');
+        if (q > 0 && q < 1) spark(r, b.x + (rs(i + 3) - 0.5) * 84, b.y - rs(i + 5) * 104 - q * 48, Math.round(4 * (1 - q)), i % 2 ? 'yel' : 'gold');
       }
     }
   }
 
   // ---------- chiêu ----------
 
-  private center(b: Body, cy: number): P2 {
-    return [b.x, b.y - cy * b.s];
-  }
   private lamp(b: Body, facing: Facing): P2 {
-    const p = LAMP[facing];
-    return [b.x + (p[0] - GROUND[0]) * b.s, b.y + (p[1] - GROUND[1]) * b.s];
+    return [b.x + LAMP[facing][0], b.y + LAMP[facing][1]];
   }
 
-  private dimming(f: DuelFrame): number {
+  private dimmed(f: DuelFrame): boolean {
     const e = f.beat?.main;
-    if (!e || !f.beat) return 0;
-    const { hit } = f.beat;
-    if (e.kind === 'pet-danh' && e.via === 'ky-nang') return hold(0.1, 0.4, hit - 0.1, hit + 0.2, f.bt) * 0.24;
-    if (e.kind === 'dich-danh') return hold(0.1, 0.45, hit - 0.05, hit + 0.25, f.bt) * 0.18;
-    if (e.kind === 'doi-giai-doan') return hold(0.05, 0.4, f.beat.dur - 0.5, f.beat.dur, f.bt) * 0.34;
-    return 0;
+    if (!e || !f.beat) return false;
+    const { hit, dur } = f.beat;
+    if (e.kind === 'pet-danh') return e.via === 'ky-nang' && f.bt > 0.3 && f.bt < hit;
+    if (e.kind === 'dich-danh') return f.bt > 0.3 && f.bt < hit;
+    return e.kind === 'doi-giai-doan' && f.bt > 0.2 && f.bt < dur - 0.4;
   }
 
-  /** Phần chiêu nằm sau pet ta: đòn của địch bay tới, vệt đòn của ta ở xa. */
-  private fxBehindOwn(x: Ctx, f: DuelFrame, own: Body | null, foe: Body | null): void {
+  /** Phần chiêu nằm sau pet ta: đòn của địch bay tới. */
+  private fxBehindOwn(f: DuelFrame, own: Body | null, foe: Body | null): void {
     const e = f.beat?.main;
-    if (!e || !f.beat || !foe) return;
+    if (!e || !f.beat || !foe || e.kind !== 'dich-danh' || !own) return;
+    const { r } = this;
     const t = f.bt;
     const { hit } = f.beat;
-    const fc = this.center(foe, this.foeSpot(f).cy);
-    if (e.kind === 'dich-danh' && own) {
-      const oc = this.center(own, 420);
-      const style = INTENT_STYLE[e.intentId] ?? 'lao';
-      const hang = f.scene === 'hang';
-      if (style === 'tia') {
-        const lp = this.lamp(foe, 'truoc');
-        const ch = hold(0.12, hit - 0.2, hit, hit + 0.2, t);
-        gather(x, lp[0], lp[1], t, ch, 150, hang ? ['#ff9ac6', '#fff'] : ['#ffd257', '#fff3b0']);
-        if (ch > 0.02) {
-          const n = Math.floor(t * 24);
-          star(x, lp[0], lp[1], 96 * ch, 20 * ch, 8, t * 2, hang ? '#d92a86' : '#ff8a35', n);
-          star(x, lp[0], lp[1], 70 * ch, 20 * ch, 8, t * 2 + 0.2, hang ? '#ff9ac6' : '#ffd257', n + 2);
-        }
-        beam(x, lp, [oc[0] + 60, oc[1] - 10], t, hit, 1, hang ? ['#c22a78', '#ff6aa8', '#fff0f7'] : ['#ff5a35', '#ffb22e', '#fffbe6']);
-      } else if (style === 'gio') {
-        gather(x, fc[0], fc[1], t, hold(0.1, 0.4, hit - 0.35, hit - 0.2, t), 190, ['#ffe9b8', '#fff']);
-        for (let i = 0; i < 3; i++) {
-          const q = clamp((t - (hit - 0.42) - i * 0.07) / 0.36);
-          if (q <= 0 || q >= 1) continue;
-          const p = mixP(fc, [oc[0] + 50, oc[1] + (i - 1) * 60], q);
-          const R = mix(60, 150, q);
-          slash(x, p[0], p[1], R, Math.PI, 2.3, R * 0.42, '#e6a23c');
-          slash(x, p[0] - 4, p[1], R * 0.93, Math.PI, 2.0, R * 0.3, '#ffe9a8');
-          slash(x, p[0] - 7, p[1], R * 0.88, Math.PI, 1.6, R * 0.16, '#fff');
-        }
-      } else if (style === 'bao-tu') {
-        const cols = hang ? PINK : (['#ff8a4e', '#ffe08a'] as const);
-        gather(x, fc[0], fc[1] - 60, t, hold(0.1, 0.4, hit - 0.5, hit - 0.35, t), 150, [cols[0], cols[1]]);
-        for (let i = 0; i < 9; i++) {
-          const q = clamp((t - (hit - 0.55) - rs(i) * 0.1) / 0.46);
-          if (q <= 0 || q >= 1) continue;
-          const p = mixP([fc[0], fc[1] - 60], [oc[0] + (rs(i + 4) - 0.5) * 190, oc[1] + (rs(i + 8) - 0.5) * 150], q);
-          const y = p[1] - Math.sin(q * 3.14) * (120 + rs(i + 2) * 90);
-          const r = 12 + rs(i + 6) * 12 + q * 10;
-          x.fillStyle = INK;
-          x.beginPath(); x.arc(p[0], y, r + 3, 0, 7); x.fill();
-          x.fillStyle = cols[0];
-          x.beginPath(); x.arc(p[0], y, r, 0, 7); x.fill();
-          x.fillStyle = cols[1];
-          x.beginPath(); x.arc(p[0] - r * 0.25, y - r * 0.3, r * 0.5, 0, 7); x.fill();
-        }
-      } else if (style === 'song') {
-        for (let i = 0; i < 11; i++) {
-          const at = hit - 0.5 + i * 0.05;
-          const kk = hold(at, at + 0.1, at + 0.32, at + 0.55, t);
-          const q = i / 10;
-          thorn(x, mix(foe.x - 40, 250, q), mix(foe.y + 16, 668, q), mix(70, 210, q), -20 - 30 * q, kk, THORN_COLS);
-          thorn(x, mix(foe.x + 30, 560, q), mix(foe.y + 26, 700, q), mix(60, 180, q), 20, hold(at + 0.03, at + 0.13, at + 0.34, at + 0.56, t), THORN_COLS);
-        }
-      } else if (style === 're') {
-        groundRing(x, own.x + 30, 668, 60 + 170 * ease(0.2, hit - 0.1, t), 8, hang ? '#ff5fa2' : '#ffc83d', hold(0.2, 0.4, hit - 0.1, hit, t) * 0.8);
-        for (let i = 0; i < 7; i++) {
-          const at = hit - 0.1 + rs(i) * 0.08;
-          thorn(x, own.x - 180 + i * 62, 690 + (i % 2) * 14, 300 + rs(i + 3) * 160, (i - 3) * 24, hold(at, at + 0.1, hit + 0.35, hit + 0.62, t), ['#b0647a', '#5e2f4e', '#1c0a1e']);
-        }
+    const hang = f.scene === 'hang';
+    const spot = this.foeSpot(f);
+    const fc: P2 = [foe.x, foe.y + spot.cy];
+    const oc = this.ownCenter(f);
+    const style = INTENT_STYLE[e.intentId] ?? 'lao';
+    if (style === 'tia') {
+      const lp = this.lamp(foe, 'truoc');
+      const ch = hold(0.12, hit - 0.3, hit - 0.05, hit + 0.25, t);
+      if (t < hit) gather(r, lp[0], lp[1], t, ch, 62, hang ? ['pch', 'wht'] : ['yel', 'wht']);
+      charge(r, lp[0], lp[1], t, ch, hang ? ['wine', 'cor'] : ['org', 'yel']);
+    } else if (style === 'gio') {
+      gather(r, fc[0], fc[1], t, hold(0.1, 0.4, hit - 0.35, hit - 0.2, t), 64, ['lite', 'wht']);
+    } else if (style === 'bao-tu') {
+      gather(r, fc[0], fc[1] - 20, t, hold(0.1, 0.4, hit - 0.5, hit - 0.35, t), 52, hang ? ['cor', 'pch'] : ['org', 'lite']);
+    } else if (style === 're') {
+      groundRing(r, own.x, 203, 24 + 62 * ease(0.2, hit - 0.1, t), 4, hang ? 'cor' : 'gold', hold(0.2, 0.4, hit - 0.1, hit, t));
+      for (let i = 0; i < 6; i++) {
+        const at = hit - 0.1 + rs(i) * 0.08;
+        thorn(r, own.x - 78 + i * 30, 205 + (i % 2) * 5, 110 + rs(i + 3) * 46, (i - 2.5) * 9, hold(at, at + 0.1, hit + 0.35, hit + 0.62, t), ROOT);
+      }
+    } else if (style === 'song') {
+      for (let i = 0; i < 11; i++) {
+        const at = hit - 0.5 + i * 0.05;
+        const q = i / 10;
+        thorn(r, mix(foe.x - 14, 74, q), mix(foe.y + 5, 200, q), mix(24, 66, q), -7 - 9 * q, hold(at, at + 0.1, at + 0.32, at + 0.55, t), THORN);
+        thorn(r, mix(foe.x + 12, 196, q), mix(foe.y + 9, 212, q), mix(20, 58, q), 7, hold(at + 0.03, at + 0.13, at + 0.34, at + 0.56, t), THORN);
+      }
+    }
+    // Vật bay từ địch tới ta
+    if (style === 'gio') {
+      for (let i = 0; i < 3; i++) {
+        const q = clamp((t - (hit - 0.42) - i * 0.07) / 0.36);
+        if (q <= 0 || q >= 1) continue;
+        const p = mixP(fc, [oc[0] + 26, oc[1] + (i - 1) * 20], q);
+        slash(r, p[0], p[1], mix(20, 48, q), Math.PI, 2.3, mix(8, 18, q), hang ? ['v2', 'pinkv', 'wht'] : ['gold', 'lite', 'wht']);
+      }
+    } else if (style === 'bao-tu') {
+      for (let i = 0; i < 9; i++) {
+        const q = clamp((t - (hit - 0.55) - rs(i) * 0.1) / 0.46);
+        if (q <= 0 || q >= 1) continue;
+        const p = mixP([fc[0], fc[1] - 20], [oc[0] + 14 + (rs(i + 4) - 0.5) * 64, oc[1] + (rs(i + 8) - 0.5) * 52], q);
+        const y = p[1] - Math.sin(q * Math.PI) * (40 + rs(i + 2) * 32);
+        const R = 4 + rs(i + 6) * 3 + q * 4;
+        r.disc(p[0], y, R + 1.5, 'ink');
+        r.disc(p[0], y, R, hang ? 'wine' : 'org');
+        r.disc(p[0] - R * 0.15, y - R * 0.15, R * 0.75, hang ? 'cor' : 'gold');
+        r.disc(p[0] - R * 0.35, y - R * 0.4, R * 0.32, 'wht');
       }
     }
   }
 
-  private fxFront(x: Ctx, f: DuelFrame, own: Body | null, foe: Body | null): void {
+  private ownCenter(f: DuelFrame): P2 {
+    const s = this.ownSpot(f);
+    return [s.x + 6, s.y + s.cy];
+  }
+
+  private fxFront(f: DuelFrame, own: Body | null, foe: Body | null): void {
     const e = f.beat?.main;
     if (!e || !f.beat) return;
+    const { r } = this;
     const t = f.bt;
     const { hit, dur } = f.beat;
     const spot = this.foeSpot(f);
-    const fc: P2 = [spot.x, spot.y - spot.cy * spot.s];
-    const oc: P2 = own ? this.center(own, 420) : [400, 470];
+    const fc: P2 = [spot.x, spot.y + spot.cy];
+    const oc = this.ownCenter(f);
+    const fr = Math.floor(t * 25);
     if (e.kind === 'pet-danh') {
       const sp = f.shown.fighters[e.uid]?.speciesId;
       if (e.via === 'ky-nang' && sp === 'bo-den' && own) {
         const lp = this.lamp(own, 'sau');
-        const ch = hold(0.12, hit - 0.25, hit, hit + 0.2, t);
-        gather(x, lp[0], lp[1], t, ch, 210, ['#ffd257', '#fff3b0']);
-        if (ch > 0.02) {
-          star(x, lp[0], lp[1], 130 * ch, 26 * ch, 8, t * 2, '#ff8a35', Math.floor(t * 24));
-          star(x, lp[0], lp[1], 92 * ch, 26 * ch, 8, t * 2 + 0.2, '#ffd257', Math.floor(t * 24) + 2);
-          x.fillStyle = '#fffdf0';
-          x.beginPath(); x.arc(lp[0], lp[1], 30 * ch, 0, 7); x.fill();
-        }
-        beam(x, lp, fc, t, hit, 1.15, ['#ff5a35', '#ffb22e', '#fffbe6']);
-      } else if (e.via === 'ky-nang') this.kimXoay(x, t, hit, fc);
+        const ch = hold(0.12, hit - 0.3, hit - 0.05, hit + 0.25, t);
+        if (t < hit) gather(r, lp[0], lp[1], t, ch, 72, ['yel', 'wht', 'gold'], 22);
+        charge(r, lp[0], lp[1], t, ch * 1.25, WARM);
+        beam(r, lp, fc, t, hit, 1.15, FIRE);
+      } else if (e.via === 'ky-nang') this.spinNeedle(t, hit, fc);
       else {
         const q = t - hit + 0.06;
-        if (q > 0 && q < 0.3) {
-          x.save();
-          x.globalAlpha = 1 - ease(0.14, 0.3, q);
-          const a = mix(-2.2, 0.9, ease(0, 0.16, q));
-          slash(x, fc[0], fc[1], 170, a, 2.4, 58, '#ff5a35');
-          slash(x, fc[0], fc[1], 162, a, 2.0, 40, '#ffc83d');
-          slash(x, fc[0], fc[1], 156, a, 1.6, 18, '#fff');
-          x.restore();
+        if (q > 0 && q < 0.26) {
+          const a = mix(-2.2, 0.9, ease(0, 0.14, q));
+          slash(r, fc[0], fc[1], 54, a, 2.4 * (1 - ease(0.14, 0.26, q) * 0.7), 19 * (1 - ease(0.12, 0.26, q)), ['org', 'yel', 'wht']);
         }
       }
-      if (t > hit - 0.02 && t < hit + 0.2) speedLines(x, fc[0], fc[1], 270, '#fff8dc', 0.8 * (1 - ease(hit + 0.06, hit + 0.2, t)));
-      burst(x, fc[0], fc[1], t - hit, e.via === 'ky-nang' ? 118 : 84, e.elementCounter ? ['#7a35d8', '#ffd84a'] : WARM);
-      if (f.beat.events.some((q) => q.kind === 'vo-giap' || q.kind === 'mat-giap')) this.shards(x, fc, t - hit);
+      if (e.via === 'ky-nang' && t > hit - 0.02 && t < hit + 0.12) speedLines(r, fc[0], fc[1], 92, 'crm', fr);
+      burst(r, fc[0], fc[1], t - hit, e.via === 'ky-nang' ? 22 : 16, e.elementCounter ? ['v2', 'yel'] : WARM);
+      if (f.beat.events.some((q) => q.kind === 'vo-giap' || q.kind === 'mat-giap')) this.shards(fc, t - hit);
     } else if (e.kind === 'phan-don') {
-      burst(x, fc[0], fc[1], t - hit, 80, ['#38b8a0', '#d4fff2']);
+      burst(r, fc[0], fc[1], t - hit, 16, ['t1', 't3']);
       const q = clamp(t / hit);
       if (q < 1) for (let i = 0; i < 6; i++) {
         const p = mixP(oc, fc, clamp(q * 1.2 - i * 0.05));
-        star(x, p[0], p[1] + (i - 3) * 12, 26, 8, 2, 2.7, '#8ff0d6');
+        inkStar(r, p[0], p[1] + (i - 3) * 5, 8, 2.4, 2, 2.7, 't2');
       }
     } else if (e.kind === 'dich-danh') {
-      const cols = f.scene === 'hang' ? PINK : WARM;
-      if (t > hit - 0.02 && t < hit + 0.18) speedLines(x, oc[0] + 60, oc[1], 280, '#fff8dc', 0.7 * (1 - ease(hit + 0.05, hit + 0.18, t)));
-      burst(x, oc[0] + 60, oc[1] - 10, t - hit, f.guard ? 66 : 104, f.guard ? ['#46b985', '#eaffb0'] : cols);
+      const hang = f.scene === 'hang';
+      const at: P2 = [oc[0] + 18, oc[1] - 2];
+      if (own && foe && INTENT_STYLE[e.intentId] === 'tia') beam(r, this.lamp(foe, 'truoc'), at, t, hit, 1, hang ? ROSE : FIRE);
+      if (!f.guard && t > hit - 0.02 && t < hit + 0.1) speedLines(r, at[0], at[1], 96, 'crm', fr);
+      if (INTENT_STYLE[e.intentId] === 're') {
+        for (let i = 0; i < 4; i++) {
+          const from = hit - 0.06 + rs(i + 20) * 0.06;
+          thorn(r, oc[0] - 58 + i * 38, 211 + (i % 2) * 4, 46 + rs(i + 13) * 26, (i - 1.5) * 8, hold(from, from + 0.08, hit + 0.35, hit + 0.62, t), ROOT);
+        }
+      }
+      burst(r, at[0], at[1], t - hit, f.guard ? 15 : 24, f.guard ? ['g4', 'g6'] : hang ? PINK : WARM);
     } else if (e.kind === 'gai-dam') {
-      burst(x, oc[0] + 20, oc[1] + 110, t - hit, 70, PINK);
+      burst(r, oc[0], oc[1] + 44, t - hit, 16, PINK);
     } else if (e.kind === 'dich-chuan-bi') {
-      this.prepare(x, e.intentId, t, hit, dur, foe ?? null, fc);
+      this.prepare(e.intentId, t, hit, dur, foe, fc);
     } else if (e.kind === 'doi-giai-doan') {
-      gather(x, fc[0], fc[1], t, hold(0.05, 0.4, hit - 0.1, hit, t), 320, ['#ff5fa2', '#ffc0dc']);
+      gather(r, fc[0], fc[1], t, hold(0.05, 0.4, hit - 0.1, hit, t), 104, ['cor', 'pch', 'wht'], 30);
       if (t > hit) {
         const q = (t - hit) / 0.7;
-        groundRing(x, spot.x, spot.y, 100 + q * 620, 26 * (1 - q), '#ff9ac6', 1 - q);
-        speedLines(x, fc[0], fc[1], 260 + q * 200, '#ffc0dc', 0.7 * (1 - clamp(q * 2)));
+        groundRing(r, spot.x, spot.y, 34 + q * 210, 9 * (1 - q), 'pch', 1 - q);
+        if (q < 0.25) speedLines(r, fc[0], fc[1], 96, 'pch', fr);
       }
-      burst(x, fc[0], fc[1], t - hit, 150, PINK);
-    } else if (e.kind === 'doi-pet') this.swapFx(x, t, hit, own);
+      burst(r, fc[0], fc[1], t - hit, 30, PINK);
+    } else if (e.kind === 'doi-pet') this.swapFx(t, hit, this.ownSpot(f));
     else if (e.kind === 'dich-vao') {
       const q = (t - 0.4) / 0.4;
-      if (q > 0 && q < 1) groundRing(x, spot.x, spot.y, 60 + q * 160, 12 * (1 - q), '#fff3c4', 1 - q);
+      if (q > 0 && q < 1) groundRing(r, spot.x, spot.y, 20 + q * 54, 5 * (1 - q), 'crm', 1 - q);
     }
   }
 
-  private kimXoay(x: Ctx, t: number, hit: number, to: P2): void {
-    if (t < 0.14 || t >= hit) return;
-    const st: P2 = [575, 300];
-    const grow = ease(0.14, 0.55, t);
-    const f = clamp((t - 0.72) / (hit - 0.72));
-    const at = (q: number): P2 => {
-      const e = q * q;
-      return [mix(st[0], to[0], e), mix(st[1], to[1], e) - Math.sin(e * 3.14) * 26];
-    };
-    const [X, Y] = at(f);
-    const ro = t * 30;
-    if (f === 0) gather(x, X, Y, t, 1, 190, ['#ffd257', '#ff8a5c']);
-    else {
-      x.save();
-      for (let i = 9; i > 0; i--) {
-        const p = at(Math.max(0, f - i * 0.035));
-        x.globalAlpha = 0.7 * (1 - i / 10);
-        star(x, p[0], p[1], 64 - i * 4, 20, 3, ro - i * 0.5, i % 2 ? '#ff7a3c' : '#ffc83d');
-      }
-      x.restore();
+  private spinNeedle(t: number, hit: number, to: P2): void {
+    if (t < 0.18 || t >= hit) return;
+    const { r } = this;
+    const from: P2 = [214, 108];
+    const g = ease(0.18, 0.7, t);
+    const fly = clamp((t - (hit - 0.3)) / 0.3) ** 1.6;
+    const at = (q: number): P2 => [mix(from[0], to[0], q), mix(from[1], to[1], q) - Math.sin(q * Math.PI) * 9];
+    const [x, y] = at(fly);
+    const a = t * 7 + g * g * t * 9;
+    if (fly === 0) gather(r, x, y, t, 1, 48, ['yel', 'wht', 'org'], 16);
+    else for (let i = 7; i > 0; i--) {
+      const p = at(Math.max(0, fly - i * 0.06));
+      r.star(p[0], p[1], 15 - i * 1.6, 5, 3, a - i * 0.5, i % 2 ? 'org' : 'gold');
     }
-    const s = grow * mix(1.05, 1.3, f * f);
-    const arcs: ReadonlyArray<readonly [number, number, number, number, string]> = [
-      [112, 0, 2.6, 34, '#ff5a35'], [112, 3.14, 2.6, 34, '#ff5a35'], [104, 0.15, 2.2, 22, '#ffc83d'],
-      [104, 3.29, 2.2, 22, '#ffc83d'], [98, 0.3, 1.7, 10, '#fff'], [98, 3.44, 1.7, 10, '#fff'],
-    ];
-    for (const [r, a, sp, w, c] of arcs) slash(x, X, Y, r * s, ro + a, sp, w * s, c);
-    spear(x, X, Y, s * 0.86, ro);
+    const R = 25 * g;
+    r.ring(x, y, R + 1.5, 5.5 * g + 1, 'ink');
+    r.ring(x, y, R, 3.4 * g, 'gold');
+    r.ring(x, y, R, 1.6, 'crm', 1, (q) => q < -0.785 || q > 2.356);
+    for (let i = 0; i < 4; i++) {
+      const b = (i * Math.PI) / 2;
+      r.star(x + Math.cos(b) * R, y + Math.sin(b) * R, 4.5 * g, 2 * g, 2, b, 'yel');
+    }
+    needle(r, x, y, g * 0.95, a);
   }
 
-  private shards(x: Ctx, at: P2, t: number): void {
+  private shards(at: P2, t: number): void {
     if (t < 0 || t > 0.8) return;
     const k = t / 0.8;
     for (let i = 0; i < 12; i++) {
       const a = rs(i + 60) * 6.283;
-      const d = 60 + k * (140 + rs(i) * 180);
-      star(x, at[0] + Math.cos(a) * d, at[1] + Math.sin(a) * d + k * k * 160, 26 * (1 - k * 0.6), 9, 3, a + k * 9, i % 2 ? '#ff5fa2' : '#c22a78');
+      const d = 20 + k * (46 + rs(i) * 58);
+      inkStar(this.r, at[0] + Math.cos(a) * d, at[1] + Math.sin(a) * d + k * k * 52, 8 * (1 - k * 0.6), 3, 3, a + k * 9, i % 2 ? 'cor' : 'wine');
     }
   }
 
-  private prepare(x: Ctx, intentId: string, t: number, hit: number, dur: number, foe: Body | null, fc: P2): void {
+  private prepare(intentId: string, t: number, hit: number, dur: number, foe: Body | null, fc: P2): void {
+    const { r } = this;
     const g = hold(0.05, hit, hit + 0.15, dur, t);
     const thorny = intentId.startsWith('gai-');
+    if (foe) groundRing(r, foe.x, foe.y, 26 + ease(0, hit, t) * 30, 3, thorny ? 'cor' : 'yel', g);
     if (intentId === 'xoe-tan') {
       for (let i = 0; i < 18; i++) {
         const a = (i / 18) * 6.283 + t * 1.4;
-        const r = 60 + ease(0, hit, t) * 170;
-        x.save();
-        x.globalAlpha = g;
-        star(x, fc[0] + Math.cos(a) * r, fc[1] + Math.sin(a) * r * 0.5, 20, 7, 2, a, i % 2 ? LEAF_COLS[1] : LEAF_COLS[0]);
-        x.restore();
+        const R = 20 + ease(0, hit, t) * 56;
+        if (g > 0.1) inkStar(r, fc[0] + Math.cos(a) * R, fc[1] + Math.sin(a) * R * 0.5, 5 * g + 1, 2.2, 2, a, i % 2 ? 'g3' : 'g5');
       }
-    } else gather(x, fc[0], fc[1], t, g, 230, thorny ? ['#ff5fa2', '#ffc0dc'] : ['#ffd257', '#fff']);
-    if (foe) groundRing(x, foe.x, foe.y, 80 + ease(0, hit, t) * 90, 9, thorny ? '#ff5fa2' : '#ffd257', g * 0.9);
+    } else gather(r, fc[0], fc[1], t, g, 76, thorny ? ['cor', 'pch'] : ['yel', 'wht'], 24);
     if (thorny) for (let i = 0; i < 5; i++) {
       const q = clamp((t - 0.25 - i * 0.04) / 0.35);
       if (q <= 0 || q >= 1) continue;
-      const p = mixP(fc, [300 + i * 80, 670], q);
-      star(x, p[0], p[1] - Math.sin(q * 3.14) * 130, 30, 9, 2, 2.4 + q, i % 2 ? '#ff9ac6' : '#ff5fa2');
+      const p = mixP(fc, [60 + i * 36, 204], q);
+      inkStar(r, p[0], p[1] - Math.sin(q * Math.PI) * 44, 9, 2.8, 2, 2.4 + q, i % 2 ? 'pch' : 'cor');
     }
   }
 
-  private swapFx(x: Ctx, t: number, hit: number, own: Body | null): void {
+  private swapFx(t: number, hit: number, at: Spot): void {
+    const { r } = this;
     const sw = hold(Math.max(0, hit - 0.12), hit + 0.08, hit + 0.12, hit + 0.32, t);
-    const X = own?.x ?? 430;
-    if (sw > 0.01) {
-      const Y = 450 - Math.sin(ease(hit - 0.1, hit + 0.25, t) * 3.14) * 60;
+    if (sw > 0.05) {
+      const y = 134 - Math.sin(ease(hit - 0.1, hit + 0.25, t) * Math.PI) * 18;
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * 6.283 + t * 5;
-        star(x, X + Math.cos(a) * 90 * sw, Y + Math.sin(a) * 60 * sw, 16, 4, 4, a, i % 2 ? '#ff8a5c' : '#ffe27a');
+        spark(r, at.x + Math.cos(a) * 38 * sw, y + Math.sin(a) * 26 * sw, 2, i % 2 ? 'org' : 'yel');
       }
-      star(x, X, Y, 120 * sw, 46 * sw, 8, t * 4, '#ff8a3c');
-      star(x, X, Y, 92 * sw, 40 * sw, 8, t * 4, '#ffd84a');
-      x.fillStyle = '#fff';
-      x.beginPath(); x.arc(X, Y, 40 * sw, 0, 7); x.fill();
+      inkStar(r, at.x, y, 38 * sw, 15 * sw, 8, t * 4, 'org');
+      r.star(at.x, y, 30 * sw, 13 * sw, 8, t * 4, 'yel');
+      r.disc(at.x, y, 12 * sw, 'wht');
     }
     const k = (t - hit - 0.15) / 0.7;
-    if (k > 0 && k < 1) {
-      groundRing(x, X, 684, 150 + k * 300, 20 * (1 - k), '#fff3c4', 1 - k);
-      for (let i = 0; i < 20; i++) {
-        const a = (i / 20) * 6.283;
-        star(x, X + Math.cos(a) * (170 + k * 230), 610 + Math.sin(a) * 60 - Math.sin(k * 3.14) * (90 + rs(i) * 150), 24 * (1 - k), 6 * (1 - k), 4, a + t * 3, ['#ff6a4d', '#a6e36f', '#ffd84a'][i % 3]!);
-      }
+    if (k <= 0 || k >= 1) return;
+    groundRing(r, at.x, at.y, 46 + k * 96, 7 * (1 - k), 'crm', 1 - k);
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * 6.283;
+      const s = Math.max(1, Math.round(4 * (1 - k)));
+      r.rect(at.x + Math.cos(a) * (54 + k * 74), at.y - 20 + Math.sin(a) * 18 - Math.sin(k * Math.PI) * (28 + rs(i) * 48), s, s, (['cor', 'g5', 'yel'] as const)[i % 3]!);
     }
   }
 
   /** Khiên: vòm sáng trước pet ta. Tán Che vòm lá xanh, Vỏ Xoắn vòm tinh thể, Phòng thủ thường vòm vàng. */
-  private guardShield(x: Ctx, f: DuelFrame, own: Body | null): void {
+  private guardShield(f: DuelFrame, own: Body | null): void {
     if (!own) return;
+    const { r } = this;
     const e = f.beat?.main;
     const rising = e?.kind === 'pet-phong-thu';
     if (!f.guard && !rising) return;
     const via = rising ? e.via : f.guard;
-    const sp = f.shown.fighters[f.shown.active]?.speciesId;
+    const crystal = f.shown.fighters[f.shown.active]?.speciesId === 'oc-bac-thang';
     const k = rising ? ease(0.05, f.beat!.hit, f.bt) : 1;
-    const [edge, fill, lit] = via === 'phong-thu' ? ['#ffb02e', '255,200,80', '#fff3c4'] : sp === 'oc-bac-thang' ? ['#38b8a0', '120,240,214', '#e2fff6'] : ['#56b04a', '166,227,111', '#f2ffd0'];
-    const X = own.x + 60;
-    const Y = own.y - 400 * own.s;
-    const R = 236 * k;
-    x.save();
-    x.globalAlpha = 0.9;
-    const g = x.createRadialGradient(X, Y, R * 0.5, X, Y, R);
-    g.addColorStop(0, `rgba(${fill},0)`);
-    g.addColorStop(0.8, `rgba(${fill},.2)`);
-    g.addColorStop(1, `rgba(${fill},.34)`);
-    x.fillStyle = g;
-    x.beginPath(); x.ellipse(X, Y, R, R, 0, -1.9, 1.5); x.fill();
-    x.lineCap = 'round';
-    x.strokeStyle = edge;
-    x.lineWidth = 13 * k;
-    x.beginPath(); x.ellipse(X, Y, R, R, 0, -1.7, 1.25); x.stroke();
-    x.strokeStyle = lit;
-    x.lineWidth = 5 * k;
-    x.beginPath(); x.ellipse(X, Y, R, R, 0, -1.6, 1.15); x.stroke();
+    if (k < 0.1) return;
+    const [edge, lit]: readonly [Hue, Hue] = via === 'phong-thu' ? ['gold', 'crm'] : crystal ? ['t1', 't3'] : ['g4', 'g6'];
+    const at = this.ownSpot(f);
+    const x = at.x + 14;
+    const y = at.y + at.cy;
+    const R = 84 * k;
+    const arc = (a0: number, a1: number) => (a: number): boolean => a > a0 && a < a1;
+    // Mặt khiên: chấm thưa chạy theo nhịp để vẫn thấy pet bên trong.
+    const wave = Math.floor(f.t * 10);
+    for (let v = -R; v <= R; v += 4) for (let u = -R; u <= R; u += 4) {
+      const d = Math.hypot(u, v);
+      if (d < R * 0.62 || d > R - 6 || !arc(-1.7, 1.25)(Math.atan2(v, u))) continue;
+      const px = Math.round(x + u) + ((Math.round(v) >> 2) & 1) * 2;
+      r.dot(px, y + v, (Math.round(u + v) >> 2) % 6 === wave % 6 ? 'wht' : lit);
+    }
+    r.ring(x, y, R + 1.5, 7, 'ink', 1, arc(-1.75, 1.3));
+    r.ring(x, y, R, 4, edge, 1, arc(-1.7, 1.25));
+    r.ring(x, y, R, 1.6, lit, 1, arc(-1.55, 0.6));
     for (let i = 0; i < 7; i++) {
       const a = -1.6 + i * 0.44 + Math.sin(f.t * 1.5) * 0.05;
-      const px = X + Math.cos(a) * R;
-      const py = Y + Math.sin(a) * R;
-      if (via === 'ky-nang' && sp !== 'oc-bac-thang') {
-        star(x, px, py, 34 * k, 13 * k, 2, a, '#1f5a3d');
-        star(x, px, py, 28 * k, 9 * k, 2, a, i % 2 ? '#7fd06a' : '#a6e36f');
-      } else star(x, px, py, 22 * k, 8 * k, 4, a + 0.78, lit);
+      const px = x + Math.cos(a) * (R - 2);
+      const py = y + Math.sin(a) * (R - 2);
+      if (via === 'ky-nang' && !crystal) inkStar(r, px, py, 11 * k, 4 * k, 2, a, i % 2 ? 'g4' : 'g5');
+      else inkStar(r, px, py, 7 * k, 3 * k, 4, 0, lit);
     }
-    x.restore();
   }
 
   /** Gai bám sân phía ta: hai hàng, trước và sau pet. */
-  private spikes(x: Ctx, f: DuelFrame, row: 'sau' | 'truoc'): void {
+  private spikes(f: DuelFrame, row: 'sau' | 'truoc'): void {
     if (f.shown.spikes <= 0) return;
     const e = f.beat;
     const grow = e && e.events.some((q) => q.kind === 'gai-dat') ? ease(e.hit, e.hit + 0.25, f.bt) : 1;
     const n = row === 'sau' ? 8 : 6;
     for (let i = 0; i < n; i++) {
-      const X = row === 'sau' ? 175 + i * 74 : 500 + i * 46;
-      const Y = row === 'sau' ? 636 + (i % 2) * 10 : 706 - (i % 2) * 14;
-      thorn(x, X, Y, 46 + rs(i + (row === 'sau' ? 0 : 9)) * 34, (rs(i + 5) - 0.5) * 40, grow, THORN_COLS);
+      const x = row === 'sau' ? 34 + i * 27 : 176 + i * 17;
+      const y = row === 'sau' ? 186 + (i % 2) * 4 : 212 - (i % 2) * 5;
+      thorn(this.r, x, y, 17 + rs(i + (row === 'sau' ? 0 : 9)) * 12, (rs(i + 5) - 0.5) * 13, grow, THORN);
     }
   }
 
   // ---------- bối cảnh sống ----------
 
-  private shadow(x: Ctx, X: number, s: number, y: number, w: number): void {
-    const rw = w * s * 0.5;
-    x.save();
-    x.translate(X, y);
-    x.scale(1, 0.19);
-    const g = x.createRadialGradient(0, 0, 0, 0, 0, rw);
-    g.addColorStop(0, 'rgba(42,16,56,.72)');
-    g.addColorStop(0.6, 'rgba(42,16,56,.5)');
-    g.addColorStop(1, 'rgba(42,16,56,0)');
-    x.fillStyle = g;
-    x.beginPath(); x.arc(0, 0, rw, 0, 7); x.fill();
-    x.restore();
+  private shadow(b: Body, at: Spot, f: DuelFrame): void {
+    if (b.keep < 0.5 || b.scale < 0.6) return;
+    const hang = f.scene === 'hang';
+    const w = at.shade * (1 - 0.06 * Math.sin(f.t * 3.1));
+    this.r.disc(b.x, at.y, w, hang ? 'plum' : 'br2', at.shade * 0.11);
+    this.r.disc(b.x, at.y, w * 0.68, hang ? 'ink' : 'br1', at.shade * 0.075);
   }
 
   /** Thác chảy ngược lên trời. */
-  private waterfall(x: Ctx, t: number): void {
-    x.save();
-    x.beginPath();
-    x.rect(628, 62, 96, 270);
-    x.clip();
-    x.fillStyle = '#fff';
-    for (let i = 0; i < 54; i++) {
-      x.globalAlpha = 0.25 + rs(i + 3) * 0.55;
-      x.fillRect(628 + rs(i) * 96, 330 - ((rs(i + 60) * 340 + t * (120 + rs(i + 9) * 150)) % 360), 1 + rs(i + 4) * 2.6, 24 + rs(i + 5) * 60);
+  private waterfall(t: number): void {
+    const base = this.base!;
+    const up = Math.floor(t * 42) % FALL.h;
+    for (let y = 0; y < FALL.h; y++) {
+      const from = cellAt(FALL.x, FALL.y + ((y + up) % FALL.h));
+      this.r.px.set(base.subarray(from, from + FALL.w), cellAt(FALL.x, FALL.y + y));
     }
-    x.restore();
   }
 
-  private risingRain(x: Ctx, t: number, scene: DuelScene): void {
-    x.save();
-    x.fillStyle = scene === 'hang' ? '#ffc0dc' : '#fffbe8';
-    for (let i = 0; i < 90; i++) {
-      const d = 0.5 + rs(i + 11) * 0.9;
-      x.globalAlpha = 0.16 + 0.3 * rs(i + 8);
-      x.fillRect(rs(i) * W, H - ((rs(i + 30) * H * 1.2 + t * (170 + 150 * d)) % (H * 1.2)), 1.5 * d, 24 * d);
+  /** Giọt sương rơi ngược; trong hang là đốm phấn hồng. */
+  private risingDew(t: number, scene: DuelScene): void {
+    const { r } = this;
+    for (let i = 0; i < 20; i++) {
+      const x = Math.floor(-100 + rs(i) * 680 + Math.sin(t + i) * 3);
+      const y = Math.floor(230 - ((rs(i + 40) * 280 + t * (16 + rs(i + 7) * 18)) % 285));
+      if (scene === 'hang') {
+        r.rect(x, y, 2, 2, i % 2 ? 'pch' : 'pinkv');
+        continue;
+      }
+      r.rect(x - 1, y, 3, 3, 'wht');
+      r.rect(x, y + 3, 1, 3, 't3');
+      r.rect(x + 1, y + 1, 1, 2, 'sky');
+      r.dot(x, y + 2, 't2');
     }
-    x.restore();
   }
 
-  /** Nắng xiên và phấn hoa. */
-  private light(x: Ctx, t: number, scene: DuelScene): void {
-    const rgb = RAY[scene];
-    x.save();
-    x.globalCompositeOperation = 'screen';
-    for (let i = 0; i < 6; i++) {
-      const X = 640 + i * 120 + Math.sin(t * 0.3 + i) * 16;
-      const w = 44 + rs(i) * 60;
-      const g = x.createLinearGradient(X, 0, X - 300, 640);
-      g.addColorStop(0, `rgba(${rgb},${0.13 + 0.07 * Math.sin(t * 0.7 + i * 2)})`);
-      g.addColorStop(1, `rgba(${rgb},0)`);
-      x.fillStyle = g;
-      x.beginPath();
-      x.moveTo(X, -10); x.lineTo(X + w, -10); x.lineTo(X - 300 + w * 2.2, 660); x.lineTo(X - 300 - w, 660);
-      x.fill();
+  /** Cánh hoa bay ngang. */
+  private petals(t: number, scene: DuelScene): void {
+    const cols: readonly Hue[] = scene === 'hang' ? ['cor', 'pch', 'pinkv'] : ['cor', 'pch', 'org', 'yel', 'g5'];
+    for (let i = 0; i < 14; i++) {
+      const x = Math.floor(((rs(i + 60) * WORLD.w + t * (9 + rs(i) * 13) + Math.sin(t * 1.6 + i) * 7) % WORLD.w) - 104);
+      const y = Math.floor(((rs(i + 70) * WORLD.h + t * (11 + rs(i + 4) * 13)) % WORLD.h) - 57);
+      const c = cols[i % cols.length]!;
+      const flip = Math.floor(t * 4 + i) % 2;
+      this.r.rect(flip ? x : x + 1, y, flip ? 3 : 2, 1, c);
+      this.r.rect(flip ? x + 1 : x, y + 1, flip ? 3 : 2, 1, c);
     }
-    x.fillStyle = `rgb(${rgb})`;
-    for (let i = 0; i < 34; i++) {
-      x.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t * 1.4 + i));
-      x.beginPath();
-      x.arc((rs(i) * W + t * (8 + rs(i + 2) * 16)) % W, H - ((rs(i + 5) * H + t * (12 + rs(i + 3) * 22)) % H), 1.4 + rs(i + 6) * 3, 0, 7);
-      x.fill();
-    }
-    x.restore();
   }
 
-  /** Số sát thương và chữ nổi. Vẽ sau cùng nên không bị tối theo cảnh, kể cả khi đòn hạ gục. */
-  private floatTexts(x: Ctx, f: DuelFrame): void {
+  /** Số sát thương và chữ nổi: bật lên, nảy nhẹ, nháy rồi tắt. */
+  private floatTexts(f: DuelFrame): void {
     const spot = this.foeSpot(f);
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.lineJoin = 'round';
     for (const n of f.floats) {
       const age = f.t - n.at;
-      const life = 1.15;
-      if (age < 0 || age > life) continue;
-      const k = age / life;
+      if (age < 0 || age > 1.1 || (age > 0.92 && Math.floor(age * 40) % 2)) continue;
       const tip = n.kind === 'tin';
-      const X = n.side === 'dich' ? spot.x + (tip ? 0 : 140) : 545;
-      const Y = n.side === 'dich' ? Math.max(tip ? 215 : 150, spot.y - spot.cy * spot.s + (tip ? -130 : -40)) : 330;
-      const pop = 1 + 1.1 * (1 - ease(0, 0.14, k));
-      x.save();
-      x.globalAlpha = 1 - ease(0.8, 1, k);
-      x.translate(X, Y - ease(0, 0.5, k) * 44);
-      x.rotate(-0.105);
-      x.scale(pop, pop);
-      x.font = `italic 800 ${tip ? 44 : 78}px "Exo 2", sans-serif`;
-      x.lineWidth = tip ? 10 : 13;
-      x.strokeStyle = INK;
-      x.strokeText(n.text, 0, 0);
-      x.fillStyle = tip ? '#ffd84a' : n.kind === 'gai' ? '#ff9ac6' : '#fff';
-      x.fillText(n.text, 0, 0);
-      x.restore();
+      const big = tip ? 1 : age < 0.07 ? 3 : 2;
+      const [top, low]: readonly [Hue, Hue] = tip ? ['yel', 'gold'] : n.kind === 'gai' ? ['pch', 'cor'] : n.side === 'ta' ? ['pch', 'cor'] : ['wht', 'yel'];
+      const b = label(tip ? n.text : `-${n.text}`, big, top, low);
+      if (!b) continue;
+      const own = this.ownCenter(f);
+      const x = n.side === 'dich' ? spot.x - 62 : own[0] + 62;
+      const y = n.side === 'dich' ? spot.y + spot.cy + (tip ? 24 : 0) : own[1] - 30;
+      const rise = 14 * ease(0, 0.35, age) - 5 * ease(0.35, 0.5, age) * (1 - ease(0.5, 0.6, age));
+      this.r.blit(b, Math.round(x - b.w / 2), Math.round(Math.max(40, y - rise - b.h / 2)));
     }
   }
 }
 
-/** Độ rung camera lúc trúng đòn (px thiết kế). */
+/** Độ rung lúc trúng đòn (texel). */
 function shakePower(e: DuelEvent | null): number {
   switch (e?.kind) {
-    case 'pet-danh': return e.via === 'ky-nang' ? 13 : 8;
-    case 'dich-danh': return e.reductionPct > 0 ? 6 : 13;
-    case 'doi-giai-doan': return 15;
+    case 'pet-danh': return e.via === 'ky-nang' ? 4 : 2;
+    case 'dich-danh': return e.reductionPct > 0 ? 1.5 : 4;
+    case 'doi-giai-doan': return 5;
     case 'phan-don':
-    case 'gai-dam': return 5;
+    case 'gai-dam': return 1.5;
     default: return 0;
   }
 }

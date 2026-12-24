@@ -54,6 +54,7 @@
 | 2026-12-24 · T-159 | Chờ người dùng chơi thử | Trận 1v1 kiểu Nắng vàng thay trận ba ô: luật, sân, HUD, trang thử; nhánh claude/project-thread-4tftww | Xem dòng T-159 trong TODO. Chưa đo FPS trên máy có GPU; luật phụ vẫn là đề xuất; nút Túi chưa có vì chưa có luật |
 | 2026-12-24 · Quay lại pixel | Người dùng chốt | docs/art/CHOSEN.md dòng T-091-huong-render-v4 | Nguyên văn 02:53: "Quay lại 2.5D đi 3D và mượt tôi không thích, trôing xấu. Build lại 2.5D và pixel đi". Bỏ nét mịn (v3). T-153 mở lại: làm một phòng mẫu chất pixel thật trước, duyệt rồi mới làm tiếp |
 | 2026-12-24 · T-160 | Xong | Sửa nhỏ còn lại của T-140: toast xếp chồng (gia hạn khi trùng chữ, gỡ cái hết hạn sớm nhất), ô đất NPC chỉ có khi NPC hiện; ảnh docs/art/ingame/T-160; commit a43c9df | check 93 file/1068 test; e2e liên quan 21/21 |
+| 2026-12-24 · T-163 | Chờ người dùng chơi thử | Trận 1v1 vẽ lại bằng pixel 2.5D (hướng C, 480×270): đủ pet, quái hang, hai cảnh, chiêu, HUD; bỏ ảnh nét mịn và phông Exo 2; nhánh claude/project-thread-4tftww | typecheck sạch, vitest 1112/1112, e2e 130 qua và 4 bỏ qua. Chưa đo FPS trên máy có GPU; luật phụ vẫn là đề xuất |
 
 ## Đo hiệu năng M1
 

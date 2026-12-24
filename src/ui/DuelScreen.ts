@@ -1,52 +1,45 @@
-import boFace from '../assets/duel/mat-bo-den.webp';
-import cuFace from '../assets/duel/mat-cu-la-ban.webp';
-import namFace from '../assets/duel/mat-nam-o.webp';
-import ocFace from '../assets/duel/mat-oc-bac-thang.webp';
+import boFace from '../assets/duel-px/mat-bo-den.png';
+import cuFace from '../assets/duel-px/mat-cu-la-ban.png';
+import namFace from '../assets/duel-px/mat-nam-o.png';
+import ocFace from '../assets/duel-px/mat-oc-bac-thang.png';
+import icBao from '../assets/duel-px/bt-bao.png';
+import icChieu from '../assets/duel-px/bt-chieu.png';
+import icDanh from '../assets/duel-px/bt-danh.png';
+import icDoi from '../assets/duel-px/bt-doi.png';
+import icKyNang from '../assets/duel-px/bt-ky-nang.png';
+import icThu from '../assets/duel-px/bt-thu.png';
 import type { DuelCommand, DuelState } from '../core/duel';
 import type { GameCommand, GameEvent, GameState } from '../core/state/types';
 import { DuelPlayback } from '../game/duel-playback';
 import type { DuelScene, DuelStageView } from '../game/duel-playback';
+import { duelView } from '../game/pixel-view';
 import type { DispatchOutcome } from '../game/session';
 import { endNote, type EndNote } from './battle-model';
 import { button, h } from './dom';
 import { beatText, elementLabel, fighterOf, foeChips, foeName, foeOf, foesTitleOf, intentText, moveRows, petNameOf, teamRows } from './duel-model';
 
 const FACES: Readonly<Record<string, string>> = { 'bo-den': boFace, 'cu-la-ban': cuFace, 'nam-o': namFace, 'oc-bac-thang': ocFace };
-const SVG = 'http://www.w3.org/2000/svg';
-type IconPath = readonly [d: string, mode: 'fill' | 'stroke', color?: string];
-const ICONS = {
-  chieu: ['0 0 30 30', [['M17 2L6 17h8l-2 11L24 12h-8Z', 'fill']]],
-  doi: ['0 0 30 30', [['M4 11h18l-5-6M26 19H8l5 6', 'stroke']]],
-  danh: ['0 0 36 36', [['M4 30C14 26 26 16 32 4C28 20 20 30 4 30Z', 'fill', '#fff']]],
-  'ky-nang': ['0 0 36 36', [['M18 0L23 13L36 18L23 23L18 36L13 23L0 18L13 13Z', 'fill', '#ff7a3c'], ['M18 13L23 18L18 23L13 18Z', 'fill', '#fff']]],
-  thu: ['0 0 36 36', [['M18 2L32 7V18C32 27 25 32 18 35C11 32 4 27 4 18V7Z', 'fill', '#7fe0a0']]],
-  bao: ['0 0 22 22', [['M11 1L21 20H1Z', 'fill', '#fff'], ['M11 7v7M11 16v2', 'stroke', '#d8344a']]],
-} as const satisfies Record<string, readonly [string, readonly IconPath[]]>;
+const ICONS = { chieu: [icChieu, 20, 17], doi: [icDoi, 17, 15], danh: [icDanh, 20, 20], 'ky-nang': [icKyNang, 20, 20], thu: [icThu, 20, 20], bao: [icBao, 19, 19] } as const satisfies Record<string, readonly [string, number, number]>;
 
-function icon(id: keyof typeof ICONS): SVGSVGElement {
-  const [box, paths] = ICONS[id];
-  const s = document.createElementNS(SVG, 'svg');
-  s.setAttribute('viewBox', box);
-  s.setAttribute('class', 'dcd-ic');
-  s.setAttribute('aria-hidden', 'true');
-  for (const [d, mode, color = 'currentColor'] of paths as readonly IconPath[]) {
-    const p = document.createElementNS(SVG, 'path');
-    p.setAttribute('d', d);
-    p.setAttribute('class', `is-${mode}`);
-    p.style.setProperty(mode, color);
-    s.append(p);
-  }
-  return s;
+/** Ảnh pixel, một điểm ảnh gốc bằng một texel của sân. */
+function pixelImg(url: string, w: number, hh: number, cls = ''): HTMLImageElement {
+  const img = h('img', cls);
+  img.src = url;
+  img.alt = '';
+  img.draggable = false;
+  img.style.width = `calc(${w} * var(--px))`;
+  img.style.height = `calc(${hh} * var(--px))`;
+  return img;
 }
+const icon = (id: keyof typeof ICONS): HTMLImageElement => {
+  const [url, w, hh] = ICONS[id];
+  return pixelImg(url, w, hh, 'dcd-ic');
+};
 function face(speciesId: string, cls: string): HTMLElement {
   const box = h('span', cls);
   const url = FACES[speciesId];
   if (url) {
-    const img = h('img');
-    img.src = url;
-    img.alt = '';
-    img.draggable = false;
-    box.append(img);
+    box.append(pixelImg(url, 22, 22));
   }
   return box;
 }
@@ -108,7 +101,7 @@ export class DuelScreen {
   private readonly team = h('div', 'dcd-team');
   private readonly say = h('div', 'dcd-say');
   private readonly menuBox = h('div', 'dcd-menu');
-  /** Nút nhỏ dưới bảng lệnh: tua khi đang diễn, quay lại khi đang chọn. */
+  /** Nút nhỏ trên bảng lệnh: tua khi đang diễn, quay lại khi đang chọn. */
   private readonly hint = button('', 'dcd-hint', () => this.pressHint());
   private readonly result = h('div', 'dcd-result');
   private readonly onKey = (e: KeyboardEvent): void => this.handleKey(e);
@@ -123,18 +116,19 @@ export class DuelScreen {
     this.own.root.append(focusRow);
     this.foe.root.append(this.armor);
     const tr = h('div', 'dcd-corner is-tr');
-    tr.append(this.foe.root, this.intent, this.intentNote, this.chips);
+    tr.append(this.foe.root);
+    const tl = h('div', 'dcd-warn');
+    tl.append(this.intent, this.intentNote, this.chips);
+    tr.prepend(tl);
     const bl = h('div', 'dcd-corner is-bl');
-    bl.append(this.team, this.own.root);
+    bl.append(this.own.root, this.team);
     const br = h('div', 'dcd-corner is-br');
-    br.append(this.menuBox, this.hint);
-    const top = h('div', 'dcd-corner is-top');
-    top.append(this.say);
+    br.append(this.hint, this.menuBox, this.say);
     const mid = h('div', 'dcd-corner is-mid');
     mid.append(this.result);
     this.result.hidden = true;
     this.say.setAttribute('aria-live', 'polite');
-    this.el.append(deps.stage.el, tr, bl, br, top, mid);
+    this.el.append(deps.stage.el, tr, bl, br, mid);
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('resize', this.onResize);
     this.fit();
@@ -158,14 +152,18 @@ export class DuelScreen {
 
   private tick(dt: number): void {
     const changed = this.playback.update(dt);
-    const busy = this.playback.busy;
     if (changed) this.renderHud();
-    if (busy !== this.wasBusy) {
-      this.wasBusy = busy;
-      if (!busy) this.turnShown();
-      this.renderMenu();
-    }
+    this.syncBusy();
     this.deps.stage.draw(this.playback.frame());
+  }
+
+  /** Đổi giữa đang diễn và đang chờ lệnh. */
+  private syncBusy(): void {
+    const { busy } = this.playback;
+    if (busy === this.wasBusy) return;
+    this.wasBusy = busy;
+    if (!busy) this.turnShown();
+    this.renderMenu();
   }
 
   /** Diễn xong một lượt: mở kết quả, hoặc bắt chọn pet thay, hoặc về bảng chính. */
@@ -188,6 +186,7 @@ export class DuelScreen {
       if (after) this.duel = after;
       this.locked = false;
       this.message = '';
+      this.wasBusy = this.playback.busy;
       this.renderMenu();
     }
   }
@@ -201,7 +200,8 @@ export class DuelScreen {
   }
 
   private fit(): void {
-    this.el.style.setProperty('--dcd-k', `${Math.min(window.innerWidth / 1280, window.innerHeight / 720)}`);
+    const v = duelView();
+    this.el.style.setProperty('--px', `${v.k / v.dpr}px`);
   }
 
   // ---------- lệnh ----------
@@ -246,8 +246,8 @@ export class DuelScreen {
 
   private skip(): void {
     if (!this.playback.busy) return;
-    this.playback.finish(); // tick kế tiếp mở lại bảng lệnh
-    this.renderHud();
+    this.playback.finish();
+    this.syncBusy(); // mở bảng lệnh ngay, phím bấm liền sau đó không bị nuốt
   }
 
   private pressHint(): void {
@@ -369,7 +369,8 @@ export class DuelScreen {
     setText(p.hp, `${hp}/${max}`);
     p.fill.style.width = pct(hp, max);
     p.lag.style.width = pct(hp, max);
-    p.fill.classList.toggle('is-low', hp / max <= 0.3);
+    p.fill.classList.toggle('is-mid', hp / max <= 0.5);
+    p.fill.classList.toggle('is-low', hp / max <= 0.25);
   }
 
   private renderMenu(): void {
