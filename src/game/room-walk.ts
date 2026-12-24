@@ -13,7 +13,8 @@ import type { RoomState } from './room-state';
 
 /** Cùng tốc độ với cảnh 3D (hằng số ở core/world/move.ts): đi 5 m/s, giữ Shift chạy 7 m/s. */
 export { HERO_RUN_SPEED, HERO_WALK_SPEED };
-const MOVED = 1e-4;
+/** Quãng (mét) dưới mức này trong một bước coi là đứng yên. */
+export const MOVED = 1e-4;
 
 /** Phần trạng thái lớp hiển thị cần để vẽ một nhân vật (chỉ đọc). */
 export interface ActorView {
@@ -37,11 +38,26 @@ export interface RoomFrame extends RoomState {
   hero: ActorView;
   pet: ActorView | null;
   timeMs: number;
+  /**
+   * Thân và bộ đang mặc của Nhà Chinh Phục (game chính). Renderer chọn tấm `nguoi-<thân>-<bộ>`, `nguoi-<thân>` nếu
+   * atlas có, không thì `nguoi`. Bỏ trống (trang thử) thì `nguoi`.
+   */
+  heroLook?: { body: string; outfit: string | null };
+  /**
+   * Loài của pet đi theo (game chính). Renderer vẽ tấm cùng tên loài nếu atlas có; loài chưa có hình 2D thì không vẽ
+   * pet (luật đi theo vẫn chạy). Bỏ trống (trang thử) thì `cu-la-ban`.
+   */
+  petSpecies?: string;
 }
 
-const actor = (p: Vec2, y: number, faceRight: boolean): ActorView => ({ x: p.x, z: p.z, y, faceRight, moving: false, running: false, animMs: 0 });
+/** Nhân vật đứng yên ở `p` (dáng mới bắt đầu). */
+export const actor = (p: Vec2, y: number, faceRight: boolean): ActorView => ({ x: p.x, z: p.z, y, faceRight, moving: false, running: false, animMs: 0 });
 
-function advance(a: ActorView, next: Vec2, y: number, moving: boolean, running: boolean, dx: number, dtMs: number): ActorView {
+/**
+ * Khung kế của một nhân vật: tới `next` ở độ cao `y`. Quay mặt theo `dx` (bỏ qua khi gần 0), đồng hồ dáng cộng dồn khi
+ * giữ dáng, đặt lại khi đổi giữa đứng, đi, chạy. Dùng chung cho trang thử (RoomWalk) và game chính (pixel-room-mode).
+ */
+export function advance(a: ActorView, next: Vec2, y: number, moving: boolean, running: boolean, dx: number, dtMs: number): ActorView {
   const sameGait = a.moving === moving && a.running === running;
   return {
     x: next.x,

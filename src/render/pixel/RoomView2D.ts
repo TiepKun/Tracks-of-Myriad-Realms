@@ -53,6 +53,9 @@ export interface RoomRenderInfo {
   hero: { x: number; y: number; w: number; h: number; opaque: number } | null;
   /** Clip đang diễn của từng Đài Lửa Tinh (id vật `brazier`). */
   braziers: Record<string, BrazierClip>;
+  /** Tấm đã dùng cho Nhà Chinh Phục và pet đi theo (null: không có pet, hoặc loài chưa có hình 2D). */
+  heroSheet: string;
+  petSheet: string | null;
 }
 
 export type BrazierClip = 'tat' | 'kich' | 'chay';
@@ -163,8 +166,10 @@ export class RoomView2D {
       g.draw(ctx, v, 0, q.x, q.y);
     }
     const bong = sprite('bong');
-    const actors: Array<{ id: 'hero' | 'pet'; a: ActorView; sheet: string; shadow: number }> = [{ id: 'hero', a: f.hero, sheet: 'nguoi', shadow: 0 }];
-    if (f.pet) actors.push({ id: 'pet', a: f.pet, sheet: 'cu-la-ban', shadow: 1 });
+    const heroSheet = this.heroSheet(f);
+    const petSheet = f.pet ? this.petSheet(f) : null;
+    const actors: Array<{ id: 'hero' | 'pet'; a: ActorView; sheet: string; shadow: number }> = [{ id: 'hero', a: f.hero, sheet: heroSheet, shadow: 0 }];
+    if (f.pet && petSheet !== null) actors.push({ id: 'pet', a: f.pet, sheet: petSheet, shadow: 1 });
     const drawShadow = (a: ActorView, frame: number): void => {
       if (!bong) return;
       const p = local(at(a.x, a.z, a.y));
@@ -259,7 +264,28 @@ export class RoomView2D {
     const heroInfo = hero
       ? { x: Math.round(hero.placed.x - cam.x), y: Math.round(hero.placed.y - cam.y), w: hero.placed.w, h: hero.placed.h, opaque: opaqueCount(hero.placed) }
       : null;
-    return { k: v.k, w: v.w, h: v.h, camX: cam.x, camY: cam.y, order: order.map((it) => it.id), faded, hero: heroInfo, braziers };
+    return { k: v.k, w: v.w, h: v.h, camX: cam.x, camY: cam.y, order: order.map((it) => it.id), faded, hero: heroInfo, braziers, heroSheet, petSheet };
+  }
+
+  /** Tấm của Nhà Chinh Phục: theo thân và bộ đang mặc nếu atlas có, không thì `nguoi` (hình chung, chờ T-162). */
+  private heroSheet(f: RoomFrame): string {
+    const look = f.heroLook;
+    if (look) {
+      for (const name of [look.outfit === null ? null : `nguoi-${look.body}-${look.outfit}`, `nguoi-${look.body}`]) {
+        if (name !== null && this.sprites.has(name)) return name;
+      }
+    }
+    return 'nguoi';
+  }
+
+  /**
+   * Tấm của pet đi theo: tấm cùng tên loài có dáng đi (`di-phai`); loài chưa có hình 2D thì null (không vẽ). Không ghi
+   * loài (trang thử): `cu-la-ban`.
+   */
+  private petSheet(f: RoomFrame): string | null {
+    const name = f.petSpecies ?? 'cu-la-ban';
+    const s = this.sprites.get(name);
+    return s && name !== 'nguoi' && 'di-phai' in s.sheet.clips ? name : null;
   }
 
   /**

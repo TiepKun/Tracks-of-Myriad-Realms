@@ -14,6 +14,13 @@ export class Renderer {
   camera: Camera | null = null;
   /** Có rig thì vẽ qua hậu kỳ pixel (T-101); không có thì vẽ thẳng `camera`. */
   rig: CameraRig | null = null;
+  /**
+   * T-153. false: vòng requestAnimationFrame vẫn chạy các tick (luật, đi lại, HUD) nhưng không vẽ WebGL. Phòng hang vẽ
+   * bằng Canvas 2D (`src/pixel-hang.ts`), nên tại một thời điểm chỉ một renderer vẽ.
+   */
+  drawing = true;
+  /** Số khung đã vẽ WebGL từ lúc dựng (đầu dò e2e đếm để thấy cảnh 3D dừng vẽ). */
+  drawn = 0;
   private readonly pixel: PixelPass;
   private quality: Quality = 'balanced';
   private frame = 0;
@@ -68,8 +75,11 @@ export class Renderer {
       const dt = Math.min((now - this.last) / 1000, 0.1);
       this.last = now;
       for (const t of this.tickers) t(dt);
+      if (!this.drawing) return;
       if (this.scene && this.rig) this.pixel.render(this.scene, this.rig);
       else if (this.scene && this.camera) this.gl.render(this.scene, this.camera);
+      else return;
+      this.drawn++;
     };
     this.frame = requestAnimationFrame(loop);
   }
