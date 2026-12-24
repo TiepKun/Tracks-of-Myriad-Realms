@@ -338,6 +338,48 @@ test('thua trong hang: trận vẽ 3D, về Đài ở Lõi Gai thì lại là c�
   expect(errors).toEqual([]);
 });
 
+test('trận 1v1 (mặc định của game) mở từ phòng 2D: sân hang che kín cảnh, thắng thì về đúng phòng 2D và cửa mở', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = trackErrors(page);
+  await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k!)) localStorage.setItem(k!, v!); }, [SAVE_KEY, caveSave('hrg-1-cua-re', {})]);
+  await page.goto('/?e2e=1'); // không có tran=cu: T-159
+  await expect(hud(page).region).toHaveText('Cửa Rễ');
+  await expect2d(page, 'hrg-1-cua-re');
+  await walkTo(page, { x: 10, z: 13 }, { stopWhenNearest: 'gap-hang-cua-re' });
+  await waitNearest(page, 'gap-hang-cua-re');
+  await page.keyboard.press('KeyE');
+  await expectScreen(page, 'tran');
+  await expect(page.locator('.dcd-screen')).toBeVisible();
+
+  // Sân 1v1 phủ kín: cả cảnh 2D lẫn WebGL đều nghỉ.
+  await page.waitForTimeout(200);
+  const a = await hangOf(page);
+  await page.waitForTimeout(500);
+  const b = await hangOf(page);
+  expect([b.frames, b.glFrames]).toEqual([a.frames, a.glFrames]);
+
+  const duel = async () => (await probe(page)) as unknown as { duel: { busy: boolean } | null };
+  const result = page.locator('.dcd-result');
+  for (let i = 0; i < 60 && !(await result.isVisible()); i++) {
+    if (await page.locator('.dcd-row').first().isVisible()) await page.keyboard.press((await page.locator('.dcd-row').nth(1).isEnabled()) ? 'Digit2' : 'Digit3'); // pet gục: chọn pet kế
+    else {
+      const ready = (await page.locator('.dcd-pips i.is-on').count()) > 0;
+      await page.keyboard.press('Digit1');
+      await page.keyboard.press(ready ? 'Digit2' : 'Digit1');
+    }
+    await page.keyboard.press('Enter'); // tua
+    await expect.poll(async () => (await duel()).duel!.busy).toBe(false);
+  }
+  await expect(result).toContainText('Cửa gai đã mở.');
+  await page.keyboard.press('Enter');
+  await expectScreen(page, 'kham-pha');
+  await expect(page.locator('.dcd-screen')).toHaveCount(0);
+  await expect2d(page, 'hrg-1-cua-re');
+  expect((await hangOf(page)).room!.lockedGates).toEqual([]);
+  expect((await hold(page, 'KeyD', 300)).dx).toBeGreaterThan(0.8);
+  expect(errors).toEqual([]);
+});
+
 test('ảnh atlas không nạp được: phòng đó vẽ lại bằng cảnh 3D, game chạy tiếp, lỗi ghi rõ tên tệp', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
