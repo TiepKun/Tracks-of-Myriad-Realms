@@ -228,7 +228,7 @@ renderer.onTick((dt) => {
   hud.setHint(found ? found.hint : null);
   rig.update(pos.x, pos.z, dt);
   hero.chestPoint(chest);
-  fader.update(rig.camera, current.group, chest, dt);
+  if (!hang.shown2d) fader.update(rig.camera, current.group, chest, dt); // T-153: phòng 2D không vẽ 3D, bỏ dò vật che
 });
 // T-153: phòng Hang Rễ Gai vẽ bằng pixel 2D (src/pixel-hang.ts), đọc kết quả tick trên; `?hang3d=1` dùng lại 3D.
 const hang = new PixelHang(renderer, canvas, {

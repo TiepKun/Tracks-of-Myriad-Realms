@@ -75,15 +75,25 @@ interface Drawable extends DepthItem {
   draw: () => void;
 }
 
+/**
+ * Mặt nạ đã tính theo đối tượng ảnh: dựng lại phòng (vào lại, qua cửa) hay phòng khác dùng chung ảnh (`chung/*`) thì
+ * không đọc lại điểm ảnh. Khóa yếu: ảnh bị bỏ (ra khỏi hang) thì mặt nạ đi theo.
+ */
+const maskCache = new WeakMap<HTMLImageElement | HTMLCanvasElement, AlphaMask>();
+
 /** Mặt nạ đục của một ảnh đã nạp. */
 function alphaMask(img: HTMLImageElement | HTMLCanvasElement): AlphaMask {
+  const cached = maskCache.get(img);
+  if (cached) return cached;
   const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
   const x = c.getContext('2d', { willReadFrequently: true });
   if (!x) throw new Error('Không tạo được Canvas 2D');
   x.drawImage(img, 0, 0);
-  return maskFromRGBA(img.width, img.height, x.getImageData(0, 0, img.width, img.height).data);
+  const mask = maskFromRGBA(img.width, img.height, x.getImageData(0, 0, img.width, img.height).data);
+  maskCache.set(img, mask);
+  return mask;
 }
 
 export class RoomView2D {
@@ -201,12 +211,15 @@ export class RoomView2D {
     };
     /**
      * Vật có trạng thái (Đài Lửa, hình điểm gặp, hình theo cờ): chân nằm trên mặt một gờ đá thì vẽ nâng theo độ cao gờ và
-     * so sâu như một điểm đứng trên gờ (luôn sau khối gờ, như nhân vật đứng trên gờ); ngoài gờ thì chỉ theo khóa sâu.
+     * so sâu như một điểm đứng trên gờ (luôn sau khối gờ, như nhân vật đứng trên gờ). Hình gắn vào mặt nam của gờ
+     * (`face`: bậc, đá vụn) so sâu với nhân vật như khối gờ đó: người đứng trên mặt gờ, sát mép, không bị bậc che chân.
+     * Còn lại chỉ theo khóa sâu.
      */
-    const thing = (id: string, name: string, x: number, z: number, sortZ: number, frame = 0): void => {
+    const thing = (id: string, name: string, x: number, z: number, sortZ: number, frame = 0, face?: string): void => {
       const l = ledgeUnder(m.ledges, x, z);
+      const g = face === undefined ? undefined : m.ledges.find((e) => e.ledgeId === face);
       if (l) still(id, name, x, z, sortZ, { kind: 'actor', x, z }, frame, l.h);
-      else still(id, name, x, z, sortZ, { kind: 'flat' }, frame);
+      else still(id, name, x, z, sortZ, g ? { kind: 'ledge', box: g.box } : { kind: 'flat' }, frame);
     };
     for (const p of m.props) still(p.id, p.sheet, p.x, p.z, p.sortZ, { kind: 'collider', collider: p.collider });
     for (const l of m.ledges) still(`ledge:${l.ledgeId}`, l.sheet, l.x, l.z, l.sortZ, { kind: 'ledge', box: l.box });
@@ -226,8 +239,10 @@ export class RoomView2D {
       if (e.whenCleared === cleared.has(e.anchorId)) thing(`encounter:${e.anchorId}:${e.sheet}`, e.sheet, e.x, e.z, e.sortZ);
     }
     const flags = new Set(f.flags);
+    const claimed = new Set(f.claimedClues);
     for (const a of m.flagArt) {
-      if (a.whenSet === flags.has(a.flag)) thing(`flag:${a.id}`, a.sheet, a.x, a.z, a.sortZ);
+      if (a.whenSet !== flags.has(a.flag) || (a.clue !== undefined && claimed.has(a.clue))) continue;
+      thing(`flag:${a.id}`, a.sheet, a.x, a.z, a.sortZ, 0, a.ledge);
     }
     let hero: Drawable | null = null;
     const shown: Drawable[] = [];

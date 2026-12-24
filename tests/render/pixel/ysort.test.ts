@@ -158,6 +158,23 @@ describe('Gờ Đá phụ của Thềm Rễ (T-128): khối gờ so với nhân 
     expect(actorInFrontOfLedge({ x: 22.6, z: 9 }, box)).toBe(true);
     expect(actorInFrontOfLedge({ x: 15.4, z: 8 }, box)).toBe(true);
   });
+  // Review bước 2: bậc gờ (hình theo cờ, chân ở 12,4 ngoài mặt gờ, khóa 11,01 để vẽ sau khối gờ) gắn vào mặt nam của gờ
+  // nên so với nhân vật như khối gờ (RoomView2D đặt hình dạng `ledge` khi manifest ghi `ledge`). Trước đây là tấm phẳng:
+  // pet đứng trên mặt gờ sát mép nam (z 10,95 < 11,01) vẽ trước bậc và bị bậc che chân (game-them-re.png).
+  const step: DepthItem & { id: string } = { id: 'flag:bac-go-them-re', sortZ: 11.01, tie: 0, shape: { kind: 'ledge', box }, rect: wide };
+  it('bậc gờ: người hay pet trên mặt gờ sát mép nam vẽ sau bậc (không bị che chân); khối gờ vẫn vẽ trước bậc', () => {
+    for (const [x, z] of [[19, 10.95], [19, 11], [18.2, 10.6], [20, 9]] as const) {
+      expect(ids(depthOrder([step, actor(x, z), ledge])), `${x},${z}`).toEqual(['ledge:go-them-re', 'flag:bac-go-them-re', 'hero']);
+    }
+  });
+  it('bậc gờ: người đang trên bậc (kể cả sát mép gờ, z 11,005 < khóa bậc) hay dưới sàn phía nam vẽ sau bậc', () => {
+    for (const z of [11.005, 11.6, 12.4, 13.2]) {
+      expect(ids(depthOrder([actor(19, z), step, ledge])), String(z)).toEqual(['ledge:go-them-re', 'flag:bac-go-them-re', 'hero']);
+    }
+  });
+  it('bậc gờ: người dưới sàn phía bắc gờ vẽ trước cả khối gờ lẫn bậc', () => {
+    expect(ids(depthOrder([step, ledge, actor(19, 6.4)]))).toEqual(['hero', 'ledge:go-them-re', 'flag:bac-go-them-re']);
+  });
 });
 
 describe('actorClipName', () => {

@@ -56,6 +56,8 @@ export interface HangProbe {
   room: { lockedGates: string[]; clearedEncounters: string[]; litBraziers: string[] } | null;
   info: { order: string[]; faded: Record<string, number>; braziers: Record<string, string>; heroSheet: string; petSheet: string | null } | null;
   error: string | null;
+  atlasErrors: string[];
+  images: { cached: number; started: number };
 }
 export interface Pt { x: number; z: number }
 

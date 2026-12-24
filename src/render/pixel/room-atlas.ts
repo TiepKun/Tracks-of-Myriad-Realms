@@ -79,6 +79,13 @@ export interface FlagArtDef {
   sortZ: number;
   flag: string;
   whenSet: boolean;
+  /**
+   * Hình gắn vào mặt nam của gờ đá `ledge` (bậc gờ, đá vụn chân gờ; chân ngoài mặt gờ): so sâu với nhân vật như chính
+   * khối gờ, nên người đứng trên mặt gờ, sát mép nam, không bị hình che chân. Không có: theo khóa `sortZ`.
+   */
+  ledge?: string;
+  /** Hình của manh mối `clue` (id vật `clue` của vùng, như Hạt Mưa trên gờ): ẩn khi phần thưởng của manh mối đã nhận. */
+  clue?: string;
 }
 
 /** Gờ đá có mặt gờ chứa điểm (x, z) (biên tính là trong), hoặc undefined. */
@@ -247,9 +254,15 @@ export function parseRoomManifest(raw: unknown): RoomManifest {
   const encounters = items(raw, 'encounters', (v, where): EncounterArtDef => ({
     anchorId: str(v, 'anchorId', where), ...at(v, where), whenCleared: bool(v, 'whenCleared', where),
   }));
-  const flagArt = items(raw, 'flagArt', (v, where): FlagArtDef => ({
-    id: str(v, 'id', where), ...at(v, where), flag: str(v, 'flag', where), whenSet: bool(v, 'whenSet', where),
-  }));
+  const flagArt = items(raw, 'flagArt', (v, where): FlagArtDef => {
+    const a: FlagArtDef = { id: str(v, 'id', where), ...at(v, where), flag: str(v, 'flag', where), whenSet: bool(v, 'whenSet', where) };
+    if (v.ledge !== undefined) {
+      a.ledge = str(v, 'ledge', where);
+      if (!ledges.some((l) => l.ledgeId === a.ledge)) throw new Error(`${where}.ledge "${a.ledge}" không có trong ledges`);
+    }
+    if (v.clue !== undefined) a.clue = str(v, 'clue', where);
+    return a;
+  });
   const layers = obj(raw, 'layers', 'manifest');
   const name = obj(obj(raw, 'hud', 'manifest'), 'name', 'hud');
   return {
@@ -274,6 +287,53 @@ export function parseActorManifest(raw: unknown): ActorManifest {
   const sheets = parseSheets(raw, 'manifest');
   for (const name of ACTOR_SHEETS) if (!(name in sheets)) throw new Error(`sheets.${name} bắt buộc trong atlas nhân vật`);
   return { id: str(raw, 'id', 'manifest'), sheets, sources: parseSources(raw) };
+}
+
+/** Một phòng có atlas: id vùng (= id phòng), thư mục atlas và manifest đã gộp atlas nhân vật. */
+export interface AtlasEntry {
+  regionId: string;
+  dir: string;
+  manifest: RoomManifest;
+}
+
+export interface AtlasCatalog {
+  rooms: AtlasEntry[];
+  /** Atlas bị bỏ: `<thư mục>: <lỗi>`. */
+  errors: string[];
+}
+
+/**
+ * Danh mục atlas từ các manifest đã parse JSON (thư mục → nội dung). Không ném lỗi: manifest phòng sai (hay trùng phòng
+ * với thư mục khác) thì chỉ bỏ phòng đó, phòng ấy vẽ bằng cảnh 3D; atlas nhân vật thiếu hay sai thì không phòng nào có
+ * cảnh 2D. Một tệp hỏng khi T-162 thay asset không được làm game dừng khởi động.
+ */
+export function atlasCatalog(raw: ReadonlyArray<readonly [string, unknown]>, actorDir: string): AtlasCatalog {
+  const errors: string[] = [];
+  const message = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+  const actorRaw = raw.find(([dir]) => dir === actorDir);
+  let actors: ActorManifest | null = null;
+  if (!actorRaw) errors.push(`${actorDir}: thiếu atlas nhân vật ${actorDir}/manifest.json`);
+  else {
+    try {
+      actors = parseActorManifest(actorRaw[1]);
+    } catch (e) {
+      errors.push(`${actorDir}: ${message(e)}`);
+    }
+  }
+  const rooms: AtlasEntry[] = [];
+  if (!actors) return { rooms, errors };
+  for (const [dir, r] of raw) {
+    if (dir === actorDir) continue;
+    try {
+      const m = parseRoomManifest(r);
+      const dup = rooms.find((e) => e.regionId === m.id);
+      if (dup) throw new Error(`phòng ${m.id} đã có atlas ở ${dup.dir}`);
+      rooms.push({ regionId: m.id, dir, manifest: withActors(m, actors, { room: dir, actors: actorDir }) });
+    } catch (e) {
+      errors.push(`${dir}: ${message(e)}`);
+    }
+  }
+  return { rooms, errors };
 }
 
 /**

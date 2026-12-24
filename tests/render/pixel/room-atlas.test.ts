@@ -9,7 +9,7 @@ import { dungeonRegionView, roomOf } from '../../../src/core/state/dungeon';
 import { HERO_RADIUS } from '../../../src/core/world/move';
 import type { Collider } from '../../../src/core/world/region';
 import { roomProjection, ROOM_PROJ } from '../../../src/render/pixel/project';
-import { ACTOR_SHEETS, ledgeUnder, parseActorManifest, parseRoomManifest, withActors } from '../../../src/render/pixel/room-atlas';
+import { ACTOR_SHEETS, atlasCatalog, ledgeUnder, parseActorManifest, parseRoomManifest, withActors } from '../../../src/render/pixel/room-atlas';
 import type { RoomManifest } from '../../../src/render/pixel/room-atlas';
 import { colliderSortZ } from '../../../src/render/pixel/ysort';
 
@@ -147,6 +147,8 @@ describe.each(rooms)('atlas $dir', ({ dir, m }) => {
       expect(art, l.id).toHaveLength(1);
       expect(ledgeUnder(m.ledges, art[0]!.x, art[0]!.z)).toBeUndefined();
       expect(art[0]!.sortZ).toBeGreaterThan(l.z + l.d / 2);
+      // Bậc gắn vào mặt nam của gờ: so sâu với nhân vật như khối gờ (người đứng sát mép gờ không bị bậc che chân).
+      expect(art[0]!.ledge, l.id).toBe(l.id);
     }
   });
   it('vật trên gờ (manh mối onLedge) có hình trên đúng mặt gờ đó, chỉ hiện khi có cờ gờ', () => {
@@ -156,6 +158,8 @@ describe.each(rooms)('atlas $dir', ({ dir, m }) => {
       expect(art, i.id).toHaveLength(1);
       expect([art[0]!.flag, art[0]!.whenSet]).toEqual([l.flag, true]);
       expect(ledgeUnder(m.ledges, i.x, i.z)?.ledgeId).toBe(l.id);
+      // Manh mối có phần thưởng: hình ẩn khi đã nhặt.
+      if (i.kind === 'clue') expect(art[0]!.clue, i.id).toBe(i.id);
     }
   });
   it('bảng tên là tên vùng', () => {
@@ -233,6 +237,12 @@ describe('parseRoomManifest, parseActorManifest (test âm)', () => {
     const h = clone();
     h.ledges = [{ ledgeId: 'x', sheet: 'gai-cua', x: 1, z: 1, sortZ: 1, h: 1 }];
     expect(() => parseRoomManifest(h)).toThrow(/ledges\[0\]\.box/);
+    const k = clone();
+    k.flagArt = [{ id: 'x', sheet: 'gai-cua', x: 1, z: 1, sortZ: 1, flag: 'co', whenSet: true, ledge: 'khong-co' }];
+    expect(() => parseRoomManifest(k)).toThrow(/flagArt\[0\]\.ledge "khong-co"/);
+    const q = clone();
+    q.flagArt = [{ id: 'x', sheet: 'gai-cua', x: 1, z: 1, sortZ: 1, flag: 'co', whenSet: true, clue: 3 }];
+    expect(() => parseRoomManifest(q)).toThrow(/flagArt\[0\]\.clue/);
   });
   it('manifest thiếu các mảng vật có trạng thái thì coi như rỗng', () => {
     const a = clone();
@@ -251,5 +261,45 @@ describe('parseRoomManifest, parseActorManifest (test âm)', () => {
     const c = JSON.parse(JSON.stringify(actors)) as Record<string, Record<string, Record<string, Record<string, Record<string, unknown>>>>>;
     c.sheets!['nguoi']!.clips!['di-phai']!.ms = [1];
     expect(() => parseActorManifest(c)).toThrow(/clips\.di-phai\.ms/);
+  });
+});
+
+// Review bước 2: một manifest sai (khi T-162 thay asset) không được làm game dừng khởi động. Phòng hỏng bị bỏ khỏi danh
+// mục (phòng đó vẽ bằng cảnh 3D), các phòng khác vẫn có cảnh 2D.
+describe('atlasCatalog: manifest sai thì bỏ riêng phòng đó, không ném lỗi', () => {
+  const all = (): Array<[string, unknown]> => [[ACTOR_DIR, read(ACTOR_DIR)], ...roomDirs.map((d): [string, unknown] => [d, read(d)])];
+  it('đủ phòng, không lỗi; manifest đã gộp nhân vật', () => {
+    const c = atlasCatalog(all(), ACTOR_DIR);
+    expect(c.errors).toEqual([]);
+    expect(c.rooms.map((r) => r.dir).sort()).toEqual([...roomDirs].sort());
+    for (const r of c.rooms) {
+      expect(r.manifest.sheets['nguoi']?.file).toBe(`${ACTOR_DIR}/nguoi.png`);
+      expect(r.manifest.layers.nen).toBe(`${r.dir}/nen.png`);
+    }
+  });
+  it('một phòng sai: bỏ phòng đó, ghi lỗi kèm thư mục và trường; phòng khác giữ nguyên', () => {
+    const raw = all().map(([d, m]): [string, unknown] => [d, d === 'loi-gai' ? { ...(m as object), proj: null } : m]);
+    const c = atlasCatalog(raw, ACTOR_DIR);
+    expect(c.rooms.map((r) => r.dir)).not.toContain('loi-gai');
+    expect(c.rooms).toHaveLength(roomDirs.length - 1);
+    expect(c.errors).toHaveLength(1);
+    expect(c.errors[0]).toMatch(/^loi-gai: .*proj/);
+  });
+  it('không phải object, hay trùng phòng với thư mục khác: bỏ, không ném', () => {
+    const raw = [...all(), ['ban-sao', read('cua-re')] as [string, unknown], ['hong', 'x'] as [string, unknown]];
+    const c = atlasCatalog(raw, ACTOR_DIR);
+    expect(c.rooms).toHaveLength(roomDirs.length);
+    expect(c.errors.some((e) => /^ban-sao: phòng hrg-1-cua-re đã có atlas ở cua-re/.test(e))).toBe(true);
+    expect(c.errors.some((e) => e.startsWith('hong: '))).toBe(true);
+  });
+  it('atlas nhân vật thiếu hay sai: không phòng nào có cảnh 2D, ghi một lỗi', () => {
+    const rooms = all().filter(([d]) => d !== ACTOR_DIR);
+    const missing = atlasCatalog(rooms, ACTOR_DIR);
+    expect(missing.rooms).toEqual([]);
+    expect(missing.errors).toEqual([`${ACTOR_DIR}: thiếu atlas nhân vật ${ACTOR_DIR}/manifest.json`]);
+    const broken = atlasCatalog([[ACTOR_DIR, { id: 'chung', sheets: {} }], ...rooms], ACTOR_DIR);
+    expect(broken.rooms).toEqual([]);
+    expect(broken.errors).toHaveLength(1);
+    expect(broken.errors[0]).toMatch(/^chung: .*sources|^chung: .*sheets/);
   });
 });

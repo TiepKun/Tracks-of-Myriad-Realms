@@ -208,7 +208,8 @@
    "z": 12.4,
    "sortZ": 11.01,
    "flag": "bac:hrg-them-re",
-   "whenSet": true
+   "whenSet": true,
+   "ledge": "go-them-re"
   },
   {
    "id": "da-vun-go-them-re",
@@ -217,7 +218,8 @@
    "z": 11.9,
    "sortZ": 11.01,
    "flag": "bac:hrg-them-re",
-   "whenSet": false
+   "whenSet": false,
+   "ledge": "go-them-re"
   },
   {
    "id": "hat-them-re",
@@ -226,7 +228,8 @@
    "z": 8.8,
    "sortZ": 8.8,
    "flag": "bac:hrg-them-re",
-   "whenSet": true
+   "whenSet": true,
+   "clue": "hat-them-re"
   }
  ],
  "hud": {

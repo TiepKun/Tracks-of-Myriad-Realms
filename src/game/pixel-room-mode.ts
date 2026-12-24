@@ -96,7 +96,7 @@ export class PixelRoomFrames {
 
   /** Trạng thái phòng theo luật hang; tính lại khi trạng thái bền đổi (session thay đối tượng mỗi lệnh được áp). */
   private roomState(p: PersistentState | null): RoomState {
-    if (!p) return { lockedGates: [], clearedEncounters: [], litBraziers: [], flags: [] };
+    if (!p) return { lockedGates: [], clearedEncounters: [], litBraziers: [], flags: [], claimedClues: [] };
     if (this.cached?.p !== p) this.cached = { p, s: roomStateOf(this.region, p) };
     return this.cached.s;
   }

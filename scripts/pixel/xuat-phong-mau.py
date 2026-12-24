@@ -198,9 +198,11 @@ THEM_RE = dict(
     ledges=[dict(ledgeId='go-them-re', box=(19, 9, 6, 4), h=0.9, seed=1604)],
     flag_art=[
         dict(id='bac-go-them-re', kind='bac', flag='bac:hrg-them-re', whenSet=True, x=19, z=12.4, sortZ=11.01,
-             steps=GO_THEM_RE_STEPS, seed=1605),
-        dict(id='da-vun-go-them-re', kind='da-vun', flag='bac:hrg-them-re', whenSet=False, x=19, z=11.9, sortZ=11.01, seed=1606),
-        dict(id='hat-them-re', kind='hat-mua', flag='bac:hrg-them-re', whenSet=True, x=19, z=8.8, sortZ=8.8, seed=1607),
+             ledge='go-them-re', steps=GO_THEM_RE_STEPS, seed=1605),
+        dict(id='da-vun-go-them-re', kind='da-vun', flag='bac:hrg-them-re', whenSet=False, x=19, z=11.9, sortZ=11.01,
+             ledge='go-them-re', seed=1606),
+        dict(id='hat-them-re', kind='hat-mua', flag='bac:hrg-them-re', whenSet=True, x=19, z=8.8, sortZ=8.8,
+             clue='hat-them-re', seed=1607),
     ],
     preview=((12, 16), (10.8, 17.2)),
 )
@@ -450,8 +452,13 @@ def build_room(cfg):
         name = d['id']
         img, ax, ay = FLAG_ART[d['kind']](R, d)
         put(name, img, v.single(img, ax, ay), 'ghep-tam')
-        flag_art.append({'id': d['id'], 'sheet': name, 'x': d['x'], 'z': d['z'], 'sortZ': d['sortZ'], 'flag': d['flag'],
-                         'whenSet': d['whenSet']})
+        art = {'id': d['id'], 'sheet': name, 'x': d['x'], 'z': d['z'], 'sortZ': d['sortZ'], 'flag': d['flag'],
+               'whenSet': d['whenSet']}
+        # ledge: hình gắn vào mặt nam của gờ (so sâu như khối gờ); clue: ẩn khi manh mối đã nhận phần thưởng.
+        for k in ('ledge', 'clue'):
+            if k in d:
+                art[k] = d[k]
+        flag_art.append(art)
 
     plate = v.name_plate(cfg['name'])
     put('bang-ten', plate, v.single(plate, 0, 0), 'codex')

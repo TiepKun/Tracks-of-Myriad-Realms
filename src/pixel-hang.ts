@@ -7,7 +7,8 @@ import type { RoomState } from './game/room-state';
 import type { Renderer } from './render/Renderer';
 import { RoomView2D } from './render/pixel/RoomView2D';
 import type { RoomImages, RoomRenderInfo } from './render/pixel/RoomView2D';
-import { loadRoomImages, pixelRoomAtlas, pixelRooms } from './render/pixel/room-assets';
+import { imageLoadsStarted, loadRoomImages, pixelAtlasErrors, pixelRoomAtlas, pixelRooms } from './render/pixel/room-assets';
+import type { ImageCache } from './render/pixel/room-assets';
 import type { RoomManifest } from './render/pixel/room-atlas';
 import type { PixelView } from './render/pixel/pixel';
 
@@ -18,7 +19,8 @@ import type { PixelView } from './render/pixel/pixel';
 // `RoomFrame` từ kết quả của main (PixelRoomFrames) và vẽ bằng RoomView2D. Trận ba ô dựng sân 3D trên vùng hiện tại,
 // nên khi sân trận mở thì tạm trả lại cảnh 3D, đóng sân thì về 2D. Ra khỏi hang (vùng không có atlas): ẩn canvas 2D,
 // WebGL vẽ lại. Tại một thời điểm chỉ một renderer vẽ. `?hang3d=1` tắt hẳn cảnh 2D (so sánh, hoặc khi 2D lỗi).
-// Đầu dò e2e: `window.__dcvgHang()` (chỉ khi `?e2e=1`).
+// Cảnh 2D lỗi ở bất kỳ bước nào (manifest sai, thiếu ảnh, ảnh hỏng, lỗi dựng hay vẽ) thì phòng đó vẽ lại bằng 3D, ghi
+// lỗi ra console, game chạy tiếp. Đầu dò e2e: `window.__dcvgHang()` (chỉ khi `?e2e=1`).
 
 /** Những gì main.ts cấp (chỉ đọc, gọi mỗi tick). */
 export interface PixelHangSource {
@@ -56,8 +58,12 @@ export interface PixelHangProbe {
   canvas: { w: number; h: number; cssW: number; cssH: number };
   room: Pick<RoomState, 'lockedGates' | 'clearedEncounters' | 'litBraziers'> | null;
   info: Pick<RoomRenderInfo, 'order' | 'faded' | 'braziers' | 'hero' | 'heroSheet' | 'petSheet'> | null;
-  /** Lỗi nạp atlas (phòng đó vẽ lại bằng 3D). */
+  /** Lỗi của cảnh 2D ở lần vào phòng gần nhất (phòng đó vẽ lại bằng 3D). */
   error: string | null;
+  /** Atlas bị bỏ khi nạp vì manifest sai (`<thư mục>: <lỗi>`). */
+  atlasErrors: string[];
+  /** Ảnh đang giữ (theo tệp, các phòng dùng chung tệp chung) và số ảnh đã bắt đầu nạp từ lúc dựng trang. */
+  images: { cached: number; started: number };
 }
 
 interface Room {
@@ -80,6 +86,8 @@ export class PixelHang {
   /** Ảnh đã nạp theo thư mục atlas; đang nạp thì ở `loading`. Ra khỏi hang thì bỏ (nạp theo vùng). */
   private readonly images = new Map<string, RoomImages>();
   private readonly loading = new Map<string, Promise<RoomImages>>();
+  /** Ảnh theo tệp: tệp chung (`chung/*`) chỉ nạp một lần cho cả hang. Ra khỏi hang thì bỏ cùng `images`. */
+  private readonly files: ImageCache = new Map();
   /** Tăng mỗi lần bỏ ảnh: lượt nạp của lần ở hang trước không ghi vào bộ nhớ đệm nữa. */
   private gen = 0;
   private shown = false;
@@ -106,13 +114,19 @@ export class PixelHang {
     this.observeSize();
     renderer.onTick((dt) => this.tick(dt));
     if (new URLSearchParams(search).get('e2e') === '1') {
-      Object.defineProperty(window, '__dcvgHang', { value: () => this.probe(), writable: false, configurable: false, enumerable: false });
+      // configurable: dựng lại PixelHang (HMR khi chạy dev với ?e2e=1) thì ghi đè được, không ném TypeError.
+      Object.defineProperty(window, '__dcvgHang', { value: () => this.probe(), writable: false, configurable: true, enumerable: false });
     }
   }
 
   /** Đang ở phòng 2D. */
   get active(): boolean {
     return this.room !== null;
+  }
+
+  /** Canvas 2D đang hiện (WebGL không vẽ): main.ts bỏ phần chỉ để vẽ 3D như dò vật che. */
+  get shown2d(): boolean {
+    return this.shown;
   }
 
   /** Yaw cho `screenToWorldDir`: 0 trong phòng 2D (camera không xoay), ngoài hang là yaw camera 3D. */
@@ -125,6 +139,14 @@ export class PixelHang {
    * nạp thì vẽ ngay khung đầu, chưa thì nền tối tới khi nạp xong); vùng khác: trả lại cảnh 3D.
    */
   enter(def: RegionDef, facing: number): void {
+    try {
+      this.enterRoom(def, facing);
+    } catch (err) {
+      this.fail(def.id, err);
+    }
+  }
+
+  private enterRoom(def: RegionDef, facing: number): void {
     const atlas = this.disabled || !isCaveRoom(def.id) ? null : pixelRoomAtlas(def.id);
     if (!atlas) {
       this.room = null;
@@ -140,28 +162,31 @@ export class PixelHang {
     if (ready) this.build(room, ready);
     else {
       this.clear();
-      void this.load(room.dir, room.manifest).then(
-        (imgs) => {
+      // catch sau then: bắt cả lỗi nạp ảnh lẫn lỗi dựng RoomView2D hay vẽ khung đầu.
+      this.load(room.dir, room.manifest)
+        .then((imgs) => {
           if (this.room === room) this.build(room, imgs);
-        },
-        (err: unknown) => {
-          if (this.room !== room) return;
-          // Thiếu ảnh hay ảnh hỏng: phòng này vẽ lại bằng 3D, luật không đổi.
-          this.error = err instanceof Error ? err.message : String(err);
-          console.error(`T-153: không nạp được cảnh 2D của ${def.id}, dùng cảnh 3D.`, err);
-          this.room = null;
-          this.show(false);
-        },
-      );
+        })
+        .catch((err: unknown) => {
+          if (this.room === room) this.fail(def.id, err);
+        });
     }
     this.preloadAll();
+  }
+
+  /** Cảnh 2D của phòng lỗi: phòng này vẽ lại bằng 3D tới lần vào sau (thử lại), luật không đổi. */
+  private fail(regionId: string, err: unknown): void {
+    this.error = `${regionId}: ${err instanceof Error ? err.message : String(err)}`;
+    console.error(`T-153: cảnh 2D của ${regionId} lỗi, dùng cảnh 3D.`, err);
+    this.room = null;
+    this.show(false);
   }
 
   private load(dir: string, manifest: RoomManifest): Promise<RoomImages> {
     let p = this.loading.get(dir);
     if (!p) {
       const gen = this.gen;
-      p = loadRoomImages(manifest).then((imgs) => {
+      p = loadRoomImages(manifest, this.files).then((imgs) => {
         if (gen === this.gen) this.images.set(dir, imgs);
         return imgs;
       });
@@ -175,10 +200,11 @@ export class PixelHang {
 
   /** Ra khỏi hang: bỏ ảnh atlas đã nạp (asset theo vùng, giải phóng khi hết chủ). Vào lại thì nạp lại (bộ nhớ đệm HTTP). */
   private release(): void {
-    if (this.images.size === 0 && this.loading.size === 0) return;
+    if (this.images.size === 0 && this.loading.size === 0 && this.files.size === 0) return;
     this.gen++;
     this.images.clear();
     this.loading.clear();
+    this.files.clear();
   }
 
   /** Nạp nền các phòng còn lại của hang (nạp asset theo vùng: chỉ khi đã vào hang), để qua cửa không phải chờ. */
@@ -193,6 +219,7 @@ export class PixelHang {
   private build(room: Room, imgs: RoomImages): void {
     room.view = new RoomView2D(this.canvas, room.manifest, imgs);
     this.fit();
+    if (this.room !== room) return; // fit() gặp lỗi vẽ: phòng đã về 3D
     this.draw(room, room.frames.next(this.input(), 0), undefined);
   }
 
@@ -204,11 +231,15 @@ export class PixelHang {
   private tick(dt: number): void {
     const room = this.room;
     if (!room) return;
-    const stage = this.src.battleStage();
-    this.show(!stage);
-    const frame = room.frames.next(this.input(), dt * 1000);
-    if (stage || !room.view) return;
-    this.draw(room, frame, dt * 1000);
+    try {
+      const stage = this.src.battleStage();
+      this.show(!stage);
+      const frame = room.frames.next(this.input(), dt * 1000);
+      if (stage || !room.view) return;
+      this.draw(room, frame, dt * 1000);
+    } catch (err) {
+      this.fail(room.def.id, err);
+    }
   }
 
   private draw(room: Room, frame: RoomFrame, dtMs: number | undefined): void {
@@ -252,8 +283,12 @@ export class PixelHang {
       return;
     }
     if (this.dev.w <= 0) return;
-    room.view.resize(this.dev.w, this.dev.h);
-    if (room.last) this.draw(room, room.last, undefined);
+    try {
+      room.view.resize(this.dev.w, this.dev.h);
+      if (room.last) this.draw(room, room.last, undefined);
+    } catch (err) {
+      this.fail(room.def.id, err);
+    }
   }
 
   private fitRounded(): void {
@@ -305,6 +340,8 @@ export class PixelHang {
         ? { order: [...info.order], faded: { ...info.faded }, braziers: { ...info.braziers }, hero: info.hero ? { ...info.hero } : null, heroSheet: info.heroSheet, petSheet: info.petSheet }
         : null,
       error: this.error,
+      atlasErrors: [...pixelAtlasErrors()],
+      images: { cached: this.files.size, started: imageLoadsStarted() },
     };
   }
 }
