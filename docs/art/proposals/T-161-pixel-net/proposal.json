@@ -1,0 +1,43 @@
+{
+  "id": "T-161",
+  "title": "Gợi ý hướng pixel nét 2D (trận 1v1 + khám phá)",
+  "stage": "M6",
+  "kind": "khac",
+  "tier": "codex:astra63max",
+  "summary": "Ba mức độ nét pixel 2D vẽ thật, lấy cảm hứng game bắt thú 2D cầm tay nhưng toàn bộ pet, người, HUD nguyên bản. Mỗi phương án 2 cảnh: trận 1v1 (Cú La Bàn đấu Bọ Đèn) và khám phá.",
+  "options": [
+    {
+      "key": "A",
+      "name": "Chunky 240x160 x6 (sprite pet ~64 px)",
+      "images": [
+        "A-tran.png",
+        "A-kham-pha.png"
+      ],
+      "pros": "Đọc rất rõ, ít việc vẽ nhất, đúng chất cầm tay cổ điển, 28 màu, dễ làm hoạt ảnh. Khung 240x160 (3:2). Cú 105x64, Bọ Đèn 54x40, người 27x32, pet theo 31x24.",
+      "cons": "Ít chi tiết, khung 3:2 không khớp màn 16:9 (cần viền hoặc cắt), chữ tiếng Việt có dấu khá to. Phải đổi khuôn trận 480×270."
+    },
+    {
+      "key": "B",
+      "name": "Cân bằng 320x180 x5 (sprite pet ~80 px), cảnh khám phá ở Hang Rễ Gai",
+      "images": [
+        "B-tran.png",
+        "B-kham-pha.png"
+      ],
+      "pros": "Khung 16:9, cân bằng nét và chi phí, hang tím đen có viền sáng đọc rõ. 36 màu mỗi cảnh (hai cảnh gộp 51). Cú 139x80, Bọ Đèn 67x48, người 34x40, pet theo 37x28.",
+      "cons": "Cú trong trận hơi chìm tím trên nền hồng đỏ, HUD dày. Phải đổi khuôn trận 480×270."
+    },
+    {
+      "key": "C",
+      "name": "Nét nhất 480x270 x3 (sprite pet ~110 px)",
+      "images": [
+        "C-tran.png",
+        "C-kham-pha.png"
+      ],
+      "pros": "Nhiều chi tiết nhất (từng lông, nền nhiều lớp, thị sai), nhìn gần nhất với yêu cầu 'nét mà mượt', 16:9, chữ nhỏ gọn. 40 màu. Cú 213x110, Bọ Đèn 92x64, người 43x56, pet theo 39x40. Khớp sẵn khuôn trận 480×270 ×4.",
+      "cons": "Tốn công vẽ nhất (mỗi hoạt ảnh nhiều khung, lưới sprite lớn), dễ lẫn lộn với nền chi tiết, nặng tải asset hơn."
+    }
+  ],
+  "recommended": "C",
+  "round": 1,
+  "recommendedNote": "PM khuyên C vì khớp khuôn trận 480×270; artist ban đầu khuyên B."
+}

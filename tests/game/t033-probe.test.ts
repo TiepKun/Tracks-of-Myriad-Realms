@@ -38,7 +38,7 @@ describe('đầu dò e2e', () => {
       vfx: null,
       gait: null,
       duel: null, // T-159
-      npcs: [], // T-140
+      npcs: [], npcGround: {}, // T-140
     });
   });
   it('T-118: heroBody/heroModel lấy từ nguồn khi có', () => {

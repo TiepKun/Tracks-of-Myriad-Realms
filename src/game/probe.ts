@@ -31,6 +31,8 @@ export interface ProbeSnapshot {
   duel: DuelProbe | null;
   /** T-140. NPC đang hiện trong vùng (mô hình dựng và không bị ẩn theo cờ). */
   npcs: string[];
+  /** T-160. Màu ô nền (hex đỉnh đầu) ngay dưới chân từng NPC của vùng; NPC chưa hiện thì ô là nền thường. */
+  npcGround: Record<string, string>;
 }
 
 export interface DuelProbe { turn: number; phase: string; busy: boolean; menu: string; active: string; foeHp: number; ownHp: number }
@@ -53,6 +55,7 @@ export interface ProbeSource {
   gait?(): ProbeSnapshot['gait'];
   duel?(): DuelProbe | null;
   npcs?(): string[];
+  npcGround?(): Record<string, string>;
 }
 
 export const PROBE_KEY = '__dcvgProbe';
@@ -79,6 +82,7 @@ export function installProbe(target: object, search: string, src: ProbeSource): 
       gait: src.gait?.() ?? null,
       duel: src.duel?.() ?? null,
       npcs: src.npcs?.() ?? [],
+      npcGround: src.npcGround?.() ?? {},
     };
   };
   Object.defineProperty(target, PROBE_KEY, { value: read, writable: false, configurable: false, enumerable: false });

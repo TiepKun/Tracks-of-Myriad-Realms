@@ -1,4 +1,4 @@
-// T-161. Nền hiển thị pixel cho trận 1v1, chưa phụ thuộc phong cách hình. Hai nguyên tắc:
+// T-163. Nền hiển thị pixel cho trận 1v1, chưa phụ thuộc phong cách hình. Hai nguyên tắc:
 // - Nét: mỗi texel luôn chiếm đúng một số nguyên điểm ảnh vật lý, không xoay, không co giãn lẻ, không làm mịn.
 // - Mượt: khung hoạt ảnh do họa sĩ quyết định nhịp, còn vị trí được làm tròn theo điểm ảnh vật lý (nhỏ hơn texel nhiều lần).
 

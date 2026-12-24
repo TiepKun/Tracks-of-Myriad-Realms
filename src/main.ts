@@ -128,8 +128,9 @@ function loadRegion(id: string, spawn = 'bat-dau'): void {
   closeStage(); // sân trận nằm trên nền vùng cũ
   fader.reset(); // trả material gốc trước khi RegionScene dispose
   current?.dispose();
-  current = new RegionScene(def, cache);
-  current.setFlags(session?.getState().persistent.flags ?? []);
+  const flags = session?.getState().persistent.flags ?? [];
+  current = new RegionScene(def, cache, flags);
+  current.setFlags(flags);
   current.setTraces(session?.getState().persistent.traces ?? []);
   syncDungeon(session?.getState().persistent);
   scene.add(current.group);
@@ -692,6 +693,7 @@ installProbe(window, window.location.search, {
   vfx: () => ({ active: vfx.active(), played: [...vfx.history()], held: vfx.heldKeys() }),
   gait: () => ({ hero: hero.gait, follower: followerView?.gait ?? null, heroShown: hero.group.visible }),
   npcs: () => current?.visibleNpcs() ?? [],
+  npcGround: () => current?.npcGroundColors() ?? {},
   screen: () => (brazierScreen ? 'dai-lua' : ketDemo ? 'ket-demo' : outfitScreen ? 'tu-do' : mapScreen ? 'ban-do' : daiScreen ? 'dai-do-vet' : partyScreen ? 'doi' : battleScreen ? 'tran' : tamingScreen ? 'thuan-hoa' : 'kham-pha'),
   rendererInfo: () => ({
     geometries: renderer.gl.info.memory.geometries,

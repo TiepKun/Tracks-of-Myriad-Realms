@@ -1,7 +1,7 @@
 # Tiến độ Dấu Chân Vạn Giới
 
 **Mốc hiện tại** · M6 · Hang Rễ Gai, đang làm (cập nhật 2026-12-23). M0–M5 đóng (M5 đóng 2026-12-13). Đặc tả: docs/design/M6-hang-re-gai.md. Hướng mới do người dùng chốt 2026-12-23: trận 1v1 nhìn từ sau lưng pet ta, mang 3 pet, đổi pet mất lượt; cả game đổi sang nét mịn (docs/art/CHOSEN.md, T-091-huong-render-v3), làm trận trước, rồi bản đồ, nhân vật, hang. Kiểu nét cụ thể chưa chốt.
-**Bước tiếp theo** · (1) `scripts/team/status.sh` trước mỗi báo cáo; (2) chờ thiết kế và luật trận 1v1 (T-156, T-157, nhánh claude/project-thread-4tftww) và kiểu nét mịn (người dùng chọn "Vẽ lại"); (3) T-141 reviewer duyệt đóng M6, sau khi có hai thứ trên; (4) người dùng duyệt lời thoại cứu Nhạn (Hộp thư đến); (5) PM quyết nhánh worktree-wf_2deafd7d-d26-1 (T-155, chưa gộp) gộp hay bỏ, sau khi có thiết kế 1v1; (6) sửa CLAUDE.md mục "Quyết định đã chốt" (đang ghi pixel 2.5D) khi kiểu nét chốt.
+**Bước tiếp theo** · (1) `scripts/team/status.sh` trước mỗi báo cáo; (2) chờ thiết kế và luật trận 1v1 (T-157, T-159, nhánh claude/project-thread-4tftww); T-153 phòng mẫu pixel 2.5D (Cửa Rễ + Khe Gai) gửi người dùng duyệt; (3) T-141 reviewer duyệt đóng M6, sau khi có hai thứ trên; (4) người dùng duyệt lời thoại cứu Nhạn (Hộp thư đến); (5) PM quyết nhánh worktree-wf_2deafd7d-d26-1 (T-155, chưa gộp) gộp hay bỏ, sau khi có thiết kế 1v1. CLAUDE.md đang ghi pixel 2.5D, khớp hướng mới (2026-12-24), không cần sửa.
 ## Checklist
 
 - [x] M0 · Chốt engine và camera, viết ARCHITECTURE, scaffold repo, đề xuất hình ảnh đầu tiên.
@@ -52,6 +52,8 @@
 | 2026-12-23 · T-153 | [!] Dừng hẳn | Bản render pixel phòng hang; commit 6771a18 | Thay bằng hướng nét mịn |
 | 2026-12-23 · Đổi hướng | Người dùng chốt | docs/art/CHOSEN.md dòng T-091-huong-render-v3; commit 6771a18, 98a355e | (1) Trận đổi sang 1v1 nhìn từ sau lưng pet ta, mang 3 pet, đổi pet mất lượt; thiết kế và luật ở nhánh claude/project-thread-4tftww (T-156, T-157). (2) Cả game đổi sang nét mịn, làm trận trước, rồi bản đồ, nhân vật, hang; thay hướng pixel T-091. Kiểu nét cụ thể chưa chốt (người dùng chọn "Vẽ lại") |
 | 2026-12-24 · T-159 | Chờ người dùng chơi thử | Trận 1v1 kiểu Nắng vàng thay trận ba ô: luật, sân, HUD, trang thử; nhánh claude/project-thread-4tftww | Xem dòng T-159 trong TODO. Chưa đo FPS trên máy có GPU; luật phụ vẫn là đề xuất; nút Túi chưa có vì chưa có luật |
+| 2026-12-24 · Quay lại pixel | Người dùng chốt | docs/art/CHOSEN.md dòng T-091-huong-render-v4 | Nguyên văn 02:53: "Quay lại 2.5D đi 3D và mượt tôi không thích, trôing xấu. Build lại 2.5D và pixel đi". Bỏ nét mịn (v3). T-153 mở lại: làm một phòng mẫu chất pixel thật trước, duyệt rồi mới làm tiếp |
+| 2026-12-24 · T-160 | Xong | Sửa nhỏ còn lại của T-140: toast xếp chồng (gia hạn khi trùng chữ, gỡ cái hết hạn sớm nhất), ô đất NPC chỉ có khi NPC hiện; ảnh docs/art/ingame/T-160; commit a43c9df | check 93 file/1068 test; e2e liên quan 21/21 |
 
 ## Đo hiệu năng M1
 
@@ -111,7 +113,7 @@ Cập nhật theo kết quả thực tế khi bắt đầu triển khai. Ghi cá
 
 - T-155 còn lại (việc dừng, dùng khi dựng HUD 1v1): chữ nổi nằm trong thẻ địch nên mờ theo `.is-down` khi đòn kết liễu (BattleScreen.ts:131/299, battle.css:103); vòng cuối lộ kết quả trước hình, thanh lệnh ẩn và nhắc "vòng cuối" ngay lúc chốt (BattleScreen.ts:493/618); nhỏ: Tập trung trên thẻ lệch nút Kỹ năng lúc sân diễn, người dùng chuột không tua được, chữ nổi ô phải có thể đè nhãn Vòng, ARCHITECTURE chưa ghi hợp đồng onRound(events,onBeat) và BattleStage.play(events,onShow).
 - T-140 còn lại: F5 khi màn kết quả boss còn mở thì mất lời cứu (cờ đã ghi, toast chưa hiện); ground.ts padCells vẫn tô ô đất ở (12; 18,5) khi Nhạn chưa xuất hiện; toast sửa lỗi và toast lời cứu đè nhau khi nạp bản lưu ca T-154.
-- Phần render M6 §5 còn thiếu (làm sau khi chốt nét mịn): hang đã thanh tẩy nhạt màu khi vào lại; Cờ Dấu Chân và nút node-hang-re-gai trên bản đồ M; Nhạn bị rễ trói sau boss ở Lòng Rễ trước trận; mô hình Nhạn thật (đang là khối tạm).
+- Phần render M6 §5 còn thiếu (làm theo pixel 2.5D): hang đã thanh tẩy nhạt màu khi vào lại; Cờ Dấu Chân và nút node-hang-re-gai trên bản đồ M; Nhạn bị rễ trói sau boss ở Lòng Rễ trước trận; mô hình Nhạn thật (đang là khối tạm).
 - Chờ người dùng: duyệt lời thoại cứu Nhạn và hai ý cốt truyện mới (docs/GDD-NARRATIVE.md chương I½).
 - Chưa kiểm chứng: docs/TODO.md trên main chưa có dòng T-156, T-157; thiết kế 1v1 chỉ thấy ở nhánh claude/project-thread-4tftww (GitHub, a054ea9). Số test và e2e nêu trong nhật ký 2026-12-23 là theo báo cáo PM, đợt viết tài liệu này không chạy lại.
 
