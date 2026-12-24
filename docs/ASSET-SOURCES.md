@@ -13,6 +13,8 @@
 | src/assets/duel-px/* (pet, nền rừng và hang, chân dung, khung bảng, biểu tượng của trận 1v1) | Dự án (ảnh C do Codex gpt-6.3-astra vẽ; mảnh khớp, nền nới, biểu tượng do Claude dựng bằng mã) | docs/art/proposals/T-161-pixel-net phương án C và bản vẽ véc-tơ scripts/duel/nguon/, sinh bằng scripts/duel/pixel/dung.sh | Nội bộ dự án | T-163. Cú nhìn sau, Bọ Đèn nhìn trước, nền rừng tách từ ảnh C; các pet còn lại đổi từ bản vẽ véc-tơ sang pixel cùng bảng 41 màu |
 | src/assets/fonts/dcvg-pixel-*.woff2 (phông DCVG Pixel) | The VT323 Project Authors; dự án chỉnh lại | dẫn xuất từ gói npm `@fontsource/vt323`, sinh bằng scripts/duel/pixel/font.py | SIL OFL 1.1 (src/assets/fonts/dcvg-pixel-LICENSE.txt) | T-163. Rộng theo từng chữ, đủ dấu tiếng Việt, vẽ lại vài chữ khó đọc |
 | - | - | - | - | Thêm một dòng khi nhập file. |
+| src/assets/pixel/<phòng>/ (nen, truoc, lua, vật cản, gờ, bậc, gai cửa, ánh lửa; `sources` ghi `claude`) | Dự án (Claude vẽ bằng code) | scripts/pixel/ham_nguc.py, kiểu C của docs/art/proposals/T-164-hang-dungeon/ | Nội bộ dự án | Không dùng asset ngoài; sinh lại bằng scripts/pixel/xuat-phong-mau.py (T-164) |
+| src/assets/fonts/dcvg-pixel-{400,700}.woff2 | The VT323 Project Authors, dự án sửa (đổi tên, thêm dấu tiếng Việt và nét đậm) | Cùng tệp với nhánh claude/project-thread-4tftww (T-163) | SIL OFL 1.1, dcvg-pixel-LICENSE.txt | HUD pixel trong phòng hang (T-164) |
 
 Nguồn mẫu đã chọn cho prototype: [Kenney Nature Kit](https://kenney.nl/assets/nature-kit), [Quaternius Ultimate Monsters](https://quaternius.com/packs/ultimatemonsters.html). Khi nhập, đối chiếu giấy phép của đúng pack và giữ ghi chú nguồn. Thiết kế pet chính nằm trong GAME-BRIEF.
 

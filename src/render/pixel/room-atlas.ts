@@ -88,6 +88,21 @@ export interface FlagArtDef {
   clue?: string;
 }
 
+/**
+ * Ngọn lửa cháy lặp của đuốc và chậu lửa (T-164), clip `chay`. Vị trí theo texel của phòng (không theo mét) vì đuốc là
+ * chi tiết gắn trên ảnh đã vẽ. `nen`: đuốc trên tường, vẽ ngay sau ảnh nền; `vat`: gắn trên vật `prop`, vẽ và mờ cùng
+ * vật đó; `truoc`: trên tường nam, vẽ sau lớp trước.
+ */
+export interface FlameDef {
+  sheet: string;
+  x: number;
+  y: number;
+  layer: 'nen' | 'vat' | 'truoc';
+  prop?: string;
+  /** Lệch nhịp để các đuốc không cháy đều tăm tắp. */
+  phaseMs: number;
+}
+
 /** Gờ đá có mặt gờ chứa điểm (x, z) (biên tính là trong), hoặc undefined. */
 export function ledgeUnder(ledges: readonly LedgeArtDef[], x: number, z: number): LedgeArtDef | undefined {
   return ledges.find((l) => Math.abs(x - l.box.x) <= l.box.w / 2 && Math.abs(z - l.box.z) <= l.box.d / 2);
@@ -105,12 +120,14 @@ export interface RoomManifest {
   braziers: BrazierArtDef[];
   encounters: EncounterArtDef[];
   flagArt: FlagArtDef[];
+  flames: FlameDef[];
   hud: { name: { sheet: string; x: number; y: number; text: string } };
-  /** Nguồn từng tệp: nét Codex dùng nguyên, hay ghép tạm từ hàm của Codex (chờ vẽ lại). */
+  /** Nguồn từng tệp: nét Codex dùng nguyên, ghép tạm từ hàm của Codex (chờ vẽ lại), hay cảnh vật Claude vẽ (T-164). */
   sources: Record<string, Source>;
 }
 
-export type Source = 'codex' | 'ghep-tam';
+const SOURCES = ['codex', 'ghep-tam', 'claude'] as const;
+export type Source = (typeof SOURCES)[number];
 
 /** Nhân vật dùng chung mọi phòng: `nguoi` (Nhà Chinh Phục), `bong` (bóng tiếp xúc), pet đi theo (`cu-la-ban`). */
 export interface ActorManifest {
@@ -183,8 +200,9 @@ function parseSheets(raw: Obj, where: string): Record<string, SheetDef> {
 function parseSources(raw: Obj): Record<string, Source> {
   const sources: Record<string, Source> = {};
   for (const [k, v] of Object.entries(obj(raw, 'sources', 'manifest'))) {
-    if (v !== 'codex' && v !== 'ghep-tam') throw new Error(`sources.${k} phải là codex hoặc ghep-tam`);
-    sources[k] = v;
+    const source = SOURCES.find((s) => s === v);
+    if (!source) throw new Error(`sources.${k} phải là một trong ${SOURCES.join(', ')}`);
+    sources[k] = source;
   }
   return sources;
 }
@@ -263,6 +281,19 @@ export function parseRoomManifest(raw: unknown): RoomManifest {
     if (v.clue !== undefined) a.clue = str(v, 'clue', where);
     return a;
   });
+  const flames = items(raw, 'flames', (v, where): FlameDef => {
+    const sheet = sheetRef(v, where);
+    if (!('chay' in sheets[sheet]!.clips)) throw new Error(`${where}.sheet "${sheet}" thiếu clip chay`);
+    const layer = str(v, 'layer', where);
+    if (layer !== 'nen' && layer !== 'vat' && layer !== 'truoc') throw new Error(`${where}.layer phải là nen, vat hoặc truoc`);
+    const flame: FlameDef = { sheet, x: num(v, 'x', where), y: num(v, 'y', where), layer, phaseMs: num(v, 'phaseMs', where) };
+    if (layer === 'vat') {
+      const prop = str(v, 'prop', where);
+      if (!props.some((p) => p.id === prop)) throw new Error(`${where}.prop "${prop}" không có trong props`);
+      flame.prop = prop;
+    }
+    return flame;
+  });
   const layers = obj(raw, 'layers', 'manifest');
   const name = obj(obj(raw, 'hud', 'manifest'), 'name', 'hud');
   return {
@@ -276,6 +307,7 @@ export function parseRoomManifest(raw: unknown): RoomManifest {
     braziers,
     encounters,
     flagArt,
+    flames,
     hud: { name: { sheet: sheetRef(name, 'hud.name'), x: num(name, 'x', 'hud.name'), y: num(name, 'y', 'hud.name'), text: str(name, 'text', 'hud.name') } },
     sources: parseSources(raw),
   };

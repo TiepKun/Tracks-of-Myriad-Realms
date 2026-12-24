@@ -53,3 +53,17 @@
 .dco-tag { color: #0d1a0a !important; background: #c8e68a; border-radius: 6px; padding: 0 8px; font-weight: 700; }
 .dco-msg { color: #c8e68a; }
 .dc-hud-keys { position: absolute; bottom: 14px; left: 14px; background: #1b2a1fcc; border: 1px solid #5d7a52; border-radius: 8px; padding: 4px 12px; font-size: 14px; color: #b6c4a8; white-space: nowrap; }
+
+/* T-164: HUD kiểu pixel khi đang ở phòng hang 2D (canvas .dc-hang2d đứng trước #ui). Góc vát 4 px, cùng bảng màu cảnh. */
+@font-face { font-family: "DCVG Pixel"; font-weight: 400; font-display: swap; src: url(../assets/fonts/dcvg-pixel-400.woff2) format("woff2"); }
+@font-face { font-family: "DCVG Pixel"; font-weight: 700; font-display: swap; src: url(../assets/fonts/dcvg-pixel-700.woff2) format("woff2"); }
+.dc-hang2d.is-on ~ #ui :is(.dc-hud, .dc-toast) { font-family: "DCVG Pixel", ui-monospace, monospace; font-synthesis: none; -webkit-font-smoothing: none; }
+.dc-hang2d.is-on ~ #ui :is(.dc-hud-region, .dc-hud-seeds, .dc-hud-kit, .dc-hud-hint, .dc-hud-keys, .dc-toast) {
+  background: #291f3d; color: #fff0be; border: 4px solid #a8623f; border-radius: 0; font-weight: 700;
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px); }
+.dc-hang2d.is-on ~ #ui :is(.dc-hud-region, .dc-hud-hint) { border-color: #ffb525; }
+/* Font vẽ trên lưới 16 px: chỉ dùng 16 hoặc 32 để nét không vỡ. Cửa sổ hẹp thì về 16. */
+.dc-hang2d.is-on ~ #ui :is(.dc-hud-region, .dc-hud-seeds, .dc-hud-hint, .dc-hud-keys, .dc-toast) { font-size: 32px; line-height: 28px; padding: 4px 12px; }
+.dc-hang2d.is-on ~ #ui .dc-hud-kit { top: 66px; }
+.dc-hang2d.is-on ~ #ui .dc-hud-hint { bottom: 72px; }
+@media (max-width: 1000px) { .dc-hang2d.is-on ~ #ui :is(.dc-hud-region, .dc-hud-seeds, .dc-hud-hint, .dc-hud-keys, .dc-toast) { font-size: 16px; line-height: 20px; } }

@@ -8,7 +8,7 @@ import { REGIONS } from '../../../src/core/data/regions';
 import { dungeonRegionView, roomOf } from '../../../src/core/state/dungeon';
 import { HERO_RADIUS } from '../../../src/core/world/move';
 import type { Collider } from '../../../src/core/world/region';
-import { roomProjection, ROOM_PROJ } from '../../../src/render/pixel/project';
+import { roomProjection, ROOM_PROJ, toTexel } from '../../../src/render/pixel/project';
 import { ACTOR_SHEETS, atlasCatalog, ledgeUnder, parseActorManifest, parseRoomManifest, withActors } from '../../../src/render/pixel/room-atlas';
 import type { RoomManifest } from '../../../src/render/pixel/room-atlas';
 import { colliderSortZ } from '../../../src/render/pixel/ysort';
@@ -170,10 +170,23 @@ describe.each(rooms)('atlas $dir', ({ dir, m }) => {
     expect(pngSize(dir, m.layers.truoc)).toEqual({ w: m.proj.w, h: m.proj.h });
     sheetsOk(dir, m);
   });
-  it('ghi nguồn từng tệp (nét Codex nguyên hay ghép tạm)', () => {
-    for (const s of Object.values(m.sheets)) expect(m.sources[s.file.replace(/\.png$/, '')]).toMatch(/^(codex|ghep-tam)$/);
+  it('ghi nguồn từng tệp (nét Codex nguyên, ghép tạm hay Claude vẽ)', () => {
+    for (const s of Object.values(m.sheets)) expect(m.sources[s.file.replace(/\.png$/, '')]).toMatch(/^(codex|ghep-tam|claude)$/);
     expect(m.sources['nen']).toBeDefined();
     expect(m.sources['truoc']).toBeDefined();
+  });
+  it('có đuốc cháy; mỗi ngọn nằm trong phòng, trên tường hoặc trên hình của đúng vật nó gắn', () => {
+    expect(m.flames.length).toBeGreaterThan(5);
+    for (const f of m.flames) {
+      expect(m.sheets[f.sheet]!.clips['chay']?.loop).toBe(true);
+      expect(f.x > 0 && f.x < m.proj.w && f.y > 0 && f.y < m.proj.h).toBe(true);
+      expect(f.prop !== undefined).toBe(f.layer === 'vat');
+      if (f.prop === undefined) continue;
+      const p = m.props.find((x) => x.id === f.prop)!;
+      const s = m.sheets[p.sheet]!;
+      const foot = toTexel(p, m.proj);
+      expect(f.x > foot.x - s.ax && f.x < foot.x - s.ax + s.w && f.y > foot.y - s.ay && f.y < foot.y - s.ay + s.h, f.prop).toBe(true);
+    }
   });
   it('không trùng tên tấm với atlas nhân vật', () => {
     for (const name of ACTOR_SHEETS) expect(m.sheets[name], name).toBeUndefined();
@@ -185,7 +198,7 @@ describe('atlas nhân vật dùng chung (chung/)', () => {
   it('đủ tấm, đúng cỡ ảnh', () => {
     for (const name of ACTOR_SHEETS) expect(a.sheets[name], name).toBeDefined();
     sheetsOk(ACTOR_DIR, a);
-    for (const s of Object.values(a.sheets)) expect(a.sources[s.file.replace(/\.png$/, '')]).toMatch(/^(codex|ghep-tam)$/);
+    for (const s of Object.values(a.sheets)) expect(a.sources[s.file.replace(/\.png$/, '')]).toMatch(/^(codex|ghep-tam|claude)$/);
   });
   it('người và pet có đủ dáng hai hướng; nhịp T-150 C (đi 480 ms, chạy 360 ms, pet nảy 600 ms)', () => {
     const total = (name: string, clip: string): number => {
@@ -243,6 +256,11 @@ describe('parseRoomManifest, parseActorManifest (test âm)', () => {
     const q = clone();
     q.flagArt = [{ id: 'x', sheet: 'gai-cua', x: 1, z: 1, sortZ: 1, flag: 'co', whenSet: true, clue: 3 }];
     expect(() => parseRoomManifest(q)).toThrow(/flagArt\[0\]\.clue/);
+    const flame = (over: Record<string, unknown>): Record<string, unknown> => ({ ...clone(), flames: [{ sheet: 'lua', x: 1, y: 1, layer: 'nen', phaseMs: 0, ...over }] });
+    expect(() => parseRoomManifest(flame({}))).not.toThrow();
+    expect(() => parseRoomManifest(flame({ sheet: 'gai-cua' }))).toThrow(/flames\[0\]\.sheet "gai-cua" thiếu clip chay/);
+    expect(() => parseRoomManifest(flame({ layer: 'tren' }))).toThrow(/flames\[0\]\.layer/);
+    expect(() => parseRoomManifest(flame({ layer: 'vat', prop: 'khong-co' }))).toThrow(/flames\[0\]\.prop "khong-co"/);
   });
   it('manifest thiếu các mảng vật có trạng thái thì coi như rỗng', () => {
     const a = clone();
@@ -250,8 +268,9 @@ describe('parseRoomManifest, parseActorManifest (test âm)', () => {
     delete a.braziers;
     delete a.encounters;
     delete a.flagArt;
+    delete a.flames;
     const m = parseRoomManifest(a);
-    expect([m.ledges, m.braziers, m.encounters, m.flagArt]).toEqual([[], [], [], []]);
+    expect([m.ledges, m.braziers, m.encounters, m.flagArt, m.flames]).toEqual([[], [], [], [], []]);
   });
   it('atlas nhân vật: thiếu tấm bắt buộc hay clip hỏng thì báo lỗi', () => {
     const actors = read(ACTOR_DIR) as Record<string, unknown>;

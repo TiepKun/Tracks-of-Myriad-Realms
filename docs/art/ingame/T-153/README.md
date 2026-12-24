@@ -1,5 +1,10 @@
 # T-153 · Phòng pixel 2D của Hang Rễ Gai
 
+**Từ T-164 (2026-12-24):** cảnh vật năm phòng vẽ theo kiểu "C · Hầm ngục đuốc lửa" (`scripts/pixel/ham_nguc.py`, đề xuất ở
+`docs/art/proposals/T-164-hang-dungeon/`). Ảnh trong thư mục này đã chụp lại theo cảnh mới, trừ `nam-phong.png`, `so-sanh.png`,
+`truoc-sau.png`, `phong-mau-di.gif` (giữ làm mốc cảnh cũ). Các mục "ghép tạm" bên dưới về sàn, vách, gốc rễ, trụ, gờ đá và bậc đã
+hết hiệu lực; phần còn chờ T-162 là người, pet, Đài Lửa, Lõi Gai, ổ boss, Nhạn và Hạt Mưa.
+
 Năm phòng đã nối vào game chính (mục "Bước 2 · Nối vào game chính"): ảnh `game-*.png` và `game-vao-hang.gif` chụp từ
 game thật. Các ảnh còn lại chụp từ trang `phong-mau.html?phong=<phòng>` trên bản production (Canvas 2D, khung 480×270 texel, ×4 ở 1920×1080,
 không làm mịn). Dữ liệu là vùng thật của từng phòng (`src/core/data/regions/hang-re-gai.ts`): vật cản, cổng, điểm xuất
