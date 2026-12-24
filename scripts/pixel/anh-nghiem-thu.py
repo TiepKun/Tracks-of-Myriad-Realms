@@ -10,6 +10,9 @@ Ra docs/art/ingame/T-153/:
 - so-sanh.png: trái là C-kham-pha (bản 1x của Codex T-161 C), phải là phòng mẫu (phong-mau-1x.png), cùng phóng ×2.
 - truoc-sau.png: trái là Cửa Rễ 3D cũ ở cửa bắc (ảnh 1280×720 của e2e t137), phải là phòng mẫu pixel 2D gần cùng chỗ
   đứng (phong-mau-1x.png ×2 = 960×540, đặt giữa ô 1280×720). Không phóng lẻ ảnh nào.
+- nam-phong.png (bước 2): năm phòng Hang Rễ Gai cạnh nhau (bản 1x của ảnh nghiệm thu từng phòng, ô thứ sáu là Nhạn bị
+  rễ trói ở Lòng Rễ thu từ ảnh ×4 về 1x đúng lưới), lưới 3 × 2 phóng ×2 nearest. Chạy riêng:
+      python3 -B scripts/pixel/anh-nghiem-thu.py nam-phong
 """
 from pathlib import Path
 
@@ -86,7 +89,26 @@ def before_after():
     print(path.relative_to(ROOT), img.size)
 
 
+def five_rooms():
+    cells = [Image.open(OUT / f).convert('RGB') for f in
+             ('phong-mau-1x.png', 'loi-gai-1x.png', 'hanh-lang-gai-1x.png', 'them-re-1x.png', 'long-re-1x.png')]
+    big = Image.open(OUT / 'long-re-nhan.png').convert('RGB')
+    small = big.resize((big.width // 4, big.height // 4), Image.Resampling.NEAREST)
+    assert small.resize(big.size, Image.Resampling.NEAREST).tobytes() == big.tobytes(), 'ảnh ×4 không đúng lưới'
+    cells.append(small)
+    gap = 4
+    w, h = cells[0].size
+    img = Image.new('RGB', (3 * w + 2 * gap, 2 * h + gap), BG)
+    for i, c in enumerate(cells):
+        img.paste(c, ((i % 3) * (w + gap), (i // 3) * (h + gap)))
+    img = up(img)
+    path = OUT / 'nam-phong.png'
+    img.save(path, optimize=True)
+    print(path.relative_to(ROOT), img.size)
+
+
 if __name__ == '__main__':
-    gif()
-    compare()
-    before_after()
+    import sys
+    jobs = {'gif': gif, 'so-sanh': compare, 'truoc-sau': before_after, 'nam-phong': five_rooms}
+    for name in sys.argv[1:] or ['gif', 'so-sanh', 'truoc-sau']:
+        jobs[name]()

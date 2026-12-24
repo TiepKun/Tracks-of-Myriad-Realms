@@ -1,10 +1,102 @@
-# T-153 bước 1 · Phòng mẫu pixel 2D: Cửa Rễ (Hang Rễ Gai, phòng 1)
+# T-153 · Phòng pixel 2D của Hang Rễ Gai
 
-Ảnh chụp từ trang `phong-mau.html` trên bản production (Canvas 2D, khung 480×270 texel, ×4 ở 1920×1080, không làm mịn).
-Dữ liệu là vùng thật `HRG_CUA_RE` (`src/core/data/regions/hang-re-gai.ts`): vật cản, cổng, điểm xuất hiện. Cửa bắc khóa
-theo luật hang của core (`dungeonRegionView`), lời gợi ý lấy từ `findInteractable` của game chính.
+Ảnh chụp từ trang `phong-mau.html?phong=<phòng>` trên bản production (Canvas 2D, khung 480×270 texel, ×4 ở 1920×1080,
+không làm mịn). Dữ liệu là vùng thật của từng phòng (`src/core/data/regions/hang-re-gai.ts`): vật cản, cổng, điểm xuất
+hiện, gờ đá, vật tương tác. Trạng thái phòng (gai cửa, trận đã thắng, Đài đã thắp, cờ) lấy theo luật hang của core qua
+`roomStateOf` (`src/game/room-state.ts`), lời gợi ý lấy từ `findInteractable` của game chính.
 
-## Ảnh
+## Bước 2 · Bốn phòng còn lại (người dùng duyệt phòng mẫu lúc 10:35: "1 xong đợi gpt thì chỉnh 2")
+
+`nam-phong.png`: năm phòng cạnh nhau (bản 1x, lưới 3 × 2 phóng ×2; ô cuối là Nhạn bị rễ trói ở Lòng Rễ).
+
+### Ảnh
+
+| Tệp | Nội dung |
+|---|---|
+| `loi-gai.png`, `loi-gai-1x.png` | Lõi Gai: Lõi Gai (lồng rễ ôm cụm tinh thể, tim ngọc) giữa phòng, gân gai hồng lan khắp sàn. Bản 1x phóng ×4 nearest ra đúng ảnh lớn (e2e kiểm, lệch 0). |
+| `loi-gai-dai.png` | `?dai=1`: Đài Lửa Tinh 1 đang cháy (khung T-149 C), ánh lửa hắt lên sàn. |
+| `loi-gai-xong.png` | `?xong=1`: Lõi đã vỡ (gốc rễ cụt, mảnh tinh thể), gai cửa bắc tan. |
+| `hanh-lang-gai.png`, `-1x.png` | Hành Lang Gai: hành lang hẹp 16 × 34 m, bốn trụ rễ xoắn, ba ổ quái ngang hành lang ở điểm gặp, ánh tím than. |
+| `hanh-lang-gai-xong.png` | `?xong=1`: cửa bắc sang Thềm Rễ đã mở (gai tan). |
+| `them-re.png`, `-1x.png` | Thềm Rễ: Gờ Đá phụ chưa có bậc (đá vụn dưới mép), ánh hổ phách ấm của phòng nghỉ. |
+| `them-re-bac.png` | `?bac=1`: bậc Ốc dựng, Nhà Chinh Phục đứng trên mặt gờ cao 0,9 m cạnh Hạt Mưa. |
+| `them-re-dai.png` | `?dai=1`: Đài Lửa Tinh 2 cháy giữa các phiến đá nghỉ. |
+| `long-re.png`, `-1x.png` | Lòng Rễ: ổ rễ của Mẹ Rễ Ngược (tim thịt rễ đỏ) ở điểm gặp, khối vách rễ đông, ánh đỏ. |
+| `long-re-nhan.png` | Nhạn bị rễ trói trước vách rễ sau lưng boss (chưa có cờ `nhan-duoc-cuu`). |
+| `long-re-xong.png` | `?xong=1` (thắng boss, đặt cờ cứu): kén rễ tan, ổ rễ tàn. |
+
+### Khác nhau giữa các phòng (M6, T-093 B)
+
+| Phòng | Điểm nhấn | Màu |
+|---|---|---|
+| Cửa Rễ | Cổng đá, hai cột, Khe Gai ở mép nam, ổ Nấm Ô | Tím đá, ánh ấm từ Khe Gai |
+| Lõi Gai | Lõi Gai giữa phòng, gân gai hồng, Đài Lửa 1 | Hồng tinh thể đậm nhất hang, Đài là điểm ấm duy nhất |
+| Hành Lang Gai | Hành lang hẹp, bốn trụ rễ xoắn cao ~4 m, ba ổ quái | Sàn sâu tối hơn, ánh tím than (V của B) |
+| Thềm Rễ | Gờ Đá phụ (mặt gờ sáng hơn sàn), phiến đá nghỉ, Đài Lửa 2 | Hổ phách ấm (D, R, M của B), ít gai nhất |
+| Lòng Rễ | Không cửa đi tiếp; vách rễ lớn sau lưng boss, ổ rễ boss, Nhạn bị trói | Đỏ thịt rễ (D, RED, P của B, WINE của C), sàn tối nhất |
+
+### Nguồn từng hình (bước 2)
+
+Không dùng asset ngoài. Hình vẽ bằng hàm và bảng màu của Codex: `docs/art/proposals/T-161-pixel-net/b-build.py`, `c-build.py`
+(như bước 1); khung Đài Lửa Tinh từ `docs/art/proposals/T-149-vfx-hang-gif/c-dai-lua-kich.png`, `c-dai-lua-chay.png`
+(bộ C người dùng chọn; dải lưu ×4, mỗi ô 4×4 một màu nên thu về 1 texel không mất nét, script kiểm); bảng màu "Nhạn" từ
+`docs/art/proposals/T-093-hang-re-gai/b-bang-mau.json` (B người dùng chọn). Nét dùng chung: `scripts/pixel/phong_ve.py`.
+
+| Tệp (`src/assets/pixel/<phòng>/`) | Hình | Nguồn |
+|---|---|---|
+| `chung/nguoi.png`, `cu-la-ban.png`, `bong.png` | Nhà Chinh Phục, Cú La Bàn, bóng | Như bước 1, chuyển sang thư mục dùng chung (giống từng điểm ảnh). |
+| `*/nen.png` | Sàn, vách bắc, vách hai bên, cửa bắc, ánh, chi tiết sàn | Như bước 1 (hàm của B, bố cục ghép tạm). Thêm bảng ánh `tim` (V0..V2), `am` (D, R, M), `do` (D, WINE, RED, P) ghép từ bảng B và C. Lòng Rễ không có cửa bắc, cột, dấu khắc. |
+| `*/truoc.png` | Lối nam ở mép nam | Ghép tạm như bước 1 (Lòng Rễ: lấp lánh màu P). |
+| `*/gai-cua.png` | Gai chặn cửa đi tiếp khi phòng chưa xong | Ghép tạm như bước 1. Có ở Lõi Gai, Hành Lang Gai; Thềm Rễ (không trận) và Lòng Rễ (không cửa) không có. |
+| `*/vach-re-*.png` (khoi) | Khối vách rễ (vật cản hộp) | Ghép tạm như bước 1 (`root_block`). |
+| `loi-gai/tinh-the.png` | Cụm tinh thể (vật cản tròn) | Codex nguyên: `crystals()` của B. |
+| `*/dai-lua.png` | Đài Lửa Tinh: tắt (1 khung), kích (14 khung, 70 ms), cháy (12 khung, 90 ms, lặp) | Ghép tạm: chân đài = `stone_column()` B rút còn hai khối; lửa = khung T-149 C; khung tắt = khung đầu đổi màu lửa sang tro (bậc N của B). |
+| `*/anh-lua-N.png` | Ánh lửa hắt lên sàn khi đã thắp | Ghép tạm: `reflected(fire=True)` của B áp lên bản sao ảnh nền, lấy phần khác. |
+| `loi-gai/loi-gai.png`, `loi-gai-vo.png` | Lõi Gai (trước khi thắng), Lõi vỡ (sau khi thắng) | Ghép tạm: lồng `thorn()` ôm `crystals()` lớn, tim `gem()`; bản vỡ: `thorn(distant)` cụt, tinh thể nhỏ. |
+| `loi-gai/nen.png` (gân) | Gân gai hồng lan từ Lõi | Ghép tạm: mẫu vết nứt của `grotto()` B tô bằng Q0..Q3, có nhánh. |
+| `hanh-lang-gai/tru-re-tay.png`, `tru-re-dong.png` | Bốn trụ rễ (vật cản tròn r 1,3 m; hai tấm, trụ đông lật ngang) | Ghép tạm: ba rễ `thorn()` xoắn lên ~4 m, ngọn tỏa gai, `crystals()` ở chân. |
+| `them-re/go-go-them-re.png` | Gờ Đá phụ 6 × 4 m cao 0,9 m | Ghép tạm: mặt trên `rock_floor()` đổi lên một bậc sáng, mặt nam `floor_face()`, `boulder()` ở góc, rễ vắt mặt tây. |
+| `them-re/bac-go-them-re.png` | Hai bậc Ốc dựng (đúng `steps` của gờ, hiện khi có cờ `bac:hrg-them-re`) | Ghép tạm: khối bậc kiểu bậc cổng `gate()` B, vết nhớt hồng. |
+| `them-re/da-vun-go-them-re.png` | Đá vụn dưới mép gờ (khi chưa có bậc) | Ghép tạm: `boulder()` chồng nhau, `sparkle()`. |
+| `them-re/hat-them-re.png` | Hạt Mưa trên mặt gờ (khi có bậc) | Ghép tạm: giọt `gem()` vàng ấm (màu đèn manh mối), `sparkle()`. |
+| `them-re/nen.png` (phiến đá) | Phiến đá nghỉ quanh Đài | Ghép tạm: đa giác bậc N như mặt `boulder()`. |
+| `long-re/vach-re-sau.png` | Vách rễ sau lưng boss (vật cản hộp 24 × 2 m) | Ghép tạm: khối tối, rễ `thorn()` lớn vươn lên vách bắc, rễ ngang `thorn(distant)`, gân thịt rễ đỏ, `crystals()`. |
+| `long-re/o-me-re.png`, `o-me-re-tan.png` | Ổ rễ của Mẹ Rễ Ngược (trước khi thắng), ổ tàn (sau khi thắng) | Ghép tạm: rễ `thorn()` tỏa sát sàn và vòng gai vươn lên quanh tim `gem()` bảng thịt rễ; bản tàn: `thorn(distant)` cụt. |
+| `long-re/ken-nhan.png` | Nhạn bị rễ trói (hiện tới khi có cờ `nhan-duoc-cuu`) | Ghép tạm: kén rễ `thorn()` quấn chéo, khe lộ áo choàng lục và băng tay vàng, tóc bạc búi cao (bảng "Nhạn" của T-093 B). Hình Nhạn T-093 B (20×26) nhỏ hơn lưới nhân vật T-161 (43×56) nên không dán, không phóng. |
+| `*/bang-ten.png` | Bảng tên phòng | Codex nguyên như bước 1. Ghép tạm nhỏ: chữ `m` in đậm của font B dính thành khối, bảng tên dùng `m` 7 cột (chỉ "Thềm Rễ" có chữ này). |
+
+### Ghép tạm, chờ T-162 (Codex vẽ lại khi có credit)
+
+Khuôn như bước 1 (T-161: PNG nền trong suốt đúng lưới texel, cùng cỡ khung và điểm chân). T-162 thay hình bằng cách thay
+PNG và `manifest.json` của từng thư mục, không sửa code (renderer đọc mọi thứ từ manifest).
+
+- **Hình boss Mẹ Rễ Ngược trên bản đồ: chờ** (chưa có hình cỡ lưới T-161; phòng chỉ có ổ rễ ở điểm gặp).
+- Nhạn: dáng bị trói thật (mặt, tay), dáng đứng sau khi được cứu.
+- Mọi tấm ghi "ghép tạm" trong bảng trên và ở bước 1: Đài Lửa (chân đài), Lõi Gai và Lõi vỡ, trụ rễ, gờ đá, bậc, đá
+  vụn, Hạt Mưa, vách rễ sau, ổ rễ, kén Nhạn, gai cửa, khối vách rễ, gốc rễ, bố cục sàn và vách, lối nam.
+- Quái đứng ở điểm gặp của Cửa Rễ và Hành Lang Gai (hiện chỉ có ổ tinh thể trên sàn).
+
+### Dựng tổng quát
+
+- **Script** `scripts/pixel/xuat-phong-mau.py`: một bảng cấu hình mỗi phòng (`CUA_RE`, `LOI_GAI`, `HANH_LANG`, `THEM_RE`,
+  `LONG_RE`), ghi `src/assets/pixel/<phòng>/` và `src/assets/pixel/chung/` (nhân vật dùng chung). Cửa Rễ ra đúng từng
+  điểm ảnh của bước 1. Tất định (seed cố định): chạy lại không đổi tệp nào.
+- **Manifest** (`parseRoomManifest`, `src/render/pixel/room-atlas.ts`): `props` (một tấm mỗi vật cản), `gates`
+  (`whenLocked`), `ledges` (khối gờ: mặt gờ và độ cao chép từ vùng), `braziers` (clip `tat`/`kich`/`chay`, tấm ánh lửa),
+  `encounters` (`whenCleared`), `flagArt` (`flag`, `whenSet`). Vật có chân nằm trên mặt gờ (`ledgeUnder`) được vẽ nâng
+  theo độ cao gờ. Test `tests/render/pixel/room-atlas.test.ts` kiểm hai chiều với dữ liệu vùng cho cả năm phòng.
+- **Nạp** (`src/render/pixel/room-assets.ts`): `pixelRoomAtlas(id vùng hoặc thư mục)` trả manifest đã gộp nhân vật,
+  `loadRoomImages(manifest)`; Vite gom mọi atlas qua `import.meta.glob`.
+- **RoomView2D**: `new RoomView2D(canvas, manifest, images)`, `resize(devW, devH)`,
+  `render(frame: RoomFrame, opts) → RoomRenderInfo` (`order`, `faded`, `braziers`…). `RoomFrame` = `RoomState` +
+  `hero`, `pet`, `timeMs`. Đài Lửa: chưa thắp → `tat`; vừa thắp trong lúc xem → `kich` rồi `chay`; đã thắp từ trước → `chay`.
+- **Thứ tự sâu với gờ đá** (`actorInFrontOfLedge`, `src/render/pixel/ysort.ts`): người đứng trên mặt gờ luôn vẽ sau
+  khối gờ; ngoài mặt gờ theo luật hộp. Người dưới sàn phía bắc gờ bị khối che thì khối mờ 35%.
+- **Đi lại** (`src/game/room-walk.ts`): độ cao chỗ đứng theo `groundHeight` của core (cờ bậc mở gờ), `setFlags`, đồng hồ khung.
+
+## Bước 1 · Phòng mẫu Cửa Rễ
+
+### Ảnh
 
 | Tệp | Nội dung |
 |---|---|
@@ -22,13 +114,13 @@ theo luật hang của core (`dungeonRegionView`), lời gợi ý lấy từ `fi
 | `so-sanh.png` | Trái: `c-kham-pha-1x.png` (T-161 C, chuẩn chất hình). Phải: phòng mẫu. Cùng phóng ×2. |
 | `truoc-sau.png` | Trái: Cửa Rễ 3D cũ ở cửa bắc (ảnh 1280×720 của e2e `t137-hang-re-gai`). Phải: phòng mẫu pixel 2D gần cùng chỗ đứng (`phong-mau-1x.png` ×2). |
 
-## Nguồn từng hình
+### Nguồn từng hình
 
 Không dùng asset ngoài, không đọc ảnh nào. Mọi hình vẽ bằng chính hàm vẽ của Codex trong
 `docs/art/proposals/T-161-pixel-net/c-build.py` (C, lưới 480×270) và `b-build.py` (B, lưới 320×180). Hình của B giữ
 nguyên lưới texel (một texel B = một texel của khung 480×270), không phóng lẻ. Script xuất: `scripts/pixel/xuat-phong-mau.py`.
 
-| Tệp (`src/assets/pixel/cua-re/`) | Hình | Nguồn |
+| Tệp (`src/assets/pixel/cua-re/`; ba tấm nhân vật nay ở `chung/`) | Hình | Nguồn |
 |---|---|---|
 | `nguoi.png` | Nhà Chinh Phục đi (43×56) | **Codex nguyên**: `walker()` của C. Codex chỉ vẽ một nét bước, nhìn sang phải. Nhìn trái = lật ngang. |
 | | Khung nhún khi đi/chạy | **Ghép tạm**: chính nét đó dời lên 1 texel (nhịp T-150 C: đi 480 ms, chạy 360 ms). |
@@ -47,7 +139,7 @@ nguyên lưới texel (một texel B = một texel của khung 480×270), không
 mọi hình ghi "ghép tạm" ở trên; vòng đi thật của Nhà Chinh Phục (nhiều khung, các hướng trước/sau/ngang); vòng đi
 và dáng sau lưng của Cú La Bàn; Nấm Ô Nhiễm Gai đứng ở điểm gặp (chưa vẽ trên bản đồ); Khe Gai rõ hơn (ánh tím, khe gai).
 
-## Cách dựng
+### Cách dựng
 
 - Phép chiếu (`src/render/pixel/project.ts`, `ROOM_PROJ`): `texel_x = 64 + x·32`, `texel_y = 112 + z·24 − cao·32`
   (mét của vùng → texel; sàn co theo z, vật dựng đứng giữ nguyên). Ảnh nền 768×832 texel. Camera bám người, kẹp trong ảnh.
@@ -72,13 +164,18 @@ và dáng sau lưng của Cú La Bàn; Nấm Ô Nhiễm Gai đứng ở điểm 
 ## Lệnh
 
 ```sh
-python3 -B scripts/pixel/xuat-phong-mau.py      # xuất atlas (cần Python có Pillow; nét Codex dựng bằng Pillow 11.3)
-npm run build && npx vite preview --port 4187   # mở http://localhost:4187/phong-mau.html (npm run dev: /phong-mau.html)
-DCVG_PORT=4187 DCVG_T153_SHOTS=1 npx playwright test tests/e2e/t153-phong-mau.e2e.ts   # 8 ca, ghi ảnh vào thư mục này
-DCVG_PORT=4187 npx playwright test tests/e2e/t137-hang-re-gai.e2e.ts   # chụp Cửa Rễ 3D cũ cho truoc-sau.png
-python3 -B scripts/pixel/anh-nghiem-thu.py      # ghép phong-mau-di.gif, so-sanh.png, truoc-sau.png từ ảnh e2e
+python3 -B scripts/pixel/xuat-phong-mau.py            # xuất atlas mọi phòng (cần Python có Pillow; nét Codex dựng bằng Pillow 11.3)
+python3 -B scripts/pixel/xuat-phong-mau.py them-re --xem /tmp/xem   # một phòng, kèm ảnh xem nhanh (không ghi vào repo)
+npm run build && npx vite preview --port 4187         # mở http://localhost:4187/phong-mau.html?phong=loi-gai (npm run dev: /phong-mau.html)
+DCVG_PORT=4187 DCVG_T153_SHOTS=1 npx playwright test tests/e2e/t153-phong-hang.e2e.ts   # bước 2: 14 ca, ghi ảnh vào thư mục này
+DCVG_PORT=4187 DCVG_T153_SHOTS=1 npx playwright test tests/e2e/t153-phong-mau.e2e.ts    # bước 1: 8 ca (Cửa Rễ)
+python3 -B scripts/pixel/anh-nghiem-thu.py nam-phong  # ghép nam-phong.png từ ảnh nghiệm thu
+python3 -B scripts/pixel/anh-nghiem-thu.py            # bước 1: phong-mau-di.gif, so-sanh.png, truoc-sau.png
 npm run check
 ```
 
-Tham số trang: `?xong=1` phòng đã xong · `?x=&z=` chỗ đứng (mét) · `?px=&pz=` chỗ pet · `?nhin=trai` ·
-`?vao=tu-sau` · `?pet=0` · `?luoi=1` · `?va-cham=1` · `?e2e=1` (đầu dò `window.__phongMau`) · `?dung=1` (dừng vòng tự chạy).
+Tham số trang: `?phong=<thư mục hoặc id vùng>` (mặc định `cua-re`; `loi-gai`, `hanh-lang-gai`, `them-re`, `long-re`) ·
+`?xong=1` phòng đã xong (gai cửa tan, Lõi vỡ; phòng boss: thắng boss, cờ cứu Nhạn) · `?dai=1` Đài đã thắp ·
+`?bac=1` bậc gờ đá đã dựng · `?vao=<điểm xuất hiện>` (ví dụ `dai`, `tu-sau`) · `?x=&z=` chỗ đứng (mét) · `?px=&pz=` chỗ
+pet · `?nhin=trai` · `?pet=0` · `?luoi=1` · `?va-cham=1` · `?e2e=1` (đầu dò `window.__phongMau`) · `?dung=1` (dừng vòng
+tự chạy). Phím **E** cạnh Đài chưa thắp: thắp (giả lập lệnh, không lưu).
