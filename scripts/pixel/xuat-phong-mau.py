@@ -419,10 +419,15 @@ def floor_roots(a):
 
 
 def foreground():
+    """Trả (vách hai bên, lớp trước). Vách hai bên ghép vào ảnh nền: vách đứng ở x ≤ 0 và x ≥ rộng phòng, góc nhìn 3/4
+    thẳng hướng bắc không thấy mặt vách bên nên vách không bao giờ ở trước nhân vật (review T-153: trước đây vách nằm ở
+    lớp trước và cắt mép người đi sát vách). Lớp trước chỉ còn Khe Gai ở mép nam. Cùng thứ tự gọi rng như bản đầu nên
+    hình không đổi."""
     rng.seed(1532)
+    walls = Art((W, H))
+    side_wall(walls, 0, LEFT, 1)
+    side_wall(walls, W - RIGHT, W, -1)
     a = Art((W, H))
-    side_wall(a, 0, LEFT, 1)
-    side_wall(a, W - RIGHT, W, -1)
     # Khe Gai: hai rễ gai lớn ôm lối xuống, gai hồng phát sáng.  # GHÉP TẠM
     l, r = GAP
     b.thorn(a, [(l - 60, H + 24, 15), (l - 34, SOUTH + 22, 12), (l - 12, SOUTH, 9), (l + 4, SOUTH - 12, 5),
@@ -433,7 +438,7 @@ def foreground():
     b.crystals(a, r + 36, H - 4, 32, 1)
     for x, y in [(l - 20, SOUTH - 26), (r + 18, SOUTH - 30), (l + 8, SOUTH + 30), (r - 10, SOUTH + 34)]:
         b.sparkle(a, x, y, 2, Q4)
-    return a.im
+    return walls.im, a.im
 
 
 def root_block(x0, x1, z0, z1, height, seed, face_left):
@@ -564,7 +569,8 @@ def build():
         sheets[name] = sheet
 
     nen = background()
-    truoc = foreground()
+    walls, truoc = foreground()
+    nen.alpha_composite(walls)
     nen.save(OUT / 'nen.png', optimize=True)
     truoc.save(OUT / 'truoc.png', optimize=True)
     files['nen'] = 'ghep-tam'
@@ -609,7 +615,8 @@ def build():
         'layers': {'nen': 'nen.png', 'truoc': 'truoc.png'},
         'sheets': sheets,
         'props': props,
-        'gates': [{'gateId': 'cua-hrg-2', 'sheet': 'gai-cua', 'x': 10, 'z': 0.4, 'whenLocked': True}],
+        # Gai vẽ ở z 0,4 nhưng nằm trong ô cửa của vách bắc: khóa sâu 0 để người áp sát cửa (z ≥ 0,35) luôn ở trước gai.
+        'gates': [{'gateId': 'cua-hrg-2', 'sheet': 'gai-cua', 'x': 10, 'z': 0.4, 'sortZ': 0, 'whenLocked': True}],
         'hud': {'name': {'sheet': 'bang-ten', 'x': 8, 'y': 8, 'text': 'Cửa Rễ'}},
         'sources': files,
     }

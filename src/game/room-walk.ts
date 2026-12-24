@@ -1,4 +1,4 @@
-import { HERO_RADIUS, inputToDir, stepHero } from '../core/world/move';
+import { HERO_RADIUS, HERO_RUN_SPEED, HERO_WALK_SPEED, inputToDir, stepHero } from '../core/world/move';
 import type { MoveInput, Vec2 } from '../core/world/move';
 import type { RegionDef } from '../core/world/region';
 import { FOLLOW_GAP, FOLLOWER_RADIUS, FollowTrail } from './follow';
@@ -8,9 +8,8 @@ import { FOLLOW_GAP, FOLLOWER_RADIUS, FollowTrail } from './follow';
 // thật (cùng hàm game chính dùng), pet theo vệt bằng `FollowTrail`. Camera 2D không xoay nên hướng phím theo màn hình
 // chính là hướng thế giới (lên = −z, phải = +x), như `screenToWorldDir` với yaw 0.
 
-/** Tốc độ như src/main.ts (T-152): đi 5 m/s, giữ Shift chạy 7 m/s. */
-export const HERO_WALK_SPEED = 5;
-export const HERO_RUN_SPEED = 7;
+/** Cùng tốc độ với cảnh 3D (hằng số ở core/world/move.ts): đi 5 m/s, giữ Shift chạy 7 m/s. */
+export { HERO_RUN_SPEED, HERO_WALK_SPEED };
 const MOVED = 1e-4;
 
 /** Phần trạng thái lớp hiển thị cần để vẽ một nhân vật (chỉ đọc). */

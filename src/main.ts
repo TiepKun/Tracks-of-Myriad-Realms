@@ -43,7 +43,7 @@ import type { OutfitId } from './core/data/outfits';
 import { heroOutfit, outfitRows } from './core/state/outfit';
 import type { Interactable } from './core/world/region';
 import { groundHeight } from './core/world/ground';
-import { HERO_RADIUS, inputToDir, stepHero } from './core/world/move';
+import { HERO_RADIUS, HERO_RUN_SPEED, HERO_WALK_SPEED, inputToDir, stepHero } from './core/world/move';
 import type { Vec2 } from './core/world/move';
 import { AssetCache } from './render/AssetCache';
 import { BattleStage } from './render/BattleStage';
@@ -57,9 +57,6 @@ import { Renderer } from './render/Renderer';
 import { RegionScene } from './render/RegionScene';
 import { VfxLayer } from './render/Vfx';
 import { setStill, stillFromSearch } from './render/still';
-
-const HERO_SPEED = 5; // m/s
-const HERO_RUN_SPEED = 7; // m/s, giữ Shift (T-152, GDD-NARRATIVE: tăng tốc bằng Shift). Bước chạy 7×0,36 = 2,52 m ≈ bước đi 5×0,48 = 2,4 m nên chân không trượt.
 
 setStill(stillFromSearch(window.location.search));
 const canvas = document.getElementById('game') as HTMLCanvasElement;
@@ -206,7 +203,7 @@ renderer.onTick((dt) => {
   const dir = screenToWorldDir(inputToDir(input.read()), rig.yaw); // phím theo màn hình -> hướng thế giới (T-109)
   const persistent = session?.getState().persistent;
   const running = input.running();
-  pos = stepHero(pos, dir, running ? HERO_RUN_SPEED : HERO_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
+  pos = stepHero(pos, dir, running ? HERO_RUN_SPEED : HERO_WALK_SPEED, dt * 1000, current.def, HERO_RADIUS, persistent?.flags ?? []);
   current.update(dt);
   hero.setPosition(pos.x, pos.z, heroY);
   const before = trail.position;

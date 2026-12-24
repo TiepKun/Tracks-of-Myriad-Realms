@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HRG_CUA_RE } from '../../../src/core/data/regions/hang-re-gai';
+import { HERO_RADIUS } from '../../../src/core/world/move';
 import type { Collider } from '../../../src/core/world/region';
 import { ROOM_PROJ } from '../../../src/render/pixel/project';
 import { parseRoomManifest } from '../../../src/render/pixel/room-atlas';
@@ -47,6 +48,8 @@ describe('atlas Cửa Rễ', () => {
       const i = HRG_CUA_RE.interactables.find((x) => x.id === g.gateId);
       expect(i?.kind).toBe('gate');
       expect(Math.abs(i!.x - g.x)).toBeLessThan(0.5);
+      // Gai nằm trong ô cửa ở vách bắc: người áp sát cửa (chân ở z ≥ bán kính) luôn vẽ sau, không bị gai che (review T-153).
+      expect(g.sortZ).toBeLessThan(HERO_RADIUS);
     }
   });
   it('bảng tên là tên vùng', () => {
@@ -100,5 +103,8 @@ describe('parseRoomManifest (test âm)', () => {
     const d = clone();
     (d.sources as Record<string, unknown>)['nen'] = 'tu-ve';
     expect(() => parseRoomManifest(d)).toThrow(/sources\.nen/);
+    const e = clone();
+    delete ((e.gates as Record<string, unknown>[])[0]!).sortZ;
+    expect(() => parseRoomManifest(e)).toThrow(/gates\[0\]\.sortZ/);
   });
 });

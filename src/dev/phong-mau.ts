@@ -9,7 +9,7 @@ import { RoomWalk } from '../game/room-walk';
 import type { RoomFrame } from '../game/room-walk';
 import { KeyInput } from '../render/Input';
 import { RoomView2D, VIEW_MIN } from '../render/pixel/RoomView2D';
-import type { RoomImages, RoomRenderInfo } from '../render/pixel/RoomView2D';
+import type { RoomImages, RoomRenderInfo, RoomRenderOptions } from '../render/pixel/RoomView2D';
 import { parseRoomManifest } from '../render/pixel/room-atlas';
 
 // T-153 bước 1. Trang phòng mẫu pixel 2D (phong-mau.html): phòng 1 Cửa Rễ của Hang Rễ Gai với dữ liệu vùng thật
@@ -70,7 +70,7 @@ function loadImages(): Promise<RoomImages> {
 const canvas = document.getElementById('man') as HTMLCanvasElement;
 const hintEl = document.querySelector('.pm-goi-y') as HTMLElement;
 const input = new KeyInput(window);
-const renderOpts = {
+const renderOpts: RoomRenderOptions = {
   wholeTexel: flag('luoi'),
   debug: flag('va-cham') ? { colliders: region.colliders, interactables: region.interactables } : undefined,
 };
@@ -90,19 +90,40 @@ async function main(): Promise<void> {
   const view = new RoomView2D(canvas, manifest, images);
   let info: RoomRenderInfo | null = null;
   let frames = 0;
-  const fit = (): void => {
-    const dpr = window.devicePixelRatio || 1;
-    view.resize(Math.round(canvas.clientWidth * dpr), Math.round(canvas.clientHeight * dpr));
-  };
-  const draw = (): void => {
-    info = view.render(frame(), renderOpts);
+  /** Vẽ một khung. `dtMs` cho nhịp mờ dần của vật che; bỏ trống (test tự bước) thì vật che nhảy thẳng tới độ đục đích. */
+  const draw = (dtMs?: number): void => {
+    info = view.render(frame(), dtMs === undefined ? renderOpts : { ...renderOpts, dtMs });
     frames++;
     const text = hint();
     hintEl.hidden = text === null;
     if (text !== null && hintEl.textContent !== text) hintEl.textContent = text;
   };
-  fit();
-  window.addEventListener('resize', fit);
+  const fitTo = (devW: number, devH: number): void => {
+    view.resize(devW, devH);
+    draw();
+  };
+  const fitRounded = (): void => {
+    const dpr = window.devicePixelRatio || 1;
+    fitTo(Math.round(canvas.clientWidth * dpr), Math.round(canvas.clientHeight * dpr));
+  };
+  fitRounded();
+  // Cỡ canvas lấy đúng số điểm ảnh vật lý của khung (devicePixelContentBoxSize). Ở DPR lẻ (1,25; 1,5) làm tròn
+  // clientWidth × dpr có thể lệch 1 điểm ảnh, trình duyệt lấy mẫu lại và texel không còn đều. Trình duyệt chưa có
+  // (Safari) thì dùng cách làm tròn.
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver((entries) => {
+      const dev = entries[0]?.devicePixelContentBoxSize?.[0];
+      if (dev) fitTo(dev.inlineSize, dev.blockSize);
+      else fitRounded();
+    });
+    try {
+      ro.observe(canvas, { box: 'device-pixel-content-box' });
+    } catch {
+      ro.observe(canvas);
+    }
+  } else {
+    window.addEventListener('resize', fitRounded);
+  }
 
   const paused = flag('dung');
   let last = performance.now();
@@ -110,7 +131,7 @@ async function main(): Promise<void> {
     const dt = Math.min(100, Math.max(0, now - last));
     last = now;
     if (!paused) walk.step(input.read(), input.running(), dt);
-    draw();
+    draw(dt);
     requestAnimationFrame(tick);
   };
   draw();
@@ -118,6 +139,20 @@ async function main(): Promise<void> {
 
   if (flag('e2e')) {
     let small: { canvas: HTMLCanvasElement; view: RoomView2D } | null = null;
+    const smallView = (): { canvas: HTMLCanvasElement; view: RoomView2D } => {
+      if (!small) {
+        const c = document.createElement('canvas');
+        small = { canvas: c, view: new RoomView2D(c, manifest, images) };
+        small.view.resize(VIEW_MIN.w, VIEW_MIN.h);
+      }
+      return small;
+    };
+    let last1x: RoomRenderInfo | null = null;
+    /** Vẽ bản 480 × 270 (k = 1) của đúng khung hiện tại, vị trí làm tròn theo texel. */
+    const render1x = (extra: RoomRenderOptions = {}): RoomRenderInfo => {
+      last1x = smallView().view.render(frame(), { wholeTexel: true, ...extra });
+      return last1x;
+    };
     const still: MoveInput = { up: false, down: false, left: false, right: false };
     (window as unknown as { __phongMau: unknown }).__phongMau = {
       state: () => ({ hero: walk.hero, pet: walk.pet, lockedGates: [...lockedGates], hint: hint(), info, frames, view: view.view }),
@@ -134,16 +169,30 @@ async function main(): Promise<void> {
         walk.placePet(x, z);
         draw();
       },
-      /** Canvas 480 × 270 (k = 1) của đúng khung hiện tại, vị trí làm tròn theo texel. */
-      canvas1x: (): HTMLCanvasElement => {
-        if (!small) {
-          const c = document.createElement('canvas');
-          small = { canvas: c, view: new RoomView2D(c, manifest, images) };
-          small.view.resize(VIEW_MIN.w, VIEW_MIN.h);
-        }
-        small.view.render(frame(), { wholeTexel: true });
-        return small.canvas;
+      /** Canvas 480 × 270 (k = 1) của đúng khung hiện tại. `dtMs` cho nhịp mờ dần (khung GIF), bỏ trống thì nhảy thẳng. */
+      canvas1x: (dtMs?: number): HTMLCanvasElement => {
+        render1x(dtMs === undefined ? {} : { dtMs });
+        return smallView().canvas;
       },
+      /**
+       * Phần Nhà Chinh Phục thấy được trên bản 1x: số texel trong khung người đổi màu khi có người so với khi ẩn người
+       * (cùng thứ tự vẽ, cùng vật che), so với số texel đục của khung người đang vẽ.
+       */
+      heroVisibility: (): { opaque: number; visible: number; order: string[]; faded: Record<string, number> } => {
+        const { canvas: c } = smallView();
+        const x = c.getContext('2d')!;
+        const shown = render1x();
+        const r = shown.hero!;
+        const a = x.getImageData(r.x, r.y, r.w, r.h).data;
+        render1x({ hideHero: true });
+        const b = x.getImageData(r.x, r.y, r.w, r.h).data;
+        let visible = 0;
+        for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) visible++;
+        render1x();
+        return { opaque: r.opaque, visible, order: shown.order, faded: shown.faded };
+      },
+      /** Kết quả lần vẽ bản 1x gần nhất (thứ tự vẽ, vật đang mờ). */
+      info1x: (): RoomRenderInfo | null => last1x,
       canvas: (): HTMLCanvasElement => canvas,
     };
   }

@@ -25,6 +25,8 @@ export interface GateArtDef {
   sheet: string;
   x: number;
   z: number;
+  /** Khóa sâu (mét). Gai nằm trong ô cửa ở vách bắc: khóa 0, nhân vật (chân luôn nam hơn bán kính) luôn ở trước. */
+  sortZ: number;
   /** true: chỉ vẽ khi cổng còn khóa (gai chặn cửa phòng chưa xong). */
   whenLocked: boolean;
 }
@@ -32,7 +34,7 @@ export interface GateArtDef {
 export interface RoomManifest {
   id: string;
   proj: RoomProjection;
-  /** `nen`: sàn, vách bắc, cửa (vẽ trước mọi thứ). `truoc`: vách hai bên, Khe Gai (vẽ sau nhân vật). */
+  /** `nen`: sàn, vách bắc, vách hai bên, cửa (vẽ trước mọi thứ). `truoc`: Khe Gai ở mép nam (vẽ sau nhân vật). */
   layers: { nen: string; truoc: string };
   sheets: Record<string, SheetDef>;
   props: PropDef[];
@@ -121,7 +123,10 @@ export function parseRoomManifest(raw: unknown): RoomManifest {
     const where = `gates[${i}]`;
     if (!isObj(v)) throw new Error(`${where} phải là object`);
     if (typeof v.whenLocked !== 'boolean') throw new Error(`${where}.whenLocked phải là boolean`);
-    return { gateId: str(v, 'gateId', where), sheet: sheetRef(v, where), x: num(v, 'x', where), z: num(v, 'z', where), whenLocked: v.whenLocked };
+    return {
+      gateId: str(v, 'gateId', where), sheet: sheetRef(v, where), x: num(v, 'x', where), z: num(v, 'z', where), sortZ: num(v, 'sortZ', where),
+      whenLocked: v.whenLocked,
+    };
   });
   const layers = obj(raw, 'layers', 'manifest');
   const name = obj(obj(raw, 'hud', 'manifest'), 'name', 'hud');

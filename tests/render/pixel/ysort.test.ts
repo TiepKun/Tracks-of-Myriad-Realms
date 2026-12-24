@@ -3,7 +3,8 @@ import { HRG_CUA_RE } from '../../../src/core/data/regions/hang-re-gai';
 import { HERO_RADIUS } from '../../../src/core/world/move';
 import type { Collider } from '../../../src/core/world/region';
 import { actorClipName } from '../../../src/render/pixel/RoomView2D';
-import { colliderSortZ, ySort } from '../../../src/render/pixel/ysort';
+import { actorInFront, boxColumn, colliderSortZ, depthOrder, ySort } from '../../../src/render/pixel/ysort';
+import type { DepthItem, Rect } from '../../../src/render/pixel/ysort';
 
 // T-153. Y-sort: vật có chân xa hơn (z nhỏ) vẽ trước, gần hơn vẽ sau và che lên.
 
@@ -36,13 +37,98 @@ describe('ySort với vật cản thật của Cửa Rễ', () => {
     const order = ids(ySort([...props, hero]));
     expect(order.indexOf('hero')).toBeGreaterThan(order.indexOf('goc-re'));
   });
-  it('khối vách rễ dài: đứng ở khe phía tây (giữa khối và mép vùng) vẫn sau khối', () => {
-    const hero = { id: 'hero', sortZ: wallW.z, tie: 2 };
-    expect(ids(ySort([...props, hero])).indexOf('hero')).toBeLessThan(ids(ySort([...props, hero])).indexOf('vach-re-tay'));
-  });
   it('bằng z: pet vẽ trước người; bằng nữa giữ thứ tự đưa vào', () => {
     expect(ids(ySort([{ id: 'hero', sortZ: 5, tie: 2 }, { id: 'pet', sortZ: 5, tie: 1 }]))).toEqual(['pet', 'hero']);
     expect(ids(ySort([{ id: 'a', sortZ: 1 }, { id: 'b', sortZ: 1 }, { id: 'c', sortZ: 0 }]))).toEqual(['c', 'a', 'b']);
+  });
+});
+
+type Box = Extract<Collider, { kind: 'box' }>;
+const box = (c: Collider): Box => {
+  if (c.kind !== 'box') throw new Error('không phải hộp');
+  return c;
+};
+
+describe('actorInFront: nhân vật so với vật cản theo cột x của tâm (review T-153)', () => {
+  const boxes = HRG_CUA_RE.colliders.filter((c): c is Box => c.kind === 'box');
+  const west = boxes.find((c) => c.x < 10)!; // x 1..4, z 10..20
+  const east = boxes.find((c) => c.x > 10)!; // x 16..19, z 8..16
+  const stump = HRG_CUA_RE.colliders.find((c) => c.kind === 'circle' && c.r === 1.4)!;
+
+  it('đứng phía bắc khối (cột cắt khối): ở sau, khối che', () => {
+    expect(actorInFront({ x: 3, z: 9.3 }, west)).toBe(false);
+    expect(actorInFront({ x: 17.5, z: 8 - HERO_RADIUS }, east)).toBe(false);
+  });
+  it('đứng phía nam khối: ở trước', () => {
+    expect(actorInFront({ x: 3, z: 20 + HERO_RADIUS }, west)).toBe(true);
+  });
+  it('đứng ngang khối (tâm ngoài dải x, chân giữa mép bắc và mép nam): ở trước, khối không cắt mép người', () => {
+    expect(actorInFront({ x: 15.6, z: 12 }, east)).toBe(true);
+    expect(actorInFront({ x: 4.35, z: 15 }, west)).toBe(true);
+    expect(actorInFront({ x: 16 - HERO_RADIUS, z: 8.01 }, east)).toBe(true);
+    // Khe phía tây giữa khối và mép vùng (x 0..1): đứng ngang khối, không ở sau khối.
+    expect(actorInFront({ x: 0.5, z: 15 }, west)).toBe(true);
+  });
+  it('đứng chéo phía bắc khối (ngoài dải x, chân bắc hơn mép bắc): ở sau như khóa chân thông thường', () => {
+    expect(actorInFront({ x: 15.6, z: 7.5 }, east)).toBe(false);
+    expect(actorInFront({ x: 0.5, z: 9.9 }, west)).toBe(false);
+  });
+  it('đúng mép dải x của hộp tính là đứng cạnh', () => {
+    expect(boxColumn(east, 16)).toBeNull();
+    expect(boxColumn(east, 19)).toBeNull();
+    expect(boxColumn(east, 16.01)).toEqual({ zn: 8, zs: 16 });
+  });
+  it('vật tròn: theo tâm, bằng tâm thì nhân vật ở trước', () => {
+    expect(actorInFront({ x: 5.6, z: 4.2 }, stump)).toBe(false);
+    expect(actorInFront({ x: 5.6, z: 8.1 }, stump)).toBe(true);
+    expect(actorInFront({ x: 2, z: 6 }, stump)).toBe(true);
+  });
+  it('hộp xoay 45°: theo mép của hộp ở đúng cột nhân vật đứng', () => {
+    // Hình thoi tâm (0, 0), đỉnh cách tâm √2: bắc (0, −√2), đông (√2, 0), nam (0, √2), tây (−√2, 0).
+    const diamond = box({ kind: 'box', x: 0, z: 0, w: 2, d: 2, rot: Math.PI / 4 });
+    const col = boxColumn(diamond, 1)!;
+    expect(col.zn).toBeCloseTo(-(Math.SQRT2 - 1), 9);
+    expect(col.zs).toBeCloseTo(Math.SQRT2 - 1, 9);
+    // Phía đông bắc, sát cạnh đông bắc: phần đông của hộp nằm nam hơn chân → ở sau.
+    expect(actorInFront({ x: 1, z: -0.8 }, diamond)).toBe(false);
+    expect(actorInFront({ x: 1, z: 0.8 }, diamond)).toBe(true);
+    // Ra ngoài đỉnh đông (đứng cạnh): so với đỉnh đông (z 0).
+    expect(actorInFront({ x: 1.8, z: 0.2 }, diamond)).toBe(true);
+    expect(actorInFront({ x: 1.8, z: -0.2 }, diamond)).toBe(false);
+  });
+});
+
+describe('depthOrder: luật theo cặp trên các thứ chồng nhau', () => {
+  const r = (x0: number, y0: number, x1: number, y1: number): Rect => ({ x0, y0, x1, y1 });
+  const wide = r(0, 0, 1000, 1000);
+  const east = HRG_CUA_RE.colliders.find((c) => c.kind === 'box' && c.x > 10)!;
+  const prop = (id: string, c: Collider, rect = wide): DepthItem & { id: string } => ({ id, sortZ: colliderSortZ(c), tie: 0, shape: { kind: 'collider', collider: c }, rect });
+  const actor = (id: string, x: number, z: number, tie: number, rect = wide): DepthItem & { id: string } => ({ id, sortZ: z, tie, shape: { kind: 'actor', x, z }, rect });
+
+  it('người cạnh khối đông (x 15,6, z 12): vẽ sau khối dù khóa tĩnh của khối (16) lớn hơn', () => {
+    expect(ids(depthOrder([prop('vach-re-dong', east), actor('hero', 15.6, 12, 2)]))).toEqual(['vach-re-dong', 'hero']);
+  });
+  it('người và pet ở hai phía của cùng một khối: pet phía bắc (sau khối), người đứng cạnh (trước khối)', () => {
+    const order = ids(depthOrder([prop('vach-re-dong', east), actor('hero', 15.6, 12, 2), actor('pet', 17.5, 7.5, 1)]));
+    expect(order).toEqual(['pet', 'vach-re-dong', 'hero']);
+  });
+  it('cặp không chồng nhau trên màn không ràng buộc nhau: giữ thứ tự ySort', () => {
+    const far = r(2000, 0, 2100, 100);
+    const order = ids(depthOrder([prop('vach-re-dong', east, far), actor('hero', 15.6, 12, 2, r(0, 0, 50, 60))]));
+    expect(order).toEqual(['hero', 'vach-re-dong']);
+  });
+  it('gai cửa (tấm phẳng, khóa 0): người sát vách bắc (z = bán kính) vẫn vẽ sau gai', () => {
+    const gate: DepthItem & { id: string } = { id: 'gate:cua-hrg-2', sortZ: 0, tie: 0, shape: { kind: 'flat' }, rect: wide };
+    expect(ids(depthOrder([actor('hero', 10, HERO_RADIUS, 2), gate]))).toEqual(['gate:cua-hrg-2', 'hero']);
+  });
+  it('luật mâu thuẫn thành vòng: vẫn trả đủ mỗi thứ một lần, phá vòng theo ySort', () => {
+    const items = [actor('a', 0, 1, 0), actor('b', 0, 2, 0), actor('c', 0, 3, 0)];
+    // a < b, b < c, c < a: vòng.
+    const rank: Record<string, number> = { a: 0, b: 1, c: 2 };
+    const cmp = (x: { id: string }, y: { id: string }): number => ((rank[y.id]! - rank[x.id]! + 3) % 3 === 1 ? -1 : 1);
+    const order = ids(depthOrder(items, cmp));
+    expect([...order].sort()).toEqual(['a', 'b', 'c']);
+    expect(order[0]).toBe('a');
   });
 });
 

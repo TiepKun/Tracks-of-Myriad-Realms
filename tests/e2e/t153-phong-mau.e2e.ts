@@ -6,10 +6,12 @@ import type { Page } from '@playwright/test';
 // T-153 bước 1: trang phòng mẫu pixel 2D (phong-mau.html) trên bản production. Đi bằng phím thật, va chạm theo vùng
 // Cửa Rễ thật, Y-sort, gai chặn cửa bắc theo luật hang, lưới pixel đúng ×4, không lỗi console.
 // Ảnh chụp ghi ở test-results/t153/; đặt DCVG_T153_SHOTS=1 để ghi thẳng vào docs/art/ingame/T-153/ (ảnh nghiệm thu).
-// Khung GIF đi bộ luôn ghi ở test-results/t153-gif/ (ghép bằng scripts/pixel/gif-phong-mau.py).
+// Khung GIF đi bộ luôn ghi ở test-results/t153-gif/; ghép GIF và ảnh so sánh bằng scripts/pixel/anh-nghiem-thu.py.
 
 const OUT = process.env.DCVG_T153_SHOTS === '1' ? 'docs/art/ingame/T-153' : 'test-results/t153';
 const GIF = 'test-results/t153-gif';
+/** x bắt đầu của GIF (chạy trái 8,2 m ở z 4,2, ngang qua phía bắc gốc rễ tâm x 5,5; pet theo sau cũng qua hết). */
+const GIF_X0 = 8.9;
 
 interface Actor { x: number; z: number; faceRight: boolean; moving: boolean; running: boolean; animMs: number }
 interface State {
@@ -17,7 +19,7 @@ interface State {
   pet: Actor | null;
   lockedGates: string[];
   hint: string | null;
-  info: { k: number; w: number; h: number; camX: number; camY: number; order: string[] } | null;
+  info: { k: number; w: number; h: number; camX: number; camY: number; order: string[]; faded: Record<string, number> } | null;
   frames: number;
   view: { k: number; w: number; h: number; ox: number; oy: number };
 }
@@ -26,14 +28,24 @@ type Hook = {
   step: (keys: Record<string, boolean>, running: boolean, ms: number) => void;
   place: (x: number, z: number, faceRight?: boolean) => void;
   placePet: (x: number, z: number) => void;
-  canvas1x: () => HTMLCanvasElement;
+  canvas1x: (dtMs?: number) => HTMLCanvasElement;
   canvas: () => HTMLCanvasElement;
+  heroVisibility: () => Visibility;
+  info1x: () => { faded: Record<string, number>; order: string[] } | null;
 };
+interface Visibility { opaque: number; visible: number; order: string[]; faded: Record<string, number> }
 declare global {
   interface Window { __phongMau?: Hook }
 }
 
 const state = (page: Page): Promise<State> => page.evaluate(() => window.__phongMau!.state());
+/** Đặt người ở (x, z) rồi đo phần người thấy được trên bản 1x (texel đổi màu khi có người / texel đục của người). */
+const visibleAt = (page: Page, x: number, z: number, faceRight = true): Promise<Visibility> =>
+  page.evaluate(([x, z, r]) => {
+    window.__phongMau!.place(x as number, z as number, r as boolean);
+    return window.__phongMau!.heroVisibility();
+  }, [x, z, faceRight] as const);
+const ratio = (v: Visibility): number => v.visible / v.opaque;
 
 /** Mở trang, chờ vẽ xong vài khung, gom lỗi console và lỗi trang. */
 async function open(page: Page, query = ''): Promise<string[]> {
@@ -120,7 +132,7 @@ test('đi bằng phím thật: W lên, Shift chạy, khối vách rễ tây ch�
   expect(errors).toEqual([]);
 });
 
-test('Y-sort: đứng phía bắc gốc rễ thì bị gốc rễ che, phía nam thì che gốc rễ', async ({ page }) => {
+test('Y-sort: đứng phía bắc gốc rễ thì ở sau (gốc rễ mờ xuống), phía nam thì che gốc rễ', async ({ page }) => {
   const errors = await open(page, '&luoi=1&dung=1');
   await page.evaluate(() => {
     window.__phongMau!.place(5.6, 4.2, true);
@@ -128,6 +140,7 @@ test('Y-sort: đứng phía bắc gốc rễ thì bị gốc rễ che, phía nam
   });
   const behind = await state(page);
   expect(behind.info!.order.indexOf('hero')).toBeLessThan(behind.info!.order.indexOf('goc-re'));
+  expect(behind.info!.faded['goc-re']).toBeCloseTo(0.35, 5); // gốc rễ che gần hết người: mờ xuống
   save('phong-mau-sau-vat.png', await shotBig(page));
   await page.evaluate(() => {
     window.__phongMau!.place(5.6, 8.1, true);
@@ -135,7 +148,67 @@ test('Y-sort: đứng phía bắc gốc rễ thì bị gốc rễ che, phía nam
   });
   const front = await state(page);
   expect(front.info!.order.indexOf('hero')).toBeGreaterThan(front.info!.order.indexOf('goc-re'));
+  expect(front.info!.faded).toEqual({});
   save('phong-mau-truoc-vat.png', await shotBig(page));
+  expect(errors).toEqual([]);
+});
+
+test('vật che làm mờ: đứng phía bắc khối vách rễ thì khối mờ xuống, người vẫn thấy rõ (review T-153 vừa 1)', async ({ page }) => {
+  const errors = await open(page, '&luoi=1&dung=1&pet=0');
+  // Phía bắc khối vách tây (x 1..4, z 10..20): khối cao hơn người, trước đây che mất hẳn người.
+  const west = await visibleAt(page, 3, 9.3);
+  expect(west.order.indexOf('hero')).toBeLessThan(west.order.indexOf('vach-re-tay'));
+  expect(west.faded['vach-re-tay']).toBeCloseTo(0.35, 5);
+  expect(ratio(west), `${west.visible}/${west.opaque} texel người thấy được`).toBeGreaterThan(0.9);
+  expect((await state(page)).info!.faded['vach-re-tay']).toBeCloseTo(0.35, 5);
+  save('phong-mau-sau-khoi.png', await shotBig(page));
+  // Khối đông y hệt.
+  const east = await visibleAt(page, 17.5, 7.6);
+  expect(east.faded['vach-re-dong']).toBeCloseTo(0.35, 5);
+  expect(ratio(east)).toBeGreaterThan(0.9);
+  // Ra chỗ trống thì khối đục lại, không còn vật nào mờ.
+  const free = await visibleAt(page, 10, 18);
+  expect(free.faded).toEqual({});
+  expect(ratio(free)).toBeGreaterThan(0.97);
+  expect(errors).toEqual([]);
+});
+
+test('vật che mờ dần theo nhịp cảnh 3D (0,15 s) khi đi bằng phím thật vào sau khối vách tây', async ({ page }) => {
+  const errors = await open(page, '&pet=0&x=3&z=6.6');
+  await page.evaluate(() => {
+    const w = window as unknown as { __mo: number[] };
+    w.__mo = [];
+    const tick = (): void => {
+      w.__mo.push(window.__phongMau!.state().info!.faded['vach-re-tay'] ?? 1);
+      if (w.__mo.length < 90) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.keyboard.down('KeyS');
+  await page.waitForTimeout(800);
+  await page.keyboard.up('KeyS');
+  await page.waitForFunction(() => (window as unknown as { __mo: number[] }).__mo.length >= 60);
+  const fades = await page.evaluate(() => (window as unknown as { __mo: number[] }).__mo);
+  const s = await state(page);
+  expect(s.hero.z).toBeCloseTo(10 - 0.35, 2); // dừng ở mép bắc khối
+  expect(fades[0]).toBe(1);
+  expect(fades.at(-1)).toBeCloseTo(0.35, 5);
+  // Có ít nhất hai khung ở giữa 1 và 0,35: mờ dần, không nhảy.
+  expect(fades.filter((f) => f < 0.98 && f > 0.37).length, fades.join(' ')).toBeGreaterThanOrEqual(2);
+  expect(errors).toEqual([]);
+});
+
+test('đứng cạnh khối vách rễ: người vẽ trước khối, khối không cắt mũ và ba lô (review T-153 vừa 2)', async ({ page }) => {
+  const errors = await open(page, '&luoi=1&dung=1&pet=0');
+  for (const [x, z, right] of [[15.6, 12, true], [15.6, 12, false], [4.35, 15, true], [4.35, 15, false], [0.4, 15, true]] as const) {
+    const v = await visibleAt(page, x, z, right);
+    const block = x > 10 ? 'vach-re-dong' : 'vach-re-tay';
+    expect(v.order.indexOf('hero'), `${x}, ${z}`).toBeGreaterThan(v.order.indexOf(block));
+    expect(v.faded, `${x}, ${z}`).toEqual({});
+    expect(ratio(v), `${x}, ${z}: ${v.visible}/${v.opaque}`).toBeGreaterThan(0.97);
+  }
+  await visibleAt(page, 15.6, 12, true);
+  save('phong-mau-canh-khoi.png', await shotBig(page));
   expect(errors).toEqual([]);
 });
 
@@ -145,6 +218,11 @@ test('cửa bắc: gai chặn khi phòng chưa xong, ?xong=1 thì gai tan; gợi
   const locked = await state(page);
   expect(locked.info!.order).toContain('gate:cua-hrg-2');
   expect(locked.hint).toBe('Cửa gai còn đóng. Hãy phá gai trong phòng này trước.');
+  // Áp sát vách bắc (z = bán kính 0,35): gai nằm trong ô cửa phía sau, không che người (review T-153 nhỏ 3).
+  const wall = await visibleAt(page, 10, 0.35, false);
+  expect(wall.order.indexOf('hero')).toBeGreaterThan(wall.order.indexOf('gate:cua-hrg-2'));
+  expect(ratio(wall)).toBeGreaterThan(0.97);
+  await page.evaluate(() => window.__phongMau!.place(10.6, 2.8, false));
   await page.evaluate(() => window.__phongMau!.place(10, 26, true));
   expect((await state(page)).hint).toBe('E · Đi tới Lối Rễ');
   save('phong-mau-khe-gai.png', await shotBig(page));
@@ -172,18 +250,32 @@ test('lưới pixel: ảnh 1920 × 1080 đúng là bản 480 × 270 phóng ×4 n
   errors.push(...(await open(dbg, '&luoi=1&dung=1&va-cham=1&x=10&z=13')));
   save('phong-mau-va-cham.png', await shotBig(dbg));
 
-  // GIF: 20 khung, mỗi khung 60 ms, đi sang trái phía bắc gốc rễ (đi khuất sau gốc rễ rồi ló ra).
+  // GIF: 20 khung, mỗi khung 60 ms, giữ Shift chạy sang trái phía bắc gốc rễ: gốc rễ mờ dần khi người khuất sau nó,
+  // giữ mờ khi pet đi theo qua, rồi đục lại khi cả hai đã ló ra phía tây.
   mkdirSync(GIF, { recursive: true });
-  await page.evaluate(() => {
-    window.__phongMau!.place(12.4, 4.2, false);
+  await page.evaluate((x0) => {
+    window.__phongMau!.place(x0, 4.2, false);
     window.__phongMau!.step({}, false, 900); // pet về sau lưng
-  });
+    window.__phongMau!.canvas1x();
+  }, GIF_X0);
+  const fades: number[] = [];
   for (let i = 0; i < 20; i++) {
-    await page.evaluate(() => window.__phongMau!.step({ left: true }, false, 60));
-    const url = await shot1x(page);
+    const [url, fade] = await page.evaluate(() => {
+      const pm = window.__phongMau!;
+      pm.step({ left: true }, true, 60);
+      const url = pm.canvas1x(60).toDataURL('image/png');
+      return [url, pm.info1x()?.faded['goc-re'] ?? 1] as const;
+    });
     writeFileSync(join(GIF, `khung-${String(i).padStart(2, '0')}.png`), Buffer.from(url.replace(/^data:image\/png;base64,/, ''), 'base64'));
+    fades.push(fade);
   }
   const end = await state(page);
-  expect(end.hero.x).toBeLessThan(7.5);
+  expect(end.hero.x).toBeLessThan(GIF_X0 - 7.5);
+  expect(end.hero.running).toBe(true);
+  // Đầu GIF gốc rễ đục, giữa GIF mờ hẳn (đi dần qua vài khung), cuối GIF đục lại khi người ló ra phía tây.
+  expect(fades[0], fades.join(' ')).toBe(1);
+  expect(Math.min(...fades), fades.join(' ')).toBeCloseTo(0.35, 5);
+  expect(fades.some((f) => f > 0.4 && f < 0.95), fades.join(' ')).toBe(true);
+  expect(fades.at(-1)!, fades.join(' ')).toBeGreaterThan(0.85);
   expect(errors).toEqual([]);
 });
