@@ -52,6 +52,7 @@
 | 2026-12-23 · T-153 | [!] Dừng hẳn | Bản render pixel phòng hang; commit 6771a18 | Thay bằng hướng nét mịn |
 | 2026-12-23 · Đổi hướng | Người dùng chốt | docs/art/CHOSEN.md dòng T-091-huong-render-v3; commit 6771a18, 98a355e | (1) Trận đổi sang 1v1 nhìn từ sau lưng pet ta, mang 3 pet, đổi pet mất lượt; thiết kế và luật ở nhánh claude/project-thread-4tftww (T-156, T-157). (2) Cả game đổi sang nét mịn, làm trận trước, rồi bản đồ, nhân vật, hang; thay hướng pixel T-091. Kiểu nét cụ thể chưa chốt (người dùng chọn "Vẽ lại") |
 | 2026-12-24 · Quay lại pixel | Người dùng chốt | docs/art/CHOSEN.md dòng T-091-huong-render-v4 | Nguyên văn 02:53: "Quay lại 2.5D đi 3D và mượt tôi không thích, trôing xấu. Build lại 2.5D và pixel đi". Bỏ nét mịn (v3). T-153 mở lại: làm một phòng mẫu chất pixel thật trước, duyệt rồi mới làm tiếp |
+| 2026-12-24 · T-161, T-153 bước 1 | Xong / chờ duyệt | T-161: người dùng chọn C (480×270) cho cả game lúc 09:10. T-153 bước 1: phòng mẫu Cửa Rễ pixel 2D (Canvas 2D, phóng số nguyên, Y-sort làm mờ vật che), trang phong-mau.html, hình từ nét Codex T-161 (phần ghép tạm ghi trong docs/art/ingame/T-153/README.md, chờ T-162 khi Codex có credit) | check 99 file/1128 test; e2e 48/48 (9 bộ) |
 | 2026-12-24 · T-160 | Xong | Sửa nhỏ còn lại của T-140: toast xếp chồng (gia hạn khi trùng chữ, gỡ cái hết hạn sớm nhất), ô đất NPC chỉ có khi NPC hiện; ảnh docs/art/ingame/T-160; commit a43c9df | check 93 file/1068 test; e2e liên quan 21/21 |
 
 ## Đo hiệu năng M1
