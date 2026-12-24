@@ -41,7 +41,8 @@ thua về Trạm) thì về cảnh 3D như cũ. Luật không đổi, bản lưu
     kín) dừng hẳn vòng Renderer lúc trận mở rồi chạy lại; cờ `drawing` vẫn giữ nên trong hang vẫn chỉ vẽ 2D.
   - **Nạp theo vùng:** vào phòng hang đầu tiên thì nạp ảnh của phòng đó, rồi nạp nền các phòng còn lại (khoảng 1 MB cả
     năm phòng), nên qua cửa vẽ ngay khung đầu. Đang nạp thì nền tối, không vẽ WebGL. Nạp lỗi (thiếu tệp): báo lỗi console
-    và phòng đó vẽ lại bằng 3D, luật không đổi.
+    và phòng đó vẽ lại bằng 3D, luật không đổi. Ra khỏi hang (về Lối Rễ) thì bỏ ảnh đã nạp; ảnh đang nạp dở cũng bị bỏ
+    qua nhờ số đếm thế hệ, vào lại hang thì nạp lại.
   - Cỡ canvas theo `devicePixelContentBoxSize` như trang thử; đổi cỡ thì vẽ lại ngay khung cuối.
   - Tên phòng đã có ở HUD DOM (góc trên trái), nên game không vẽ bảng tên pixel của atlas (`render(..., { namePlate: false })`).
 - **`src/game/pixel-room-mode.ts`** (tầng game, không DOM, không engine): `PixelRoomFrames.next(input, dtMs)` nhận chỗ
