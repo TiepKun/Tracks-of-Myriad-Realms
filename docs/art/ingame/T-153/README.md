@@ -1,9 +1,80 @@
 # T-153 · Phòng pixel 2D của Hang Rễ Gai
 
-Ảnh chụp từ trang `phong-mau.html?phong=<phòng>` trên bản production (Canvas 2D, khung 480×270 texel, ×4 ở 1920×1080,
+Năm phòng đã nối vào game chính (mục "Bước 2 · Nối vào game chính"): ảnh `game-*.png` và `game-vao-hang.gif` chụp từ
+game thật. Các ảnh còn lại chụp từ trang `phong-mau.html?phong=<phòng>` trên bản production (Canvas 2D, khung 480×270 texel, ×4 ở 1920×1080,
 không làm mịn). Dữ liệu là vùng thật của từng phòng (`src/core/data/regions/hang-re-gai.ts`): vật cản, cổng, điểm xuất
 hiện, gờ đá, vật tương tác. Trạng thái phòng (gai cửa, trận đã thắng, Đài đã thắp, cờ) lấy theo luật hang của core qua
 `roomStateOf` (`src/game/room-state.ts`), lời gợi ý lấy từ `findInteractable` của game chính.
+
+## Bước 2 · Nối vào game chính
+
+Người dùng duyệt phòng mẫu lúc 10:35: "1 xong đợi gpt thì chỉnh 2" (1 = làm bốn phòng còn lại và nối vào game). Vào một
+phòng Hang Rễ Gai thì cảnh vẽ bằng pixel 2D (RoomView2D) thay cho RegionScene 3D; ra hang (về Lối Rễ, "Về cửa hang",
+thua về Trạm) thì về cảnh 3D như cũ. Luật không đổi, bản lưu không đổi (không thêm trường, không đổi phiên bản).
+
+### Ảnh trong game thật (1920×1080, HUD DOM thật, mỗi texel 4 × 4 điểm ảnh)
+
+| Tệp | Nội dung |
+|---|---|
+| `game-cua-re.png` | Cửa Rễ: đứng trước cửa bắc còn gai, gợi ý "Cửa gai còn đóng. Hãy phá gai trong phòng này trước.", Cú La Bàn đi theo. |
+| `game-loi-gai.png` | Lõi Gai: Đài Lửa Tinh 1 đã thắp (góc dưới trái), Lõi Gai giữa phòng, gợi ý "E · Tiếp cận". |
+| `game-hanh-lang-gai.png` | Hành Lang Gai: giữa bốn trụ rễ, ba ổ quái ở điểm gặp, gợi ý "E · Tiếp cận". |
+| `game-them-re.png` | Thềm Rễ: bậc Ốc đã dựng, Nhà Chinh Phục trên mặt Gờ Đá (cao 0,9 m), Cú đứng trên bậc, gợi ý "E · Nhặt Hạt Mưa". |
+| `game-long-re.png` | Lòng Rễ: trước vách rễ sau, Nhạn bị rễ trói (góc trên phải), ngọn ổ rễ của Mẹ Rễ Ngược ở mép dưới. |
+| `game-vao-hang.gif` | 16 khung, 960×540 (ảnh 1920×1080 thu ×1/2 nearest), 0,6 MB: Lối Rễ 3D đi tới Khe Gai ("E · Vào Hang Rễ Gai"), E, Cửa Rễ 2D (toast Nhạn), đi tới điểm gặp ("E · Tiếp cận"). |
+
+Ảnh do ca e2e `tests/e2e/t153-game-hang.e2e.ts` chụp bằng `page.screenshot` (có HUD, toast, gợi ý). Đã xem từng ảnh.
+
+### Cách nối
+
+- **`src/pixel-hang.ts`** (tầng main, như `main.ts`: được nối render và game): bộ điều khiển `PixelHang`.
+  - Tạo `canvas.dc-hang2d` ngay sau canvas WebGL `#game` và trước `#ui` (cùng `position: fixed; inset: 0`), nên canvas 2D
+    phủ đúng chỗ cảnh, còn HUD, toast, gợi ý, menu Đài, Đội, Tủ đồ, bản đồ (DOM trong `#ui`) vẫn nằm trên.
+  - `enter(def, facing)`: `main.ts` gọi cuối `loadRegion`. Vùng là phòng hang (`isCaveRoom`, dữ liệu dungeon) và có atlas
+    (`pixelRoomAtlas`) thì hiện canvas 2D, `renderer.drawing = false`; vùng khác thì ẩn canvas, `drawing = true`.
+  - **Một renderer vẽ tại một thời điểm:** `Renderer.drawing = false` bỏ lượt vẽ WebGL nhưng vòng requestAnimationFrame
+    vẫn chạy các tick của `main.ts`, nên luật đi lại, pet đi theo, gợi ý E, lệnh, chuyển phòng, trận, bản lưu chạy nguyên.
+    `PixelHang` đăng một tick sau tick của main, dựng `RoomFrame` từ kết quả của main và vẽ RoomView2D. `Renderer.drawn`
+    đếm khung WebGL (đầu dò e2e thấy WebGL dừng).
+  - **Trận:** trận ba ô hiện tại dựng sân 3D trên vùng (`BattleStage`), nên lúc sân trận mở thì canvas 2D ẩn và WebGL vẽ
+    lại (cảnh 3D của phòng làm nền sân), đóng sân thì về 2D. Màn trận không sửa. Nhánh trận 1v1 (`DuelScreen`, sân 2D phủ
+    kín) dừng hẳn vòng Renderer lúc trận mở rồi chạy lại; cờ `drawing` vẫn giữ nên trong hang vẫn chỉ vẽ 2D.
+  - **Nạp theo vùng:** vào phòng hang đầu tiên thì nạp ảnh của phòng đó, rồi nạp nền các phòng còn lại (khoảng 1 MB cả
+    năm phòng), nên qua cửa vẽ ngay khung đầu. Đang nạp thì nền tối, không vẽ WebGL. Nạp lỗi (thiếu tệp): báo lỗi console
+    và phòng đó vẽ lại bằng 3D, luật không đổi.
+  - Cỡ canvas theo `devicePixelContentBoxSize` như trang thử; đổi cỡ thì vẽ lại ngay khung cuối.
+  - Tên phòng đã có ở HUD DOM (góc trên trái), nên game không vẽ bảng tên pixel của atlas (`render(..., { namePlate: false })`).
+- **`src/game/pixel-room-mode.ts`** (tầng game, không DOM, không engine): `PixelRoomFrames.next(input, dtMs)` nhận chỗ
+  đứng `pos` và `heroY` của main (sau `stepHero` và làm mượt độ cao), phím đang giữ (khi đi lại được), Shift, pet đi theo
+  (vị trí trên `FollowTrail`, độ cao, loài), trạng thái bền; trả `RoomFrame`: dáng theo quãng đã đi thật, hướng nhìn theo
+  phím (đẩy vào vách vẫn quay mặt), pet quay khi đi ngang rõ, đồng hồ khung, `roomStateOf` (tính lại khi trạng thái bền
+  đổi), `heroLook` (thân, bộ đang mặc), `petSpecies`. Test: `tests/game/pixel-room-mode.test.ts`.
+- **`main.ts`** (14 dòng thêm, 1 dòng sửa): import; khởi tạo `PixelHang` ngay sau tick chính với các getter (`pos`,
+  `heroY`, phím, `!uiBlocking && !stage`, `stage !== null`, pet đi theo, trạng thái bền); `hang.enter(def, sp?.facing ?? 0)`
+  cuối `loadRegion`; phím theo màn hình đổi sang hướng thế giới bằng `hang.inputYaw(rig.yaw)` (phòng 2D yaw 0: W là bắc,
+  D là đông; ngoài hang yaw camera 45°). Không chạm các đoạn nhánh trận sửa (openBattle/onDone, E mở trận, đầu dò `stage`).
+- **Cờ `?hang3d=1`** (không cần `?e2e=1`): phòng hang vẽ lại bằng cảnh 3D cũ, phím theo camera 3D. Dùng để so sánh hoặc
+  khi cảnh 2D lỗi.
+- **Đầu dò e2e** `window.__dcvgHang()` (chỉ khi `?e2e=1`): `active`, `shown`, `ready`, `inputYaw`, `frames` (khung 2D),
+  `glFrames`, `glDrawing`, `view`, `canvas`, `room` (gai cửa, trận đã thắng, Đài đã thắp), `info` (thứ tự vẽ, vật đang mờ,
+  clip Đài, tấm người và pet), `error`. `tests/e2e/helpers.ts` gộp vào `probe().hang`; `walkTo` chọn tổ hợp phím theo
+  `hang.inputYaw`, nên các ca hang cũ (t137, t138, t140, t154, t160) vẫn đi bằng phím thật mà không đổi ca nào.
+
+### Ghép tạm và còn thiếu trong game, chờ T-162
+
+Thêm vào danh sách "Ghép tạm, chờ T-162" bên dưới (T-162 thay bằng PNG và manifest, không sửa code):
+
+- **Pet đi theo chưa có hình 2D:** atlas `chung/` mới có Cú La Bàn. Nấm Ô, Ốc Bậc Thang, Bọ Đèn đi theo thì luật vẫn chạy
+  (vệt đi theo, Dựng Bậc của Ốc ở Thềm Rễ) nhưng cảnh 2D không vẽ pet. T-162 thêm tấm tên đúng id loài (`nam-o`,
+  `oc-bac-thang`, `bo-den`) có clip `dung-/di-phai|trai` vào `src/assets/pixel/chung/manifest.json` là hiện. Không phóng
+  ảnh pet 12×12 của UI (T-103 B) vì lệch lưới texel (như hình Nhạn T-093 B ở bước 2).
+- **Nhà Chinh Phục nữ và trang phục:** atlas mới có một tấm `nguoi` (nét `walker()` của C), nên thân nữ và bộ Nón Tán
+  Rừng, Trùm Rễ Đêm trong hang vẫn vẽ bằng tấm đó. Renderer đã chọn `nguoi-<thân>-<bộ>`, rồi `nguoi-<thân>`, rồi `nguoi`
+  nếu atlas có (ví dụ `nguoi-nu-trum-re-dem`).
+- **Hiệu ứng chiêu ngoài trận** (dải 3D `VfxLayer`, ví dụ Dựng Bậc của Ốc) không hiện trong phòng 2D; bậc đá vẫn hiện
+  theo cờ.
+- **Bảng tên phòng pixel:** game dùng HUD DOM; bảng tên pixel của atlas chỉ còn ở trang thử.
+- Trận ba ô trong hang vẫn vẽ sân 3D trên cảnh 3D của phòng (tới khi gộp trận 1v1 pixel).
 
 ## Bước 2 · Bốn phòng còn lại (người dùng duyệt phòng mẫu lúc 10:35: "1 xong đợi gpt thì chỉnh 2")
 
@@ -171,6 +242,9 @@ DCVG_PORT=4187 DCVG_T153_SHOTS=1 npx playwright test tests/e2e/t153-phong-hang.e
 DCVG_PORT=4187 DCVG_T153_SHOTS=1 npx playwright test tests/e2e/t153-phong-mau.e2e.ts    # bước 1: 8 ca (Cửa Rễ)
 python3 -B scripts/pixel/anh-nghiem-thu.py nam-phong  # ghép nam-phong.png từ ảnh nghiệm thu
 python3 -B scripts/pixel/anh-nghiem-thu.py            # bước 1: phong-mau-di.gif, so-sanh.png, truoc-sau.png
+DCVG_PORT=4187 DCVG_T153_SHOTS=1 npx playwright test tests/e2e/t153-game-hang.e2e.ts   # nối game: 10 ca, game-*.png + khung GIF
+python3 -B scripts/pixel/anh-nghiem-thu.py game-vao-hang   # ghép game-vao-hang.gif từ test-results/t153-game-gif/
+npm run build && npx vite preview --port 4187         # game: http://localhost:4187/ (thêm ?hang3d=1 để xem hang 3D cũ)
 npm run check
 ```
 
