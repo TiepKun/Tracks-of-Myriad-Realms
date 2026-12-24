@@ -20,8 +20,9 @@ trên bản đồ, Nấm Ô Nhiễm Gai (và Bọ Đèn Nhiễm Gai) ở điểm
    ```bash
    mkdir -p .codex-tasks/ref
    git show origin/claude/project-thread-4tftww:docs/art/proposals/T-157-tran-1v1/vong-3/anh-C.png > .codex-tasks/ref/anh-C-tran-pet.png
+   git show origin/claude/project-thread-4tftww:docs/art/proposals/T-157-tran-1v1/vong-3/tran-pixel-C-khung.png > .codex-tasks/ref/tran-pixel-C-khung.png
    ```
-   (cần cho đề bài 03 và 04; nếu `git fetch` chưa có nhánh thì `git fetch origin claude/project-thread-4tftww` trước.)
+   (hai ảnh cần cho đề bài 03 và 04; **khi pet trận lệch ảnh T-103/T-152 thì theo ảnh trận**; nếu `git fetch` chưa có nhánh thì `git fetch origin claude/project-thread-4tftww` trước.)
 3. `codex --version` (cần ≥ 0.177.3 cho `astra63`) và `scripts/codex/check.sh`. Timeout Bash tối đa 600000 ms. Mỗi đề bài là một lần chạy trọn.
 4. Dòng T-162 trong `docs/TODO.md` ghi `codex:astra63max`; bộ này dùng `astra63` cho cả bảy đề bài vì không có map/phòng/VFX (không cần dấu duyệt). PM sửa dòng TODO nếu muốn khớp.
 
@@ -29,7 +30,7 @@ trên bản đồ, Nấm Ô Nhiễm Gai (và Bọ Đèn Nhiễm Gai) ở điểm
 
 | # | Đề bài | Tầng | Giao | Hình | Ước lượng | Song song? |
 |---|---|---|---|---|---|---|
-| 01 | `01-nguoi-nam.md` | astra63 | `nguoi-nam` (+ hai bộ ở giai đoạn 2) | 20 khung 43×57 mỗi tấm, 1 đến 3 tấm | 8 đến 10 phút | **Chạy trước.** Song song với 03, 04, 05, 06. |
+| 01 | `01-nguoi-nam.md` | astra63 | `nguoi-nam` (+ hai bộ ở giai đoạn 2) | 20 khung 43×57 mỗi tấm, 1 đến 3 tấm | 8 đến 10 phút | **Chạy trước.** Song song với 03, 04, 05. |
 | 02 | `02-nguoi-nu.md` | astra63 | `nguoi-nu` (+ hai bộ) | như 01 | 8 đến 10 phút | Sau 01 (dùng chung hàm chu kỳ bước cho hai thân giống nhịp). Nếu cần gấp chạy song song, bỏ câu "đọc build.py của 01" và chấp nhận chỉnh nhịp sau. |
 | 03 | `03-pet-cu-bo-den.md` | astra63 | `cu-la-ban`, `bo-den`, `bong` | 12 + 12 khung, 2 khung bóng | 8 phút | Song song với 01, 04. Cần ảnh `.codex-tasks/ref/anh-C-tran-pet.png`. |
 | 04 | `04-pet-nam-o-oc.md` | astra63 | `nam-o`, `oc-bac-thang` | 12 + 12 khung | 8 phút | Song song với 01, 03. Cần ảnh tham chiếu như 03. |
@@ -73,7 +74,7 @@ Bản mới tăng số khung hero (4 → 20) và pet (6 → 12) nhưng **giữ c
   Có hình nữ chỉ cần thêm tấm `nguoi-nu` (và bộ). Không sửa code.
 - Pet đi theo: tấm cùng tên `speciesId` (`cu-la-ban`, `nam-o`, `oc-bac-thang`, `bo-den`) có clip `di-phai`; không có thì không vẽ pet. Không sửa code.
 - Vật thể trên bản đồ (boss, quái, Nhạn): `encounters[].sheet` và `flagArt[].sheet` vẽ **khung 0 tĩnh** (`RoomView2D.ts` dòng 238 đến 247). Hình trên bản đồ không có hoạt ảnh trong code hiện tại.
-- Hướng: chỉ hai (`phai`/`trai`, trái = lật ngang). Không hướng lên/xuống.
+- Hướng: chỉ hai (`phai`/`trai`, trái = lật ngang). Không hướng lên/xuống. **Tiêu chí T-162 "các hướng nhìn" thu về hai hướng này, PM xác nhận.** Muốn bốn hướng thì giao `dev-opus` trước (trạng thái hướng và tên clip mới trong `room-walk.ts`/`actorClipName`), rồi mở đề bài khung lên và xuống.
 
 ## PM cần giao dev (khóa mới sau khi có hình; tôi không tự sửa)
 
@@ -87,9 +88,15 @@ sẽ ghi đè bản gộp tay. Dev nên sửa script xuất (`build_actors()`, `
 | Boss | `long-re/manifest.json` | thay PNG `o-me-re`, `o-me-re-tan` (cỡ giữ) | khóa cũ |
 | Nhạn bị trói | `long-re/manifest.json` | thay PNG `ken-nhan` | khóa cũ |
 | **Nhạn đã cứu** | `long-re/manifest.json` | **mới:** thêm `sheets.nhan-cuu` và một mục `flagArt` `{id:"nhan-cuu", sheet:"nhan-cuu", x:12, z:3.5, sortZ:3.5, flag:"nhan-duoc-cuu", whenSet:true}` | `whenSet:true` đã được parser hỗ trợ; vị trí x, z dev chỉnh theo phòng |
-| **Nấm Ô Nhiễm Gai** | `cua-re/manifest.json` | **mới:** `sheets.nam-o-nhiem-gai` và hai mục `encounters` `{anchorId:"gap-hang-cua-re", sheet:"nam-o-nhiem-gai", x:9.2, z:13, sortZ:13, whenCleared:false}` và x:10.8 | hiện `encounters` rỗng; sau khi thắng không hiện (không có mục `whenCleared:true`) |
-| **Bọ Đèn Nhiễm Gai** | `hanh-lang-gai/manifest.json` | **mới:** `sheets.bo-den-nhiem-gai` và `encounters` `gap-hang-hanh-lang` (x 8, z 16, ba địch nên dev rải ba vị trí) | hiện `encounters` rỗng |
+| **Nấm Ô Nhiễm Gai** | `cua-re/manifest.json` | **mới:** `sheets.nam-o-nhiem-gai` và `sheets.nam-o-nhiem-gai-2` (**cùng một `file` PNG, hai khóa riêng**) và hai mục `encounters` `{anchorId:"gap-hang-cua-re", sheet:"nam-o-nhiem-gai", x:9.2, z:13, sortZ:13, whenCleared:false}` và `sheet:"nam-o-nhiem-gai-2"`, x:10.8 | Phải khác khóa sheet: renderer đặt id `encounter:${anchorId}:${sheet}` (`RoomView2D.ts:239`), hai hình cùng id thì mờ chung (`updateFade`) và trùng trong `order`. Số con theo dữ liệu trận lúc gộp. | hiện `encounters` rỗng; sau khi thắng không hiện (không có mục `whenCleared:true`) |
+| **Bọ Đèn Nhiễm Gai** và **Nấm Ô NG ở Hành Lang** | `hanh-lang-gai/manifest.json` | **mới:** `sheets.bo-den-nhiem-gai`, `sheets.bo-den-nhiem-gai-2` (cùng `file`), `sheets.nam-o-nhiem-gai` (bản sao PNG của Cửa Rễ); `encounters` `gap-hang-hanh-lang` ba mục (Bọ Đèn NG, Nấm Ô NG ở giữa, Bọ Đèn NG; mỗi mục khóa sheet riêng, x 8, z 16 rải ba vị trí) | hiện `encounters` rỗng; thứ tự theo `hang-re-gai.ts:37-40`, theo dữ liệu trận lúc gộp |
 | Cờ vẽ nâng trên gờ | không | không | Nhạn không trên gờ |
+
+Việc dev bắt buộc kèm theo (nếu bỏ thì test đỏ):
+
+- **(a) `sources`:** `tests/render/pixel/room-atlas.test.ts` (dòng 174 và 188) đòi mọi tấm có mục `sources.<khóa>` là `codex` hoặc `ghep-tam`. Thêm `sources.<khóa>: "codex"` cho mọi tấm mới (`nguoi-nam`, `nguoi-nu`, hai bộ mỗi thân, `nam-o`, `oc-bac-thang`, `bo-den`, `nhan-cuu`, `nam-o-nhiem-gai`, `nam-o-nhiem-gai-2`, `bo-den-nhiem-gai`...) và đổi các khóa thay hình (`o-me-re`, `o-me-re-tan`, `ken-nhan`, `cu-la-ban`, `bong`) từ `ghep-tam` sang `codex`. `manifest-manh.json` của đề bài không có `sources`; dev thêm khi gộp.
+- **(b) e2e:** `tests/e2e/t153-game-hang.e2e.ts:135` đang đòi `heroSheet === 'nguoi'` (bản lưu e2e mặc định thân nam, `helpers.ts:239`) và `:229` đòi `petSheet` null khi Ốc đi theo. Sau khi thay hình phải cập nhật thành `nguoi-nam` và `oc-bac-thang`, kèm một ca chọn nữ ra `nguoi-nu`.
+- **(c) Hướng nhìn:** xem mục Hướng ở trên (hai hướng; bốn hướng là việc code riêng cho `dev-opus`).
 
 Ngoài manifest: không khóa code mới. Nếu muốn pet đi theo có clip chạy riêng hoặc vật thể bản đồ có hoạt ảnh, đó là việc code mới (`dev`/`dev-opus`), ngoài T-162.
 
@@ -114,7 +121,7 @@ DCVG_PORT=4187 npx playwright test tests/e2e/t153-phong-hang.e2e.ts tests/e2e/t1
 DCVG_PORT=4187 DCVG_T153_SHOTS=1 npx playwright test tests/e2e/t153-game-hang.e2e.ts   # chụp lại docs/art/ingame/T-153/game-*.png để so
 ```
 
-Chấp nhận khi: e2e t153-* vẫn xanh (cỡ khung và điểm chân giữ nguyên), chọn nữ thấy thân nữ, Ốc/Nấm Ô/Bọ Đèn đi theo thấy pet, Nhạn ở Lòng Rễ nhận ra là người, Nấm Ô Nhiễm Gai thấy ở Cửa Rễ.
+Chấp nhận khi: `npm run check` và e2e t153-* xanh **sau khi dev làm việc (a) và (b) ở mục "PM cần giao dev"** (cỡ khung và điểm chân giữ nguyên), chọn nữ thấy thân nữ, Ốc/Nấm Ô/Bọ Đèn đi theo thấy pet, Nhạn ở Lòng Rễ nhận ra là người, Nấm Ô Nhiễm Gai thấy ở Cửa Rễ.
 Hình lên game chỉ sau khi PM chọn và người dùng duyệt (luật artist); hỏi duyệt bằng thẻ chọn kèm PNG `<a|b|c>-preview.png` (đề xuất chung viết sau khi có hình).
 
 ## Điều chưa chắc

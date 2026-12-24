@@ -7,10 +7,12 @@
 **Lệnh chạy (đúng nguyên văn):**
 
 ```bash
-scripts/codex/run.sh astra63 workspace-write docs/art/proposals/T-162-kham-pha-c/de-bai/07-nhan.md T-162 docs/art/proposals/T-161-pixel-net/C-kham-pha.png docs/art/proposals/T-093-hang-re-gai/b-nhan-1x.png docs/art/ingame/T-153/long-re-nhan.png
+scripts/codex/run.sh astra63 workspace-write docs/art/proposals/T-162-kham-pha-c/de-bai/07-nhan.md T-162 docs/art/proposals/T-161-pixel-net/C-kham-pha.png docs/art/proposals/T-093-hang-re-gai/b-nhan-1x.png docs/art/ingame/T-153/long-re-nhan.png docs/art/proposals/T-162-kham-pha-c/01-nguoi-nam/sheets/nguoi-nam.png
 ```
 
 ## Mục tiêu
+
+**Nếu đã có** `docs/art/proposals/T-162-kham-pha-c/01-nguoi-nam/build.py` và `sheets/nguoi-nam.png` (kết quả đề bài 01), đọc chúng và dùng chung khuôn người, hàm vẽ đầu, tóc, tay và nét; chưa có thì bỏ `sheets/nguoi-nam.png` khỏi lệnh chạy.
 
 Vẽ **Nhạn** (người hướng dẫn khảo sát, xưng "chị", tóc bạc búi cao, áo choàng lục, băng tay vàng theo bảng "Nhạn" của T-093 B; đọc
 `docs/GDD-NARRATIVE.md` dòng Nhạn và các lời thoại ở Lòng Rễ) ở hai trạng thái trong Lòng Rễ:
@@ -18,7 +20,7 @@ Vẽ **Nhạn** (người hướng dẫn khảo sát, xưng "chị", tóc bạc 
 1. **`ken-nhan`**: bị rễ trói ở sau lưng boss. Hiện là kén rễ `thorn()` ghép tạm, "thô, khó nhận ra là người" (góp ý phiên Desktop
    2026-12-24, ảnh `docs/art/ingame/T-153/long-re-nhan.png`). Phải **thấy rõ là một người**: đầu, mặt hoặc nửa mặt, tóc bạc búi, vai,
    thân đứng trong rễ quấn chéo (rễ quấn qua ngực và chân nhưng đầu, mặt và một tay còn lộ), vẫn tỉnh hoặc gục nhẹ (ghi quyết định trong README).
-   Rễ nối ra vách sau. Tỉ lệ người theo cỡ Nhà Chinh Phục: người cao khoảng 52 texel.
+   Rễ nối ra vách sau. Tỉ lệ người theo cỡ Nhà Chinh Phục: người cao khoảng 54 texel.
 2. **`nhan-cuu`**: sau khi hạ Mẹ Rễ Ngược, rễ rút vào vách, Nhạn được thả ra (`flag nhan-duoc-cuu`). Nhạn đứng tự do, cùng khuôn người
    với đề bài 01 (43 × 57), dáng nhẹ nhõm, áo choàng lục, **tư thế quay sang người chơi**, hai khung đứng (thở).
 
@@ -65,6 +67,7 @@ trong đề bài này **phải đứng được trên MỌI kiểu nền hang** 
   `c-build.py`): không ảnh nguồn, không phông hệ thống, không asset ngoài, không bước ngẫu nhiên không cố định seed. Dùng
   lại hàm vẽ của `c-build.py` (`sprite`, `oval`, `poly`, `line`...) bằng cách chép vào script của bạn (không import chéo),
   và giữ nét họ C (cụm texel rõ, đổ bóng 2 đến 3 tông, đặc điểm chính ở nửa trên).
+  Lưu ý: `sprite()` của `c-build.py` trả `out.crop(out.getbbox())` (cắt sát hình); script của bạn phải đặt lại hình đã cắt vào ô khung đúng cỡ theo điểm chân `(ax, ay)` (cắt rồi dán vào ô trong suốt cỡ khung, như `cut_frames` của `scripts/pixel/phong_ve.py`), không để khung bị cắt sát.
 - **Nguyên bản:** thiết kế gốc của dự án. Không chép nhân vật, sinh vật, hình hay giao diện của game, phim hay thương
   hiệu nào; chỉ lấy ý thể loại. Trong README ghi điểm khác với sinh vật nổi tiếng gần giống nhất.
 - **Chỉ ghi file trong thư mục giao.** Cuối cùng liệt kê các file đã tạo.
@@ -77,7 +80,7 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
    `src/assets/pixel/...`. Các khung cùng cỡ xếp một hàng ngang, từ trái sang phải (`cols` = số khung).
 3. `manifest-manh.json`: mảnh manifest để PM gộp vào manifest của atlas (cùng cấu trúc `sheets.<khóa>` như
    `src/assets/pixel/chung/manifest.json`: `w`, `h`, `ax`, `ay`, `cols`, `clips`, `file`), số liệu đo từ chính ảnh.
-4. `xem/<khóa>-x4.png`: ảnh xem phóng ×4 nearest (từng khung, cạnh dài dưới 1600 px; khung rộng thì chia hai ảnh).
+4. `xem/<khóa>-x4.png`: ảnh xem phóng ×4 nearest, cạnh dài dưới 1600 px. Tấm vừa 1600 px thì một tệp tên `xem/<khóa>-x4.png`; tấm rộng hơn (ví dụ tấm người 860×57 phóng ×4 rộng 3440 px) thì chia theo cột khung thành `xem/<khóa>-x4-1.png`, `-x4-2.png`... (mỗi mảnh gồm số khung nguyên).
 5. `xem/<khóa>-to.png`: tờ liên kết (contact sheet): mọi khung xếp lưới, mỗi hàng một clip, ba nền thử cạnh nhau (một
    nền tối tím INK, một nền sáng kem MILK, một nền xám BARK/WOOD trung), phóng ×4, để PM thấy hình đứng được trên mọi nền.
 6. `kiem.py`: đo nghiệm thu (bên dưới), in bảng đạt/không đạt và thoát mã khác 0 nếu hỏng. Ghi `bao-cao.txt`.
@@ -87,8 +90,8 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
 
 - Kích thước mỗi PNG đúng bằng `w × cols`, `h` của đề bài; mọi khung bằng nhau.
 - Chỉ có alpha 0 hoặc 255; mọi texel mờ đục nằm trong bảng 40 màu; đếm số màu dùng mỗi tấm (không quá 40).
-- Xanh dương: texel màu hue 190 đến 260 độ, độ bão hòa > 0,2 chiếm không quá 3% texel mờ đục (chỉ SILVER được phép).
-- Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png`.
+- Xanh dương: chỉ đếm texel hue 190 đến 250 độ và độ bão hòa > 0,2 (SILVER `#a8cde0` hue 200° bị đếm; INK `#291f3d` hue 260° và LILAC hue 267° nằm ngoài, KHÔNG đếm). Số đó không quá 3% texel mờ đục. Không được đổi màu viền INK để qua phép đo này.
+- Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png` (hoặc từng mảnh `-x4-<n>.png` khi chia; so mảnh với vùng cột tương ứng).
 - Điểm chân: ở khung 0 (đứng), chân (đế giày hoặc chạm đất) nằm đúng `(ax, ay)` của đề bài, hàng texel đáy mờ đục ở `ay`
   hoặc `ay + 1`; các khung khác không thấp hơn `ay + 1` (khung nảy được nâng lên); trục thân lệch tối đa 2 texel so với `ax`.
   Vật thể có ghi ngoại lệ trong đề bài (ổ rễ, kén Nhạn, có phần trải dưới điểm chân) thì kiểm theo ngoại lệ đó.

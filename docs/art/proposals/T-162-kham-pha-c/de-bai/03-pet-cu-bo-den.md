@@ -2,12 +2,12 @@
 
 **Tầng Codex:** `astra63` (pet, người dùng chọn 2026-12-12) · **sandbox:** `workspace-write` · **thư mục giao:** `docs/art/proposals/T-162-kham-pha-c/03-pet-cu-bo-den/` (chỉ ghi trong đó)
 
-**Trước khi chạy (PM bắt buộc):** làm "Bước bắt buộc" trong `docs/art/proposals/T-162-kham-pha-c/de-bai/README.md` (kể cả chuẩn bị `.codex-tasks/ref/anh-C-tran-pet.png` từ nhánh trận).
+**Trước khi chạy (PM bắt buộc):** làm "Bước bắt buộc" trong `docs/art/proposals/T-162-kham-pha-c/de-bai/README.md` (kể cả chuẩn bị `.codex-tasks/ref/anh-C-tran-pet.png` và `.codex-tasks/ref/tran-pixel-C-khung.png` từ nhánh trận).
 
 **Lệnh chạy (đúng nguyên văn):**
 
 ```bash
-scripts/codex/run.sh astra63 workspace-write docs/art/proposals/T-162-kham-pha-c/de-bai/03-pet-cu-bo-den.md T-162 docs/art/proposals/T-161-pixel-net/C-kham-pha.png .codex-tasks/ref/anh-C-tran-pet.png docs/art/ingame/T-152/cu-la-ban-di-khung.png docs/art/proposals/T-103-pet-pixel/b-bo-den.png
+scripts/codex/run.sh astra63 workspace-write docs/art/proposals/T-162-kham-pha-c/de-bai/03-pet-cu-bo-den.md T-162 docs/art/proposals/T-161-pixel-net/C-kham-pha.png .codex-tasks/ref/anh-C-tran-pet.png .codex-tasks/ref/tran-pixel-C-khung.png docs/art/ingame/T-152/cu-la-ban-di-khung.png docs/art/proposals/T-103-pet-pixel/b-bo-den.png
 ```
 
 ## Mục tiêu
@@ -18,17 +18,17 @@ Làm lại tấm đi theo của **Cú La Bàn** (hiện là `owl_walk()` của `
 màu, chỉ phần có ý nghĩa gameplay mới phát sáng, silhouette tô đen thu còn 48 px vẫn phân biệt được bốn pet. **Pet đi theo
 phải nhận ra là cùng con với pet trong trận** do nhánh `claude/project-thread-4tftww` vẽ (ảnh đính kèm `.codex-tasks/ref/anh-C-tran-pet.png`,
 chép từ `docs/art/proposals/T-157-tran-1v1/vong-3/anh-C.png` của nhánh đó; trong trận pet đứng quay lưng/hơi nghiêng, ở đây là
-dáng đi 3/4 nhìn từ trước-phải): cùng tỉ lệ đầu thân, cùng bảng màu chủ đạo, cùng đặc điểm chính. Chỉ lấy ý, không pixel nào bị chép nguyên.
+dáng đi 3/4 nhìn từ trước-phải): cùng tỉ lệ đầu thân, cùng bảng màu chủ đạo, cùng đặc điểm chính. Khi hai nguồn (T-103 B, T-152) lệch ảnh trận về màu hay dáng thì **theo ảnh trận**. Chỉ lấy ý, không pixel nào bị chép nguyên.
 
 ## Khuôn và tệp giao
 
 | Khóa (tệp) | Cỡ khung (w × h) | Điểm chân (ax, ay) | PNG | Màu chủ đạo |
 |---|---|---|---|---|
-| `cu-la-ban` | 41 × 46 | 20, 43 | 492 × 46 | tím VIOLET/IRIS, cánh LILAC, kim la bàn vàng AMBER/SUN phát sáng, bụng kem |
-| `bo-den` | 30 × 32 | 15, 29 | 360 × 32 | thân giọt nước màu ấm (BUTTER/SAND/HONEY với lục MINT/GEM ở cánh), đèn đuôi SUN/AMBER phát sáng; không xanh dương |
+| `cu-la-ban` | 41 × 46 | 20, 43 | 492 × 46 | tím VIOLET/IRIS, cánh VIOLET mép AMBER/FLAME (theo bản trận), kim la bàn vàng AMBER/SUN phát sáng, bụng kem |
+| `bo-den` | 30 × 32 | 15, 29 | 360 × 32 | **theo bản trận** (`anh-C-tran-pet.png` và `tran-pixel-C-khung.png`): mũ đầu và cánh lục ngọc (MINT/GEM/JADE) là màu chủ đạo, mặt kem (BUTTER/MILK), đèn đuôi SUN/AMBER phát sáng; bụng ấm SAND/HONEY. Khi T-103 B lệch bản trận thì **theo bản trận**; không xanh dương |
 | `bong` | 36 × 12 | 18, 6 | 72 × 12 | khung 0 bóng cỡ người (rx 16, ry 4), khung 1 bóng cỡ pet (rx 13, ry 3); `cols` 2, không clip |
 
-`bong`: hai ô van đặc, bên trong INK, vành ngoài PLUM kẻ ô cờ (checkerboard) 1 texel để vẫn thấy trên nền tối; alpha chỉ 0 hoặc 255; không viền BUTTER (bóng không có vòng sáng). Khóa `bong` giữ tên cũ: renderer dùng khung 0 cho người, khung 1 cho pet.
+`bong`: hai ô van đặc, bên trong INK, vành ngoài PLUM kẻ ô cờ (checkerboard) 1 texel để vẫn thấy trên nền tối; alpha chỉ 0 hoặc 255; không viền BUTTER (bóng không có vòng sáng). **`bong` miễn kiểm viền BUTTER, điểm chân hàng đáy và silhouette 48 px** (các phép đo chung bên dưới chỉ áp cho Cú La Bàn và Bọ Đèn); điểm chân của `bong` là tâm ô van (18, 6). Khóa `bong` giữ tên cũ: renderer dùng khung 0 cho người, khung 1 cho pet.
 
 | Clip (phải) | Khung | ms mỗi khung | Lặp |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Code chỉ dùng `dung-`/`di-` với `phai`/`trai` (`petSheet()` yêu cầu có 
 
 Mỗi tấm có 12 khung (6 hướng phải + 6 lật), `cols` 12. Khung 0 và 1 là hai tư thế đứng (đặc điểm chính **chuyển động** ngay
 khi đứng: kim la bàn xoay một nấc và phát sáng nhịp, đầu nghiêng; Bọ Đèn: đèn đuôi nhấp nháy sáng hai mức, râu rung); khung 2 đến 5 là chu kỳ đi 4 khung (nảy nhẹ: thân lên xuống 1 đến 2 texel, chân hoặc cánh đổi
-nhịp). Pet cao khoảng 0,8 lần (Cú) và 0,4 lần (Bọ Đèn) Nhà Chinh Phục (hero cao 56 texel kể cả viền). Các khung cùng cỡ, hình đặt theo điểm chân
+nhịp). Chiều cao hình (kể cả hai vòng viền, không tính nảy): **Cú La Bàn 38 đến 40 texel** (khung 46, chân hàng 43, chừa nảy 2 texel và mép trên 1 texel), **Bọ Đèn 20 đến 22 texel** (khung 32, chân hàng 29; không tính râu nhô và đèn đuôi sáng nếu nằm ngoài vẫn trong khung). Hero cao 54 texel; hai số trên là số tuyệt đối vừa khung, không dùng tỉ lệ. Các khung cùng cỡ, hình đặt theo điểm chân
 (`ay` là mặt đất, các khung nảy giữ chân chạm đất hoặc nâng lên tối đa 2 texel).
 
 Cú La Bàn: giữ khóa `cu-la-ban` (đã dùng trong `src/assets/pixel/chung/manifest.json`; thay tấm cũ, clip cũ `di-phai`/`dung-phai` vẫn có). Bọ Đèn: khóa `bo-den` (đúng `speciesId` của `src/core/data/species.ts`; `petSheet()` tìm tấm trùng `speciesId`). Bọ Đèn mượn (Diệp cho mượn) dùng chung hình.
@@ -74,6 +74,7 @@ trong đề bài này **phải đứng được trên MỌI kiểu nền hang** 
   `c-build.py`): không ảnh nguồn, không phông hệ thống, không asset ngoài, không bước ngẫu nhiên không cố định seed. Dùng
   lại hàm vẽ của `c-build.py` (`sprite`, `oval`, `poly`, `line`...) bằng cách chép vào script của bạn (không import chéo),
   và giữ nét họ C (cụm texel rõ, đổ bóng 2 đến 3 tông, đặc điểm chính ở nửa trên).
+  Lưu ý: `sprite()` của `c-build.py` trả `out.crop(out.getbbox())` (cắt sát hình); script của bạn phải đặt lại hình đã cắt vào ô khung đúng cỡ theo điểm chân `(ax, ay)` (cắt rồi dán vào ô trong suốt cỡ khung, như `cut_frames` của `scripts/pixel/phong_ve.py`), không để khung bị cắt sát.
 - **Nguyên bản:** thiết kế gốc của dự án. Không chép nhân vật, sinh vật, hình hay giao diện của game, phim hay thương
   hiệu nào; chỉ lấy ý thể loại. Trong README ghi điểm khác với sinh vật nổi tiếng gần giống nhất.
 - **Chỉ ghi file trong thư mục giao.** Cuối cùng liệt kê các file đã tạo.
@@ -86,7 +87,7 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
    `src/assets/pixel/...`. Các khung cùng cỡ xếp một hàng ngang, từ trái sang phải (`cols` = số khung).
 3. `manifest-manh.json`: mảnh manifest để PM gộp vào manifest của atlas (cùng cấu trúc `sheets.<khóa>` như
    `src/assets/pixel/chung/manifest.json`: `w`, `h`, `ax`, `ay`, `cols`, `clips`, `file`), số liệu đo từ chính ảnh.
-4. `xem/<khóa>-x4.png`: ảnh xem phóng ×4 nearest (từng khung, cạnh dài dưới 1600 px; khung rộng thì chia hai ảnh).
+4. `xem/<khóa>-x4.png`: ảnh xem phóng ×4 nearest, cạnh dài dưới 1600 px. Tấm vừa 1600 px thì một tệp tên `xem/<khóa>-x4.png`; tấm rộng hơn (ví dụ tấm người 860×57 phóng ×4 rộng 3440 px) thì chia theo cột khung thành `xem/<khóa>-x4-1.png`, `-x4-2.png`... (mỗi mảnh gồm số khung nguyên).
 5. `xem/<khóa>-to.png`: tờ liên kết (contact sheet): mọi khung xếp lưới, mỗi hàng một clip, ba nền thử cạnh nhau (một
    nền tối tím INK, một nền sáng kem MILK, một nền xám BARK/WOOD trung), phóng ×4, để PM thấy hình đứng được trên mọi nền.
 6. `kiem.py`: đo nghiệm thu (bên dưới), in bảng đạt/không đạt và thoát mã khác 0 nếu hỏng. Ghi `bao-cao.txt`.
@@ -96,8 +97,8 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
 
 - Kích thước mỗi PNG đúng bằng `w × cols`, `h` của đề bài; mọi khung bằng nhau.
 - Chỉ có alpha 0 hoặc 255; mọi texel mờ đục nằm trong bảng 40 màu; đếm số màu dùng mỗi tấm (không quá 40).
-- Xanh dương: texel màu hue 190 đến 260 độ, độ bão hòa > 0,2 chiếm không quá 3% texel mờ đục (chỉ SILVER được phép).
-- Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png`.
+- Xanh dương: chỉ đếm texel hue 190 đến 250 độ và độ bão hòa > 0,2 (SILVER `#a8cde0` hue 200° bị đếm; INK `#291f3d` hue 260° và LILAC hue 267° nằm ngoài, KHÔNG đếm). Số đó không quá 3% texel mờ đục. Không được đổi màu viền INK để qua phép đo này.
+- Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png` (hoặc từng mảnh `-x4-<n>.png` khi chia; so mảnh với vùng cột tương ứng).
 - Điểm chân: ở khung 0 (đứng), chân (đế giày hoặc chạm đất) nằm đúng `(ax, ay)` của đề bài, hàng texel đáy mờ đục ở `ay`
   hoặc `ay + 1`; các khung khác không thấp hơn `ay + 1` (khung nảy được nâng lên); trục thân lệch tối đa 2 texel so với `ax`.
   Vật thể có ghi ngoại lệ trong đề bài (ổ rễ, kén Nhạn, có phần trải dưới điểm chân) thì kiểm theo ngoại lệ đó.

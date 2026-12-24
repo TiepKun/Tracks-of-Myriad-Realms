@@ -26,7 +26,7 @@ BUTTER như mục khuôn chung, đổ bóng 2 đến 3 tông, không dựa vào 
 
 - Khung: **w 43, h 57** texel. Điểm chân (neo): **ax 21, ay 55** (đế giày chạm đất; hàng đáy mờ đục ở y 55 hoặc 56).
 - 20 khung xếp một hàng: `cols` 20, PNG 860×57. Khung 0 đến 9 hướng phải, 10 đến 19 lật gương.
-- Nhà Chinh Phục cao khoảng 52 đến 54 texel kể cả hai vòng viền; phần đầu khoảng 1/4 chiều cao (tỉ lệ anime, dễ nhìn từ xa).
+- Nhà Chinh Phục cao khoảng 54 texel (đỉnh tóc ở hàng 1, đế giày ở hàng 55) kể cả hai vòng viền; phần đầu khoảng 1/4 chiều cao (tỉ lệ anime, dễ nhìn từ xa).
 
 | Clip (phải) | Khung | ms mỗi khung | Lặp |
 |---|---|---|---|
@@ -90,6 +90,7 @@ trong đề bài này **phải đứng được trên MỌI kiểu nền hang** 
   `c-build.py`): không ảnh nguồn, không phông hệ thống, không asset ngoài, không bước ngẫu nhiên không cố định seed. Dùng
   lại hàm vẽ của `c-build.py` (`sprite`, `oval`, `poly`, `line`...) bằng cách chép vào script của bạn (không import chéo),
   và giữ nét họ C (cụm texel rõ, đổ bóng 2 đến 3 tông, đặc điểm chính ở nửa trên).
+  Lưu ý: `sprite()` của `c-build.py` trả `out.crop(out.getbbox())` (cắt sát hình); script của bạn phải đặt lại hình đã cắt vào ô khung đúng cỡ theo điểm chân `(ax, ay)` (cắt rồi dán vào ô trong suốt cỡ khung, như `cut_frames` của `scripts/pixel/phong_ve.py`), không để khung bị cắt sát.
 - **Nguyên bản:** thiết kế gốc của dự án. Không chép nhân vật, sinh vật, hình hay giao diện của game, phim hay thương
   hiệu nào; chỉ lấy ý thể loại. Trong README ghi điểm khác với sinh vật nổi tiếng gần giống nhất.
 - **Chỉ ghi file trong thư mục giao.** Cuối cùng liệt kê các file đã tạo.
@@ -102,7 +103,7 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
    `src/assets/pixel/...`. Các khung cùng cỡ xếp một hàng ngang, từ trái sang phải (`cols` = số khung).
 3. `manifest-manh.json`: mảnh manifest để PM gộp vào manifest của atlas (cùng cấu trúc `sheets.<khóa>` như
    `src/assets/pixel/chung/manifest.json`: `w`, `h`, `ax`, `ay`, `cols`, `clips`, `file`), số liệu đo từ chính ảnh.
-4. `xem/<khóa>-x4.png`: ảnh xem phóng ×4 nearest (từng khung, cạnh dài dưới 1600 px; khung rộng thì chia hai ảnh).
+4. `xem/<khóa>-x4.png`: ảnh xem phóng ×4 nearest, cạnh dài dưới 1600 px. Tấm vừa 1600 px thì một tệp tên `xem/<khóa>-x4.png`; tấm rộng hơn (ví dụ tấm người 860×57 phóng ×4 rộng 3440 px) thì chia theo cột khung thành `xem/<khóa>-x4-1.png`, `-x4-2.png`... (mỗi mảnh gồm số khung nguyên).
 5. `xem/<khóa>-to.png`: tờ liên kết (contact sheet): mọi khung xếp lưới, mỗi hàng một clip, ba nền thử cạnh nhau (một
    nền tối tím INK, một nền sáng kem MILK, một nền xám BARK/WOOD trung), phóng ×4, để PM thấy hình đứng được trên mọi nền.
 6. `kiem.py`: đo nghiệm thu (bên dưới), in bảng đạt/không đạt và thoát mã khác 0 nếu hỏng. Ghi `bao-cao.txt`.
@@ -112,8 +113,8 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
 
 - Kích thước mỗi PNG đúng bằng `w × cols`, `h` của đề bài; mọi khung bằng nhau.
 - Chỉ có alpha 0 hoặc 255; mọi texel mờ đục nằm trong bảng 40 màu; đếm số màu dùng mỗi tấm (không quá 40).
-- Xanh dương: texel màu hue 190 đến 260 độ, độ bão hòa > 0,2 chiếm không quá 3% texel mờ đục (chỉ SILVER được phép).
-- Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png`.
+- Xanh dương: chỉ đếm texel hue 190 đến 250 độ và độ bão hòa > 0,2 (SILVER `#a8cde0` hue 200° bị đếm; INK `#291f3d` hue 260° và LILAC hue 267° nằm ngoài, KHÔNG đếm). Số đó không quá 3% texel mờ đục. Không được đổi màu viền INK để qua phép đo này.
+- Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png` (hoặc từng mảnh `-x4-<n>.png` khi chia; so mảnh với vùng cột tương ứng).
 - Điểm chân: ở khung 0 (đứng), chân (đế giày hoặc chạm đất) nằm đúng `(ax, ay)` của đề bài, hàng texel đáy mờ đục ở `ay`
   hoặc `ay + 1`; các khung khác không thấp hơn `ay + 1` (khung nảy được nâng lên); trục thân lệch tối đa 2 texel so với `ax`.
   Vật thể có ghi ngoại lệ trong đề bài (ổ rễ, kén Nhạn, có phần trải dưới điểm chân) thì kiểm theo ngoại lệ đó.

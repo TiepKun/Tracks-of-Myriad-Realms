@@ -2,12 +2,12 @@
 
 **Tầng Codex:** `astra63` (pet, người dùng chọn 2026-12-12) · **sandbox:** `workspace-write` · **thư mục giao:** `docs/art/proposals/T-162-kham-pha-c/04-pet-nam-o-oc/` (chỉ ghi trong đó)
 
-**Trước khi chạy (PM bắt buộc):** làm "Bước bắt buộc" trong `docs/art/proposals/T-162-kham-pha-c/de-bai/README.md` (kể cả chuẩn bị `.codex-tasks/ref/anh-C-tran-pet.png` từ nhánh trận).
+**Trước khi chạy (PM bắt buộc):** làm "Bước bắt buộc" trong `docs/art/proposals/T-162-kham-pha-c/de-bai/README.md` (kể cả chuẩn bị `.codex-tasks/ref/anh-C-tran-pet.png` và `.codex-tasks/ref/tran-pixel-C-khung.png` từ nhánh trận).
 
 **Lệnh chạy (đúng nguyên văn):**
 
 ```bash
-scripts/codex/run.sh astra63 workspace-write docs/art/proposals/T-162-kham-pha-c/de-bai/04-pet-nam-o-oc.md T-162 docs/art/proposals/T-161-pixel-net/C-kham-pha.png .codex-tasks/ref/anh-C-tran-pet.png docs/art/ingame/T-152/nam-o-di-khung.png docs/art/ingame/T-152/oc-bac-thang-di-khung.png docs/art/proposals/T-103-pet-pixel/b-nam-o.png
+scripts/codex/run.sh astra63 workspace-write docs/art/proposals/T-162-kham-pha-c/de-bai/04-pet-nam-o-oc.md T-162 docs/art/proposals/T-161-pixel-net/C-kham-pha.png .codex-tasks/ref/anh-C-tran-pet.png .codex-tasks/ref/tran-pixel-C-khung.png docs/art/ingame/T-152/nam-o-di-khung.png docs/art/ingame/T-152/oc-bac-thang-di-khung.png docs/art/proposals/T-103-pet-pixel/b-nam-o.png
 ```
 
 ## Mục tiêu
@@ -39,7 +39,7 @@ Code chỉ dùng `dung-`/`di-` với `phai`/`trai` (`petSheet()` yêu cầu có 
 
 Mỗi tấm có 12 khung (6 hướng phải + 6 lật), `cols` 12. Khung 0 và 1 là hai tư thế đứng (đặc điểm chính **chuyển động** ngay
 khi đứng: Nấm Ô: giọt mưa lăn trên tán; Ốc: các bậc vỏ dịch nhẹ lên xuống 1 texel lệch pha); khung 2 đến 5 là chu kỳ đi 4 khung (nảy nhẹ: thân lên xuống 1 đến 2 texel, chân hoặc cánh đổi
-nhịp). Pet cao khoảng 0,5 lần (Nấm Ô) và 0,6 lần (Ốc) Nhà Chinh Phục (hero cao 56 texel kể cả viền). Các khung cùng cỡ, hình đặt theo điểm chân
+nhịp). Chiều cao hình (kể cả hai vòng viền, không tính nảy): **Nấm Ô khoảng 26 texel** (khung 34, chân hàng 31), **Ốc Bậc Thang 28 đến 30 texel** (khung 34, chân hàng 31, chừa nảy). Hero cao 54 texel; hai số trên là số tuyệt đối vừa khung, không dùng tỉ lệ. Các khung cùng cỡ, hình đặt theo điểm chân
 (`ay` là mặt đất, các khung nảy giữ chân chạm đất hoặc nâng lên tối đa 2 texel).
 
 Ốc di chuyển chậm hơn: dùng 150 ms mỗi khung nhưng dáng trườn (thân co giãn), không bước chân. Nấm Ô: bốn chân ngắn nhỏ lộ dưới tán, bước lạch bạch. **Bốn pet nhìn riêng và đứng cạnh nhau không nhầm** (kiểm bằng silhouette đen ở 48 px, ghi ảnh vào `xem/`).
@@ -73,6 +73,7 @@ trong đề bài này **phải đứng được trên MỌI kiểu nền hang** 
   `c-build.py`): không ảnh nguồn, không phông hệ thống, không asset ngoài, không bước ngẫu nhiên không cố định seed. Dùng
   lại hàm vẽ của `c-build.py` (`sprite`, `oval`, `poly`, `line`...) bằng cách chép vào script của bạn (không import chéo),
   và giữ nét họ C (cụm texel rõ, đổ bóng 2 đến 3 tông, đặc điểm chính ở nửa trên).
+  Lưu ý: `sprite()` của `c-build.py` trả `out.crop(out.getbbox())` (cắt sát hình); script của bạn phải đặt lại hình đã cắt vào ô khung đúng cỡ theo điểm chân `(ax, ay)` (cắt rồi dán vào ô trong suốt cỡ khung, như `cut_frames` của `scripts/pixel/phong_ve.py`), không để khung bị cắt sát.
 - **Nguyên bản:** thiết kế gốc của dự án. Không chép nhân vật, sinh vật, hình hay giao diện của game, phim hay thương
   hiệu nào; chỉ lấy ý thể loại. Trong README ghi điểm khác với sinh vật nổi tiếng gần giống nhất.
 - **Chỉ ghi file trong thư mục giao.** Cuối cùng liệt kê các file đã tạo.
@@ -85,7 +86,7 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
    `src/assets/pixel/...`. Các khung cùng cỡ xếp một hàng ngang, từ trái sang phải (`cols` = số khung).
 3. `manifest-manh.json`: mảnh manifest để PM gộp vào manifest của atlas (cùng cấu trúc `sheets.<khóa>` như
    `src/assets/pixel/chung/manifest.json`: `w`, `h`, `ax`, `ay`, `cols`, `clips`, `file`), số liệu đo từ chính ảnh.
-4. `xem/<khóa>-x4.png`: ảnh xem phóng ×4 nearest (từng khung, cạnh dài dưới 1600 px; khung rộng thì chia hai ảnh).
+4. `xem/<khóa>-x4.png`: ảnh xem phóng ×4 nearest, cạnh dài dưới 1600 px. Tấm vừa 1600 px thì một tệp tên `xem/<khóa>-x4.png`; tấm rộng hơn (ví dụ tấm người 860×57 phóng ×4 rộng 3440 px) thì chia theo cột khung thành `xem/<khóa>-x4-1.png`, `-x4-2.png`... (mỗi mảnh gồm số khung nguyên).
 5. `xem/<khóa>-to.png`: tờ liên kết (contact sheet): mọi khung xếp lưới, mỗi hàng một clip, ba nền thử cạnh nhau (một
    nền tối tím INK, một nền sáng kem MILK, một nền xám BARK/WOOD trung), phóng ×4, để PM thấy hình đứng được trên mọi nền.
 6. `kiem.py`: đo nghiệm thu (bên dưới), in bảng đạt/không đạt và thoát mã khác 0 nếu hỏng. Ghi `bao-cao.txt`.
@@ -95,8 +96,8 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
 
 - Kích thước mỗi PNG đúng bằng `w × cols`, `h` của đề bài; mọi khung bằng nhau.
 - Chỉ có alpha 0 hoặc 255; mọi texel mờ đục nằm trong bảng 40 màu; đếm số màu dùng mỗi tấm (không quá 40).
-- Xanh dương: texel màu hue 190 đến 260 độ, độ bão hòa > 0,2 chiếm không quá 3% texel mờ đục (chỉ SILVER được phép).
-- Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png`.
+- Xanh dương: chỉ đếm texel hue 190 đến 250 độ và độ bão hòa > 0,2 (SILVER `#a8cde0` hue 200° bị đếm; INK `#291f3d` hue 260° và LILAC hue 267° nằm ngoài, KHÔNG đếm). Số đó không quá 3% texel mờ đục. Không được đổi màu viền INK để qua phép đo này.
+- Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png` (hoặc từng mảnh `-x4-<n>.png` khi chia; so mảnh với vùng cột tương ứng).
 - Điểm chân: ở khung 0 (đứng), chân (đế giày hoặc chạm đất) nằm đúng `(ax, ay)` của đề bài, hàng texel đáy mờ đục ở `ay`
   hoặc `ay + 1`; các khung khác không thấp hơn `ay + 1` (khung nảy được nâng lên); trục thân lệch tối đa 2 texel so với `ax`.
   Vật thể có ghi ngoại lệ trong đề bài (ổ rễ, kén Nhạn, có phần trải dưới điểm chân) thì kiểm theo ngoại lệ đó.
