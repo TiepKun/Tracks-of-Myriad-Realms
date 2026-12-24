@@ -66,7 +66,11 @@ export interface EncounterArtDef {
   whenCleared: boolean;
 }
 
-/** Hình hiện theo cờ: `whenSet` true = khi có cờ (bậc gờ đã dựng), false = khi chưa có (Nhạn còn bị rễ trói). */
+/**
+ * Hình hiện theo cờ: `whenSet` true = khi có cờ (bậc gờ đã dựng), false = khi chưa có (Nhạn còn bị rễ trói).
+ * Chân (x, z) nằm trong mặt một gờ đá (Hạt Mưa trên gờ) thì renderer vẽ nâng theo độ cao gờ (`ledgeUnder`), tấm vẽ
+ * như đặt trên sàn. Áp dụng cho cả Đài Lửa và hình điểm gặp.
+ */
 export interface FlagArtDef {
   id: string;
   sheet: string;
@@ -75,6 +79,11 @@ export interface FlagArtDef {
   sortZ: number;
   flag: string;
   whenSet: boolean;
+}
+
+/** Gờ đá có mặt gờ chứa điểm (x, z) (biên tính là trong), hoặc undefined. */
+export function ledgeUnder(ledges: readonly LedgeArtDef[], x: number, z: number): LedgeArtDef | undefined {
+  return ledges.find((l) => Math.abs(x - l.box.x) <= l.box.w / 2 && Math.abs(z - l.box.z) <= l.box.d / 2);
 }
 
 export interface RoomManifest {

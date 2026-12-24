@@ -7,6 +7,7 @@ import { cell, frameAt, PixelSprite, pixelView, snap } from './pixel';
 import type { Clip, PixelView } from './pixel';
 import { cameraAt, toTexel } from './project';
 import type { Texel } from './project';
+import { ledgeUnder } from './room-atlas';
 import type { BrazierArtDef, RoomManifest } from './room-atlas';
 import { depthOrder } from './ysort';
 import type { DepthItem, DepthShape } from './ysort';
@@ -181,15 +182,24 @@ export class RoomView2D {
     };
     const rectOf = (p: Placed): DepthItem['rect'] => ({ x0: p.x, y0: p.y, x1: p.x + p.w, y1: p.y + p.h });
     const items: Drawable[] = [];
-    /** Một vật đứng yên ở điểm chân (x, z) trên sàn, khung `frame` của tấm `name`. */
-    const still = (id: string, name: string, x: number, z: number, sortZ: number, shape: DepthShape, frame = 0): void => {
+    /** Một vật đứng yên ở điểm chân (x, z) trên sàn (hay trên mặt gờ cao `y`), khung `frame` của tấm `name`. */
+    const still = (id: string, name: string, x: number, z: number, sortZ: number, shape: DepthShape, frame = 0, y = 0): void => {
       const s = sprite(name);
       if (!s) return;
-      const placed = place(name, frame, at(x, z));
+      const placed = place(name, frame, at(x, z, y));
       items.push({ id, sortZ, tie: 0, shape, placed, rect: rectOf(placed), fades: true, draw: () => {
-        const q = local(at(x, z));
+        const q = local(at(x, z, y));
         s.draw(ctx, v, frame, q.x, q.y);
       } });
+    };
+    /**
+     * Vật có trạng thái (Đài Lửa, hình điểm gặp, hình theo cờ): chân nằm trên mặt một gờ đá thì vẽ nâng theo độ cao gờ và
+     * so sâu như một điểm đứng trên gờ (luôn sau khối gờ, như nhân vật đứng trên gờ); ngoài gờ thì chỉ theo khóa sâu.
+     */
+    const thing = (id: string, name: string, x: number, z: number, sortZ: number, frame = 0): void => {
+      const l = ledgeUnder(m.ledges, x, z);
+      if (l) still(id, name, x, z, sortZ, { kind: 'actor', x, z }, frame, l.h);
+      else still(id, name, x, z, sortZ, { kind: 'flat' }, frame);
     };
     for (const p of m.props) still(p.id, p.sheet, p.x, p.z, p.sortZ, { kind: 'collider', collider: p.collider });
     for (const l of m.ledges) still(`ledge:${l.ledgeId}`, l.sheet, l.x, l.z, l.sortZ, { kind: 'ledge', box: l.box });
@@ -202,15 +212,15 @@ export class RoomView2D {
       if (!s) continue;
       const [clip, frame] = this.brazierFrame(b, s, lit.has(b.id), f.timeMs);
       braziers[b.id] = clip;
-      still(`brazier:${b.id}`, b.sheet, b.x, b.z, b.sortZ, { kind: 'flat' }, frame);
+      thing(`brazier:${b.id}`, b.sheet, b.x, b.z, b.sortZ, frame);
     }
     const cleared = new Set(f.clearedEncounters);
     for (const e of m.encounters) {
-      if (e.whenCleared === cleared.has(e.anchorId)) still(`encounter:${e.anchorId}:${e.sheet}`, e.sheet, e.x, e.z, e.sortZ, { kind: 'flat' });
+      if (e.whenCleared === cleared.has(e.anchorId)) thing(`encounter:${e.anchorId}:${e.sheet}`, e.sheet, e.x, e.z, e.sortZ);
     }
     const flags = new Set(f.flags);
     for (const a of m.flagArt) {
-      if (a.whenSet === flags.has(a.flag)) still(`flag:${a.id}`, a.sheet, a.x, a.z, a.sortZ, { kind: 'flat' });
+      if (a.whenSet === flags.has(a.flag)) thing(`flag:${a.id}`, a.sheet, a.x, a.z, a.sortZ);
     }
     let hero: Drawable | null = null;
     const shown: Drawable[] = [];

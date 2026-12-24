@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SPAWN_TU_SAU, SPAWN_VAO } from '../../src/core/data/dungeons';
-import { HRG_CUA_RE } from '../../src/core/data/regions/hang-re-gai';
+import { FLAG_BAC_THEM_RE } from '../../src/core/data/flags';
+import { HRG_CUA_RE, HRG_THEM_RE } from '../../src/core/data/regions/hang-re-gai';
 import { HERO_RADIUS } from '../../src/core/world/move';
 import type { MoveInput } from '../../src/core/world/move';
 import type { Collider } from '../../src/core/world/region';
@@ -97,5 +98,24 @@ describe('RoomWalk: đồng hồ khung và độ cao chỗ đứng', () => {
     expect(w.clockMs).toBe(320);
     expect(w.hero.y).toBe(0);
     expect(w.pet!.y).toBe(0);
+  });
+  it('Thềm Rễ: chưa dựng bậc thì gờ chặn, không lên được; có cờ bậc thì đi lên bậc rồi đứng trên mặt gờ cao 0,9 m', () => {
+    const shut = new RoomWalk(HRG_THEM_RE, SPAWN_VAO);
+    shut.place(19, 13.4);
+    hold(shut, { up: true }, 1500);
+    expect(shut.hero.z).toBeGreaterThan(11);
+    expect(shut.hero.y).toBe(0);
+
+    const open = new RoomWalk(HRG_THEM_RE, SPAWN_VAO);
+    open.setFlags([FLAG_BAC_THEM_RE]);
+    open.place(19, 13.4);
+    hold(open, { up: true }, 300);
+    expect(open.hero.z).toBeLessThan(12.4);
+    expect(open.hero.z).toBeGreaterThan(11);
+    expect(open.hero.y).toBeGreaterThan(0);
+    expect(open.hero.y).toBeLessThan(0.9);
+    hold(open, { up: true }, 1500);
+    expect(open.hero.z).toBeLessThan(11);
+    expect(open.hero.y).toBeCloseTo(0.9, 9);
   });
 });

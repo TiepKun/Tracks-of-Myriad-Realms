@@ -9,7 +9,7 @@ import { dungeonRegionView, roomOf } from '../../../src/core/state/dungeon';
 import { HERO_RADIUS } from '../../../src/core/world/move';
 import type { Collider } from '../../../src/core/world/region';
 import { roomProjection, ROOM_PROJ } from '../../../src/render/pixel/project';
-import { ACTOR_SHEETS, parseActorManifest, parseRoomManifest, withActors } from '../../../src/render/pixel/room-atlas';
+import { ACTOR_SHEETS, ledgeUnder, parseActorManifest, parseRoomManifest, withActors } from '../../../src/render/pixel/room-atlas';
 import type { RoomManifest } from '../../../src/render/pixel/room-atlas';
 import { colliderSortZ } from '../../../src/render/pixel/ysort';
 
@@ -50,6 +50,13 @@ describe('atlas phòng: có cho các phòng hang và đúng phòng', () => {
     expect(rooms.find((r) => r.dir === 'cua-re')?.m.id).toBe('hrg-1-cua-re');
     for (const { dir, m } of rooms) expect(roomOf(m.id, DUNGEONS), dir).toBeDefined();
     expect(new Set(rooms.map((r) => r.m.id)).size).toBe(rooms.length);
+  });
+  it('ledgeUnder: biên mặt gờ tính là trong, ngoài mặt gờ thì không có', () => {
+    const ledges = [{ ledgeId: 'g', sheet: 's', x: 19, z: 11, sortZ: 11, box: { x: 19, z: 9, w: 6, d: 4 }, h: 0.9 }];
+    expect(ledgeUnder(ledges, 19, 8.8)?.ledgeId).toBe('g');
+    expect(ledgeUnder(ledges, 16, 11)?.ledgeId).toBe('g');
+    expect(ledgeUnder(ledges, 19, 11.01)).toBeUndefined();
+    expect(ledgeUnder(ledges, 15.9, 9)).toBeUndefined();
   });
   it('Cửa Rễ giữ phép chiếu của bước 1', () => {
     expect(rooms.find((r) => r.dir === 'cua-re')!.m.proj).toEqual(ROOM_PROJ);
@@ -119,6 +126,25 @@ describe.each(rooms)('atlas $dir', ({ dir, m }) => {
   it('hình theo cờ dùng cờ có thật (cờ đã biết hoặc cờ gờ đá của vùng)', () => {
     const ledgeFlags = (region.ledges ?? []).map((l) => l.flag);
     for (const a of m.flagArt) expect(KNOWN_FLAGS.includes(a.flag) || ledgeFlags.includes(a.flag), a.flag).toBe(true);
+  });
+  it('gờ có bậc: có đúng một hình bậc hiện khi có cờ gờ, chân ở mép nam bậc nam nhất (ngoài mặt gờ), vẽ sau khối gờ', () => {
+    for (const l of region.ledges ?? []) {
+      if (!l.steps?.length) continue;
+      const south = Math.max(...l.steps.map((st) => st.z + st.d / 2));
+      const art = m.flagArt.filter((a) => a.flag === l.flag && a.whenSet && Math.abs(a.z - south) < 1e-9);
+      expect(art, l.id).toHaveLength(1);
+      expect(ledgeUnder(m.ledges, art[0]!.x, art[0]!.z)).toBeUndefined();
+      expect(art[0]!.sortZ).toBeGreaterThan(l.z + l.d / 2);
+    }
+  });
+  it('vật trên gờ (manh mối onLedge) có hình trên đúng mặt gờ đó, chỉ hiện khi có cờ gờ', () => {
+    for (const i of region.interactables.filter((x) => x.onLedge !== undefined)) {
+      const l = (region.ledges ?? []).find((x) => x.id === i.onLedge)!;
+      const art = m.flagArt.filter((a) => a.x === i.x && a.z === i.z);
+      expect(art, i.id).toHaveLength(1);
+      expect([art[0]!.flag, art[0]!.whenSet]).toEqual([l.flag, true]);
+      expect(ledgeUnder(m.ledges, i.x, i.z)?.ledgeId).toBe(l.id);
+    }
   });
   it('bảng tên là tên vùng', () => {
     expect(m.hud.name.text).toBe(region.name);

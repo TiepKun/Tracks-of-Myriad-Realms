@@ -147,6 +147,8 @@ def rock_floor(a, back, edge, deep=False, size=None):
 GLOW_BANDS = {
     # Tím than lạnh của Hành Lang Gai: V0..V3 của B.
     'tim': [(N2, N3, N4, N5, N6), (N2, N3, b.V0, N5, N6), (N2, N3, b.V0, b.V1, b.V2)],
+    # Hổ phách ấm của Thềm Rễ (phòng nghỉ): màu gỗ/sa thạch D, R, M, C của B, dịu hơn ánh lửa.
+    'am': [(N2, N3, N4, N5, N6), (N2, N3, N4, b.R, N6), (N2, N3, b.D, b.R, b.M)],
     # Đỏ thịt rễ của Lòng Rễ: D, RED, P của B và WINE của C.
     'do': [(N2, N3, N4, N5, N6), (N2, N3, b.D, c.WINE, N7), (N2, b.D, c.WINE, b.RED, b.P)],
 }
@@ -517,8 +519,22 @@ def door_thorns(seed=1535):
     return cut(a, 48, 90)
 
 
+# GHÉP TẠM: chữ 'm' 5 cột của Codex in đậm (mỗi nét lấn sang phải 1 texel) dính thành khối; bảng tên in đậm dùng 'm' 7
+# cột (nét cách 2 texel) cho đậm vẫn đọc được. Chỉ áp cho bảng tên; tên phòng không có 'm' thì hình không đổi.
+BOLD_GLYPHS = {'m': (0, 0, 0b1111110, 0b1001001, 0b1001001, 0b1001001, 0b1001001)}
+
+
 def name_plate(text):
     """Bảng tên vùng theo b.cave_hud (khung, ngọc, chữ của Codex), đổi chữ thành tên phòng."""
+    saved = {k: b.GLYPHS[k] for k in BOLD_GLYPHS}
+    b.GLYPHS.update(BOLD_GLYPHS)
+    try:
+        return _name_plate(text)
+    finally:
+        b.GLYPHS.update(saved)
+
+
+def _name_plate(text):
     wd = b.width(text, True)
     a = Art((wd + 40, 26))
     b.frame(a, 0, 0, wd + 33, 20, N6, N2, N8)
@@ -737,3 +753,130 @@ def root_pillar(seed, flip=False):
         img = img.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         ax = img.width - 1 - ax
     return img, ax, ay
+
+
+# ------------------------------------------------------------------------
+# Thềm Rễ: phiến đá nghỉ, Gờ Đá phụ (T-128), bậc Ốc dựng, đá vụn, Hạt Mưa.
+def flagstones(a, R, pts):
+    """GHÉP TẠM: phiến đá phẳng lát quanh chỗ nghỉ (bước qua được): bóng N1, mặt N4, viền sáng N6 như mặt b.boulder."""
+    for x, z, r in pts:
+        cx, cy = R.tx(x), R.ty(z)
+        rx, ry = round(r * R.PPM_X), max(3, round(r * R.PPM_Z * .55))
+        pts_ = []
+        for k in range(9):
+            ang = k * 2 * math.pi / 9 + rng.random() * .3
+            pts_.append((round(cx + math.cos(ang) * rx * (.85 + rng.random() * .2)),
+                         round(cy + math.sin(ang) * ry * (.85 + rng.random() * .2))))
+        a.poly(N1, *[(u + 1, w + 2) for u, w in pts_])
+        a.poly(N5, *pts_, edge=N2)
+        a.line(N7, *[p_ for p_ in pts_ if p_[1] <= cy][:4])
+        a.line(N4, cx - rx // 3, cy + 1, cx + rx // 4, cy + 1)
+        if rng.random() < .5:
+            a.line(N6, cx - rx // 2, cy - 1, cx - rx // 5, cy - 2)
+
+
+def stone_ledge(R, box, h, seed):
+    """GHÉP TẠM: Gờ Đá phụ (T-128) đúng mặt gờ (x, z, w, d) cao h: mặt trên rock_floor sáng (nét b.rock_floor), mặt nam
+    b.floor_face, viền đá b.boulder nhỏ theo các vật cản mép gờ (chừa lối bậc ở giữa mép nam), rễ vắt mặt tây, tinh thể
+    góc sau. Điểm chân: giữa mép nam ở mặt sàn."""
+    rng.seed(seed)
+    x, z, w, d = box
+    x0, x1, z0, z1 = x - w/2, x + w/2, z - d/2, z + d/2
+    l, r = R.tx(x0), R.tx(x1)
+    top, front, foot = R.ty(z0, h), R.ty(z1, h), R.ty(z1)
+    pad = 26
+    a = Art((r - l + 2*pad, foot - top + 2*pad))
+    ox, oy = l - pad, top - pad
+    L_, R_, T_, F_, B_ = pad, r - l + pad, top - oy, front - oy, foot - oy
+    jag = lambda k=2: rng.randint(-k, k)
+    back = [(L_, T_ + 2)] + [(u, T_ + jag(1)) for u in range(L_ + 10, R_ - 6, 14)] + [(R_, T_ + 2)]
+    edge = [(L_ + jag(1), F_ - 2)] + [(u, F_ + jag(1)) for u in range(L_ + 8, R_ - 4, 12)] + [(R_ + jag(1), F_ - 2)]
+    b.floor_face(a, edge, B_ - F_)
+    for u, w_ in edge:   # khép chân mặt gờ xuống đúng mặt sàn
+        a.box(u - 6, B_ - 8, u + 6, B_ - 1, N1)
+    a.line(N0, edge[0][0], B_, edge[-1][0], B_)
+    a.poly(N1, (L_ - 4, B_), (L_, B_ - 4), (L_, B_ + 2))
+    rock_floor(a, back, edge, False)
+    # Mặt gờ cao hơn sàn nên sáng hơn một bậc (như mặt trên gờ của b.grotto): đổi bậc màu trong vùng mặt trên.
+    mask = Image.new('L', a.im.size)
+    ImageDraw.Draw(mask).polygon([*back, *reversed(edge)], fill=255)
+    lit = recolour(a.im, {N2: N3, N3: N4, N4: N5, N5: N6, N6: N7})
+    a.im.paste(lit, (0, 0), mask)
+    a.line(N7, *back)
+    a.line(N6, back[0], edge[0])
+    a.line(N6, back[-1], edge[-1])
+    a.line(N7, *edge)
+    a.line(N0, (L_ - 1, T_ + 2), (L_ - 1, B_))
+    a.line(N0, (R_ + 1, T_ + 2), (R_ + 1, B_))
+    # Vài hòn đá ở góc gờ (b.boulder), chừa lối bậc 1,6 m giữa mép nam.
+    for u, v, rr in [(L_ + 6, T_ + 4, 4), (R_ - 7, T_ + 5, 5), (L_ + 5, F_ - 6, 4), (R_ - 6, F_ - 5, 3), (L_ + 16, T_ + 3, 3)]:
+        b.boulder(a, u, v, rr, lit=True)
+    # Rễ gai vắt qua mặt tây xuống sàn; tinh thể ở góc sau.
+    b.thorn(a, [(L_ + 14, T_ - 6, 6), (L_ + 4, T_ + 20, 5), (L_ - 4, F_ + 6, 4), (L_ - 10, B_ + 4, 1)],
+            [(.3, -1, 7), (.6, 1, 6), (.85, -1, 5)], shine=True)
+    b.crystals(a, R_ - 10, T_ + 6, 16, 1)
+    b.crystals(a, L_ + 24, T_ + 4, 11, -1)
+    b.crystals(a, R_ + 4, B_ + 2, 14, 1)
+    foot_x, foot_y = R.tx(x) - ox, R.ty(z1) - oy
+    return cut(a, foot_x, foot_y)
+
+
+def ledge_steps(R, steps, seed):
+    """GHÉP TẠM: bậc đá Ốc dựng lên Gờ Đá (kiểu bậc của b.gate / stairs_down): mỗi bậc mặt trên N4 viền N5, mặt nam N3,
+    viền mực N0; vết nhớt hồng của Ốc (Q). `steps`: [(x, z, w, d, h)] chép từ dữ liệu gờ của vùng. Điểm chân: giữa mép
+    nam của bậc nam nhất, ở mặt sàn."""
+    rng.seed(seed)
+    l = min(R.tx(sx - sw/2) for sx, sz, sw, sd, sh in steps)
+    r = max(R.tx(sx + sw/2) for sx, sz, sw, sd, sh in steps)
+    top = min(R.ty(sz - sd/2, sh) for sx, sz, sw, sd, sh in steps)
+    last = max(steps, key=lambda t: t[1])
+    foot = R.ty(last[1] + last[3]/2)
+    pad = 6
+    a = Art((r - l + 2*pad, foot - top + 2*pad))
+    ox, oy = l - pad, top - pad
+    for sx, sz, sw, sd, sh in sorted(steps, key=lambda t: t[1]):
+        u0, u1 = R.tx(sx - sw/2) - ox, R.tx(sx + sw/2) - ox
+        t0, t1, ft = R.ty(sz - sd/2, sh) - oy, R.ty(sz + sd/2, sh) - oy, R.ty(sz + sd/2) - oy
+        a.box(u0 - 1, t0 - 1, u1 + 1, ft, N0)
+        a.box(u0, t1, u1, ft - 1, N3)
+        a.box(u0, t1, u1, t1 + 1, N2)
+        a.line(N1, u0, ft - 1, u1, ft - 1)
+        for k in range(u0 + 6, u1 - 3, 13):
+            a.line(N2, k, t1 + 3, k, ft - 3)
+        a.box(u0, t0, u1, t1 - 1, N4)
+        a.line(N5, u0, t0, u1, t0)
+        a.line(N6, u0 + 2, t0 + 1, u0 + 9, t0 + 1)
+        a.line(N6, u1 - 10, t0 + 1, u1 - 3, t0 + 1)
+        for _ in range(3):
+            k, m = rng.randint(u0 + 3, u1 - 6), rng.randint(t0 + 3, t1 - 3)
+            a.line(N3, k, m, k + rng.randint(2, 4), m)
+        # Vết nhớt Ốc để lại khi dựng bậc.
+        k = rng.randint(u0 + 8, u1 - 14)
+        a.line(Q0, k, t1 - 2, k + 7, t1 - 3)
+        a.dot(k + 3, t1 - 3, Q2)
+    return cut(a, R.tx(last[0]) - ox, foot - oy)
+
+
+def rubble(seed):
+    """GHÉP TẠM: đống đá vụn dưới mép gờ chỗ sẽ dựng bậc (b.boulder chồng nhau), một tia hồng mời Ốc dựng bậc."""
+    rng.seed(seed)
+    a = Art((70, 34))
+    cx, cy = 35, 26
+    a.oval(cx, cy + 2, 26, 6, N1)
+    for dx, dy, rr in [(-16, 0, 5), (14, 1, 6), (-4, -6, 7), (8, -9, 4), (-12, -10, 3), (20, -4, 3), (0, 2, 4)]:
+        b.boulder(a, cx + dx, cy + dy, rr, lit=dx < 0)
+    b.sparkle(a, cx + 2, cy - 18, 2, Q4)
+    return cut(a, cx, cy)
+
+
+def rain_glint(seed):
+    """GHÉP TẠM: Hạt Mưa trên mặt gờ (phần thưởng của gờ): giọt b.gem vàng ấm (màu đèn manh mối) và b.sparkle."""
+    rng.seed(seed)
+    a = Art((26, 30))
+    cx, cy = 13, 26
+    a.oval(cx, cy, 6, 2, N1)
+    for rr, hh, col in [(5, 8, N0), (4, 7, b.G), (3, 5, b.Y), (1, 3, b.I)]:
+        b.gem(a, cx, cy - 8, rr, hh, col)
+    b.sparkle(a, cx + 6, cy - 18, 3, b.W, b.Y)
+    b.sparkle(a, cx - 7, cy - 12, 2, b.S)
+    return cut(a, cx, cy)

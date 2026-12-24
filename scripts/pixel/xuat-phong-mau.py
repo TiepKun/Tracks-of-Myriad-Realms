@@ -161,8 +161,57 @@ HANH_LANG = dict(
     preview=((8, 18.5), (6.8, 19.6)),
 )
 
-ROOMS = {r['slug']: r for r in [CUA_RE, LOI_GAI, HANH_LANG]}
+# Phòng 4 · Thềm Rễ: phòng nghỉ không có trận. Đài Lửa Tinh 2 ở tây với phiến đá lát quanh chỗ nghỉ; Gờ Đá phụ ở đông
+# (T-128: Ốc dựng bậc mới lên được, trên gờ có Hạt Mưa). Màu: sàn sáng hơn, ánh hổ phách ấm, ít gai nhất hang.
+GO_THEM_RE_STEPS = [(19, 11.35, 1.6, 0.7, 0.6), (19, 12.05, 1.6, 0.7, 0.3)]  # chép từ ledges[0].steps của vùng
+THEM_RE = dict(
+    slug='them-re', region='hrg-4-them-re', name='Thềm Rễ', size=(24, 26), south_x=12, door_x=12,
+    seeds=dict(nen=1591, truoc=1592),
+    wall_drop=36, deep=False,
+    floor_art=lambda a, R: v.flagstones(a, R, [(6.4, 13.2, .8), (7.2, 16.6, .7), (2.8, 17.8, .6), (3.0, 12.4, .55),
+                                               (8.4, 14.8, .5), (5.2, 18.6, .5), (9.2, 17.6, .4)]),
+    lights=lambda R: [(R.DOOR_X, R.TOP + 20, 46, None), (R.tx(12), R.ty(13.5), 96, 'am'), (R.tx(5.5), R.ty(15.5), 70, 'am'),
+                      (R.tx(19), R.ty(14), 60, False), (R.tx(8), R.ty(22), 60, 'am'), (R.tx(17), R.ty(20), 46, None),
+                      (R.tx(6.5), R.ty(4.5), 50, False), (R.tx(15), R.ty(4), 40, None), (R.tx(21.5), R.ty(3), 40, False),
+                      ((R.GAP[0] + R.GAP[1]) // 2, R.SOUTH - 24, 56, 'am'), (R.tx(3), R.ty(24), 40, None)],
+    cracks=lambda R: [(R.tx(23) + rng.randint(-6, 6), R.ty(z) + rng.randint(-3, 3), -1) for z in (15, 19, 24)] +
+                     [(R.tx(x), R.ty(z), d) for x, z, d in [(9, 4, 1), (14, 8, -1), (5, 23, 1), (16, 16, 1), (11, 24.5, -1),
+                                                           (20, 25, -1), (13.5, 2.5, 1), (7, 9.5, 1), (17.5, 4.5, -1)]],
+    pebbles=[(8.5, 9), (14.5, 15), (4.5, 24.5), (16.5, 22), (11, 20.5), (9, 2.5), (15, 11), (19.5, 16.5), (22, 5),
+             (13.5, 25.5), (10, 17)],
+    boulders=[(0.8, 13, 5), (0.6, 22.5, 6), (23.3, 3, 6), (23.4, 15, 5), (23.3, 24.5, 6), (15, 0.6, 4), (9, 0.5, 3),
+              (12.5, 9.5, 3), (3, 25.2, 4), (21, 25.4, 5)],
+    edge_crystals=[(0.6, 20, 11, 1), (23.5, 18, 12, -1), (8.4, 0.4, 9, 1), (15.6, 0.4, 10, -1)],
+    side_roots=[(1, 12.5, 2.4), (1, 22.5, 3.0), (-1, 17, 2.6), (-1, 23.5, 2.2)],
+    north_roots=[(1, 5.5, 2.2), (-1, 22.5, 2.4)],
+    rings=[],
+    floor_crystals=[(10, 6, 6), (15.5, 13, 7), (13, 21.5, 6), (6, 21, 6), (17.5, 2.5, 7), (21.5, 13.5, 6)],
+    columns=(-84, 84),
+    back_crystals=lambda R: [(R.DOOR_X - 132, 24, -1), (R.DOOR_X + 128, 22, 1), (R.tx(4.2), 26, 1), (R.tx(21.6), 24, -1)],
+    carving=True, dots=110,
+    props=[
+        dict(kind='khoi', id='vach-re-tay', collider=box(2, 6, 2, 8), height=2.2, seed=1601),
+        dict(kind='goc', id='goc-re', collider=circle(21, 21, 1.4), seed=1602),
+    ],
+    gates=[],
+    braziers=[dict(id='dai-lua-tinh-2', x=4, z=15, seed=1603)],
+    ledges=[dict(ledgeId='go-them-re', box=(19, 9, 6, 4), h=0.9, seed=1604)],
+    flag_art=[
+        dict(id='bac-go-them-re', kind='bac', flag='bac:hrg-them-re', whenSet=True, x=19, z=12.4, sortZ=11.01,
+             steps=GO_THEM_RE_STEPS, seed=1605),
+        dict(id='da-vun-go-them-re', kind='da-vun', flag='bac:hrg-them-re', whenSet=False, x=19, z=11.9, sortZ=11.01, seed=1606),
+        dict(id='hat-them-re', kind='hat-mua', flag='bac:hrg-them-re', whenSet=True, x=19, z=8.8, sortZ=8.8, seed=1607),
+    ],
+    preview=((12, 16), (10.8, 17.2)),
+)
+
+ROOMS = {r['slug']: r for r in [CUA_RE, LOI_GAI, HANH_LANG, THEM_RE]}
 ENCOUNTER_ART = {'loi-gai': v.thorn_core, 'loi-gai-vo': v.thorn_core_broken}
+FLAG_ART = {
+    'bac': lambda R, d: v.ledge_steps(R, d['steps'], d['seed']),
+    'da-vun': lambda R, d: v.rubble(d['seed']),
+    'hat-mua': lambda R, d: v.rain_glint(d['seed']),
+}
 
 
 # ------------------------------------------------------------------------
@@ -341,6 +390,23 @@ def build_room(cfg):
         encounters.append({'anchorId': d['anchorId'], 'sheet': name, 'x': d['x'], 'z': d['z'], 'sortZ': d['z'],
                            'whenCleared': d['whenCleared']})
 
+    ledges = []
+    for d in cfg.get('ledges', []):
+        x, z, w, dd = d['box']
+        name = f"go-{d['ledgeId']}"
+        img, ax, ay = v.stone_ledge(R, d['box'], d['h'], d['seed'])
+        put(name, img, v.single(img, ax, ay), 'ghep-tam')
+        ledges.append({'ledgeId': d['ledgeId'], 'sheet': name, 'x': x, 'z': z + dd / 2, 'sortZ': z + dd / 2,
+                       'box': {'x': x, 'z': z, 'w': w, 'd': dd}, 'h': d['h']})
+
+    flag_art = []
+    for d in cfg.get('flag_art', []):
+        name = d['id']
+        img, ax, ay = FLAG_ART[d['kind']](R, d)
+        put(name, img, v.single(img, ax, ay), 'ghep-tam')
+        flag_art.append({'id': d['id'], 'sheet': name, 'x': d['x'], 'z': d['z'], 'sortZ': d['sortZ'], 'flag': d['flag'],
+                         'whenSet': d['whenSet']})
+
     plate = v.name_plate(cfg['name'])
     put('bang-ten', plate, v.single(plate, 0, 0), 'codex')
 
@@ -352,10 +418,10 @@ def build_room(cfg):
         'sheets': sheets,
         'props': props,
         'gates': gates,
-        'ledges': [],
+        'ledges': ledges,
         'braziers': braziers,
         'encounters': encounters,
-        'flagArt': [],
+        'flagArt': flag_art,
         'hud': {'name': {'sheet': 'bang-ten', 'x': 8, 'y': 8, 'text': cfg['name']}},
         'sources': files,
     }
@@ -364,23 +430,34 @@ def build_room(cfg):
     return R, manifest, nen, truoc
 
 
-def preview(base, R, manifest, nen, truoc, hero, pet):
+def preview(base, R, manifest, nen, truoc, hero, pet, flags=None):
     """Ghép xem nhanh (không phải ảnh nghiệm thu; ảnh nghiệm thu chụp từ trang phong-mau.html)."""
     chung = json.loads((OUT_ROOT / 'chung' / 'manifest.json').read_text(encoding='utf-8'))
     room_dir = OUT_ROOT / manifest_slug(manifest)
     world = nen.copy()
     items = []
-    for p in manifest['props'] + manifest['ledges'] + manifest['braziers'] + manifest['encounters'] + manifest['flagArt']:
-        items.append((p['sortZ'], room_dir, manifest['sheets'][p['sheet']], p['x'], p['z']))
+    def on_ledge(x, z):
+        """Gờ có mặt gờ chứa chân (x, z) (vật đặt trên gờ: vẽ nâng theo h, sau khối gờ), hoặc None."""
+        return next((l for l in manifest['ledges'] if abs(x - l['box']['x']) <= l['box']['w'] / 2
+                     and abs(z - l['box']['z']) <= l['box']['d'] / 2), None)
+    flags = set(flags or [])
+    for p in manifest['props'] + manifest['ledges']:
+        items.append((p['sortZ'], room_dir, manifest['sheets'][p['sheet']], p['x'], p['z'], 0))
+    for p in manifest['braziers'] + manifest['encounters'] + manifest['flagArt']:
+        if 'flag' in p and p['whenSet'] != (p['flag'] in flags):
+            continue
+        l = on_ledge(p['x'], p['z'])
+        key, y = (l['sortZ'] + .001, l['h']) if l else (p['sortZ'], 0)
+        items.append((key, room_dir, manifest['sheets'][p['sheet']], p['x'], p['z'], y))
     for (x, z), name in ((hero, 'nguoi'), (pet, 'cu-la-ban')):
-        items.append((z, OUT_ROOT / 'chung', chung['sheets'][name], x, z))
+        items.append((z, OUT_ROOT / 'chung', chung['sheets'][name], x, z, 0))
     sh = Image.open(OUT_ROOT / 'chung' / 'bong.png')
     for who, (x, z) in ((0, hero), (1, pet)):
         world.alpha_composite(sh.crop((who * 36, 0, who * 36 + 36, 12)), (R.tx(x) - 18, R.ty(z) - 6))
-    for _, folder, s, x, z in sorted(items, key=lambda t: t[0]):
+    for _, folder, s, x, z, y in sorted(items, key=lambda t: t[0]):
         img = Image.open(folder / s['file'])
         cellimg = img.crop((0, 0, s['w'], s['h']))
-        world.alpha_composite(cellimg, (R.tx(x) - s['ax'], R.ty(z) - s['ay']))
+        world.alpha_composite(cellimg, (R.tx(x) - s['ax'], R.ty(z, y) - s['ay']))
     world.alpha_composite(truoc)
     hx, hy = R.tx(hero[0]), R.ty(hero[1])
     cx = min(max(0, hx - 240), R.W - 480)
@@ -410,3 +487,5 @@ if __name__ == '__main__':
         if base:
             sp = cfg.get('preview', ((10, 21), (8.8, 22.3)))
             preview(f'{base}-{slug}', R, m, nen, truoc, *sp)
+            if m['flagArt']:
+                preview(f'{base}-{slug}-co', R, m, nen, truoc, *sp, flags=[a['flag'] for a in m['flagArt']])

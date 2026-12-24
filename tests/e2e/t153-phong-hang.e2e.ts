@@ -99,6 +99,11 @@ const ROOMS: RoomCase[] = [
     wall: { from: [5.6, 22], key: 'KeyA', axis: 'x', stop: 4.65 },
     shot: { x: 8, z: 18.5, px: 6.8, pz: 19.6 },
   },
+  {
+    dir: 'them-re', region: 'hrg-4-them-re', name: 'Thềm Rễ', spawn: [12, 19],
+    wall: { from: [5, 6], key: 'KeyA', axis: 'x', stop: 3.35 },
+    shot: { x: 16.5, z: 13.6, px: 15.2, pz: 14.6, nhin: 'trai' },
+  },
 ];
 
 for (const r of ROOMS) {
@@ -216,5 +221,69 @@ test('Hành Lang Gai: trụ rễ che người phía bắc thì mờ; gai cửa b
   expect(door.info!.order).not.toContain('gate:cua-hrg-4');
   expect(door.hint).toBe('E · Đi tới Thềm Rễ');
   save('hanh-lang-gai-xong.png', await shotBig(page2));
+  expect([...errors, ...errors2]).toEqual([]);
+});
+
+test('Thềm Rễ: Gờ Đá chưa có bậc thì chặn (đá vụn dưới mép); ?bac=1 có bậc, đi phím thật lên mặt gờ cao 0,9 m, nhặt Hạt Mưa', async ({ page }) => {
+  const errors = await open(page, 'phong=them-re&luoi=1&dung=1&pet=0');
+  expect((await state(page)).lockedGates).toEqual([]); // phòng nghỉ không có trận: cửa không khóa
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(19, 13.4));
+  const shut = await state(page);
+  expect(shut.info!.order).toContain('flag:da-vun-go-them-re');
+  expect(shut.info!.order).not.toContain('flag:bac-go-them-re');
+  expect(shut.info!.order).not.toContain('flag:hat-them-re');
+  expect(shut.hint).not.toBeNull(); // chỗ Ốc dựng bậc
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.step({ KeyW: true }, false, 1500));
+  const blocked = await state(page);
+  expect(blocked.hero.z).toBeGreaterThan(11);
+  expect(blocked.hero.y).toBe(0);
+  // Đứng dưới sàn phía bắc gờ: khối gờ vẽ sau người, che chân người nên mờ xuống.
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(19, 6.3));
+  const behind = await page.evaluate(() => (window as unknown as PM).__phongMau!.heroVisibility());
+  expect(behind.order.indexOf('hero')).toBeLessThan(behind.order.indexOf('ledge:go-them-re'));
+  expect(behind.faded['ledge:go-them-re']).toBeCloseTo(0.35, 5);
+
+  const page2 = await page.context().newPage();
+  const errors2 = await open(page2, 'phong=them-re&bac=1&x=19&z=13.4&nhin=trai&pet=0');
+  const open2 = await state(page2);
+  expect(open2.roomState.flags).toContain('bac:hrg-them-re');
+  expect(open2.info!.order).toContain('flag:bac-go-them-re');
+  expect(open2.info!.order).toContain('flag:hat-them-re');
+  expect(open2.info!.order).not.toContain('flag:da-vun-go-them-re');
+  await page2.keyboard.down('KeyW');
+  await page2.waitForFunction(() => ((window as unknown as PM).__phongMau!.state().hero.z) < 10.2);
+  await page2.keyboard.up('KeyW');
+  const up = await state(page2);
+  expect(up.hero.y).toBeCloseTo(0.9, 5);
+  expect(up.hint).toBe('E · Nhặt Hạt Mưa');
+  // Trên mặt gờ: người vẽ sau khối gờ (không bị gờ che), Hạt Mưa vẽ trên mặt gờ.
+  expect(up.info!.order.indexOf('ledge:go-them-re')).toBeLessThan(up.info!.order.indexOf('hero'));
+
+  const page3 = await page.context().newPage();
+  const errors3 = await open(page3, 'phong=them-re&bac=1&luoi=1&dung=1&x=18.2&z=9.6&px=17.2&pz=13.2&nhin=trai');
+  const top = await state(page3);
+  expect(top.hero.y).toBeCloseTo(0.9, 5);
+  expect(top.info!.order.indexOf('ledge:go-them-re')).toBeLessThan(top.info!.order.indexOf('flag:hat-them-re'));
+  save('them-re-bac.png', await shotBig(page3));
+  expect([...errors, ...errors2, ...errors3]).toEqual([]);
+});
+
+test('Thềm Rễ: Đài Lửa Tinh 2 tắt, E thắp; chỗ nghỉ ánh ấm; cửa bắc mở sẵn tới Lòng Rễ', async ({ page }) => {
+  const errors = await open(page, 'phong=them-re&vao=dai');
+  const s = await state(page);
+  expect(s.info!.braziers).toEqual({ 'dai-lua-tinh-2': 'tat' });
+  expect(s.hint).toBe('E · Thắp Đài Lửa Tinh');
+  await page.keyboard.press('KeyE');
+  await page.waitForTimeout(120);
+  expect((await state(page)).info!.braziers['dai-lua-tinh-2']).toBe('kich');
+  await page.waitForTimeout(1300);
+  expect((await state(page)).info!.braziers['dai-lua-tinh-2']).toBe('chay');
+
+  const page2 = await page.context().newPage();
+  const errors2 = await open(page2, 'phong=them-re&dai=1&luoi=1&dung=1&x=6.6&z=16.2&px=7.8&pz=17&nhin=trai');
+  expect((await state(page2)).info!.braziers['dai-lua-tinh-2']).toBe('chay');
+  save('them-re-dai.png', await shotBig(page2));
+  await page2.evaluate(() => (window as unknown as PM).__phongMau!.place(12.6, 2.8, false));
+  expect((await state(page2)).hint).toBe('E · Đi tới Lòng Rễ');
   expect([...errors, ...errors2]).toEqual([]);
 });

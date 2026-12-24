@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { HRG_CUA_RE } from '../../../src/core/data/regions/hang-re-gai';
+import { HRG_CUA_RE, HRG_THEM_RE } from '../../../src/core/data/regions/hang-re-gai';
 import { HERO_RADIUS } from '../../../src/core/world/move';
 import type { Collider } from '../../../src/core/world/region';
 import { actorClipName } from '../../../src/render/pixel/RoomView2D';
-import { actorInFront, boxColumn, colliderSortZ, depthOrder, ySort } from '../../../src/render/pixel/ysort';
+import { actorInFront, actorInFrontOfLedge, boxColumn, colliderSortZ, depthOrder, ySort } from '../../../src/render/pixel/ysort';
 import type { DepthItem, Rect } from '../../../src/render/pixel/ysort';
 
 // T-153. Y-sort: vật có chân xa hơn (z nhỏ) vẽ trước, gần hơn vẽ sau và che lên.
@@ -129,6 +129,34 @@ describe('depthOrder: luật theo cặp trên các thứ chồng nhau', () => {
     const order = ids(depthOrder(items, cmp));
     expect([...order].sort()).toEqual(['a', 'b', 'c']);
     expect(order[0]).toBe('a');
+  });
+});
+
+describe('Gờ Đá phụ của Thềm Rễ (T-128): khối gờ so với nhân vật', () => {
+  const l = HRG_THEM_RE.ledges![0]!;
+  const box = { x: l.x, z: l.z, w: l.w, d: l.d };
+  const r = (x0: number, y0: number, x1: number, y1: number): Rect => ({ x0, y0, x1, y1 });
+  const wide = r(0, 0, 1000, 1000);
+  const ledge: DepthItem & { id: string } = { id: 'ledge:go-them-re', sortZ: l.z + l.d / 2, tie: 0, shape: { kind: 'ledge', box }, rect: wide };
+  const actor = (x: number, z: number): DepthItem & { id: string } => ({ id: 'hero', sortZ: z, tie: 2, shape: { kind: 'actor', x, z }, rect: wide });
+
+  it('đứng trên mặt gờ (kể cả sát mép bắc): luôn vẽ sau khối gờ, không bị khối che', () => {
+    for (const [x, z] of [[19, 9], [19, 7.4], [16.4, 10.6], [21.6, 7.2]] as const) {
+      expect(actorInFrontOfLedge({ x, z }, box), `${x},${z}`).toBe(true);
+      expect(ids(depthOrder([actor(x, z), ledge]))).toEqual(['ledge:go-them-re', 'hero']);
+    }
+  });
+  it('đứng dưới sàn phía bắc gờ: khối gờ che người', () => {
+    expect(actorInFrontOfLedge({ x: 19, z: 6.4 }, box)).toBe(false);
+    expect(ids(depthOrder([ledge, actor(19, 6.4)]))).toEqual(['hero', 'ledge:go-them-re']);
+  });
+  it('đứng trên bậc hay dưới sàn phía nam gờ: ở trước khối', () => {
+    expect(actorInFrontOfLedge({ x: 19, z: 11.5 }, box)).toBe(true);
+    expect(actorInFrontOfLedge({ x: 19, z: 13.4 }, box)).toBe(true);
+  });
+  it('đứng cạnh gờ (ngoài dải x của mặt gờ): theo luật hộp, ở trước', () => {
+    expect(actorInFrontOfLedge({ x: 22.6, z: 9 }, box)).toBe(true);
+    expect(actorInFrontOfLedge({ x: 15.4, z: 8 }, box)).toBe(true);
   });
 });
 
