@@ -13,6 +13,11 @@ Ra docs/art/ingame/T-153/:
 - nam-phong.png (bước 2): năm phòng Hang Rễ Gai cạnh nhau (bản 1x của ảnh nghiệm thu từng phòng, ô thứ sáu là Nhạn bị
   rễ trói ở Lòng Rễ thu từ ảnh ×4 về 1x đúng lưới), lưới 3 × 2 phóng ×2 nearest. Chạy riêng:
       python3 -B scripts/pixel/anh-nghiem-thu.py nam-phong
+- game-vao-hang.gif (phần nối game): khung chụp từ game thật 1920×1080 (HUD thật) bởi ca "khung GIF" của
+  tests/e2e/t153-game-hang.e2e.ts (DCVG_T153_SHOTS=1, ra test-results/t153-game-gif/): Lối Rễ 3D tới Khe Gai, vào Cửa
+  Rễ 2D. Thu ×1/2 nearest (960×540: texel 4 × 4 của phòng 2D thành 2 × 2, vẫn đều), một bảng 256 màu chung (khung 3D
+  nhiều màu), khung tên `-khe-gai`, `-vao` giữ lâu hơn. Chạy riêng:
+      python3 -B scripts/pixel/anh-nghiem-thu.py game-vao-hang
 """
 from pathlib import Path
 
@@ -107,8 +112,33 @@ def five_rooms():
     print(path.relative_to(ROOT), img.size)
 
 
+GAME_FRAMES = ROOT / 'test-results' / 't153-game-gif'
+GAME_MS = 220
+HOLD_MS = {'khe-gai': 700, 'vao': 800, 'cuoi': 1400}
+
+
+def game_gif():
+    files = sorted(GAME_FRAMES.glob('khung-*.png'))
+    assert 12 <= len(files) <= 20, len(files)
+    frames = []
+    for f in files:
+        big = Image.open(f).convert('RGB')
+        frames.append(big.resize((big.width // 2, big.height // 2), Image.Resampling.NEAREST))
+    sheet = Image.new('RGB', (frames[0].width, frames[0].height * len(frames)))
+    for i, f in enumerate(frames):
+        sheet.paste(f, (0, i * f.height))
+    pal = sheet.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    out = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
+    ms = [HOLD_MS.get(f.stem.split('-', 2)[2] if f.stem.count('-') >= 2 else '', GAME_MS) for f in files]
+    path = OUT / 'game-vao-hang.gif'
+    out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0, optimize=False, disposal=1)
+    size = path.stat().st_size
+    assert size <= 3 * 1024 * 1024, size
+    print(path.relative_to(ROOT), len(out), 'khung', frames[0].size, ms, size, 'byte')
+
+
 if __name__ == '__main__':
     import sys
-    jobs = {'gif': gif, 'so-sanh': compare, 'truoc-sau': before_after, 'nam-phong': five_rooms}
+    jobs = {'gif': gif, 'so-sanh': compare, 'truoc-sau': before_after, 'nam-phong': five_rooms, 'game-vao-hang': game_gif}
     for name in sys.argv[1:] or ['gif', 'so-sanh', 'truoc-sau']:
         jobs[name]()
