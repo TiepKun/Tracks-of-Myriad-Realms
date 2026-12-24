@@ -1,8 +1,9 @@
 """Ghép ảnh so sánh: hang hiện tại và ba phương án, có nhãn."""
 from dung import *
 g = Image.open(ROOT/'docs/art/ingame/T-153/game-cua-re.png').convert('RGB').resize((480, 270), 0)
+c.DISPLAY.update({'A': (14, 27, 51, 51, 51, 63, 63, 51, 51, 51, 51), 'B': (62, 51, 51, 51, 51, 62, 51, 51, 51, 51, 62)})
 s = Image.new('RGB', (964, 544), '#0d0719')
-for i, (t, im) in enumerate([('Đang có', g)]+[(n, Image.open(OUT/f'{k}-1-cua.png').convert('RGB').resize((480, 270), 0)) for k, n in (('A', 'A · Đền cổ'), ('B', 'B · Hang đá'), ('C', 'C · Hầm ngục'))]):
+for i, (t, im) in enumerate([('Cũ', g)]+[(n, Image.open(OUT/f'{k}-1-cua.png').convert('RGB').resize((480, 270), 0)) for k, n in (('A', 'A'), ('B', 'B'), ('C', 'C'))]):
     im = im.convert('RGBA')
     c.im, c.d = im, ImageDraw.Draw(im)
     w = c.measure(t, True)
