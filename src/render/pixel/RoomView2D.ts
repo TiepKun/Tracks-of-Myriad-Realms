@@ -37,6 +37,8 @@ export interface RoomRenderOptions {
   dtMs?: number;
   /** Không vẽ hình Nhà Chinh Phục (vẫn tính thứ tự và vật che như có người). Đầu dò e2e đo phần người thấy được. */
   hideHero?: boolean;
+  /** false: không vẽ bảng tên phòng (game chính: HUD DOM đã hiện tên vùng ở cùng góc). Mặc định vẽ. */
+  namePlate?: boolean;
 }
 
 export interface RoomRenderInfo {
@@ -256,7 +258,7 @@ export class RoomView2D {
 
     this.layer(this.truoc, cam);
 
-    const plate = sprite(m.hud.name.sheet);
+    const plate = opts.namePlate === false ? undefined : sprite(m.hud.name.sheet);
     if (plate) plate.draw(ctx, v, 0, m.hud.name.x + plate.sheet.ax, m.hud.name.y + plate.sheet.ay);
     if (opts.debug) this.drawDebug(opts.debug, cam);
     ctx.restore();
