@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -249,13 +249,111 @@ test('Thềm Rễ 2D: Ốc đi theo dựng bậc (cờ gờ), lên mặt gờ ca
   await page.keyboard.press('KeyE');
   await expect(page.locator('.dc-toast').last()).toContainText('Hạt Mưa');
   await expect.poll(async () => (await readSave(page)).inventory['hat-mua']).toBe(seeds + 1);
+  // Đã nhặt thì hình Hạt Mưa trên gờ ẩn (manh mối đã nhận phần thưởng), bậc vẫn còn.
+  await expect.poll(async () => (await hangOf(page)).info!.order.includes('flag:hat-them-re')).toBe(false);
+  expect((await hangOf(page)).info!.order).toContain('flag:bac-go-them-re');
 
   // Tải lại giữa hang: vào thẳng cảnh 2D, cờ bậc giữ.
   await page.reload();
   await expect(hud(page).region).toHaveText('Thềm Rễ');
   await expect2d(page, 'hrg-4-them-re');
   expect((await hangOf(page)).info!.order).toContain('flag:bac-go-them-re');
+  expect((await hangOf(page)).info!.order).not.toContain('flag:hat-them-re');
   expect(errors).toEqual([]);
+});
+
+/** Số tệp ảnh khác nhau mà năm phòng cần (mỗi phòng: nền, lớp trước, các tấm; cộng các tấm chung/ dùng chung một lần). */
+function uniqueAtlasFiles(): number {
+  const root = 'src/assets/pixel';
+  const files = new Set<string>();
+  for (const dir of readdirSync(root)) {
+    const m = JSON.parse(readFileSync(join(root, dir, 'manifest.json'), 'utf8')) as { layers?: { nen: string; truoc: string }; sheets: Record<string, { file: string }> };
+    if (m.layers) for (const f of [m.layers.nen, m.layers.truoc]) files.add(`${dir}/${f}`);
+    for (const s of Object.values(m.sheets)) files.add(`${dir}/${s.file}`);
+  }
+  return files.size;
+}
+
+test('ra vào hang ba lần: mỗi lần vào nạp đủ ảnh năm phòng đúng một lần (ảnh chung không nạp lại), ra thì bỏ hết; một canvas 2D', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = trackErrors(page);
+  const total = uniqueAtlasFiles();
+  await seedSave(page, caveSave('hrg-1-cua-re', { clearedRooms: ['hrg-1-cua-re'] }), 'Cửa Rễ');
+  await expect2d(page, 'hrg-1-cua-re', 300);
+  await expect.poll(async () => (await hangOf(page)).images.cached, { timeout: 8000 }).toBe(total);
+  let started = (await hangOf(page)).images.started;
+  expect(started).toBe(total); // lần vào đầu: mỗi tệp một lần
+  for (let lap = 1; lap <= 3; lap++) {
+    // Ra Lối Rễ qua cửa nam: cảnh 3D, ảnh atlas bỏ hết, không nạp thêm.
+    await walkTo(page, { x: 10, z: 25.2 }, { stopWhenNearest: 'ra-loi-re' });
+    await waitNearest(page, 'ra-loi-re');
+    await page.keyboard.press('KeyE');
+    await expect(hud(page).region).toHaveText('Lối Rễ');
+    await expect3d(page, 300);
+    let h = await hangOf(page);
+    expect(h.images.cached, `vòng ${lap}: ra hang vẫn giữ ảnh`).toBe(0);
+    expect(h.images.started).toBe(started);
+    // Vào lại qua Khe Gai: 2D, nạp lại đúng `total` ảnh.
+    await walkTo(page, { x: 55, z: 14 }, { stopWhenNearest: 'khe-gai' });
+    await waitNearest(page, 'khe-gai');
+    await page.keyboard.press('KeyE');
+    await expect(hud(page).region).toHaveText('Cửa Rễ');
+    await expect2d(page, 'hrg-1-cua-re', 300);
+    await expect.poll(async () => (await hangOf(page)).images.cached, { timeout: 8000 }).toBe(total);
+    h = await hangOf(page);
+    expect(h.images.started - started, `vòng ${lap}: số ảnh nạp lại`).toBe(total);
+    started = h.images.started;
+    expect(h.error).toBeNull();
+    expect(await page.locator('canvas.dc-hang2d').count()).toBe(1);
+  }
+  expect((await hangOf(page)).atlasErrors).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('thua trong hang: trận vẽ 3D, về Đài ở Lõi Gai thì lại là cảnh 2D', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = trackErrors(page);
+  const weak: SavedPet[] = [{ ...NAM, level: 1, hp: 1 }, { ...CU, level: 1, hp: 1 }];
+  const v1 = JSON.parse(petSave(weak, [weak[0]!.uid, weak[1]!.uid, null], {
+    regionId: 'hrg-3-hanh-lang-gai', flags: [...FLAGS, 'vao-hang-re-gai'], followerUid: CU.uid, followerVisible: true,
+  })) as Record<string, unknown>;
+  const dungeon: Dungeon = { clearedRooms: ['hrg-1-cua-re', 'hrg-2-loi-gai'], activeBrazier: 'hrg-2-loi-gai', litBraziers: ['hrg-2-loi-gai'], bossDefeated: false };
+  await seedSave(page, JSON.stringify({ ...v1, version: 2, checkpointId: 'hrg-2-loi-gai', dungeons: { 'hang-re-gai': dungeon } }), 'Hành Lang Gai');
+  await expect2d(page, 'hrg-3-hanh-lang-gai', 300);
+  await walkTo(page, { x: 8, z: 17 }, { stopWhenNearest: 'gap-hang-hanh-lang' });
+  await waitNearest(page, 'gap-hang-hanh-lang');
+  await page.keyboard.press('KeyE');
+  await expectScreen(page, 'tran');
+  await expect3d(page, 300);
+  await fightAll(page, 20);
+  await expect(page.locator('.dcb-result-text')).toHaveText('Cả đội đã gục. Bạn được đưa về Đài Lửa Tinh ở Lõi Gai, đội đã hồi phục.');
+  await page.keyboard.press('Enter');
+  await expect(hud(page).region).toHaveText('Lõi Gai');
+  await expectScreen(page, 'kham-pha');
+  await expect2d(page, 'hrg-2-loi-gai');
+  const p = await probe(page);
+  expect(Math.hypot(p.hero.x - 8, p.hero.z - 19)).toBeLessThan(0.5); // điểm xuất hiện cạnh Đài
+  expect((await hangOf(page)).info!.braziers).toEqual({ 'dai-lua-tinh-1': 'chay' });
+  expect((await dungeonOf(page))?.clearedRooms).toEqual(['hrg-1-cua-re', 'hrg-2-loi-gai']);
+  expect(errors).toEqual([]);
+});
+
+test('ảnh atlas không nạp được: phòng đó vẽ lại bằng cảnh 3D, game chạy tiếp, lỗi ghi rõ tên tệp', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (e) => pageErrors.push(String(e)));
+  // Chặn ảnh nền của mọi phòng (vite đặt tên `nen-<băm>.png`).
+  await page.route(/\/assets\/nen-[\w-]+\.png$/, (r) => r.abort());
+  await seedSave(page, caveSave('hrg-2-loi-gai', { clearedRooms: ['hrg-1-cua-re'] }), 'Lõi Gai');
+  await expect.poll(async () => (await hangOf(page)).error, { timeout: 8000 }).toMatch(/^hrg-2-loi-gai: Không nạp được loi-gai\/nen\.png/);
+  await expect3d(page);
+  const h = await hangOf(page);
+  expect(h.active).toBe(false);
+  expect(h.inputYaw).toBeNull();
+  // Luật chạy như cũ trên cảnh 3D: đi tới Đài, có gợi ý.
+  await walkTo(page, { x: 6.5, z: 19 }, { stopWhenNearest: 'dai-lua-tinh-1' });
+  await waitNearest(page, 'dai-lua-tinh-1');
+  await expect(hud(page).hint).toHaveText('E · Thắp Đài Lửa Tinh');
+  expect(pageErrors).toEqual([]);
 });
 
 test('?hang3d=1: phòng hang vẽ lại bằng cảnh 3D cũ, phím theo camera 3D', async ({ page }) => {

@@ -19,7 +19,7 @@ thua về Trạm) thì về cảnh 3D như cũ. Luật không đổi, bản lưu
 | `game-cua-re.png` | Cửa Rễ: đứng trước cửa bắc còn gai, gợi ý "Cửa gai còn đóng. Hãy phá gai trong phòng này trước.", Cú La Bàn đi theo. |
 | `game-loi-gai.png` | Lõi Gai: Đài Lửa Tinh 1 đã thắp (góc dưới trái), Lõi Gai giữa phòng, gợi ý "E · Tiếp cận". |
 | `game-hanh-lang-gai.png` | Hành Lang Gai: giữa bốn trụ rễ, ba ổ quái ở điểm gặp, gợi ý "E · Tiếp cận". |
-| `game-them-re.png` | Thềm Rễ: bậc Ốc đã dựng, Nhà Chinh Phục trên mặt Gờ Đá (cao 0,9 m), Cú đứng trên bậc, gợi ý "E · Nhặt Hạt Mưa". |
+| `game-them-re.png` | Thềm Rễ: bậc Ốc đã dựng, Nhà Chinh Phục trên mặt Gờ Đá (cao 0,9 m), Cú đứng sát mép nam mặt gờ (chân vẽ trên đầu bậc, không bị bậc che: sửa theo review bước 2), gợi ý "E · Nhặt Hạt Mưa". |
 | `game-long-re.png` | Lòng Rễ: trước vách rễ sau, Nhạn bị rễ trói (góc trên phải), ngọn ổ rễ của Mẹ Rễ Ngược ở mép dưới. |
 | `game-vao-hang.gif` | 16 khung, 960×540 (ảnh 1920×1080 thu ×1/2 nearest), 0,6 MB: Lối Rễ 3D đi tới Khe Gai ("E · Vào Hang Rễ Gai"), E, Cửa Rễ 2D (toast Nhạn), đi tới điểm gặp ("E · Tiếp cận"). |
 
@@ -40,9 +40,12 @@ thua về Trạm) thì về cảnh 3D như cũ. Luật không đổi, bản lưu
     lại (cảnh 3D của phòng làm nền sân), đóng sân thì về 2D. Màn trận không sửa. Nhánh trận 1v1 (`DuelScreen`, sân 2D phủ
     kín) dừng hẳn vòng Renderer lúc trận mở rồi chạy lại; cờ `drawing` vẫn giữ nên trong hang vẫn chỉ vẽ 2D.
   - **Nạp theo vùng:** vào phòng hang đầu tiên thì nạp ảnh của phòng đó, rồi nạp nền các phòng còn lại (khoảng 1 MB cả
-    năm phòng), nên qua cửa vẽ ngay khung đầu. Đang nạp thì nền tối, không vẽ WebGL. Nạp lỗi (thiếu tệp): báo lỗi console
-    và phòng đó vẽ lại bằng 3D, luật không đổi. Ra khỏi hang (về Lối Rễ) thì bỏ ảnh đã nạp; ảnh đang nạp dở cũng bị bỏ
-    qua nhờ số đếm thế hệ, vào lại hang thì nạp lại.
+    năm phòng), nên qua cửa vẽ ngay khung đầu. Ảnh đệm theo tệp: tấm chung (`chung/*`) nạp một lần cho cả năm phòng; mặt
+    nạ đục đệm theo ảnh nên vào lại phòng không đọc lại điểm ảnh. Đang nạp thì nền tối, không vẽ WebGL. Ra khỏi hang (về
+    Lối Rễ) thì bỏ ảnh đã nạp; ảnh đang nạp dở cũng bị bỏ qua nhờ số đếm thế hệ, vào lại hang thì nạp lại.
+  - **Lỗi thì rơi về 3D, game chạy tiếp:** manifest sai (một phòng: bỏ phòng đó; atlas `chung/` sai: bỏ cả năm phòng,
+    `atlasCatalog`, không ném lỗi lúc nạp module), thiếu tệp, ảnh hỏng, lỗi dựng hay vẽ (`enter`, nạp, khung đầu, tick,
+    đổi cỡ) đều ghi `console.error` và phòng đó vẽ bằng 3D, luật không đổi. Lần vào sau thử lại.
   - Cỡ canvas theo `devicePixelContentBoxSize` như trang thử; đổi cỡ thì vẽ lại ngay khung cuối.
   - Tên phòng đã có ở HUD DOM (góc trên trái), nên game không vẽ bảng tên pixel của atlas (`render(..., { namePlate: false })`).
 - **`src/game/pixel-room-mode.ts`** (tầng game, không DOM, không engine): `PixelRoomFrames.next(input, dtMs)` nhận chỗ
@@ -50,20 +53,30 @@ thua về Trạm) thì về cảnh 3D như cũ. Luật không đổi, bản lưu
   (vị trí trên `FollowTrail`, độ cao, loài), trạng thái bền; trả `RoomFrame`: dáng theo quãng đã đi thật, hướng nhìn theo
   phím (đẩy vào vách vẫn quay mặt), pet quay khi đi ngang rõ, đồng hồ khung, `roomStateOf` (tính lại khi trạng thái bền
   đổi), `heroLook` (thân, bộ đang mặc), `petSpecies`. Test: `tests/game/pixel-room-mode.test.ts`.
-- **`main.ts`** (14 dòng thêm, 1 dòng sửa): import; khởi tạo `PixelHang` ngay sau tick chính với các getter (`pos`,
+- **`main.ts`** (15 dòng thêm, 2 dòng sửa): import; khởi tạo `PixelHang` ngay sau tick chính với các getter (`pos`,
   `heroY`, phím, `!uiBlocking && !stage`, `stage !== null`, pet đi theo, trạng thái bền); `hang.enter(def, sp?.facing ?? 0)`
   cuối `loadRegion`; phím theo màn hình đổi sang hướng thế giới bằng `hang.inputYaw(rig.yaw)` (phòng 2D yaw 0: W là bắc,
-  D là đông; ngoài hang yaw camera 45°). Không chạm các đoạn nhánh trận sửa (openBattle/onDone, E mở trận, đầu dò `stage`).
+  D là đông; ngoài hang yaw camera 45°); khi canvas 2D đang hiện thì bỏ dò vật che 3D (`fader.update`, raycast) vì
+  WebGL không vẽ. Không chạm các đoạn nhánh trận sửa (openBattle/onDone, E mở trận, đầu dò `stage`).
 - **Cờ `?hang3d=1`** (không cần `?e2e=1`): phòng hang vẽ lại bằng cảnh 3D cũ, phím theo camera 3D. Dùng để so sánh hoặc
   khi cảnh 2D lỗi.
 - **Đầu dò e2e** `window.__dcvgHang()` (chỉ khi `?e2e=1`): `active`, `shown`, `ready`, `inputYaw`, `frames` (khung 2D),
   `glFrames`, `glDrawing`, `view`, `canvas`, `room` (gai cửa, trận đã thắng, Đài đã thắp), `info` (thứ tự vẽ, vật đang mờ,
-  clip Đài, tấm người và pet), `error`. `tests/e2e/helpers.ts` gộp vào `probe().hang`; `walkTo` chọn tổ hợp phím theo
+  clip Đài, tấm người và pet), `error`, `atlasErrors` (atlas bị bỏ vì manifest sai), `images` (`cached`: ảnh đang giữ
+  theo tệp, `started`: số ảnh đã bắt đầu nạp). `tests/e2e/helpers.ts` gộp vào `probe().hang`; `walkTo` chọn tổ hợp phím theo
   `hang.inputYaw`, nên các ca hang cũ (t137, t138, t140, t154, t160) vẫn đi bằng phím thật mà không đổi ca nào.
 
 ### Ghép tạm và còn thiếu trong game, chờ T-162
 
-Thêm vào danh sách "Ghép tạm, chờ T-162" bên dưới (T-162 thay bằng PNG và manifest, không sửa code):
+Thêm vào danh sách "Ghép tạm, chờ T-162" bên dưới (T-162 thay bằng PNG và manifest, không sửa code). Người chơi **thấy
+rõ** ba chỗ sau khi vào hang, nên cần nói thẳng khi trình người dùng:
+
+1. Chọn Nhà Chinh Phục nữ (hay mặc bộ khác) thì trong hang vẫn thấy hình nam mặc đồ mặc định.
+2. Pet đi theo là Nấm Ô, Ốc Bậc Thang hay Bọ Đèn thì trong hang không thấy pet (chỉ Cú La Bàn có hình). Tuyến chính
+   cho Ốc đi theo ở Thềm Rễ để dựng bậc, nên ở đó thường không thấy pet.
+3. Không có hiệu ứng chiêu ngoài trận trong hang (Dựng Bậc của Ốc, thuần hóa): bậc hiện ra ngay theo cờ.
+
+Chi tiết:
 
 - **Pet đi theo chưa có hình 2D:** atlas `chung/` mới có Cú La Bàn. Nấm Ô, Ốc Bậc Thang, Bọ Đèn đi theo thì luật vẫn chạy
   (vệt đi theo, Dựng Bậc của Ốc ở Thềm Rễ) nhưng cảnh 2D không vẽ pet. T-162 thêm tấm tên đúng id loài (`nam-o`,
@@ -130,7 +143,7 @@ Không dùng asset ngoài. Hình vẽ bằng hàm và bảng màu của Codex: `
 | `them-re/go-go-them-re.png` | Gờ Đá phụ 6 × 4 m cao 0,9 m | Ghép tạm: mặt trên `rock_floor()` đổi lên một bậc sáng, mặt nam `floor_face()`, `boulder()` ở góc, rễ vắt mặt tây. |
 | `them-re/bac-go-them-re.png` | Hai bậc Ốc dựng (đúng `steps` của gờ, hiện khi có cờ `bac:hrg-them-re`) | Ghép tạm: khối bậc kiểu bậc cổng `gate()` B, vết nhớt hồng. |
 | `them-re/da-vun-go-them-re.png` | Đá vụn dưới mép gờ (khi chưa có bậc) | Ghép tạm: `boulder()` chồng nhau, `sparkle()`. |
-| `them-re/hat-them-re.png` | Hạt Mưa trên mặt gờ (khi có bậc) | Ghép tạm: giọt `gem()` vàng ấm (màu đèn manh mối), `sparkle()`. |
+| `them-re/hat-them-re.png` | Hạt Mưa trên mặt gờ (khi có bậc, tới khi nhặt) | Ghép tạm: giọt `gem()` vàng ấm (màu đèn manh mối), `sparkle()`. |
 | `them-re/nen.png` (phiến đá) | Phiến đá nghỉ quanh Đài | Ghép tạm: đa giác bậc N như mặt `boulder()`. |
 | `long-re/vach-re-sau.png` | Vách rễ sau lưng boss (vật cản hộp 24 × 2 m) | Ghép tạm: khối tối, rễ `thorn()` lớn vươn lên vách bắc, rễ ngang `thorn(distant)`, gân thịt rễ đỏ, `crystals()`. |
 | `long-re/o-me-re.png`, `o-me-re-tan.png` | Ổ rễ của Mẹ Rễ Ngược (trước khi thắng), ổ tàn (sau khi thắng) | Ghép tạm: rễ `thorn()` tỏa sát sàn và vòng gai vươn lên quanh tim `gem()` bảng thịt rễ; bản tàn: `thorn(distant)` cụt. |
@@ -155,15 +168,19 @@ PNG và `manifest.json` của từng thư mục, không sửa code (renderer đ�
   điểm ảnh của bước 1. Tất định (seed cố định): chạy lại không đổi tệp nào.
 - **Manifest** (`parseRoomManifest`, `src/render/pixel/room-atlas.ts`): `props` (một tấm mỗi vật cản), `gates`
   (`whenLocked`), `ledges` (khối gờ: mặt gờ và độ cao chép từ vùng), `braziers` (clip `tat`/`kich`/`chay`, tấm ánh lửa),
-  `encounters` (`whenCleared`), `flagArt` (`flag`, `whenSet`). Vật có chân nằm trên mặt gờ (`ledgeUnder`) được vẽ nâng
-  theo độ cao gờ. Test `tests/render/pixel/room-atlas.test.ts` kiểm hai chiều với dữ liệu vùng cho cả năm phòng.
-- **Nạp** (`src/render/pixel/room-assets.ts`): `pixelRoomAtlas(id vùng hoặc thư mục)` trả manifest đã gộp nhân vật,
-  `loadRoomImages(manifest)`; Vite gom mọi atlas qua `import.meta.glob`.
+  `encounters` (`whenCleared`), `flagArt` (`flag`, `whenSet`; tùy chọn `ledge`: hình gắn vào mặt nam của gờ đó, như bậc
+  và đá vụn; tùy chọn `clue`: ẩn khi manh mối đã nhận phần thưởng, như Hạt Mưa). Vật có chân nằm trên mặt gờ
+  (`ledgeUnder`) được vẽ nâng theo độ cao gờ. Test `tests/render/pixel/room-atlas.test.ts` kiểm hai chiều với dữ liệu
+  vùng cho cả năm phòng.
+- **Nạp** (`src/render/pixel/room-assets.ts`): `pixelRoomAtlas(id vùng hoặc thư mục)` trả manifest đã gộp nhân vật (từ
+  `atlasCatalog` của room-atlas.ts: manifest sai thì bỏ riêng phòng đó), `loadRoomImages(manifest, cache)` (đệm theo
+  tệp); Vite gom mọi atlas qua `import.meta.glob`.
 - **RoomView2D**: `new RoomView2D(canvas, manifest, images)`, `resize(devW, devH)`,
   `render(frame: RoomFrame, opts) → RoomRenderInfo` (`order`, `faded`, `braziers`…). `RoomFrame` = `RoomState` +
   `hero`, `pet`, `timeMs`. Đài Lửa: chưa thắp → `tat`; vừa thắp trong lúc xem → `kich` rồi `chay`; đã thắp từ trước → `chay`.
 - **Thứ tự sâu với gờ đá** (`actorInFrontOfLedge`, `src/render/pixel/ysort.ts`): người đứng trên mặt gờ luôn vẽ sau
-  khối gờ; ngoài mặt gờ theo luật hộp. Người dưới sàn phía bắc gờ bị khối che thì khối mờ 35%.
+  khối gờ; ngoài mặt gờ theo luật hộp. Người dưới sàn phía bắc gờ bị khối che thì khối mờ 35%. Bậc và đá vụn (`ledge`
+  trong manifest) so với nhân vật như chính khối gờ, nên người hay pet đứng sát mép nam mặt gờ không bị bậc che chân.
 - **Đi lại** (`src/game/room-walk.ts`): độ cao chỗ đứng theo `groundHeight` của core (cờ bậc mở gờ), `setFlags`, đồng hồ khung.
 
 ## Bước 1 · Phòng mẫu Cửa Rễ
