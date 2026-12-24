@@ -206,6 +206,14 @@ test('Lối Rễ → Khe Gai → Cửa Rễ 2D (WebGL dừng), trận vẽ 3D, c
   expect(Math.hypot(p.hero.x - 52, p.hero.z - 14)).toBeLessThan(0.5); // tu-khe-gai
   const moved = await walkTo(page, { x: 49, z: 14 }, { tolerance: 0.6, timeoutMs: 8000 });
   expect(moved.hero.x).toBeLessThan(50);
+
+  // Vào lại hang (ảnh atlas đã bỏ khi ra, nạp lại): Cửa Rễ 2D, phòng đã xong nên cửa không còn gai.
+  await walkTo(page, { x: 55, z: 14 }, { stopWhenNearest: 'khe-gai' });
+  await waitNearest(page, 'khe-gai');
+  await page.keyboard.press('KeyE');
+  await expect(hud(page).region).toHaveText('Cửa Rễ');
+  await expect2d(page, 'hrg-1-cua-re');
+  expect((await hangOf(page)).room!.lockedGates).toEqual([]);
   expect(errors).toEqual([]);
 });
 

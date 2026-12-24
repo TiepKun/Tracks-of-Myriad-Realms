@@ -77,9 +77,11 @@ export class PixelHang {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly disabled: boolean;
   private room: Room | null = null;
-  /** Ảnh đã nạp theo thư mục atlas; đang nạp thì ở `loading`. */
+  /** Ảnh đã nạp theo thư mục atlas; đang nạp thì ở `loading`. Ra khỏi hang thì bỏ (nạp theo vùng). */
   private readonly images = new Map<string, RoomImages>();
   private readonly loading = new Map<string, Promise<RoomImages>>();
+  /** Tăng mỗi lần bỏ ảnh: lượt nạp của lần ở hang trước không ghi vào bộ nhớ đệm nữa. */
+  private gen = 0;
   private shown = false;
   private frames = 0;
   private error: string | null = null;
@@ -127,6 +129,7 @@ export class PixelHang {
     if (!atlas) {
       this.room = null;
       this.show(false);
+      this.release();
       return;
     }
     const room: Room = { def, dir: atlas.dir, manifest: atlas.manifest, frames: new PixelRoomFrames(def, this.src.hero(), this.src.heroY(), facing), view: null, last: null, info: null };
@@ -157,14 +160,25 @@ export class PixelHang {
   private load(dir: string, manifest: RoomManifest): Promise<RoomImages> {
     let p = this.loading.get(dir);
     if (!p) {
+      const gen = this.gen;
       p = loadRoomImages(manifest).then((imgs) => {
-        this.images.set(dir, imgs);
+        if (gen === this.gen) this.images.set(dir, imgs);
         return imgs;
       });
       this.loading.set(dir, p);
-      p.catch(() => this.loading.delete(dir)); // lần vào sau thử nạp lại
+      p.catch(() => {
+        if (gen === this.gen) this.loading.delete(dir); // lần vào sau thử nạp lại
+      });
     }
     return p;
+  }
+
+  /** Ra khỏi hang: bỏ ảnh atlas đã nạp (asset theo vùng, giải phóng khi hết chủ). Vào lại thì nạp lại (bộ nhớ đệm HTTP). */
+  private release(): void {
+    if (this.images.size === 0 && this.loading.size === 0) return;
+    this.gen++;
+    this.images.clear();
+    this.loading.clear();
   }
 
   /** Nạp nền các phòng còn lại của hang (nạp asset theo vùng: chỉ khi đã vào hang), để qua cửa không phải chờ. */
