@@ -205,12 +205,54 @@ THEM_RE = dict(
     preview=((12, 16), (10.8, 17.2)),
 )
 
-ROOMS = {r['slug']: r for r in [CUA_RE, LOI_GAI, HANH_LANG, THEM_RE]}
-ENCOUNTER_ART = {'loi-gai': v.thorn_core, 'loi-gai-vo': v.thorn_core_broken}
+# Phòng 5 · Lòng Rễ: phòng boss, không có cửa đi tiếp. Vách rễ lớn sau lưng boss (suốt bề ngang), Nhạn bị rễ trói trước
+# vách (tới khi có cờ nhan-duoc-cuu), ổ rễ của Mẹ Rễ Ngược ở điểm gặp (hình boss: chờ T-162). Màu: ánh đỏ thịt rễ
+# (D, WINE, RED, P), sàn sâu tối nhất hang.
+LONG_RE = dict(
+    slug='long-re', region='hrg-5-long-re', name='Lòng Rễ', size=(24, 26), south_x=12, door_x=None,
+    seeds=dict(nen=1611, truoc=1612),
+    wall_drop=40, deep=True,
+    floor_art=lambda a, R: v.veins(a, R, 12, 10, 9, 8, v.FLESH),
+    lights=lambda R: [(R.tx(12), R.ty(10), 150, 'do'), (R.tx(12), R.ty(10), 70, 'do'), (R.tx(12), R.ty(3.2), 80, 'do'),
+                      (R.tx(6.5), R.ty(21), 60, 'do'), (R.tx(17.5), R.ty(21), 60, 'do'), (R.tx(7), R.ty(4), 50, 'do'),
+                      (R.tx(17), R.ty(4), 50, 'do'), ((R.GAP[0] + R.GAP[1]) // 2, R.SOUTH - 24, 56, None),
+                      (R.tx(12), R.ty(18), 56, 'do'), (R.tx(9), R.ty(24), 40, None), (R.tx(15), R.ty(24), 40, None)],
+    cracks=lambda R: [(R.tx(x), R.ty(z), d) for x, z, d in [(7, 5, 1), (17, 6, -1), (8, 15, 1), (16, 16, -1), (6, 22, 1),
+                                                           (18, 23, -1), (10, 24.5, 1), (14, 21, -1), (12, 4, 1)]],
+    pebbles=[(7.5, 8), (16.5, 9), (6.5, 20), (17, 20.5), (10, 18.5), (14.5, 23.5), (9, 3.5), (15.5, 3), (5.5, 24.5),
+             (18.5, 24.8)],
+    boulders=[(0.7, 3, 5), (0.6, 21, 6), (0.7, 25, 4), (23.3, 3.5, 6), (23.4, 21.5, 5), (23.3, 25.2, 4), (3, 25.4, 4),
+              (21, 25.4, 5)],
+    edge_crystals=[(0.6, 20, 12, 1), (23.5, 20.5, 11, -1), (5, 22.5, 9, 1), (19, 22, 10, -1)],
+    side_roots=[(1, 20.5, 3.2), (1, 24, 2.6), (-1, 20, 3.4), (-1, 24.5, 2.8), (1, 3.5, 2.4), (-1, 4, 2.4)],
+    north_roots=[],
+    rings=[],
+    floor_crystals=[(7, 9, 6), (17, 8, 7), (9, 21, 6), (15, 19, 6), (12, 23.5, 7)],
+    columns=(),
+    back_crystals=lambda R: [],
+    carving=False, dots=160,
+    south_sparkle=b.P,
+    props=[
+        dict(kind='khoi', id='vach-re-tay', collider=box(2.5, 12, 3, 12), height=2.6, seed=1621),
+        dict(kind='khoi', id='vach-re-dong', collider=box(21.5, 12, 3, 12), height=2.6, seed=1622),
+        dict(kind='vach-re-lon', id='vach-re-sau', collider=box(12, 1, 24, 2), height=2.8, seed=1623),
+    ],
+    gates=[],
+    encounter_art=[dict(anchorId='gap-hang-me-re', x=12, z=10, kind='o-me-re', whenCleared=False, seed=1624),
+                   dict(anchorId='gap-hang-me-re', x=12, z=10, kind='o-me-re-tan', whenCleared=True, seed=1625)],
+    # Kén rễ đứng ở chân vách rễ sau (mép nam z 2): khóa 2,01 để vẽ sau vách, người (z ≥ 2,35) luôn ở trước kén.
+    flag_art=[dict(id='ken-nhan', kind='ken-nhan', flag='nhan-duoc-cuu', whenSet=False, x=12, z=2, sortZ=2.01, seed=1626)],
+    preview=((12, 5.2), (10.8, 6.2)),
+)
+
+ROOMS = {r['slug']: r for r in [CUA_RE, LOI_GAI, HANH_LANG, THEM_RE, LONG_RE]}
+ENCOUNTER_ART = {'loi-gai': v.thorn_core, 'loi-gai-vo': v.thorn_core_broken, 'o-me-re': v.boss_nest,
+                 'o-me-re-tan': v.boss_nest_withered}
 FLAG_ART = {
     'bac': lambda R, d: v.ledge_steps(R, d['steps'], d['seed']),
     'da-vun': lambda R, d: v.rubble(d['seed']),
     'hat-mua': lambda R, d: v.rain_glint(d['seed']),
+    'ken-nhan': lambda R, d: v.nhan_cocoon(d['seed']),
 }
 
 
@@ -298,6 +340,10 @@ def prop_art(R, p):
         return (*v.crystal_cluster(p['seed'], p.get('h', 46)), 'codex')
     if kind == 'tru':
         return (*v.root_pillar(p['seed'], p.get('flip', False)), 'ghep-tam')
+    if kind == 'vach-re-lon':
+        x0, x1 = col['x'] - col['w']/2, col['x'] + col['w']/2
+        z0, z1 = col['z'] - col['d']/2, col['z'] + col['d']/2
+        return (*v.root_wall(R, x0, x1, z0, z1, p['height'], p['seed']), 'ghep-tam')
     raise ValueError(f'loại vật lạ: {kind}')
 
 
@@ -309,7 +355,7 @@ def colliders_sort_z(col):
 def prop_foot(p):
     """Điểm chân (mét) của hình vật cản: khối lấy giữa mép nam, vật tròn lấy tâm."""
     col = p['collider']
-    return col['x'], (col['z'] + col['d'] / 2 if p['kind'] == 'khoi' else col['z'])
+    return col['x'], (col['z'] + col['d'] / 2 if p['kind'] in ('khoi', 'vach-re-lon') else col['z'])
 
 
 def build_actors():

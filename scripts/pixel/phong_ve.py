@@ -7,6 +7,7 @@ Nguồn hình (không dùng asset ngoài, không đọc ảnh nào ngoài nét C
   320×180); `reflected` thêm bảng màu theo phòng (màu lấy từ bảng của B và C).
 - Khung Đài Lửa (T-149, bộ C người dùng chọn): docs/art/proposals/T-149-vfx-hang-gif/c-dai-lua-*.png, đúng lưới 4 điểm
   ảnh một texel nên thu về 1 texel không mất nét.
+- Bảng màu 'Nhạn' của T-093 B (người dùng chọn): docs/art/proposals/T-093-hang-re-gai/b-bang-mau.json.
 - Mọi hàm ghi "GHÉP TẠM" là bố cục ghép từ các hàm trên (chờ Codex vẽ lại ở T-162), liệt kê trong
   docs/art/ingame/T-153/README.md.
 
@@ -645,10 +646,11 @@ def glow_patch(nen, x, y, r, seed, fire=True):
     return out.crop(bb), x - l - bb[0], y - t - bb[1]
 
 
-def veins(a, R, x, z, n, reach):
-    """GHÉP TẠM: gân gai hồng lan trên sàn từ một tâm (Lõi Gai): vết nứt kiểu b.grotto tô bằng bậc tinh thể Q0..Q3,
-    sáng dần về phía tâm, có nhánh rẽ."""
+def veins(a, R, x, z, n, reach, pal=None):
+    """GHÉP TẠM: gân gai hồng lan trên sàn từ một tâm (Lõi Gai): vết nứt kiểu b.grotto tô bằng bậc tinh thể Q0..Q3
+    (hay bảng `pal` bốn bậc, ví dụ FLESH ở Lòng Rễ), sáng dần về phía tâm, có nhánh rẽ."""
     cx, cy = R.tx(x), R.ty(z)
+    Q0, Q1, Q2, Q3 = pal or (b.Q0, b.Q1, b.Q2, b.Q3)
 
     def vein(pts, bright):
         a.line(N0, *[(u, w + 1) for u, w in pts])
@@ -879,4 +881,151 @@ def rain_glint(seed):
         b.gem(a, cx, cy - 8, rr, hh, col)
     b.sparkle(a, cx + 6, cy - 18, 3, b.W, b.Y)
     b.sparkle(a, cx - 7, cy - 12, 2, b.S)
+    return cut(a, cx, cy)
+
+
+# ------------------------------------------------------------------------
+# Lòng Rễ: vách rễ sau lưng boss, ổ rễ của Mẹ Rễ Ngược (hình boss: chờ T-162), Nhạn bị rễ trói.
+T093 = ROOT / 'docs' / 'art' / 'proposals' / 'T-093-hang-re-gai'
+FLESH = (b.D, c.WINE, b.RED, b.P)   # thịt rễ: D, RED, P của B và WINE của C (bảng 'do' của GLOW_BANDS)
+
+
+def flesh_veins(a, pts, seed):
+    """GHÉP TẠM: gân thịt rễ đỏ (theo nét gân hồng của `veins`, đổi sang FLESH) nối các điểm."""
+    rng.seed(seed)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        mid = ((x0 + x1) // 2 + rng.randint(-6, 6), (y0 + y1) // 2 + rng.randint(-4, 4))
+        a.line(FLESH[0], (x0 + 1, y0), (mid[0] + 1, mid[1]), (x1 + 1, y1))
+        a.line(FLESH[1], (x0, y0), mid, (x1, y1))
+        a.dot(*mid, FLESH[2])
+
+
+def root_wall(R, x0, x1, z0, z1, height, seed):
+    """GHÉP TẠM: vách rễ sau lưng boss (khớp collider hộp suốt bề ngang phòng): khối tối N0/N1 từ chân z1 lên cao
+    `height`, rễ b.thorn lớn mọc từ chân vươn lên vách bắc, rễ ngang đan qua, gân thịt rễ đỏ, b.crystals ở chân."""
+    rng.seed(seed)
+    l, r = R.tx(x0), R.tx(x1)
+    top, foot = R.ty(z0, height), R.ty(z1)
+    pad = 30
+    a = Art((r - l + 2*pad, foot - top + 2*pad))
+    ox, oy = l - pad, top - pad
+    L_, R_, T_, B_ = pad, r - l + pad, top - oy, foot - oy
+    jag = lambda k=4: rng.randint(-k, k)
+    crest = [(L_ - 4, B_)] + [(u, T_ + 10 + jag(8)) for u in range(L_, R_ + 1, 18)] + [(R_ + 4, B_)]
+    a.poly(N1, *crest)
+    a.poly(N0, *[(u, w + 14) for u, w in crest[1:-1]], (R_ + 4, B_), (L_ - 4, B_))
+    # Rễ ngang đan qua (bậc xa, tối) rồi rễ lớn vươn lên (bậc gần, bắt sáng).
+    for k in range(3):
+        y = T_ + 24 + k * (B_ - T_ - 30) // 3
+        knots = [(u, y + jag(6), 7 - k) for u in range(L_ - 10, R_ + 20, 60)]
+        b.thorn(a, knots, [(f / 14, rng.choice((-1, 1)), rng.randint(5, 8)) for f in range(1, 14)], distant=True)
+    xs = list(range(L_ + 20, R_ - 10, 46))
+    for i, u in enumerate(xs):
+        lean = rng.choice((-1, 1)) * rng.randint(6, 18)
+        knots = [(u + jag(3), B_ + 4, 12), (u + lean // 3, B_ - (B_ - T_) // 3, 10), (u + lean, T_ + 16, 7),
+                 (u + lean + jag(10), T_ - 10, 4), (u + lean + jag(14), T_ - 26, 1)]
+        b.thorn(a, knots, [(f / 6, rng.choice((-1, 1)), rng.randint(8, 12)) for f in range(1, 6)], shine=(i % 3 == 0))
+    for i in range(0, len(xs) - 1, 2):
+        flesh_veins(a, [(xs[i] + 6, B_ - 20 + jag(6)), (xs[i + 1] - 6, B_ - 34 + jag(8)), (xs[i + 1] + 10, B_ - 14)],
+                    seed + i)
+    for u in range(L_ + 30, R_ - 20, 90):
+        b.crystals(a, u + jag(10), B_ + 2, rng.randint(14, 24), rng.choice((-1, 1)))
+    return cut(a, R.tx((x0 + x1) / 2) - ox, R.ty(z1) - oy)
+
+
+def nhan_palette():
+    """Bảng 'Nhạn' của T-093 B (người dùng chọn): lục thẫm → lục sáng, vàng băng tay, da, tóc bạc kem, xám tóc."""
+    import json
+    return json.loads((T093 / 'b-bang-mau.json').read_text(encoding='utf-8'))['nhom']['Nhạn']
+
+
+def nhan_cocoon(seed):
+    """GHÉP TẠM: Nhạn bị rễ trói (chỉ khi chưa có cờ nhan-duoc-cuu), cỡ người như Nhà Chinh Phục: kén rễ b.thorn quấn
+    chéo, khe giữa các vòng rễ lộ áo choàng lục và băng tay vàng, đầu cúi lộ tóc bạc búi cao (bảng 'Nhạn' của T-093 B;
+    hình Nhạn T-093 B nhỏ hơn lưới nhân vật T-161 nên không dán, chờ T-162 vẽ), viền thịt rễ đỏ tách kén khỏi vách."""
+    rng.seed(seed)
+    n0, n1, n2, n3, gold, skin, hair, grey = nhan_palette()
+    a = Art((120, 150))
+    cx, cy = 60, 136
+    a.oval(cx, cy + 2, 32, 7, N1)
+    for d in (-1, 1):   # rễ phía sau kén bám lên vách
+        b.thorn(a, [(cx + d * 10, cy - 70, 7), (cx + d * 26, cy - 96, 5), (cx + d * 34, cy - 118, 3), (cx + d * 38, cy - 140, 1)],
+                [(.3, d, 7), (.6, -d, 6)], shine=True)
+    body = [(cx - 22, cy), (cx - 27, cy - 28), (cx - 23, cy - 54), (cx - 15, cy - 68), (cx + 15, cy - 68), (cx + 23, cy - 54),
+            (cx + 27, cy - 28), (cx + 22, cy)]
+    a.poly(FLESH[0], *[(u + (2 if u > cx else -2), w - (0 if w == cy else 2)) for u, w in body])
+    a.poly(N1, *body, edge=FLESH[1])
+    # Người trong kén: áo choàng lục (tối → sáng từ phải qua trái như nguồn sáng của B), băng tay vàng.
+    cloak = [(cx - 16, cy - 6), (cx - 19, cy - 34), (cx - 14, cy - 60), (cx + 14, cy - 60), (cx + 19, cy - 34), (cx + 16, cy - 6)]
+    a.poly(n1, *cloak, edge=n0)
+    a.poly(n2, (cx - 14, cy - 8), (cx - 17, cy - 34), (cx - 12, cy - 58), (cx - 2, cy - 58), (cx - 4, cy - 30), (cx - 6, cy - 8))
+    a.line(n3, cx - 13, cy - 56, cx - 16, cy - 34, cx - 13, cy - 12)
+    a.box(cx + 10, cy - 40, cx + 15, cy - 38, gold)
+    a.line(skin, cx + 11, cy - 41, cx + 14, cy - 41)
+    # Đầu cúi: tóc bạc kem búi cao, xám ở mép tối, một vệt da dưới tóc.
+    a.oval(cx + 1, cy - 77, 6, 5, N0)
+    a.oval(cx, cy - 66, 10, 8, N0)
+    a.oval(cx, cy - 66, 9, 7, grey)
+    a.oval(cx - 1, cy - 67, 8, 6, hair)
+    a.oval(cx + 1, cy - 77, 5, 4, grey)
+    a.oval(cx, cy - 78, 4, 3, hair)
+    a.line(grey, cx + 3, cy - 64, cx + 7, cy - 66)
+    a.line(skin, cx - 4, cy - 60, cx + 3, cy - 60)
+    # Rễ quấn chéo quanh kén (chừa khe lộ áo), dưới cằm Nhạn.
+    for k, (y0, d) in enumerate([(cy - 2, 1), (cy - 18, -1), (cy - 34, 1), (cy - 49, -1)]):
+        b.thorn(a, [(cx - d * 29, y0, 6), (cx - d * 10, y0 - 5, 7), (cx + d * 10, y0 - 9, 6), (cx + d * 28, y0 - 13, 3)],
+                [(.3, -1, 7), (.55, 1, 6), (.8, -1, 6)], shine=True)
+    flesh_veins(a, [(cx - 16, cy - 8), (cx - 6, cy - 24), (cx + 14, cy - 40)], seed + 1)
+    b.crystals(a, cx - 27, cy + 2, 20, -1)
+    b.crystals(a, cx + 29, cy + 4, 16, 1)
+    b.sparkle(a, cx + 20, cy - 80, 2, b.P)
+    return cut(a, cx, cy)
+
+
+def boss_nest(seed):
+    """GHÉP TẠM: ổ rễ của Mẹ Rễ Ngược ở điểm gặp (hình boss chờ T-162): rễ b.thorn tỏa từ tâm bò sát sàn, vòng gai
+    vươn lên quanh tim thịt rễ đỏ phát sáng (b.gem bảng FLESH). Chỉ hiện khi chưa thắng boss."""
+    rng.seed(seed)
+    a = Art((260, 150))
+    cx, cy = 130, 112
+    a.oval(cx, cy + 2, 96, 24, N1)
+    a.oval(cx, cy + 3, 70, 16, N0)
+    a.oval(cx, cy, 30, 8, b.D)
+    for k in range(10):
+        ang = k * 2 * math.pi / 10 + .2
+        ex, ey = round(cx + math.cos(ang) * 120), round(cy + math.sin(ang) * 32)
+        mx, my = round(cx + math.cos(ang + .25) * 64), round(cy + math.sin(ang + .25) * 18)
+        b.thorn(a, [(cx, cy, 9), (mx, my, 7), (ex, ey, 1)], [(.4, rng.choice((-1, 1)), 7), (.7, rng.choice((-1, 1)), 6)],
+                shine=(k % 3 == 0))
+    for k in range(7):
+        ang = k * 2 * math.pi / 7 + .5
+        bx, by = round(cx + math.cos(ang) * 40), round(cy + math.sin(ang) * 11)
+        tip = (round(cx + math.cos(ang) * 26), cy - 62 - rng.randint(0, 22))
+        b.thorn(a, [(bx, by + 2, 8), (round((bx + tip[0]) / 2 + math.cos(ang) * 10), round((by + tip[1]) / 2), 6), (*tip, 1)],
+                [(.35, 1, 8), (.6, -1, 7), (.85, 1, 5)], shine=(k % 2 == 1))
+    for r_, h_, col in [(14, 18, N0), (12, 16, FLESH[0]), (9, 12, FLESH[1]), (6, 9, FLESH[2]), (3, 5, FLESH[3])]:
+        b.gem(a, cx, cy - 22, r_, h_, col)
+    b.sparkle(a, cx, cy - 22, 4, b.PEACH)
+    for u, w in [(cx - 60, cy - 30), (cx + 64, cy - 24), (cx - 24, cy - 76), (cx + 30, cy - 70)]:
+        b.sparkle(a, u, w, 2, b.P)
+    return cut(a, cx, cy)
+
+
+def boss_nest_withered(seed):
+    """GHÉP TẠM: ổ rễ đã tàn sau khi thắng boss (rễ rút): rễ cụt b.thorn bậc xa, tim tắt, mảnh tinh thể nhỏ."""
+    rng.seed(seed)
+    a = Art((240, 100))
+    cx, cy = 120, 70
+    a.oval(cx, cy + 2, 90, 20, N1)
+    a.oval(cx, cy + 3, 60, 13, N0)
+    for k in range(8):
+        ang = k * 2 * math.pi / 8 + .3
+        ex, ey = round(cx + math.cos(ang) * 70), round(cy + math.sin(ang) * 18)
+        b.thorn(a, [(cx, cy, 7), (ex, ey, 1)], [(.5, rng.choice((-1, 1)), 5)], distant=True)
+    for x0, d in [(-30, 1), (28, -1), (-8, 1)]:
+        b.thorn(a, [(cx + x0, cy, 6), (cx + x0 + d * 6, cy - 16, 4), (cx + x0 + d * 12, cy - 24, 1)], [(.5, d, 5)], distant=True)
+    b.gem(a, cx, cy - 6, 6, 8, N2)
+    b.gem(a, cx, cy - 6, 4, 5, b.D)
+    for x0, y0, h in [(-50, 8, 10), (46, 10, 12), (-16, 14, 8), (20, 16, 7)]:
+        b.crystals(a, cx + x0, cy + y0, h, rng.choice((-1, 1)))
     return cut(a, cx, cy)

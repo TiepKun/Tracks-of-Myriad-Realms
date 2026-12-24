@@ -51,6 +51,18 @@ describe('atlas phòng: có cho các phòng hang và đúng phòng', () => {
     for (const { dir, m } of rooms) expect(roomOf(m.id, DUNGEONS), dir).toBeDefined();
     expect(new Set(rooms.map((r) => r.m.id)).size).toBe(rooms.length);
   });
+  it('đủ năm phòng của Hang Rễ Gai, mỗi phòng một atlas', () => {
+    const hang = Object.values(DUNGEONS).find((d) => d.rooms.some((r) => r.id === 'hrg-1-cua-re'))!;
+    expect(rooms.map((r) => r.m.id).sort()).toEqual(hang.rooms.map((r) => r.id).sort());
+  });
+  it('phòng boss: Nhạn bị rễ trói hiện tới khi có cờ cứu của hang, ổ boss đổi hình khi thắng', () => {
+    const hang = Object.values(DUNGEONS).find((d) => d.rooms.some((r) => r.id === 'hrg-1-cua-re'))!;
+    const boss = rooms.find((r) => r.m.id === hang.bossRoomId)!.m;
+    const bound = boss.flagArt.filter((a) => a.flag === hang.rescue!.flag);
+    expect(bound.map((a) => a.whenSet)).toEqual([false]);
+    const enc = REGIONS[hang.bossRoomId]!.interactables.find((i) => i.kind === 'encounter')!;
+    expect(boss.encounters.filter((e) => e.anchorId === enc.id).map((e) => e.whenCleared).sort()).toEqual([false, true]);
+  });
   it('ledgeUnder: biên mặt gờ tính là trong, ngoài mặt gờ thì không có', () => {
     const ledges = [{ ledgeId: 'g', sheet: 's', x: 19, z: 11, sortZ: 11, box: { x: 19, z: 9, w: 6, d: 4 }, h: 0.9 }];
     expect(ledgeUnder(ledges, 19, 8.8)?.ledgeId).toBe('g');

@@ -104,6 +104,11 @@ const ROOMS: RoomCase[] = [
     wall: { from: [5, 6], key: 'KeyA', axis: 'x', stop: 3.35 },
     shot: { x: 16.5, z: 13.6, px: 15.2, pz: 14.6, nhin: 'trai' },
   },
+  {
+    dir: 'long-re', region: 'hrg-5-long-re', name: 'Lòng Rễ', spawn: [12, 19],
+    wall: { from: [6, 12], key: 'KeyA', axis: 'x', stop: 4.35 },
+    shot: { x: 16.6, z: 11.4, px: 17.8, pz: 12.4, nhin: 'trai' },
+  },
 ];
 
 for (const r of ROOMS) {
@@ -285,5 +290,39 @@ test('Thềm Rễ: Đài Lửa Tinh 2 tắt, E thắp; chỗ nghỉ ánh ấm; c
   save('them-re-dai.png', await shotBig(page2));
   await page2.evaluate(() => (window as unknown as PM).__phongMau!.place(12.6, 2.8, false));
   expect((await state(page2)).hint).toBe('E · Đi tới Lòng Rễ');
+  expect([...errors, ...errors2]).toEqual([]);
+});
+
+test('Lòng Rễ: ổ rễ boss ở điểm gặp, Nhạn bị rễ trói trước vách sau; ?xong=1 (thắng boss, cờ cứu) thì ổ tàn, kén tan', async ({ page }) => {
+  const errors = await open(page, 'phong=long-re&luoi=1&dung=1&x=12.6&z=4.6&px=11.2&pz=5.6&nhin=trai');
+  const s = await state(page);
+  expect(s.lockedGates).toEqual([]); // phòng cuối: không có cửa đi tiếp
+  expect(s.roomState.flags).not.toContain('nhan-duoc-cuu');
+  expect(s.info!.order).toContain('flag:ken-nhan');
+  expect(s.info!.order).toContain('vach-re-sau');
+  // Kén vẽ sau vách rễ sau, người đứng trước kén (không bị kén che).
+  expect(s.info!.order.indexOf('vach-re-sau')).toBeLessThan(s.info!.order.indexOf('flag:ken-nhan'));
+  save('long-re-nhan.png', await shotBig(page));
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(12, 2.35));
+  const close = await page.evaluate(() => (window as unknown as PM).__phongMau!.heroVisibility());
+  expect(close.order.indexOf('flag:ken-nhan')).toBeLessThan(close.order.indexOf('hero'));
+  expect(close.visible / close.opaque).toBeGreaterThan(0.95);
+  await page.evaluate(() => (window as unknown as PM).__phongMau!.place(12, 13.2));
+  const near = await state(page);
+  expect(near.hint).toBe('E · Tiếp cận');
+  expect(near.info!.order).toContain('encounter:gap-hang-me-re:o-me-re');
+
+  const page2 = await page.context().newPage();
+  const errors2 = await open(page2, 'phong=long-re&xong=1&luoi=1&dung=1&x=12.6&z=4.6&px=11.2&pz=5.6&nhin=trai');
+  const done = await state(page2);
+  expect(done.roomState.flags).toContain('nhan-duoc-cuu');
+  expect(done.roomState.clearedEncounters).toContain('gap-hang-me-re');
+  expect(done.info!.order).not.toContain('flag:ken-nhan');
+  save('long-re-xong.png', await shotBig(page2));
+  await page2.evaluate(() => (window as unknown as PM).__phongMau!.place(12, 13.2));
+  const after = await state(page2);
+  expect(after.info!.order).toContain('encounter:gap-hang-me-re:o-me-re-tan');
+  expect(after.info!.order).not.toContain('encounter:gap-hang-me-re:o-me-re');
+  expect(after.hint).toBeNull();
   expect([...errors, ...errors2]).toEqual([]);
 });

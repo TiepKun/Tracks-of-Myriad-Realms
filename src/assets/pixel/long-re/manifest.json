@@ -1,0 +1,177 @@
+{
+ "id": "hrg-5-long-re",
+ "note": "Tự sinh bởi scripts/pixel/xuat-phong-mau.py (T-153), đừng sửa tay.",
+ "proj": {
+  "ppmX": 32,
+  "ppmZ": 24,
+  "ppmY": 32,
+  "left": 64,
+  "top": 112,
+  "w": 896,
+  "h": 784
+ },
+ "layers": {
+  "nen": "nen.png",
+  "truoc": "truoc.png"
+ },
+ "sheets": {
+  "vach-re-tay": {
+   "w": 112,
+   "h": 382,
+   "ax": 56,
+   "ay": 374,
+   "cols": 1,
+   "clips": {},
+   "file": "vach-re-tay.png"
+  },
+  "vach-re-dong": {
+   "w": 119,
+   "h": 382,
+   "ax": 61,
+   "ay": 373,
+   "cols": 1,
+   "clips": {},
+   "file": "vach-re-dong.png"
+  },
+  "vach-re-sau": {
+   "w": 786,
+   "h": 175,
+   "ax": 396,
+   "ay": 166,
+   "cols": 1,
+   "clips": {},
+   "file": "vach-re-sau.png"
+  },
+  "o-me-re": {
+   "w": 239,
+   "h": 115,
+   "ax": 119,
+   "ay": 79,
+   "cols": 1,
+   "clips": {},
+   "file": "o-me-re.png"
+  },
+  "o-me-re-tan": {
+   "w": 183,
+   "h": 50,
+   "ax": 91,
+   "ay": 26,
+   "cols": 1,
+   "clips": {},
+   "file": "o-me-re-tan.png"
+  },
+  "ken-nhan": {
+   "w": 84,
+   "h": 148,
+   "ax": 42,
+   "ay": 137,
+   "cols": 1,
+   "clips": {},
+   "file": "ken-nhan.png"
+  },
+  "bang-ten": {
+   "w": 79,
+   "h": 22,
+   "ax": 0,
+   "ay": 0,
+   "cols": 1,
+   "clips": {},
+   "file": "bang-ten.png"
+  }
+ },
+ "props": [
+  {
+   "id": "vach-re-tay",
+   "sheet": "vach-re-tay",
+   "x": 2.5,
+   "z": 18.0,
+   "sortZ": 18.0,
+   "collider": {
+    "kind": "box",
+    "x": 2.5,
+    "z": 12,
+    "w": 3,
+    "d": 12
+   }
+  },
+  {
+   "id": "vach-re-dong",
+   "sheet": "vach-re-dong",
+   "x": 21.5,
+   "z": 18.0,
+   "sortZ": 18.0,
+   "collider": {
+    "kind": "box",
+    "x": 21.5,
+    "z": 12,
+    "w": 3,
+    "d": 12
+   }
+  },
+  {
+   "id": "vach-re-sau",
+   "sheet": "vach-re-sau",
+   "x": 12,
+   "z": 2.0,
+   "sortZ": 2.0,
+   "collider": {
+    "kind": "box",
+    "x": 12,
+    "z": 1,
+    "w": 24,
+    "d": 2
+   }
+  }
+ ],
+ "gates": [],
+ "ledges": [],
+ "braziers": [],
+ "encounters": [
+  {
+   "anchorId": "gap-hang-me-re",
+   "sheet": "o-me-re",
+   "x": 12,
+   "z": 10,
+   "sortZ": 10,
+   "whenCleared": false
+  },
+  {
+   "anchorId": "gap-hang-me-re",
+   "sheet": "o-me-re-tan",
+   "x": 12,
+   "z": 10,
+   "sortZ": 10,
+   "whenCleared": true
+  }
+ ],
+ "flagArt": [
+  {
+   "id": "ken-nhan",
+   "sheet": "ken-nhan",
+   "x": 12,
+   "z": 2,
+   "sortZ": 2.01,
+   "flag": "nhan-duoc-cuu",
+   "whenSet": false
+  }
+ ],
+ "hud": {
+  "name": {
+   "sheet": "bang-ten",
+   "x": 8,
+   "y": 8,
+   "text": "Lòng Rễ"
+  }
+ },
+ "sources": {
+  "nen": "ghep-tam",
+  "truoc": "ghep-tam",
+  "vach-re-tay": "ghep-tam",
+  "vach-re-dong": "ghep-tam",
+  "vach-re-sau": "ghep-tam",
+  "o-me-re": "ghep-tam",
+  "o-me-re-tan": "ghep-tam",
+  "ken-nhan": "ghep-tam",
+  "bang-ten": "codex"
+ }
+}
