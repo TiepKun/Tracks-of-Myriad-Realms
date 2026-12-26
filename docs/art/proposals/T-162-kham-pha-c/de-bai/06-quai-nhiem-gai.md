@@ -2,23 +2,23 @@
 
 **Tầng Codex:** `astra63` (quái) · **sandbox:** `workspace-write` · **thư mục giao:** `docs/art/proposals/T-162-kham-pha-c/06-quai-nhiem-gai/` (chỉ ghi trong đó)
 
-**Trước khi chạy (PM):** kiểu hang đã chốt (T-164 C · Hầm ngục đuốc lửa, 2026-12-24) và đề bài đã sửa theo đó; chỉ cần kiểm `codex --version` và Pillow. Nên chạy sau 04 (và 03 nếu làm Bọ Đèn NG) để dùng chung dáng pet gốc.
+**Trước khi chạy (PM):** kiểu hang đã chốt (T-164 C · Hầm ngục đuốc lửa, 2026-12-24) và đề bài đã sửa theo đó; chỉ cần kiểm `codex --version` và Pillow. Nên chạy sau 03 và 04 để dùng chung dáng pet gốc.
 
 **Lệnh chạy (đúng nguyên văn):**
 
 ```bash
-scripts/codex/run.sh astra63 workspace-write docs/art/proposals/T-162-kham-pha-c/de-bai/06-quai-nhiem-gai.md T-162 docs/art/proposals/T-161-pixel-net/C-kham-pha.png docs/art/proposals/T-093-hang-re-gai/b-nhiem-gai-1x.png docs/art/ingame/T-152/nam-o-idle-khung.png docs/art/proposals/T-164-hang-dungeon/C-ca-phong.png docs/art/proposals/T-162-kham-pha-c/04-pet-nam-o-oc/sheets/nam-o.png
+scripts/codex/run.sh astra63 workspace-write docs/art/proposals/T-162-kham-pha-c/de-bai/06-quai-nhiem-gai.md T-162 docs/art/proposals/T-161-pixel-net/C-kham-pha.png docs/art/proposals/T-093-hang-re-gai/b-nhiem-gai-1x.png docs/art/ingame/T-152/nam-o-idle-khung.png docs/art/proposals/T-164-hang-dungeon/C-ca-phong.png docs/art/proposals/T-162-kham-pha-c/04-pet-nam-o-oc/sheets/nam-o.png docs/art/proposals/T-162-kham-pha-c/03-pet-cu-bo-den/sheets/bo-den.png
 ```
 
 ## Mục tiêu
 
-**Nếu đã có** `docs/art/proposals/T-162-kham-pha-c/04-pet-nam-o-oc/build.py` và `sheets/nam-o.png` (kết quả đề bài 04), đọc chúng và dùng chung dáng gốc, tán nấm và nét; chưa có thì bỏ `sheets/nam-o.png` khỏi lệnh chạy và dựng theo ảnh tham chiếu. Tương tự `03-pet-cu-bo-den/sheets/bo-den.png` cho Bọ Đèn Nhiễm Gai.
+**Nếu đã có** `docs/art/proposals/T-162-kham-pha-c/04-pet-nam-o-oc/build.py` và `sheets/nam-o.png` (kết quả đề bài 04), đọc chúng và dùng chung dáng gốc, tán nấm và nét; chưa có thì bỏ `sheets/nam-o.png` (và `03-pet-cu-bo-den/sheets/bo-den.png`) khỏi lệnh chạy và dựng theo ảnh tham chiếu. Tương tự `03-pet-cu-bo-den/sheets/bo-den.png` cho Bọ Đèn Nhiễm Gai.
 
 Vẽ hai quái "Nhiễm Gai" đứng ở điểm gặp trên bản đồ hang (vật thể trước khi vào trận): **Nấm Ô Nhiễm Gai** (Cửa Rễ, hai con) và,
 nếu còn giờ, **Bọ Đèn Nhiễm Gai** (Hành Lang Gai, `src/core/data/hang-re-gai.ts` dòng 21 và 36). Hiện Cửa Rễ **không có hình** ở điểm gặp
 (`encounters` rỗng, kiểm lại sau khi T-164 gộp: vẫn rỗng) và Hành Lang Gai cũng chưa (T-164 chỉ thêm hình ở Lõi Gai và Lòng Rễ). Dựa trên concept người dùng đã chọn `docs/art/proposals/T-093-hang-re-gai/b-nhiem-gai-1x.png`
 (T-093 B: Bọ Đèn Nhiễm Gai **gọn lại cho đỡ rối**, theo CHOSEN). Nhận ra ngay là **pet bị gai tím mọc lên**: cùng dáng gốc với
-Nấm Ô và Bọ Đèn đi theo (đề bài 03 và 04) nhưng màu bạc đi, gai tinh thể hồng/tím mọc từ lưng, mắt hoặc đèn phát sáng độc (PINK/MAUVE).
+Nấm Ô và Bọ Đèn đi theo (đề bài 03 và 04) nhưng màu bạc đi, gai tinh thể hồng/tím mọc từ lưng, mắt hoặc đèn phát sáng độc SUN/AMBER lõi MILK, quầng NGOC/MAUVE.
 Phải **hung và đọc ra "không thuần hóa được"** (quái NG không thuần hóa) mà không rối: tối đa ba cụm gai lớn.
 
 Nhìn 3/4 từ trước, quay hơi về phía người chơi (một hướng duy nhất, không lật).
@@ -36,7 +36,7 @@ Vật thể trên bản đồ vẽ **một khung** (khung 0), không clip. Cỡ 
 | Khóa (tệp) | Cỡ (w × h) | Điểm chân (ax, ay) | PNG | Ghi chú |
 |---|---|---|---|---|
 | `nam-o-nhiem-gai` | 44 × 42 | 22, 40 | 44 × 42 | tán nấm tối tím, giọt mưa đục, gai hồng mọc từ tán và lưng |
-| `bo-den-nhiem-gai` | 34 × 36 | 17, 34 | 34 × 36 | gọn hơn bản concept; đèn đuôi hồng-tím, gai nhỏ; **làm sau, nếu còn giờ** |
+| `bo-den-nhiem-gai` | 34 × 36 | 17, 34 | 34 × 36 | gọn hơn bản concept; đèn đuôi SUN/AMBER lõi MILK, quầng NGOC, gai nhỏ; **làm sau, nếu còn giờ** |
 
 Số con và loại ở điểm gặp **theo dữ liệu trận lúc gộp** (hiện `src/core/data/hang-re-gai.ts`: Cửa Rễ có hai Nấm Ô Nhiễm Gai; Hành Lang Gai có Bọ Đèn NG, **Nấm Ô NG**, Bọ Đèn NG, tức con giữa là Nấm Ô; trận đang chuyển sang 1v1 nên số con có thể đổi). Vì sheet theo từng phòng, `hanh-lang-gai` cần thêm một bản sao `nam-o-nhiem-gai` (cùng tệp PNG).
 
@@ -107,7 +107,7 @@ Phân vai màu cho mọi hình:
 | Tóc, rễ, gỗ | BARK, WOOD `#885047`, CLAY, HONEY, SAND; tóc bạc của Nhạn: MILK, SKY, MAUVE, LILAC | cùng sắc với dải `re` của cảnh |
 | Áo (Nhà Chinh Phục) | WINE, RUST, FLAME, PEACH; vạt sáng AMBER | giữ nhận diện `walker()` |
 | Lửa phản chiếu | PEACH, AMBER, WHEAT (và SUN cho điểm sáng nhất) | quy tắc ở mục Ánh sáng |
-| Phát sáng chức năng | SUN, AMBER (kim la bàn, đèn đuôi), ICE, MILK (giọt mưa), NGOC2 đến NGOC4 (lõi boss, mắt quái Nhiễm Gai) | chỉ phần có ý nghĩa gameplay |
+| Phát sáng chức năng | SUN, AMBER (kim la bàn, đèn đuôi), ICE, MILK (giọt mưa), NGOC2 đến NGOC4 (lõi boss); mắt và đèn quái Nhiễm Gai dùng SUN/AMBER lõi MILK, quầng NGOC/MAUVE | chỉ phần có ý nghĩa gameplay |
 
 **Phép đo xanh dương (giữ quy tắc đã sửa).** Hue theo `colorsys.rgb_to_hsv` nhân 360; chỉ đếm texel hue từ 190 đến 250 độ **và** độ bão hòa > 0,2. Đo lại cho 44 màu trên (đã chạy bằng `colorsys`, 2026-12-25):
 chỉ **SILVER `#a8cde0` (hue 200°, s 0,25) bị đếm** (đúng chỗ dự định, là màu điểm sáng nhỏ), tổng không quá 3% texel mờ đục của mỗi tấm. Không màu bắt buộc nào bị đếm nhầm:
@@ -175,7 +175,7 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
 - Chỉ có alpha 0 hoặc 255; mọi texel mờ đục nằm trong bảng **44 màu** (họ C 40 + NGOC 4); đếm số màu dùng mỗi tấm (không quá 44). Tấm không phải boss, quái Nhiễm Gai hay kén Nhạn không được có màu NGOC nào.
 - Xanh dương: chỉ đếm texel hue 190 đến 250 độ và độ bão hòa > 0,2 (`colorsys.rgb_to_hsv`; SILVER `#a8cde0` hue 200° bị đếm; INK `#291f3d` hue 260° và LILAC hue 267° nằm ngoài, KHÔNG đếm; FIR 183° và JADE 174° nằm dưới 190°, KHÔNG đếm). Số đó không quá 3% texel mờ đục. Không được đổi màu viền INK để qua phép đo này.
 - **Tương phản trên nền hang:** với mỗi màu trong 12 nền đại diện của bảng "Viền, tương phản" ở trên, `max(tương phản INK, tương phản BUTTER) ≥ 3,0`. Kiểm bằng công thức WCAG trong `kiem.py` và ghi bảng vào `bao-cao.txt`.
-- **Không nhuộm hai lần:** mọi texel mờ đục là một trong 44 màu bảng (không có bậc nhuộm ấm, hồng hay tối của dải cảnh T-164); cụm "lửa phản chiếu" (PEACH, AMBER, WHEAT ở mặt hướng lên) không quá 6% texel mờ đục.
+- **Không nhuộm hai lần:** mọi texel mờ đục là một trong 44 màu bảng (không có bậc nhuộm ấm, hồng hay tối của dải cảnh T-164); không đếm theo màu (PEACH, AMBER, WHEAT cũng là màu chủ đạo của nhiều hình, nên không đặt ngưỡng %); "lửa phản chiếu" chỉ là cụm 1 đến 3 texel PEACH/AMBER/WHEAT nằm trên mép trên của một mảng màu khác (texel ngay dưới không cùng màu), và kiểm bằng mắt trên ảnh x4 chứ `kiem.py` không đòi ngưỡng này; `kiem.py` chỉ kiểm bảng 44 màu và không có bậc nhuộm cảnh.
 - Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png` (hoặc từng mảnh `-x4-<n>.png` khi chia; so mảnh với vùng cột tương ứng).
 - Điểm chân: ở khung 0 (đứng), chân (đế giày hoặc chạm đất) nằm đúng `(ax, ay)` của đề bài, hàng texel đáy mờ đục ở `ay`
   hoặc `ay + 1`; các khung khác không thấp hơn `ay + 1` (khung nảy được nâng lên); trục thân lệch tối đa 2 texel so với `ax`.

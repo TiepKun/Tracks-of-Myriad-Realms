@@ -105,7 +105,7 @@ Phân vai màu cho mọi hình:
 | Tóc, rễ, gỗ | BARK, WOOD `#885047`, CLAY, HONEY, SAND; tóc bạc của Nhạn: MILK, SKY, MAUVE, LILAC | cùng sắc với dải `re` của cảnh |
 | Áo (Nhà Chinh Phục) | WINE, RUST, FLAME, PEACH; vạt sáng AMBER | giữ nhận diện `walker()` |
 | Lửa phản chiếu | PEACH, AMBER, WHEAT (và SUN cho điểm sáng nhất) | quy tắc ở mục Ánh sáng |
-| Phát sáng chức năng | SUN, AMBER (kim la bàn, đèn đuôi), ICE, MILK (giọt mưa), NGOC2 đến NGOC4 (lõi boss, mắt quái Nhiễm Gai) | chỉ phần có ý nghĩa gameplay |
+| Phát sáng chức năng | SUN, AMBER (kim la bàn, đèn đuôi), ICE, MILK (giọt mưa), NGOC2 đến NGOC4 (lõi boss); mắt và đèn quái Nhiễm Gai dùng SUN/AMBER lõi MILK, quầng NGOC/MAUVE | chỉ phần có ý nghĩa gameplay |
 
 **Phép đo xanh dương (giữ quy tắc đã sửa).** Hue theo `colorsys.rgb_to_hsv` nhân 360; chỉ đếm texel hue từ 190 đến 250 độ **và** độ bão hòa > 0,2. Đo lại cho 44 màu trên (đã chạy bằng `colorsys`, 2026-12-25):
 chỉ **SILVER `#a8cde0` (hue 200°, s 0,25) bị đếm** (đúng chỗ dự định, là màu điểm sáng nhỏ), tổng không quá 3% texel mờ đục của mỗi tấm. Không màu bắt buộc nào bị đếm nhầm:
@@ -173,7 +173,7 @@ Trong thư mục giao (`docs/art/proposals/T-162-kham-pha-c/<tên-thư-mục>/`)
 - Chỉ có alpha 0 hoặc 255; mọi texel mờ đục nằm trong bảng **44 màu** (họ C 40 + NGOC 4); đếm số màu dùng mỗi tấm (không quá 44). Tấm không phải boss, quái Nhiễm Gai hay kén Nhạn không được có màu NGOC nào.
 - Xanh dương: chỉ đếm texel hue 190 đến 250 độ và độ bão hòa > 0,2 (`colorsys.rgb_to_hsv`; SILVER `#a8cde0` hue 200° bị đếm; INK `#291f3d` hue 260° và LILAC hue 267° nằm ngoài, KHÔNG đếm; FIR 183° và JADE 174° nằm dưới 190°, KHÔNG đếm). Số đó không quá 3% texel mờ đục. Không được đổi màu viền INK để qua phép đo này.
 - **Tương phản trên nền hang:** với mỗi màu trong 12 nền đại diện của bảng "Viền, tương phản" ở trên, `max(tương phản INK, tương phản BUTTER) ≥ 3,0`. Kiểm bằng công thức WCAG trong `kiem.py` và ghi bảng vào `bao-cao.txt`.
-- **Không nhuộm hai lần:** mọi texel mờ đục là một trong 44 màu bảng (không có bậc nhuộm ấm, hồng hay tối của dải cảnh T-164); cụm "lửa phản chiếu" (PEACH, AMBER, WHEAT ở mặt hướng lên) không quá 6% texel mờ đục.
+- **Không nhuộm hai lần:** mọi texel mờ đục là một trong 44 màu bảng (không có bậc nhuộm ấm, hồng hay tối của dải cảnh T-164); không đếm theo màu (PEACH, AMBER, WHEAT cũng là màu chủ đạo của nhiều hình, nên không đặt ngưỡng %); "lửa phản chiếu" chỉ là cụm 1 đến 3 texel PEACH/AMBER/WHEAT nằm trên mép trên của một mảng màu khác (texel ngay dưới không cùng màu), và kiểm bằng mắt trên ảnh x4 chứ `kiem.py` không đòi ngưỡng này; `kiem.py` chỉ kiểm bảng 44 màu và không có bậc nhuộm cảnh.
 - Phóng ×4 nearest của 1x trùng từng điểm với `xem/<khóa>-x4.png` (hoặc từng mảnh `-x4-<n>.png` khi chia; so mảnh với vùng cột tương ứng).
 - Điểm chân: ở khung 0 (đứng), chân (đế giày hoặc chạm đất) nằm đúng `(ax, ay)` của đề bài, hàng texel đáy mờ đục ở `ay`
   hoặc `ay + 1`; các khung khác không thấp hơn `ay + 1` (khung nảy được nâng lên); trục thân lệch tối đa 2 texel so với `ax`.
